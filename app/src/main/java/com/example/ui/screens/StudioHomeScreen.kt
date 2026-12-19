@@ -1,0 +1,449 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.RecordVoiceOver
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.credentials.CredentialManager
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.example.data.APP_VERSION
+import com.example.data.signOutUser
+import com.example.ui.StudioTab
+import com.example.ui.StudioViewModel
+import kotlinx.coroutines.launch
+
+@Composable
+fun StudioHomeScreen(
+    viewModel: StudioViewModel,
+    onSignedOut: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val credentialManager = remember(context) { CredentialManager.create(context) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
+    val brandKit by viewModel.brandKit.collectAsStateWithLifecycle()
+    val libraryState by viewModel.libraryState.collectAsStateWithLifecycle()
+
+    val ideaTopic by viewModel.ideaTopic.collectAsStateWithLifecycle()
+    val ideaInputError by viewModel.ideaInputError.collectAsStateWithLifecycle()
+    val ideaAngle by viewModel.ideaAngle.collectAsStateWithLifecycle()
+    val ideaState by viewModel.ideaState.collectAsStateWithLifecycle()
+
+    val scriptTopic by viewModel.scriptTopic.collectAsStateWithLifecycle()
+    val scriptInputError by viewModel.scriptInputError.collectAsStateWithLifecycle()
+    val selectedFramework by viewModel.selectedFramework.collectAsStateWithLifecycle()
+    val slideCount by viewModel.slideCount.collectAsStateWithLifecycle()
+    val selectedTone by viewModel.selectedTone.collectAsStateWithLifecycle()
+    val scriptState by viewModel.scriptState.collectAsStateWithLifecycle()
+
+    val visualConcept by viewModel.visualConcept.collectAsStateWithLifecycle()
+    val visualStyle by viewModel.visualStyle.collectAsStateWithLifecycle()
+    val visualRatio by viewModel.visualRatio.collectAsStateWithLifecycle()
+    val visualLighting by viewModel.visualLighting.collectAsStateWithLifecycle()
+    val visualState by viewModel.visualState.collectAsStateWithLifecycle()
+
+    val voiceText by viewModel.voiceText.collectAsStateWithLifecycle()
+    val voiceInputError by viewModel.voiceInputError.collectAsStateWithLifecycle()
+    val selectedVoice by viewModel.selectedVoice.collectAsStateWithLifecycle()
+    val selectedLanguage by viewModel.selectedLanguage.collectAsStateWithLifecycle()
+    val selectedVoiceStyle by viewModel.selectedVoiceStyle.collectAsStateWithLifecycle()
+    val voiceState by viewModel.voiceState.collectAsStateWithLifecycle()
+
+    val studioMode by viewModel.studioMode.collectAsStateWithLifecycle()
+    val modestyMode by viewModel.modestyMode.collectAsStateWithLifecycle()
+    val visualSubTab by viewModel.visualSubTab.collectAsStateWithLifecycle()
+    val suggestingField by viewModel.suggestingField.collectAsStateWithLifecycle()
+
+    val videoTitle by viewModel.videoTitle.collectAsStateWithLifecycle()
+    val videoInputError by viewModel.videoInputError.collectAsStateWithLifecycle()
+    val selectedGenre by viewModel.selectedGenre.collectAsStateWithLifecycle()
+    val selectedFormat by viewModel.selectedFormat.collectAsStateWithLifecycle()
+    val videoSceneCount by viewModel.videoSceneCount.collectAsStateWithLifecycle()
+    val videoRatio by viewModel.videoRatio.collectAsStateWithLifecycle()
+    val storyboardState by viewModel.storyboardState.collectAsStateWithLifecycle()
+    val sceneImages by viewModel.sceneImages.collectAsStateWithLifecycle()
+    val sceneAudios by viewModel.sceneAudios.collectAsStateWithLifecycle()
+
+    var showSettingsDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { message ->
+            snackbarHostState.showSnackbar(message)
+        }
+    }
+
+    val showMessage: (String) -> Unit = { msg ->
+        scope.launch { snackbarHostState.showSnackbar(msg) }
+    }
+
+    val navItems = remember {
+        listOf(
+            Triple(StudioTab.IDEA, Icons.Filled.AutoAwesome, Icons.Outlined.AutoAwesome),
+            Triple(StudioTab.COPYWRITER, Icons.Filled.EditNote, Icons.Outlined.EditNote),
+            Triple(StudioTab.VISUAL, Icons.Filled.Image, Icons.Outlined.Image),
+            Triple(StudioTab.VOICE, Icons.Filled.RecordVoiceOver, Icons.Outlined.RecordVoiceOver),
+            Triple(StudioTab.LIBRARY, Icons.Filled.Bookmark, Icons.Outlined.BookmarkBorder)
+        )
+    }
+
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val useRail = maxWidth >= 600.dp
+
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = MaterialTheme.colorScheme.background,
+            contentWindowInsets = WindowInsets.safeDrawing,
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            bottomBar = {
+                if (!useRail) {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        windowInsets = WindowInsets.navigationBars
+                    ) {
+                        navItems.forEach { (tab, selectedIcon, unselectedIcon) ->
+                            val selected = selectedTab == tab
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { viewModel.selectTab(tab) },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) selectedIcon else unselectedIcon,
+                                        contentDescription = tab.label
+                                    )
+                                },
+                                label = { Text(tab.label) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        ) { innerPadding ->
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                if (useRail) {
+                    NavigationRail(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                    ) {
+                        navItems.forEach { (tab, selectedIcon, unselectedIcon) ->
+                            val selected = selectedTab == tab
+                            NavigationRailItem(
+                                selected = selected,
+                                onClick = { viewModel.selectTab(tab) },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) selectedIcon else unselectedIcon,
+                                        contentDescription = tab.label
+                                    )
+                                },
+                                label = { Text(tab.label) },
+                                colors = NavigationRailItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer
+                                )
+                            )
+                        }
+                    }
+                }
+
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    val contentModifier = Modifier
+                        .fillMaxSize()
+                        .widthIn(max = 760.dp)
+
+                    Column(modifier = contentModifier) {
+                        // Compact v2.0.0 status & Info Update bar
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                onClick = { showSettingsDialog = true },
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                shape = RoundedCornerShape(50),
+                                modifier = Modifier
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = APP_VERSION,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = "• ${studioMode.code} • ${modestyMode.shortLabel}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            Surface(
+                                onClick = { showSettingsDialog = true },
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                shape = RoundedCornerShape(50)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Tune,
+                                        contentDescription = "Mode & Info Update",
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Text(
+                                        text = "Mode & Update",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+                            }
+                        }
+
+                        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                            when (selectedTab) {
+                                StudioTab.IDEA -> IdeaGeneratorTab(
+                                    brandKit = brandKit,
+                                    topic = ideaTopic,
+                                    inputError = ideaInputError,
+                                    selectedAngle = ideaAngle,
+                                    ideaState = ideaState,
+                                    isSuggesting = suggestingField == "idea",
+                                    onTopicChange = viewModel::updateIdeaTopic,
+                                    onSelectAngle = viewModel::selectIdeaAngle,
+                                    onSuggestTopic = { viewModel.suggestForField("idea") },
+                                    onGenerate = viewModel::generateIdeas,
+                                    onSaveIdea = viewModel::saveIdeaDraft,
+                                    onUseIdeaInCopywriter = viewModel::sendIdeaToCopywriter,
+                                    onUseIdeaInVideo = { idea -> viewModel.sendTopicToVideoStudio("${idea.title} — ${idea.hook}") },
+                                    onShowMessage = showMessage,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+
+                                StudioTab.COPYWRITER -> CopywriterTab(
+                                    brandKit = brandKit,
+                                    topic = scriptTopic,
+                                    inputError = scriptInputError,
+                                    selectedFramework = selectedFramework,
+                                    slideCount = slideCount,
+                                    selectedTone = selectedTone,
+                                    scriptState = scriptState,
+                                    isSuggesting = suggestingField == "script",
+                                    onTopicChange = viewModel::updateScriptTopic,
+                                    onSuggestTopic = { viewModel.suggestForField("script") },
+                                    onSelectFramework = viewModel::selectFramework,
+                                    onSelectSlideCount = viewModel::selectSlideCount,
+                                    onSelectTone = viewModel::selectTone,
+                                    onGenerate = viewModel::generateScript,
+                                    onSaveScript = viewModel::saveScriptDraft,
+                                    onSendCueToVisual = viewModel::sendCueToVisualStudio,
+                                    onSendToVoiceOver = viewModel::sendScriptToVoiceOver,
+                                    onShowMessage = showMessage,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+
+                                StudioTab.VISUAL -> Column(modifier = Modifier.fillMaxSize()) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        FilterChip(
+                                            selected = visualSubTab == 0,
+                                            onClick = { viewModel.selectVisualSubTab(0) },
+                                            label = { Text("Prompt Tunggal") },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                            )
+                                        )
+                                        FilterChip(
+                                            selected = visualSubTab == 1,
+                                            onClick = { viewModel.selectVisualSubTab(1) },
+                                            label = { Text("Video & Storyboard") },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                                selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                            )
+                                        )
+                                    }
+                                    if (visualSubTab == 0) {
+                                        VisualStudioTab(
+                                            concept = visualConcept,
+                                            selectedStyle = visualStyle,
+                                            selectedRatio = visualRatio,
+                                            selectedLighting = visualLighting,
+                                            visualState = visualState,
+                                            modestyMode = modestyMode,
+                                            isSuggesting = suggestingField == "visual",
+                                            onConceptChange = viewModel::updateVisualConcept,
+                                            onSuggestConcept = { viewModel.suggestForField("visual") },
+                                            onSelectStyle = viewModel::selectVisualStyle,
+                                            onSelectRatio = viewModel::selectVisualRatio,
+                                            onSelectLighting = viewModel::selectVisualLighting,
+                                            onGenerate = viewModel::generateVisualPrompt,
+                                            onSavePrompt = viewModel::saveVisualDraft,
+                                            onShowMessage = showMessage,
+                                            modifier = Modifier.weight(1f).fillMaxWidth()
+                                        )
+                                    } else {
+                                        VideoStudioTab(
+                                            titleOrBrief = videoTitle,
+                                            inputError = videoInputError,
+                                            selectedGenre = selectedGenre,
+                                            selectedFormat = selectedFormat,
+                                            sceneCount = videoSceneCount,
+                                            aspectRatio = videoRatio,
+                                            studioMode = studioMode,
+                                            modestyMode = modestyMode,
+                                            isSuggesting = suggestingField == "video",
+                                            storyboardState = storyboardState,
+                                            sceneImages = sceneImages,
+                                            sceneAudios = sceneAudios,
+                                            onTitleChange = viewModel::updateVideoTitle,
+                                            onSelectGenre = viewModel::selectGenre,
+                                            onSelectFormat = viewModel::selectVideoFormat,
+                                            onSelectSceneCount = viewModel::selectVideoSceneCount,
+                                            onSelectRatio = viewModel::selectVideoRatio,
+                                            onOpenSettings = { showSettingsDialog = true },
+                                            onSuggestTitle = { viewModel.suggestForField("video") },
+                                            onGenerateStoryboard = viewModel::generateVideoStoryboard,
+                                            onGenerateSceneImage = viewModel::generateSceneImage,
+                                            onGenerateSceneAudio = viewModel::generateSceneAudio,
+                                            onSaveStoryboard = viewModel::saveStoryboardDraft,
+                                            onShowMessage = showMessage,
+                                            modifier = Modifier.weight(1f).fillMaxWidth()
+                                        )
+                                    }
+                                }
+
+                                StudioTab.VOICE -> VoiceOverTab(
+                                    text = voiceText,
+                                    inputError = voiceInputError,
+                                    selectedVoice = selectedVoice,
+                                    selectedLanguage = selectedLanguage,
+                                    selectedStyle = selectedVoiceStyle,
+                                    voiceState = voiceState,
+                                    isSuggesting = suggestingField == "voice",
+                                    onTextChange = viewModel::updateVoiceText,
+                                    onSuggestText = { viewModel.suggestForField("voice") },
+                                    onSelectVoice = viewModel::selectVoicePersona,
+                                    onSelectLanguage = viewModel::selectVoiceLanguage,
+                                    onSelectStyle = viewModel::selectVoiceStyle,
+                                    onGenerate = viewModel::generateVoiceOver,
+                                    onShowMessage = showMessage,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+
+                                StudioTab.LIBRARY -> LibraryTab(
+                                    brandKit = brandKit,
+                                    libraryState = libraryState,
+                                    onSaveBrandKit = viewModel::saveBrandKit,
+                                    onToggleFavorite = viewModel::toggleDraftFavorite,
+                                    onDeleteDraft = viewModel::deleteDraft,
+                                    onSignOut = {
+                                        signOutUser(
+                                            credentialManager = credentialManager,
+                                            scope = scope,
+                                            onSignOutComplete = onSignedOut
+                                        )
+                                    },
+                                    onShowMessage = showMessage,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (showSettingsDialog) {
+            StudioSettingsDialog(
+                studioMode = studioMode,
+                modestyMode = modestyMode,
+                onSelectStudioMode = viewModel::selectStudioMode,
+                onSelectModestyMode = viewModel::selectModestyMode,
+                onDismiss = { showSettingsDialog = false }
+            )
+        }
+    }
+}

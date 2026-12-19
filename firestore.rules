@@ -1,0 +1,112 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidTone(tone) {
+      return tone in ['HANGAT', 'TEGAS_ELEGAN', 'STORYTELLING', 'ILMIAH_RINGAN', 'POETIK'];
+    }
+
+    function isValidDraftType(draftType) {
+      return draftType in ['IDEA', 'SCRIPT', 'VISUAL_PROMPT'];
+    }
+
+    function isValidBrandKit(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.studioName is string && data.studioName.size() >= 1 && data.studioName.size() <= 60 &&
+        data.accountHandle is string && data.accountHandle.size() <= 50 &&
+        data.tagline is string && data.tagline.size() <= 120 &&
+        data.defaultTone is string && isValidTone(data.defaultTone) &&
+        data.defaultCta is string && data.defaultCta.size() <= 200 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDakwahDraft(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.draftType is string && isValidDraftType(data.draftType) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.category is string && data.category.size() <= 60 &&
+        data.framework is string && data.framework.size() <= 60 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 12000 &&
+        data.promptSummary is string && data.promptSummary.size() <= 400 &&
+        data.favorite is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId}/brand_kit/{kitId} {
+      allow get: if isOwner(userId) && isValidId(kitId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(kitId) &&
+        kitId == 'profile' &&
+        incoming().keys().hasAll(['userId', 'studioName', 'accountHandle', 'tagline', 'defaultTone', 'defaultCta', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'studioName', 'accountHandle', 'tagline', 'defaultTone', 'defaultCta', 'createdAt', 'updatedAt']) &&
+        isValidBrandKit(incoming(), userId);
+
+      allow update: if isValidBrandKit(incoming(), userId) &&
+        isOwner(userId) &&
+        isValidId(kitId) &&
+        kitId == 'profile' &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['studioName', 'accountHandle', 'tagline', 'defaultTone', 'defaultCta', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(kitId);
+    }
+
+    match /users/{userId}/drafts/{draftId} {
+      allow get: if isOwner(userId) && isValidId(draftId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(draftId) &&
+        incoming().keys().hasAll(['userId', 'draftType', 'title', 'category', 'framework', 'content', 'promptSummary', 'favorite', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'draftType', 'title', 'category', 'framework', 'content', 'promptSummary', 'favorite', 'createdAt', 'updatedAt']) &&
+        isValidDakwahDraft(incoming(), userId);
+
+      allow update: if isValidDakwahDraft(incoming(), userId) &&
+        isOwner(userId) &&
+        isValidId(draftId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().draftType == existing().draftType &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['favorite', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'framework', 'content', 'promptSummary', 'favorite', 'updatedAt'])
+        );
+
+      allow delete: if isOwner(userId) && isValidId(draftId);
+    }
+  }
+}

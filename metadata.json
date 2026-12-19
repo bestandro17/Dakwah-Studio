@@ -1,0 +1,6 @@
+{
+  "name": "Dakwah Studio",
+  "description": "Studio konten dakwah berbasis AI untuk ide konten, copywriting carousel, prompt visual faceless sesuai syariat, dan brand kit siap jual.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

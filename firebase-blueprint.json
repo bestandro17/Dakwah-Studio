@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "BrandKit": {
+      "title": "BrandKit",
+      "description": "Creator white-label brand identity settings used to personalize generated dakwah content and watermarks.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "studioName": {
+          "type": "string",
+          "description": "Custom studio or channel brand name (1 to 60 characters)."
+        },
+        "accountHandle": {
+          "type": "string",
+          "description": "Social media handle or watermark signature (0 to 50 characters)."
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short brand positioning tagline (0 to 120 characters)."
+        },
+        "defaultTone": {
+          "type": "string",
+          "enum": ["HANGAT", "TEGAS_ELEGAN", "STORYTELLING", "ILMIAH_RINGAN", "POETIK"],
+          "description": "Default communication tone for AI copy generation."
+        },
+        "defaultCta": {
+          "type": "string",
+          "description": "Default closing call-to-action appended to generated carousel scripts."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp; clients submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "studioName", "accountHandle", "tagline", "defaultTone", "defaultCta", "createdAt", "updatedAt"]
+    },
+    "DakwahDraft": {
+      "title": "DakwahDraft",
+      "description": "Saved dakwah content item generated via Ide Generator, Copywriter Narasi, or Visual Studio Prompts.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "draftType": {
+          "type": "string",
+          "enum": ["IDEA", "SCRIPT", "VISUAL_PROMPT"],
+          "description": "Type of generated content asset."
+        },
+        "title": {
+          "type": "string",
+          "description": "Headline or title of the draft (1 to 140 characters)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Angle, Hijri moment, or visual style preset label."
+        },
+        "framework": {
+          "type": "string",
+          "description": "Copywriting framework name or aspect ratio label."
+        },
+        "content": {
+          "type": "string",
+          "description": "Main generated body text, carousel slide breakdown, or English visual prompt."
+        },
+        "promptSummary": {
+          "type": "string",
+          "description": "Original topic brief or sharia-compliant negative prompt notes."
+        },
+        "favorite": {
+          "type": "boolean",
+          "description": "Whether the creator pinned this draft as a favorite."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp; clients submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "draftType", "title", "category", "framework", "content", "promptSummary", "favorite", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/brand_kit/{kitId}": {
+      "schema": { "$ref": "#/entities/BrandKit" },
+      "description": "Per-user white-label Brand Kit configuration document (stored under doc ID 'profile')."
+    },
+    "/users/{userId}/drafts/{draftId}": {
+      "schema": { "$ref": "#/entities/DakwahDraft" },
+      "description": "Per-user saved dakwah ideas, carousel scripts, and faceless visual prompts."
+    }
+  }
+}
