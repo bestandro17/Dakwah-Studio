@@ -1,8 +1,12 @@
-# Dakwah Studio — Versi Web Statis (`v2.3.0`)
+# Dakwah Studio — Versi Web Statis (`v2.4.0`)
 
 File `index.html` ini tetap **single-file** (tanpa proses build maupun server backend) dan dilengkapi `manifest.json` + `sw.js` agar bisa dipasang sebagai aplikasi (**PWA / Install App**).
 
-## Fitur Utama (`v2.3.0`)
+## Fitur Utama (`v2.4.0`)
+- **Smart Retry, Per-Model Cooldown & Auto-Fallback**: retry (`2s → 5s → 10s`) pada `503`/`500`, fallback model teks otomatis, dan jeda kuota `60 dtk` per kategori (Teks / Gambar / TTS).
+- **Multi-Voice Dialogue Stitcher**: pilih suara per baris dialog, tes suara per baris, dan gabungkan otomatis menjadi **1 file `.wav`** (`24 kHz 16-bit mono`, jeda `350 ms`).
+- **Validator & Tombol `Uji Worker`**: deteksi salah tempel kode JS / URL `api.cloudflare.com/client/v4`, peringatan format API Key non-`AQ.`/`AIza`, & uji koneksi live.
+- **System Log & Diagnostic Live**: panel melayang yang bisa dilipat untuk memantau retry, rotasi key, uji Worker, & proses TTS.
 - **Mode Film / Drama Berseri (`Series Bible`)**: karakter tetap + kunci suara (`voiceId`), Episode `1..N`, *cliffhanger*, dan buat storyboard tiap episode dengan 1 klik.
 - **Durasi 1–30 Menit (`3–42 adegan × 4 visual shot`)** dengan *chunked generation* (4 adegan/batch).
 - **16 Niche/Genre + Pencarian & 3 Angle Ide + Hook 10 Detik Pertama**.
@@ -13,6 +17,7 @@ File `index.html` ini tetap **single-file** (tanpa proses build maupun server ba
 - **Paket SEO & Thumbnail YouTube**, **Dialog Turn-Taking**, **Shot-Reverse-Shot**, **Panduan Pemula**, **Render Video `.webm` (Opsi C)**, **Simpan/Muat Proyek Video**, **Pool 10 API Key**, & **Brand Kit White-Label**.
 
 ## Riwayat Versi
+- **`v2.4.0`**: Smart Retry (`2s→5s→10s`), fallback model teks, cooldown `60 dtk` per kategori, Multi-Voice Dialogue Stitcher (`1 .wav` jeda `350 ms`), validator CF Worker & format key (`AQ.`/`AIza`), tombol `Uji Worker`, & System Log & Diagnostic live.
 - **`v2.3.0`**: Mode Film / Drama Berseri (`Series Bible`), Dialogue Turn-Taking, *Shot-Reverse-Shot*, & PWA Install App.
 - **`v2.2.0`**: 3 Engine Gambar (CF FLUX.1 10-URL + template gratis, Gemini API, Google Flow), DNA Studio adaptif, Batch Queue + RPM timer, & Muat Proyek Video.
 - **`v2.1.0`**: Durasi `1–30 menit` (`× 4 shot` chunked), 16 Niche, 3 Angle Ide + Hook 10s, 16 Gaya Visual, 30 Suara TTS + gaya kustom, SEO & Thumbnail YouTube, & Panduan Pemula.
@@ -23,7 +28,7 @@ File `index.html` ini tetap **single-file** (tanpa proses build maupun server ba
 
 ## Cara Pakai & Setup
 1. **Buka & Install (PWA)**: buka lewat GitHub Pages / Netlify / Vercel, lalu klik tombol **📲 Install** (jika didukung browser) atau *Add to Home Screen*.
-2. **Gemini API Key**: klik **`0/10 Key`** di pojok kanan atas dan tambahkan 1–10 key dari [Google AI Studio](https://aistudio.google.com/apikey).
-3. **Cloudflare Worker FLUX.1 (Gratis)**: di modal **`Key`**, klik **Salin Kode Worker FLUX.1 Gratis**, deploy di Cloudflare Workers dengan binding Workers AI bernama `AI`, lalu tempel hingga 10 URL (`https://...|token_opsional`).
+2. **Gemini API Key**: klik **`0/10 Key`** di pojok kanan atas dan tambahkan 1–10 key dari [Google AI Studio](https://aistudio.google.com/apikey) (format resmi: berawalan **`AQ.`** atau **`AIza`**).
+3. **Cloudflare Worker FLUX.1 (Gratis)**: di modal **`Key`**, klik **Salin Kode Worker FLUX.1 Gratis**, deploy di Cloudflare Workers dengan binding Workers AI bernama `AI`, lalu tempel **URL hasil deploy** (`https://...|token_opsional` — **bukan** kode JS Worker atau URL `api.cloudflare.com/client/v4`). Klik **`⚡ Uji Worker`** untuk mengecek koneksi.
 4. **Google Flow**: klik **↗ Flow** pada scene/shot untuk menyalin prompt lalu tempel di [Google Flow](https://labs.google/fx/tools/flow).
 5. Semua API Key, URL Worker, DNA, draf, & proyek tersimpan lokal di browser (`localStorage`).

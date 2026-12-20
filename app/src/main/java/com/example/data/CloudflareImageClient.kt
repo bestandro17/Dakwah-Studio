@@ -37,6 +37,50 @@ object CloudflareImageClient {
         else -> 1024 to 1024
     }
 
+    fun validateWorkerText(rawText: String): String? {
+        val t = rawText.trim()
+        if (t.isEmpty()) return null
+        if (Regex("export\\s+default|env\\.AI|async\\s+fetch|function\\s*\\(|=>").containsMatchIn(t)) {
+            return "Terdeteksi KODE JavaScript Worker! Jangan tempel kode di sini — deploy dulu di dashboard Cloudflare Workers (binding AI), lalu tempel URL https://nama-worker.akun.workers.dev."
+        }
+        if (t.contains("api.cloudflare.com/client/v4", ignoreCase = true)) {
+            return "Terdeteksi REST API api.cloudflare.com (bukan URL Worker!). Buat Worker proxy dari template kami agar bisa menghasilkan gambar FLUX.1."
+        }
+        val valid = parseWorkerEntries(t.lines())
+        if (valid.isEmpty()) {
+            return "Belum ada URL Worker valid. Format benar: https://nama-worker.akun.workers.dev|token_opsional"
+        }
+        return null
+    }
+
+    suspend fun testWorkerPool(workerLines: List<String>): String = withContext(Dispatchers.IO) {
+        val raw = workerLines.joinToString("\n")
+        val validationMsg = validateWorkerText(raw)
+        if (validationMsg != null) return@withContext "⚠️ $validationMsg"
+        val entries = parseWorkerEntries(workerLines)
+        if (entries.isEmpty()) return@withContext "⚠️ Belum ada URL Worker yang dimasukkan."
+        val entry = entries.first()
+        val conn = (URL(entry.url).openConnection() as HttpURLConnection).apply {
+            requestMethod = "OPTIONS"
+            connectTimeout = 10_000
+            readTimeout = 10_000
+            if (entry.token.isNotBlank()) setRequestProperty("Authorization", "Bearer ${entry.token}")
+        }
+        try {
+            val code = conn.responseCode
+            when (code) {
+                in 200..299, 204 -> "✓ Worker #1 aktif & siap (HTTP $code). Total ${entries.size}/10 URL valid."
+                405 -> "✓ Worker #1 merespons (HTTP 405 — hanya menerima POST, artinya endpoint aktif). Total ${entries.size}/10 URL valid."
+                401, 403 -> "⚠️ Worker #1 terhubung tapi menolak token (HTTP $code). Periksa |TOKEN."
+                else -> "⚠️ Worker #1 mengembalikan HTTP $code. Periksa URL & deployment Worker."
+            }
+        } catch (e: Exception) {
+            "❌ Gagal terhubung ke Worker #1: ${e.localizedMessage ?: "Periksa URL/internet."}"
+        } finally {
+            conn.disconnect()
+        }
+    }
+
     suspend fun generateImageWithPool(
         workerLines: List<String>,
         startIndex: Int,
@@ -44,6 +88,8 @@ object CloudflareImageClient {
         negativePrompt: String,
         aspectRatio: String
     ): Pair<Bitmap, Int> = withContext(Dispatchers.IO) {
+        val validationMsg = validateWorkerText(workerLines.joinToString("\n"))
+        if (validationMsg != null) error(validationMsg)
         val entries = parseWorkerEntries(workerLines)
         if (entries.isEmpty()) {
             error("Belum ada URL Cloudflare Worker. Buka 'Mode & Update' untuk menambahkan URL Worker FLUX.1 Anda.")

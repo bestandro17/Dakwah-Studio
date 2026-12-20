@@ -133,6 +133,8 @@ fun StudioHomeScreen(
     val batchCooldownSec by viewModel.batchCooldownSec.collectAsStateWithLifecycle()
     val isBatchRunning by viewModel.isBatchRunning.collectAsStateWithLifecycle()
     val batchStatusText by viewModel.batchStatusText.collectAsStateWithLifecycle()
+    val diagnosticLogs by viewModel.diagnosticLogs.collectAsStateWithLifecycle()
+    val cfTestStatus by viewModel.cfTestStatus.collectAsStateWithLifecycle()
 
     var showSettingsDialog by remember { mutableStateOf(false) }
 
@@ -406,6 +408,7 @@ fun StudioHomeScreen(
                                             batchCooldownSec = batchCooldownSec,
                                             isBatchRunning = isBatchRunning,
                                             batchStatusText = batchStatusText,
+                                            diagnosticLogs = diagnosticLogs,
                                             onWorkflowModeChange = viewModel::selectWorkflowMode,
                                             onTitleChange = viewModel::updateVideoTitle,
                                             onGenreSearchChange = viewModel::updateGenreSearch,
@@ -426,6 +429,8 @@ fun StudioHomeScreen(
                                             onGenerateStoryboard = viewModel::generateVideoStoryboard,
                                             onGenerateSceneImage = viewModel::generateSceneImage,
                                             onGenerateSceneAudio = viewModel::generateSceneAudio,
+                                            onUpdateDialogueVoice = viewModel::updateDialogueLineVoice,
+                                            onClearLogs = viewModel::clearDiagnosticLogs,
                                             onSelectBatchFilter = viewModel::selectBatchFilter,
                                             onSelectBatchCooldown = viewModel::selectBatchCooldown,
                                             onStartBatch = viewModel::startBatchQueue,
@@ -486,10 +491,12 @@ fun StudioHomeScreen(
                 modestyMode = modestyMode,
                 imageEngine = imageEngine,
                 cloudflareWorkersText = cloudflareWorkersText,
+                cfTestStatus = cfTestStatus,
                 onSelectStudioMode = viewModel::selectStudioMode,
                 onSelectModestyMode = viewModel::selectModestyMode,
                 onSelectImageEngine = viewModel::selectImageEngine,
                 onCloudflareWorkersChange = viewModel::updateCloudflareWorkersText,
+                onTestCloudflareWorkers = viewModel::testCloudflareWorkers,
                 onDismiss = { showSettingsDialog = false }
             )
         }

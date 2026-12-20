@@ -42,6 +42,8 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -130,6 +132,7 @@ fun VideoStudioTab(
     batchCooldownSec: Int,
     isBatchRunning: Boolean,
     batchStatusText: String,
+    diagnosticLogs: List<String>,
     onWorkflowModeChange: (VideoWorkflowMode) -> Unit,
     onTitleChange: (String) -> Unit,
     onGenreSearchChange: (String) -> Unit,
@@ -150,6 +153,8 @@ fun VideoStudioTab(
     onGenerateStoryboard: (String?, Int?) -> Unit,
     onGenerateSceneImage: (VideoScene, String?) -> Unit,
     onGenerateSceneAudio: (VideoScene, File) -> Unit,
+    onUpdateDialogueVoice: (Int, Int, String) -> Unit,
+    onClearLogs: () -> Unit,
     onSelectBatchFilter: (BatchFilterMode) -> Unit,
     onSelectBatchCooldown: (Int) -> Unit,
     onStartBatch: (GeneratedStoryboard, File) -> Unit,
@@ -631,6 +636,7 @@ fun VideoStudioTab(
                         audioState = sceneAudios[scene.sceneNumber] ?: GenUiState.Idle,
                         onGenerateImage = { promptOverride -> onGenerateSceneImage(scene, promptOverride) },
                         onGenerateAudio = { onGenerateSceneAudio(scene, voiceOutputDir) },
+                        onUpdateDialogueVoice = { lineIdx, newVoice -> onUpdateDialogueVoice(scene.sceneNumber, lineIdx, newVoice) },
                         onCopyPrompt = { text, msg ->
                             copyTextToClipboard(context, "Scene ${scene.sceneNumber}", text)
                             onShowMessage(msg)
@@ -639,6 +645,17 @@ fun VideoStudioTab(
                     )
                 }
             }
+        }
+
+        item {
+            DiagnosticLogCard(
+                logs = diagnosticLogs,
+                onClear = onClearLogs,
+                onCopyAll = { txt ->
+                    copyTextToClipboard(context, "System Log", txt)
+                    onShowMessage("Log diagnostik disalin.")
+                }
+            )
         }
     }
 }
@@ -652,6 +669,7 @@ private fun VideoSceneCard(
     audioState: GenUiState<GeneratedVoiceOver>,
     onGenerateImage: (String?) -> Unit,
     onGenerateAudio: () -> Unit,
+    onUpdateDialogueVoice: (Int, String) -> Unit,
     onCopyPrompt: (String, String) -> Unit,
     onOpenFlow: (String) -> Unit
 ) {
@@ -675,15 +693,63 @@ private fun VideoSceneCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 StudioPillBadge(text = "SCENE ${scene.sceneNumber} • ${scene.durationSec} dtk")
-                StudioPillBadge(text = "${scene.speaker} (${scene.suggestedVoiceId})", isAccent = true)
+                StudioPillBadge(
+                    text = if (scene.dialogueLines.size > 1) "${scene.dialogueLines.size} Suara Dialog" else "${scene.speaker} (${scene.suggestedVoiceId})",
+                    isAccent = true
+                )
             }
 
             if (scene.dialogueLines.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    scene.dialogueLines.forEach { line ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
-                            Column(modifier = Modifier.padding(10.dp)) {
-                                Text("${line.speaker} • ${line.voiceId}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    scene.dialogueLines.forEachIndexed { lineIdx, line ->
+                        var voiceMenuOpen by remember { mutableStateOf(false) }
+                        val currentPersona = StudioCatalog.voicePersonas.firstOrNull { it.id == line.voiceId }
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = line.speaker,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Box {
+                                        Surface(
+                                            onClick = { voiceMenuOpen = true },
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            shape = RoundedCornerShape(8.dp)
+                                        ) {
+                                            Text(
+                                                text = "🎙 ${currentPersona?.name ?: line.voiceId} (${currentPersona?.gender?.label ?: ""}) ▾",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                            )
+                                        }
+                                        DropdownMenu(
+                                            expanded = voiceMenuOpen,
+                                            onDismissRequest = { voiceMenuOpen = false }
+                                        ) {
+                                            StudioCatalog.voicePersonas.forEach { persona ->
+                                                DropdownMenuItem(
+                                                    text = { Text("${persona.name} (${persona.gender.label})") },
+                                                    onClick = {
+                                                        voiceMenuOpen = false
+                                                        onUpdateDialogueVoice(lineIdx, persona.id)
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                                 Text("\"${line.text}\"", style = MaterialTheme.typography.bodyMedium)
                             }
                         }

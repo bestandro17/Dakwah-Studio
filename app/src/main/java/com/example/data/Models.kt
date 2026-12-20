@@ -290,7 +290,7 @@ data class GeneratedVoiceOver(
 
 // --- v2.3.0 Studio Modes, Modesty Toggle, Multi-Shot, 3 Image Engines, DNA Karakter, Series Bible & Changelog ---
 
-const val APP_VERSION = "v2.3.0"
+const val APP_VERSION = "v2.4.0"
 
 data class VersionEntry(
     val version: String,
@@ -596,8 +596,13 @@ object StudioV2Catalog {
 
     val changelog = listOf(
         VersionEntry(
-            version = "v2.3.0",
+            version = "v2.4.0",
             date = "Terbaru",
+            summary = "Multi-Voice Dialogue Stitcher (auto-gabung suara 2+ tokoh dalam 1 WAV utuh + pemilih suara per baris), Smart Retry/Cooldown 60 dtk & Fallback Model anti-503 sibuk, Validator & tombol Uji Worker Cloudflare FLUX.1, serta Live System Log & Diagnostic."
+        ),
+        VersionEntry(
+            version = "v2.3.0",
+            date = "Sebelumnya",
             summary = "Mode Film / Drama Berseri (Series Bible + daftar pemeran tetap + alur Episode 1..N + cliffhanger), Dialogue Turn-Taking, Prompt Shot-Reverse-Shot untuk Google Flow/Veo/Kling, & PWA Installable (Web)."
         ),
         VersionEntry(

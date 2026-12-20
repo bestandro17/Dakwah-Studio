@@ -46,10 +46,12 @@ fun StudioSettingsDialog(
     modestyMode: ModestyMode,
     imageEngine: com.example.data.ImageEngineBackend,
     cloudflareWorkersText: String,
+    cfTestStatus: String?,
     onSelectStudioMode: (StudioMode) -> Unit,
     onSelectModestyMode: (ModestyMode) -> Unit,
     onSelectImageEngine: (com.example.data.ImageEngineBackend) -> Unit,
     onCloudflareWorkersChange: (String) -> Unit,
+    onTestCloudflareWorkers: () -> Unit,
     onDismiss: () -> Unit
 ) {
     BackHandler(onBack = onDismiss)
@@ -196,17 +198,47 @@ fun StudioSettingsDialog(
                     }
                 }
 
-                // Cloudflare Worker Pool input
+                // Cloudflare Worker Pool input + inline validator + Test button
+                val cfWarning = com.example.data.CloudflareImageClient.validateWorkerText(cloudflareWorkersText)
                 androidx.compose.material3.OutlinedTextField(
                     value = cloudflareWorkersText,
                     onValueChange = onCloudflareWorkersChange,
                     label = { Text("URL Cloudflare Worker FLUX.1 (maks 10 baris)") },
                     placeholder = { Text("https://flux-worker.anda.workers.dev|token_opsional") },
+                    isError = cfWarning != null,
                     minLines = 2,
                     maxLines = 5,
                     modifier = Modifier.fillMaxWidth().testTag("cloudflare_workers_input"),
                     shape = RoundedCornerShape(12.dp)
                 )
+                if (cfWarning != null) {
+                    Text(
+                        text = "⚠️ $cfWarning",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = onTestCloudflareWorkers,
+                        modifier = Modifier.testTag("test_cf_worker_button"),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("⚡ Uji Worker", style = MaterialTheme.typography.labelMedium)
+                    }
+                    if (!cfTestStatus.isNullOrBlank()) {
+                        Text(
+                            text = cfTestStatus,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
 
                 // Modesty / Faceless toggle
                 Spacer(modifier = Modifier.height(2.dp))

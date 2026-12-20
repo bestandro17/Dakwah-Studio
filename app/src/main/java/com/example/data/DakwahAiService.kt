@@ -695,9 +695,38 @@ class DakwahAiService {
         )
     }
 
+    private suspend fun <T> retryWithBackoff(
+        label: String,
+        maxAttempts: Int = 3,
+        onLog: ((String) -> Unit)? = null,
+        block: suspend () -> T
+    ): T {
+        val delaysMs = longArrayOf(2_000L, 5_000L, 10_000L)
+        var lastErr: Exception? = null
+        for (attempt in 0 until maxAttempts) {
+            try {
+                return block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                lastErr = e
+                val isBusy = isTransientFailure(e) ||
+                    e.message.orEmpty().lowercase().let { m ->
+                        "overloaded" in m || "unavailable" in m || "503" in m || "429" in m || "high demand" in m || "sibuk" in m
+                    }
+                if (!isBusy || attempt >= maxAttempts - 1) throw e
+                val waitMs = delaysMs.getOrElse(attempt) { 5_000L }
+                onLog?.invoke("$label sibuk/limit — coba ulang #${attempt + 2} dalam ${waitMs / 1000} dtk...")
+                kotlinx.coroutines.delay(waitMs)
+            }
+        }
+        throw lastErr ?: IllegalStateException("$label gagal.")
+    }
+
     suspend fun generateSceneImage(
         englishPrompt: String,
-        negativePrompt: String
+        negativePrompt: String,
+        onLog: ((String) -> Unit)? = null
     ): Bitmap {
         val model = Firebase.ai.generativeModel(
             modelName = IMAGE_MODEL,
@@ -710,13 +739,15 @@ class DakwahAiService {
         } else {
             englishPrompt
         }
-        val response = withTimeout(IMAGE_TIMEOUT_MS) {
-            model.generateContent(fullPrompt)
+        return retryWithBackoff("Gemini Image", maxAttempts = 2, onLog = onLog) {
+            val response = withTimeout(IMAGE_TIMEOUT_MS) {
+                model.generateContent(fullPrompt)
+            }
+            val imagePart = response.candidates.firstOrNull()
+                ?.content?.parts?.filterIsInstance<ImagePart>()?.firstOrNull()
+                ?: error("Model gambar tidak mengembalikan visual. Pastikan proyek Firebase sudah memakai paket Blaze / billing aktif.")
+            imagePart.image
         }
-        val imagePart = response.candidates.firstOrNull()
-            ?.content?.parts?.filterIsInstance<ImagePart>()?.firstOrNull()
-            ?: error("Model gambar tidak mengembalikan visual. Pastikan proyek Firebase sudah memakai paket Blaze / billing aktif.")
-        return imagePart.image
     }
 
     @OptIn(PublicPreviewAPI::class)
@@ -787,12 +818,148 @@ class DakwahAiService {
         )
     }
 
+    @OptIn(PublicPreviewAPI::class)
+    private suspend fun synthesizePcm16Mono(
+        text: String,
+        voice: VoicePersona,
+        language: VoiceLanguage,
+        deliveryStyle: String,
+        customDeliveryStyle: String,
+        onLog: ((String) -> Unit)? = null
+    ): Pair<ByteArray, Int> {
+        val ttsModel = Firebase.ai.generativeModel(
+            modelName = TTS_MODEL,
+            generationConfig = generationConfig {
+                responseModalities = listOf(ResponseModality.AUDIO)
+                speechConfig = SpeechConfig(voice = Voice(voice.id))
+            }
+        )
+        val extraStyle = if (customDeliveryStyle.isNotBlank()) " — instruksi gaya tambahan: $customDeliveryStyle" else ""
+        val prompt = """
+            Bacakan teks narasi berikut secara natural dalam bahasa ${language.label} (${language.code}) dengan gaya intonasi "$deliveryStyle"$extraStyle.
+            Jangan tambahkan pembuka atau komentar tambahan—hanya bacakan isi teks berikut:
+
+            $text
+        """.trimIndent()
+
+        return retryWithBackoff("TTS ${voice.name}", maxAttempts = 2, onLog = onLog) {
+            val response = withTimeout(45_000L) { ttsModel.generateContent(prompt) }
+            val audioPart = response.candidates.firstOrNull()
+                ?.content?.parts?.filterIsInstance<InlineDataPart>()?.firstOrNull()
+                ?: error("Model tidak mengembalikan data audio untuk ${voice.name}.")
+            val rawBytes = audioPart.inlineData
+            val mime = audioPart.mimeType.lowercase()
+            val headerRate = parseWavSampleRate(rawBytes)
+            val sampleRate = headerRate ?: Regex("rate=(\\d+)").find(mime)?.groupValues?.get(1)?.toIntOrNull() ?: 24000
+            val pcm = if (isWavHeader(rawBytes)) extractPcmFromWav(rawBytes) else rawBytes
+            pcm to sampleRate
+        }
+    }
+
+    /**
+     * Multi-Voice Dialogue Stitcher: records each turn in [lines] with its own character voiceId,
+     * aligns sample rates to 24 kHz 16-bit mono PCM, inserts a 350ms natural pause, and writes 1 WAV.
+     */
+    suspend fun generateDialogueSceneAudio(
+        lines: List<DialogueLine>,
+        fallbackVoice: VoicePersona,
+        language: VoiceLanguage,
+        deliveryStyle: String,
+        outputDir: File,
+        customDeliveryStyle: String = "",
+        onLog: ((String) -> Unit)? = null
+    ): GeneratedVoiceOver {
+        val validLines = lines.filter { it.text.isNotBlank() }
+        if (validLines.isEmpty()) error("Teks dialog kosong.")
+        val targetRate = 24_000
+        val pauseBytes = ByteArray((targetRate * 0.35f).toInt() * 2)
+        val merged = java.io.ByteArrayOutputStream()
+        val voiceLabels = mutableListOf<String>()
+
+        validLines.forEachIndexed { idx, line ->
+            val voice = StudioCatalog.voicePersonas.firstOrNull { it.id == line.voiceId } ?: fallbackVoice
+            voiceLabels.add("${line.speaker}:${voice.name}")
+            onLog?.invoke("Merekam baris ${idx + 1}/${validLines.size} — ${line.speaker} (${voice.name})...")
+            val (pcm, sr) = synthesizePcm16Mono(
+                text = line.text,
+                voice = voice,
+                language = language,
+                deliveryStyle = deliveryStyle,
+                customDeliveryStyle = customDeliveryStyle,
+                onLog = onLog
+            )
+            val aligned = if (sr != targetRate) resamplePcm16Mono(pcm, sr, targetRate) else pcm
+            merged.write(aligned)
+            if (idx < validLines.lastIndex) merged.write(pauseBytes)
+        }
+
+        val combinedPcm = merged.toByteArray()
+        val wavBytes = wrapPcm16MonoAsWav(combinedPcm, targetRate)
+        val durationSec = combinedPcm.size.toFloat() / (targetRate * 2f)
+
+        val file = withContext(Dispatchers.IO) {
+            if (!outputDir.exists()) outputDir.mkdirs()
+            outputDir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(20)?.forEach {
+                runCatching { it.delete() }
+            }
+            val target = File(outputDir, "vo_dlg_${System.currentTimeMillis()}.wav")
+            target.writeBytes(wavBytes)
+            target
+        }
+
+        return GeneratedVoiceOver(
+            filePath = file.absolutePath,
+            voiceName = voiceLabels.distinct().joinToString(" + ").take(60),
+            genderLabel = if (validLines.size > 1) "${validLines.size} Giliran Dialog" else fallbackVoice.gender.label,
+            languageLabel = language.label,
+            durationSec = durationSec
+        )
+    }
+
     private fun isWavHeader(bytes: ByteArray): Boolean =
-        bytes.size >= 4 &&
+        bytes.size >= 12 &&
             bytes[0] == 'R'.code.toByte() &&
             bytes[1] == 'I'.code.toByte() &&
             bytes[2] == 'F'.code.toByte() &&
             bytes[3] == 'F'.code.toByte()
+
+    private fun parseWavSampleRate(bytes: ByteArray): Int? {
+        if (!isWavHeader(bytes) || bytes.size < 28) return null
+        return ByteBuffer.wrap(bytes, 24, 4).order(ByteOrder.LITTLE_ENDIAN).int.takeIf { it in 8000..96000 }
+    }
+
+    private fun extractPcmFromWav(bytes: ByteArray): ByteArray {
+        if (!isWavHeader(bytes) || bytes.size <= 44) return bytes
+        var pos = 12
+        while (pos + 8 <= bytes.size) {
+            val id = String(bytes, pos, 4, Charsets.US_ASCII)
+            val size = ByteBuffer.wrap(bytes, pos + 4, 4).order(ByteOrder.LITTLE_ENDIAN).int.coerceAtLeast(0)
+            if (id == "data" && pos + 8 + size <= bytes.size) {
+                return bytes.copyOfRange(pos + 8, pos + 8 + size)
+            }
+            pos += 8 + size + (size % 2)
+        }
+        return bytes.copyOfRange(44, bytes.size)
+    }
+
+    private fun resamplePcm16Mono(pcm: ByteArray, fromRate: Int, toRate: Int): ByteArray {
+        val inSamples = pcm.size / 2
+        if (inSamples <= 1 || fromRate == toRate) return pcm
+        val outSamples = ((inSamples.toLong() * toRate) / fromRate).toInt().coerceAtLeast(1)
+        val inBuf = ByteBuffer.wrap(pcm).order(ByteOrder.LITTLE_ENDIAN)
+        val outBuf = ByteBuffer.allocate(outSamples * 2).order(ByteOrder.LITTLE_ENDIAN)
+        for (i in 0 until outSamples) {
+            val srcPos = (i.toDouble() * fromRate) / toRate
+            val i0 = srcPos.toInt().coerceIn(0, inSamples - 1)
+            val i1 = (i0 + 1).coerceAtMost(inSamples - 1)
+            val frac = srcPos - i0
+            val s0 = inBuf.getShort(i0 * 2).toInt()
+            val s1 = inBuf.getShort(i1 * 2).toInt()
+            val valOut = (s0 + (s1 - s0) * frac).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+            outBuf.putShort(valOut.toShort())
+        }
+        return outBuf.array()
+    }
 
     private fun wrapPcm16MonoAsWav(pcm: ByteArray, sampleRate: Int): ByteArray {
         val channels = 1

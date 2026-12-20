@@ -537,3 +537,70 @@ fun SceneShotStrip(
         }
     }
 }
+
+@Composable
+fun DiagnosticLogCard(
+    logs: List<String>,
+    onClear: () -> Unit,
+    onCopyAll: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { expanded = !expanded }
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "● System Log & Diagnostic (${logs.size} events)",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = if (expanded) "Tutup ▲" else "Buka ▼",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (expanded) {
+                if (logs.isEmpty()) {
+                    Text(
+                        text = "Belum ada log aktivitas. Setiap retry, rotasi, dan error akan tercatat di sini.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { onCopyAll(logs.joinToString("\n")) }, shape = RoundedCornerShape(8.dp)) {
+                            Text("Salin Log", style = MaterialTheme.typography.labelSmall)
+                        }
+                        OutlinedButton(onClick = onClear, shape = RoundedCornerShape(8.dp)) {
+                            Text("Bersihkan", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                    logs.take(20).forEach { entry ->
+                        Text(
+                            text = entry,
+                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                            color = if (entry.contains("ERROR", ignoreCase = true) || entry.contains("TIMEOUT", ignoreCase = true)) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+

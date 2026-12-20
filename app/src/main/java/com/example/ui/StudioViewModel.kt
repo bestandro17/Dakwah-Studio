@@ -12,6 +12,7 @@ import com.example.data.ContentTone
 import com.example.data.CopywritingFramework
 import com.example.data.DakwahAiService
 import com.example.data.DakwahDraft
+import com.example.data.DialogueLine
 import com.example.data.DraftType
 import com.example.data.GeneratedIdea
 import com.example.data.GeneratedScript
@@ -273,7 +274,50 @@ class StudioViewModel(
     private val _batchStatusText = MutableStateFlow("")
     val batchStatusText: StateFlow<String> = _batchStatusText.asStateFlow()
 
+    private val _diagnosticLogs = MutableStateFlow<List<String>>(emptyList())
+    val diagnosticLogs: StateFlow<List<String>> = _diagnosticLogs.asStateFlow()
+
+    private val _cfTestStatus = MutableStateFlow<String?>(null)
+    val cfTestStatus: StateFlow<String?> = _cfTestStatus.asStateFlow()
+
     private var batchJob: Job? = null
+
+    fun logEvent(message: String) {
+        val stamp = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault())
+            .format(java.util.Date())
+        _diagnosticLogs.value = (listOf("[$stamp] $message") + _diagnosticLogs.value).take(60)
+    }
+
+    fun clearDiagnosticLogs() {
+        _diagnosticLogs.value = emptyList()
+    }
+
+    fun testCloudflareWorkers() {
+        viewModelScope.launch {
+            _cfTestStatus.value = "⏳ Menguji koneksi Worker..."
+            val result = CloudflareImageClient.testWorkerPool(_cloudflareWorkersText.value.lines())
+            _cfTestStatus.value = result
+            logEvent("CF Worker Test: $result")
+        }
+    }
+
+    fun updateDialogueLineVoice(sceneNumber: Int, lineIndex: Int, newVoiceId: String) {
+        val current = _storyboardState.value as? GenUiState.Success ?: return
+        val updatedScenes = current.data.scenes.map { sc ->
+            if (sc.sceneNumber != sceneNumber) sc
+            else {
+                val updatedLines = sc.dialogueLines.mapIndexed { idx, line ->
+                    if (idx == lineIndex) line.copy(voiceId = newVoiceId) else line
+                }
+                sc.copy(
+                    dialogueLines = updatedLines,
+                    suggestedVoiceId = if (lineIndex == 0) newVoiceId else sc.suggestedVoiceId
+                )
+            }
+        }
+        _storyboardState.value = GenUiState.Success(current.data.copy(scenes = updatedScenes))
+        logEvent("Suara Scene $sceneNumber baris ${lineIndex + 1} diubah ke $newVoiceId")
+    }
 
     // Navigation & form setters
     fun selectTab(tab: StudioTab) {
@@ -294,6 +338,7 @@ class StudioViewModel(
 
     fun updateCloudflareWorkersText(value: String) {
         _cloudflareWorkersText.value = value
+        _cfTestStatus.value = null
     }
 
     fun selectVisualSubTab(index: Int) {
@@ -763,19 +808,23 @@ class StudioViewModel(
                     result
                 }
                 ImageEngineBackend.GEMINI_API -> {
-                    aiService.generateSceneImage(prompt, negativePrompt)
+                    logEvent("Scene $sceneNumber: generate gambar via Gemini API...")
+                    aiService.generateSceneImage(prompt, negativePrompt, onLog = ::logEvent)
                 }
                 ImageEngineBackend.GOOGLE_FLOW -> {
                     error("Engine Google Flow memakai tombol 'Buka di Flow' untuk salin prompt & buat video bergerak.")
                 }
             }
             _sceneImages.value = _sceneImages.value + (sceneNumber to GenUiState.Success(bmp))
+            logEvent("Scene $sceneNumber: gambar selesai (${_imageEngine.value.shortLabel}).")
         } catch (e: TimeoutCancellationException) {
+            logEvent("Scene $sceneNumber: TIMEOUT saat membuat gambar.")
             _sceneImages.value = _sceneImages.value + (sceneNumber to GenUiState.Error("Timeout saat membuat gambar."))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Scene image failed", e)
+            logEvent("Scene $sceneNumber GAMBAR ERROR: ${e.localizedMessage ?: "gagal"}")
             _sceneImages.value = _sceneImages.value + (sceneNumber to GenUiState.Error(
                 e.localizedMessage ?: "Gagal membuat gambar AI."
             ))
@@ -789,28 +838,37 @@ class StudioViewModel(
     }
 
     private suspend fun generateSceneAudioSuspend(scene: VideoScene, outputDir: File) {
-        val voice = StudioCatalog.voicePersonas.firstOrNull { it.id == scene.suggestedVoiceId }
+        val fallbackVoice = StudioCatalog.voicePersonas.firstOrNull { it.id == scene.suggestedVoiceId }
             ?: _selectedVoice.value
-        val textToRead = if (scene.dialogueLines.isNotEmpty()) {
-            scene.dialogueLines.joinToString(" ") { it.text }
+        val linesToRead = if (scene.dialogueLines.isNotEmpty()) {
+            scene.dialogueLines
         } else {
-            scene.dialogue
+            listOf(
+                DialogueLine(
+                    speaker = scene.speaker,
+                    voiceId = fallbackVoice.id,
+                    text = scene.dialogue
+                )
+            )
         }
         _sceneAudios.value = _sceneAudios.value + (scene.sceneNumber to GenUiState.Loading)
         try {
-            val result = aiService.generateVoiceOver(
-                text = textToRead,
-                voice = voice,
+            val result = aiService.generateDialogueSceneAudio(
+                lines = linesToRead,
+                fallbackVoice = fallbackVoice,
                 language = _selectedLanguage.value,
                 deliveryStyle = _selectedVoiceStyle.value,
                 outputDir = outputDir,
-                customDeliveryStyle = _customVoiceStyle.value.trim()
+                customDeliveryStyle = _customVoiceStyle.value.trim(),
+                onLog = ::logEvent
             )
             _sceneAudios.value = _sceneAudios.value + (scene.sceneNumber to GenUiState.Success(result))
+            logEvent("Scene ${scene.sceneNumber}: audio dialog selesai (${linesToRead.size} giliran, ${"%.1f".format(result.durationSec)} dtk).")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Scene audio failed", e)
+            logEvent("Scene ${scene.sceneNumber} AUDIO ERROR: ${e.localizedMessage ?: "gagal"}")
             _sceneAudios.value = _sceneAudios.value + (scene.sceneNumber to GenUiState.Error(
                 e.localizedMessage ?: "Gagal membuat audio scene."
             ))

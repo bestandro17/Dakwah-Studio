@@ -1,8 +1,12 @@
-# Dakwah Studio — Versi Web Statis & Android (`v2.3.0`)
+# Dakwah Studio — Versi Web Statis & Android (`v2.4.0`)
 
 **Dakwah Studio** adalah studio produksi konten dakwah, edukasi, & film/drama AI (*single-file static web app* di `web/index.html` + aplikasi native **Android Kotlin/Jetpack Compose**).
 
-## Fitur Utama (`v2.3.0`)
+## Fitur Utama (`v2.4.0`)
+- **Smart Retry, Per-Model Cooldown & Auto-Fallback**: retry otomatis (`2s → 5s → 10s`) saat jalur AI sibuk (`503`/`500`), fallback model teks (`gemini-3.5-flash-lite` → `gemini-3.8-flash` → `gemini-4-hydrogen`), dan jeda kuota `60 dtk` terpisah per kategori (Teks / Gambar / TTS) agar key tidak terkunci `"LIMIT"` permanen.
+- **Multi-Voice Dialogue Stitcher**: setiap baris dialog memiliki **dropdown suara sendiri**, tombol tes per baris, dan otomatis digabung ke **1 file `.wav` utuh** (`24 kHz 16-bit mono`, jeda `350 ms` antar pembicara).
+- **Validator & Tombol `Uji Worker`**: deteksi otomatis jika kode JS Worker atau URL `api.cloudflare.com/client/v4` salah ditempel ke kotak URL Worker, cek format Gemini API Key (`AQ.` & `AIza`), serta tombol **`⚡ Uji Worker`** langsung.
+- **System Log & Diagnostic Live**: log waktu-nyata (retry, fallback, rotasi key, uji Worker, progres TTS, & error) dengan tombol **Salin** dan **Bersihkan**.
 - **Mode Film / Drama Berseri (`Series Bible`)**: susun judul serial, logline, latar dunia, pemeran tetap + kunci suara (`voiceId`), alur Episode `1..N` lengkap dengan *cliffhanger*, dan buat storyboard per episode dengan 1 klik.
 - **Durasi 1–30 Menit (`× 4 Visual Shot/Adegan`)**: pilih `1 / 3 / 5 / 10 / 15 / 20 / 30 menit` (`3 / 6 / 10 / 16 / 24 / 30 / 42 adegan`) yang diproses bertahap (*chunked generation* 4 adegan/batch) agar stabil dan tidak terpotong.
 - **16 Niche/Genre + Pencarian & 3 Angle Ide**: cari cepat dari 16 niche berbadge, lalu buat **3 Angle Ide + Hook 10 detik pertama**.
@@ -19,6 +23,7 @@
 - **Pool 10 Gemini API Key (Web)**, **Mode Opsi A/B/C**, **Render `.webm` (Web)**, **Brand Kit White-Label**, **Backup JSON**, & **Info Update**.
 
 ## Riwayat Versi
+- **`v2.4.0`**: Smart Retry (`2s→5s→10s`) & fallback model teks, jeda kuota `60 dtk` per kategori (teks/gambar/TTS), Multi-Voice Dialogue Stitcher (`1 .wav` jeda `350 ms` + pilih suara per baris), validator URL Cloudflare Worker & format key (`AQ.`/`AIza`), tombol `Uji Worker`, & System Log & Diagnostic live.
 - **`v2.3.0`**: Mode Film / Drama Berseri (`Series Bible` + Episode `1..N` + *cliffhanger*), Dialogue Turn-Taking, Prompt *Shot-Reverse-Shot*, & PWA Install App.
 - **`v2.2.0`**: 3 Engine Gambar (Cloudflare Worker FLUX.1 pool 10 URL + template gratis, Gemini API, Google Flow Handoff), Studio Kunci DNA adaptif Toggle Muslim, Batch Auto-Generator + Jeda RPM (`5/10/15/20 dtk`), & Simpan/Muat Proyek Video.
 - **`v2.1.0`**: Durasi `1–30 menit` (`3–42 adegan × 4 visual shot` chunked), 16 Niche + Pencarian, 3 Angle Ide + Hook 10 detik, 16 Gaya Visual, 30 Suara Gemini TTS (`15P/15W`) + gaya bicara kustom, Paket SEO & Thumbnail YouTube, & Panduan Pemula.
@@ -29,6 +34,6 @@
 
 ## Panduan Singkat Setup
 - **Web (GitHub Pages)**: aktifkan GitHub Pages pada repo dan akses folder `/web/` (mis. `https://bestandro17.github.io/videoai_dakwah_generator-/web/`).
-- **Gemini API Key (Web)**: klik tombol **`0/10 Key`** di kanan atas, masukkan 1–10 API key dari [Google AI Studio](https://aistudio.google.com/apikey). *(Android memakai Firebase AI Logic + App Check otomatis.)*
-- **Cloudflare Worker FLUX.1 (Opsional, Gratis)**: buka modal **`Key`**, klik **Salin Kode Worker FLUX.1 Gratis**, deploy di [Cloudflare Workers](https://dash.cloudflare.com/) dengan binding **Workers AI** bernama `AI`, lalu tempel URL Worker (maks 10 URL, opsional `|TOKEN`).
+- **Gemini API Key (Web)**: klik tombol **`0/10 Key`** di kanan atas, masukkan 1–10 API key dari [Google AI Studio](https://aistudio.google.com/apikey) (format resmi berawalan **`AQ.`** atau **`AIza`** — jangan masukkan token hex/Cloudflare ke sini). *(Android memakai Firebase AI Logic + App Check otomatis.)*
+- **Cloudflare Worker FLUX.1 (Opsional, Gratis)**: buka modal **`Key`**, klik **Salin Kode Worker FLUX.1 Gratis**, deploy di [Cloudflare Workers](https://dash.cloudflare.com/) dengan binding **Workers AI** bernama `AI`, lalu tempel **URL hasil deploy** (`https://nama-worker.akun.workers.dev|TOKEN_OPSIONAL` — **bukan** kode JS Worker atau URL `api.cloudflare.com/client/v4`). Klik **`⚡ Uji Worker`** untuk memastikan koneksi berhasil.
 - **Google Flow (Video AI)**: pilih engine **Google Flow** atau klik **↗ Flow** pada scene/shot untuk menyalin prompt lalu tempel di [Google Flow](https://labs.google/fx/tools/flow).

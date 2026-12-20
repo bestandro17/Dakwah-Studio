@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.3.0 — Studio Film AI &amp; Konten</title>
+  <title>Dakwah Studio v2.4.0 — Studio Film AI &amp; Konten</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -385,6 +385,71 @@
     .divider { height: 1px; background: var(--outline-var); width: 100%; }
     .draft-body { white-space: pre-wrap; line-height: 1.55; font-size: 13.5px; background: var(--surface-low); padding: 13px; border-radius: 12px; }
     .key-status { font-size: 12px; }
+
+    .inline-warn {
+      display: none; font-size: 12px; line-height: 1.4; padding: 8px 10px;
+      border-radius: 10px; border: 1px solid var(--tertiary);
+      background: color-mix(in srgb, var(--tertiary) 10%, var(--surface)); color: var(--tertiary);
+    }
+    .inline-warn.show { display: block; }
+    .inline-ok {
+      display: none; font-size: 12px; line-height: 1.4; padding: 8px 10px;
+      border-radius: 10px; border: 1px solid var(--primary);
+      background: color-mix(in srgb, var(--primary-container) 35%, var(--surface)); color: var(--primary);
+    }
+    .inline-ok.show { display: block; }
+    textarea.has-err { border-color: var(--tertiary); }
+
+    .diag-wrap {
+      position: fixed; right: 12px; bottom: 82px; z-index: 45;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+      max-width: calc(100vw - 24px);
+    }
+    @media (min-width: 760px) { .diag-wrap { bottom: 18px; right: 18px; } }
+    .diag-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 13px; border-radius: 999px;
+      background: #14221D; color: #F4F7F5;
+      border: 1px solid #2A4D3E; cursor: pointer;
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em;
+      box-shadow: 0 6px 20px rgba(7, 25, 19, 0.35); min-height: 36px;
+    }
+    .diag-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #34D399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22); flex-shrink: 0;
+    }
+    .diag-dot.err { background: #F87171; box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.25); }
+    .diag-panel {
+      display: none; width: min(430px, calc(100vw - 24px)); max-height: 300px;
+      background: #0F1A16; color: #E2EAE6; border: 1px solid #2A4D3E;
+      border-radius: 16px; overflow: hidden; flex-direction: column;
+      box-shadow: 0 12px 32px rgba(7, 25, 19, 0.45);
+    }
+    .diag-panel.open { display: flex; }
+    .diag-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; border-bottom: 1px solid #1E362C; font-size: 11.5px; font-weight: 700;
+    }
+    .diag-body {
+      padding: 8px 12px; overflow-y: auto; max-height: 238px;
+      display: flex; flex-direction: column; gap: 4px;
+      font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; line-height: 1.4;
+    }
+    .diag-line.warn { color: #FCD34D; }
+    .diag-line.error { color: #FCA5A5; }
+    .diag-line.ok { color: #6EE7B7; }
+    .diag-btn {
+      background: #1B3027; color: #E2EAE6; border: 1px solid #2A4D3E;
+      border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .dialogue-turn-row {
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 7px 8px; border-radius: 8px; background: var(--surface);
+      border: 1px solid var(--outline-var);
+    }
+    .dialogue-turn-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
@@ -399,7 +464,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.3.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.4.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -521,7 +586,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.3.0 • Ketat Faceless • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.4.0 • Ketat Faceless • CF FLUX.1</span>
             <h1>Studio Film AI &amp; Drama Berseri</h1>
             <p>16 niche, durasi 1–30 menit (3–42 adegan × 4 visual shot), 3 engine gambar (CF FLUX.1 / Gemini / Google Flow), 16 gaya visual, DNA konsisten, Batch Auto-Generator &amp; Series Bible multi-episode.</p>
           </div>
@@ -772,7 +837,7 @@
         <button class="icon-btn" type="button" data-close="apiModal">✕</button>
       </div>
       <p class="helper">
-        Simpan hingga <strong>10 Gemini API Key</strong> milik Anda/keluarga di browser ini (<code>localStorage</code>). Saat satu key terkena batas kuota (<code>429</code>) atau gagal autentikasi, aplikasi otomatis beralih ke key berikutnya! Ambil key di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.
+        Simpan hingga <strong>10 Gemini API Key</strong> milik Anda/keluarga di browser ini (<code>localStorage</code>). Format resmi Google AI Studio: berawalan <code>AQ.</code> (baru) atau <code>AIza</code> (lama). Saat terkena batas kuota (<code>429</code>), key masuk jeda per-kategori (teks/gambar/TTS) &amp; otomatis rotasi ke key berikutnya! Ambil key di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.
       </p>
       <div class="row" style="align-items:flex-end">
         <div style="flex:1;min-width:130px">
@@ -781,20 +846,24 @@
         </div>
         <div style="flex:2;min-width:190px">
           <label class="label" for="newKeyInput">API Key Baru</label>
-          <input type="password" id="newKeyInput" placeholder="Tempel API key Gemini..." autocomplete="off" />
+          <input type="password" id="newKeyInput" placeholder="Tempel API key Gemini (AQ. / AIza)..." autocomplete="off" />
         </div>
         <button class="btn-primary" id="btnAddApiKey" type="button" style="width:auto;min-width:100px">+ Tambah</button>
       </div>
+      <div class="inline-warn" id="keyFormatWarn"></div>
       <div id="apiKeyList" style="display:flex;flex-direction:column;gap:8px"></div>
       <div class="divider"></div>
       <div>
         <div class="section-title" style="margin-bottom:4px">⚡ Pool Cloudflare Worker FLUX.1 (Gratis • s/d 10 URL)</div>
         <p class="helper" style="margin-bottom:6px">
-          Masukkan hingga <strong>10 URL Cloudflare Worker</strong> Anda (1 baris = 1 URL, opsional tambah <code>|TOKEN</code>). Browser memutar URL otomatis jika kuota harian habis.
+          Tempel <strong>URL Worker hasil deploy</strong> (contoh: <code>https://flux-worker-1.akun.workers.dev</code>), bukan kode JavaScript Worker atau URL <code>api.cloudflare.com/client/v4</code>. 1 baris = 1 URL (opsional <code>|TOKEN</code>).
         </p>
         <textarea id="cfWorkersInput" style="min-height:74px;font-family:monospace;font-size:12px" placeholder="https://flux-worker-1.akun.workers.dev|token_opsional"></textarea>
+        <div class="inline-warn" id="cfWorkerWarn" style="margin-top:6px"></div>
+        <div class="inline-ok" id="cfTestResult" style="margin-top:6px"></div>
         <div class="row" style="margin-top:6px">
           <button class="btn-outline" id="btnCopyCfTemplate" type="button" style="min-height:34px;padding:4px 10px;font-size:12px">📋 Salin Kode Worker FLUX.1 Gratis</button>
+          <button class="btn-outline" id="btnTestCfWorker" type="button" style="min-height:34px;padding:4px 10px;font-size:12px">⚡ Uji Worker</button>
           <span class="helper" id="cfPoolCountLbl">0/10 Worker aktif</span>
         </div>
       </div>
@@ -892,11 +961,29 @@
     </div>
   </div>
 
+  <div class="diag-wrap" id="diagWrap">
+    <div class="diag-panel" id="diagPanel" aria-label="System Log dan Diagnostic">
+      <div class="diag-head">
+        <span>● System Log &amp; Diagnostic</span>
+        <div class="row" style="gap:4px">
+          <button class="diag-btn" id="btnDiagCopy" type="button">Salin</button>
+          <button class="diag-btn" id="btnDiagClear" type="button">Bersihkan</button>
+          <button class="diag-btn" id="btnDiagClose" type="button">✕</button>
+        </div>
+      </div>
+      <div class="diag-body" id="diagBody"></div>
+    </div>
+    <button class="diag-pill" id="btnDiagToggle" type="button">
+      <span class="diag-dot" id="diagDot"></span>
+      <span id="diagPillText">SYSTEM LOG &amp; DIAGNOSTIC (0 Events)</span>
+    </button>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
     (() => {
-      const APP_VERSION = "v2.3.0";
+      const APP_VERSION = "v2.4.0";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -945,7 +1032,8 @@ function corsHeaders() {
       };
 
       const CHANGELOG = [
-        { version: "v2.3.0", date: "Terbaru", summary: "Mode Film / Drama Berseri (Series Bible + pemeran tetap + alur Episode 1..N + cliffhanger), Dialogue Turn-Taking, Prompt Shot-Reverse-Shot untuk Google Flow/Veo/Kling, & PWA Install App." },
+        { version: "v2.4.0", date: "Terbaru", summary: "Smart Retry (2s→5s→10s) & auto-fallback model teks saat jalur sibuk (503), jeda kuota 60 dtk per kategori (teks/gambar/TTS) tanpa mematikan key permanen, Multi-Voice Dialogue Stitcher (dropdown suara per dialog + gabung 1 file .wav jeda 350 ms), validator URL Cloudflare Worker & format API Key (AQ./AIza), tombol Uji Worker, & System Log & Diagnostic live." },
+        { version: "v2.3.0", date: "Sebelumnya", summary: "Mode Film / Drama Berseri (Series Bible + pemeran tetap + alur Episode 1..N + cliffhanger), Dialogue Turn-Taking, Prompt Shot-Reverse-Shot untuk Google Flow/Veo/Kling, & PWA Install App." },
         { version: "v2.2.0", date: "Sebelumnya", summary: "3 Engine Gambar (Cloudflare Worker FLUX.1 pool 10 URL + template kode gratis, Gemini API, Google Flow Handoff), Kunci DNA adaptif Toggle Muslim, Batch Auto-Generator + Jeda RPM (5/10/15/20 dtk), & Muat Proyek Tersimpan." },
         { version: "v2.1.0", date: "Sebelumnya", summary: "Durasi 1–30 Menit (3–42 adegan × 4 visual shot via chunked generation), 16 Niche + Pencarian, 3 Angle Ide + Hook 10 detik, 16 Gaya Visual, 30 Suara Gemini TTS (15P/15W) + Gaya Bicara Kustom, SEO & Thumbnail YouTube, & Panduan Pemula." },
         { version: "v2.0.0", date: "Sebelumnya", summary: "Pool 10 API Key rotasi otomatis, Mode Opsi A/B/C, Toggle Muslim Faceless/Moderat/Bebas, Saran AI di setiap input, Video Berdialog & Carousel 12 Genre, Upload Gambar & Render .webm." },
@@ -1224,7 +1312,9 @@ function corsHeaders() {
         libraryFilter: "ALL",
         brand: loadJson(STORAGE_KEYS.BRAND, DEFAULT_BRAND),
         drafts: loadJson(STORAGE_KEYS.DRAFTS, []),
-        activeDraft: null
+        activeDraft: null,
+        diagnosticLogs: [],
+        diagOpen: false
       };
 
       function getModeObj() { return STUDIO_MODES.find(m => m.id === state.studioMode) || STUDIO_MODES[0]; }
@@ -1273,6 +1363,76 @@ function corsHeaders() {
         await copyText(text, "Teks disalin.");
       }
 
+      // Live System Log & Diagnostic (v2.4.0)
+      function logDiag(msg, level = "info") {
+        const now = new Date();
+        const ts = now.toTimeString().slice(0, 8);
+        state.diagnosticLogs.push({ ts, msg: String(msg), level });
+        if (state.diagnosticLogs.length > 120) state.diagnosticLogs.splice(0, state.diagnosticLogs.length - 120);
+        renderDiagLog();
+      }
+      function renderDiagLog() {
+        const pillTxt = document.getElementById("diagPillText");
+        const dot = document.getElementById("diagDot");
+        const body = document.getElementById("diagBody");
+        if (!pillTxt || !body) return;
+        const count = state.diagnosticLogs.length;
+        const hasErr = state.diagnosticLogs.some(l => l.level === "error");
+        pillTxt.textContent = `SYSTEM LOG & DIAGNOSTIC (${count} Events)`;
+        if (dot) dot.classList.toggle("err", hasErr);
+        if (!count) {
+          body.replaceChildren(el("div", { className: "diag-line", text: "Belum ada aktivitas. Log retry, rotasi key, Uji Worker & TTS akan tampil di sini." }));
+          return;
+        }
+        body.replaceChildren(...state.diagnosticLogs.map(l =>
+          el("div", { className: `diag-line ${l.level}`, text: `[${l.ts}] ${l.msg}` })
+        ));
+        body.scrollTop = body.scrollHeight;
+      }
+
+      // Validators (v2.4.0)
+      function isValidGeminiKeyFormat(rawKey) {
+        return /^(AIza|AQ\.)/.test(String(rawKey || "").trim());
+      }
+      function validateCfWorkerText(rawText) {
+        const text = String(rawText || "");
+        if (!text.trim()) return { ok: true, warning: "" };
+        if (/\bexport\s+default\b|\benv\.AI\b|async\s+fetch\s*\(|corsHeaders\s*\(/i.test(text)) {
+          return {
+            ok: false,
+            warning: "Terdeteksi kode JavaScript Worker, bukan URL! Deploy kode tersebut di Cloudflare Workers (binding AI), lalu tempel URL hasilnya (contoh: https://nama-worker.akun.workers.dev)."
+          };
+        }
+        if (/api\.cloudflare\.com\/client\/v4/i.test(text)) {
+          return {
+            ok: false,
+            warning: "URL api.cloudflare.com/client/v4 tidak bisa dipanggil langsung dari browser (diblokir CORS & bukan endpoint gambar FLUX Worker). Gunakan URL https://...workers.dev hasil deploy."
+          };
+        }
+        const invalidLines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).filter(l => {
+          const urlPart = l.split("|", 2)[0].trim();
+          return !/^https?:\/\//i.test(urlPart);
+        });
+        if (invalidLines.length) {
+          return {
+            ok: false,
+            warning: `Ada ${invalidLines.length} baris yang bukan URL http/https valid. Format yang benar: https://nama-worker.akun.workers.dev|token_opsional`
+          };
+        }
+        return { ok: true, warning: "" };
+      }
+      function updateCfValidatorUI() {
+        const input = document.getElementById("cfWorkersInput");
+        const warn = document.getElementById("cfWorkerWarn");
+        if (!input || !warn) return;
+        const res = validateCfWorkerText(input.value);
+        input.classList.toggle("has-err", !res.ok);
+        warn.textContent = res.warning;
+        warn.classList.toggle("show", !res.ok);
+        const lbl = document.getElementById("cfPoolCountLbl");
+        if (lbl) lbl.textContent = `${parseCfWorkers(input.value).length}/10 Worker aktif`;
+      }
+
       function switchTab(tabId) {
         state.tab = tabId;
         document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `panel-${tabId}`));
@@ -1308,9 +1468,11 @@ function corsHeaders() {
         if (state.modestyMode === "MODEST_SILHOUETTE") return "Mode Moderat: Kunci Busana Syar'i, Jilbab/Pakaian & Siluet (tanpa detail wajah).";
         return "Mode Bebas: Kunci Wajah, Usia, Ekspresi, Busana & Postur Karakter.";
       }
-      function parseCfWorkers() {
-        return String(state.cfWorkersText || "").split(/\r?\n/).map(line => {
+      function parseCfWorkers(overrideText) {
+        const src = overrideText !== undefined ? overrideText : state.cfWorkersText;
+        return String(src || "").split(/\r?\n/).map(line => {
           const t = line.trim(); if (!t) return null;
+          if (/api\.cloudflare\.com\/client\/v4/i.test(t) || /\bexport\s+default\b|\benv\.AI\b/i.test(t)) return null;
           const [url, token] = t.split("|", 2);
           const u = (url || "").trim();
           if (!/^https?:\/\//i.test(u)) return null;
@@ -1333,21 +1495,56 @@ function corsHeaders() {
         if (cfLbl) cfLbl.textContent = `${parseCfWorkers().length}/10 Worker aktif`;
       }
 
+      function ensureKeyMeta(item) {
+        if (!item.cooldowns || typeof item.cooldowns !== "object") {
+          item.cooldowns = { text: 0, image: 0, tts: 0 };
+        }
+        return item;
+      }
+      function classifyModelBucket(model) {
+        const m = String(model || "").toLowerCase();
+        if (m.includes("tts") || m.includes("audio")) return "tts";
+        if (m.includes("image") || m.includes("banana") || m.includes("imagen")) return "image";
+        return "text";
+      }
+      function bucketLabel(bucket) {
+        return bucket === "image" ? "Img" : bucket === "tts" ? "TTS" : "Teks";
+      }
+      function getKeyCooldownLeft(item, bucket) {
+        ensureKeyMeta(item);
+        const until = item.cooldowns[bucket] || 0;
+        return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+      }
+      function getActiveCooldownSummary(item) {
+        ensureKeyMeta(item);
+        const parts = ["text", "image", "tts"].map(b => {
+          const s = getKeyCooldownLeft(item, b);
+          return s > 0 ? `Limit ${bucketLabel(b)} ${s}d` : null;
+        }).filter(Boolean);
+        return parts.join(" • ");
+      }
+
       function renderApiKeyPool() {
         const box = document.getElementById("apiKeyList");
         if (!state.apiKeys.length) {
-          box.replaceChildren(el("div", { className: "helper", text: "Belum ada API Key tersimpan. Tambahkan minimal 1 key untuk mulai memakai AI." }));
+          box.replaceChildren(el("div", { className: "helper", text: "Belum ada API Key tersimpan. Tambahkan minimal 1 key (AQ. atau AIza) untuk mulai memakai AI." }));
           return;
         }
         if (state.activeKeyIdx >= state.apiKeys.length) state.activeKeyIdx = 0;
         box.replaceChildren(...state.apiKeys.map((item, idx) => {
+          ensureKeyMeta(item);
           const isActive = idx === state.activeKeyIdx;
-          const badgeCls = item.status === "LIMIT" ? "badge warn" : isActive ? "badge" : "badge accent";
-          const badgeTxt = item.status === "LIMIT" ? "Limit" : isActive ? "Aktif" : "Siap";
+          const badFmt = !isValidGeminiKeyFormat(item.key);
+          const cdTxt = getActiveCooldownSummary(item);
+          let badgeCls = isActive ? "badge" : "badge accent";
+          let badgeTxt = isActive ? "Aktif" : "Siap";
+          if (badFmt) { badgeCls = "badge ter"; badgeTxt = "Cek Format"; }
+          else if (item.authError) { badgeCls = "badge ter"; badgeTxt = "Ditolak"; }
+          else if (cdTxt) { badgeCls = "badge warn"; badgeTxt = cdTxt; }
           return el("div", { className: `key-row ${isActive ? "active" : ""}` },
             el("div", { className: "key-row-info" },
               el("strong", { text: `#${idx + 1} ${item.label || "API Key"}` }),
-              el("span", { text: maskKey(item.key) })
+              el("span", { text: badFmt ? `${maskKey(item.key)} (bukan AQ./AIza)` : maskKey(item.key) })
             ),
             el("span", { className: badgeCls, text: badgeTxt }),
             !isActive ? el("button", {
@@ -1369,56 +1566,129 @@ function corsHeaders() {
                 localStorage.setItem(STORAGE_KEYS.ACTIVE_KEY_IDX, String(state.activeKeyIdx));
                 updateApiStatusUI();
                 renderApiKeyPool();
+                logDiag(`API Key #${idx + 1} dihapus.`, "info");
               }
             })
           );
         }));
       }
 
-      // Auto-rotating Gemini API Fetch across up to 10 keys
+      // Smart Retry (2s -> 5s -> 10s), Per-Bucket Cooldown (60s), Auto-Fallback & Key Rotation (v2.4.0)
+      function isTransientServerError(status, msg) {
+        return status === 503 || status === 500 || status === 504 || /overloaded|high demand|unavailable|internal error|try again later/i.test(msg || "");
+      }
+      function isQuotaError(status, msg) {
+        return status === 429 || /quota|resource_exhausted|rate limit/i.test(msg || "");
+      }
+      function isAuthError(status, msg) {
+        return status === 401 || status === 403 || /api key not valid|invalid api key|permission denied/i.test(msg || "");
+      }
+      const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
+
       async function fetchGeminiWithRotation(model, payload) {
         if (!state.apiKeys.length) {
           openModal("apiModal");
-          throw new Error("Tambahkan minimal 1 Gemini API Key di menu Pool Key terlebih dahulu.");
+          throw new Error("Tambahkan minimal 1 Gemini API Key (AQ. atau AIza) di menu Pool Key terlebih dahulu.");
         }
+        const bucket = classifyModelBucket(model);
+        const modelCandidates = bucket === "text"
+          ? [model, ...SUPPORTED_MODELS.filter(m => m !== model)]
+          : [model];
         const total = state.apiKeys.length;
-        const maxTries = state.autoRotate ? total : 1;
+        const maxKeyTries = state.autoRotate ? total : 1;
+        const retryDelays = [2000, 5000, 10000];
         let lastErr = null;
 
-        for (let attempt = 0; attempt < maxTries; attempt++) {
-          const idx = (state.activeKeyIdx + attempt) % total;
-          const entry = state.apiKeys[idx];
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(entry.key)}`;
-          const res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          const data = await res.json().catch(() => ({}));
-          if (res.ok) {
-            if (entry.status !== "READY" || state.activeKeyIdx !== idx) {
-              entry.status = "READY";
-              state.activeKeyIdx = idx;
-              saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
-              localStorage.setItem(STORAGE_KEYS.ACTIVE_KEY_IDX, String(idx));
-            }
-            return data;
-          }
-          const msg = data?.error?.message || `HTTP ${res.status}`;
-          lastErr = new Error(msg);
-          const isRotatable = res.status === 429 || res.status === 401 || res.status === 403 || /quota|resource_exhausted|rate limit/i.test(msg);
-          if (isRotatable) {
-            entry.status = "LIMIT";
-            saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
-            if (attempt + 1 < maxTries) {
-              const nextIdx = (idx + 1) % total;
-              showToast(`Key #${idx + 1} limit/ditolak, otomatis pindah ke Key #${nextIdx + 1}...`);
+        for (let mIdx = 0; mIdx < modelCandidates.length; mIdx++) {
+          const curModel = modelCandidates[mIdx];
+          if (mIdx > 0) logDiag(`Fallback model teks → ${curModel}`, "warn");
+
+          for (let attempt = 0; attempt < maxKeyTries; attempt++) {
+            const idx = (state.activeKeyIdx + attempt) % total;
+            const entry = ensureKeyMeta(state.apiKeys[idx]);
+            const cdLeft = getKeyCooldownLeft(entry, bucket);
+            if (cdLeft > 0 && attempt + 1 < maxKeyTries) {
+              logDiag(`Key #${idx + 1} jeda ${bucketLabel(bucket)} (${cdLeft}d), lewati ke berikutnya.`, "warn");
               continue;
             }
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(curModel)}:generateContent?key=${encodeURIComponent(entry.key)}`;
+            let moveNextKey = false;
+
+            for (let r = 0; r <= retryDelays.length; r++) {
+              try {
+                if (r === 0) logDiag(`Call ${curModel} [${bucketLabel(bucket)}] via Key #${idx + 1}...`);
+                const res = await fetch(url, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(payload)
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                  entry.authError = false;
+                  entry.status = "READY";
+                  entry.cooldowns[bucket] = 0;
+                  state.activeKeyIdx = idx;
+                  saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
+                  localStorage.setItem(STORAGE_KEYS.ACTIVE_KEY_IDX, String(idx));
+                  logDiag(`OK ${curModel} via Key #${idx + 1}.`, "ok");
+                  return data;
+                }
+                const msg = data?.error?.message || `HTTP ${res.status}`;
+                lastErr = new Error(msg);
+
+                if (isTransientServerError(res.status, msg)) {
+                  if (r < retryDelays.length) {
+                    const d = retryDelays[r];
+                    logDiag(`Server sibuk (${res.status}) di ${curModel}, retry ${r + 1}/${retryDelays.length} dalam ${d / 1000}d...`, "warn");
+                    await sleepMs(d);
+                    continue;
+                  }
+                  logDiag(`Jalur ${curModel} tetap sibuk setelah ${retryDelays.length} retry.`, "error");
+                  break;
+                }
+                if (isQuotaError(res.status, msg)) {
+                  entry.cooldowns[bucket] = Date.now() + 60000;
+                  saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
+                  logDiag(`Key #${idx + 1} limit ${bucketLabel(bucket)} (jeda 60d): ${msg.slice(0, 90)}`, "warn");
+                  if (attempt + 1 < maxKeyTries) {
+                    const nextIdx = (idx + 1) % total;
+                    showToast(`Key #${idx + 1} limit ${bucketLabel(bucket)} (60d), pindah ke Key #${nextIdx + 1}...`);
+                    moveNextKey = true;
+                  }
+                  break;
+                }
+                if (isAuthError(res.status, msg)) {
+                  entry.authError = true;
+                  saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
+                  logDiag(`Key #${idx + 1} ditolak (${res.status}): ${msg.slice(0, 90)}`, "error");
+                  if (attempt + 1 < maxKeyTries) {
+                    const nextIdx = (idx + 1) % total;
+                    showToast(`Key #${idx + 1} ditolak, pindah ke Key #${nextIdx + 1}...`);
+                    moveNextKey = true;
+                  }
+                  break;
+                }
+                logDiag(`Error ${curModel} (${res.status}): ${msg.slice(0, 120)}`, "error");
+                throw lastErr;
+              } catch (netErr) {
+                lastErr = netErr;
+                if (netErr?.message && !/fetch|network|timeout/i.test(netErr.message)) throw netErr;
+                if (r < retryDelays.length) {
+                  const d = retryDelays[r];
+                  logDiag(`Gangguan jaringan, retry ${r + 1}/${retryDelays.length} dalam ${d / 1000}d...`, "warn");
+                  await sleepMs(d);
+                  continue;
+                }
+                logDiag(`Koneksi gagal: ${netErr.message}`, "error");
+                break;
+              }
+            }
+            if (moveNextKey) continue;
+            if (lastErr && isTransientServerError(0, lastErr.message) && mIdx + 1 < modelCandidates.length) break;
           }
-          break;
         }
-        throw lastErr || new Error("Semua API Key gagal diproses.");
+        renderApiKeyPool();
+        throw lastErr || new Error("Semua API Key & model gagal diproses.");
       }
 
       async function callGeminiJson(prompt, responseSchema) {
@@ -1483,9 +1753,53 @@ function corsHeaders() {
         return new Uint8Array(buf);
       }
 
+      function parseWavSampleRate(wavBytes) {
+        if (!isWavHeader(wavBytes) || wavBytes.length < 28) return 24000;
+        const view = new DataView(wavBytes.buffer, wavBytes.byteOffset, wavBytes.byteLength);
+        return Math.max(8000, view.getUint32(24, true));
+      }
+      function extractPcmFromWav(wavBytes) {
+        if (!isWavHeader(wavBytes)) return wavBytes;
+        const view = new DataView(wavBytes.buffer, wavBytes.byteOffset, wavBytes.byteLength);
+        let offset = 12;
+        while (offset + 8 <= wavBytes.length) {
+          const id = String.fromCharCode(wavBytes[offset], wavBytes[offset + 1], wavBytes[offset + 2], wavBytes[offset + 3]);
+          const size = view.getUint32(offset + 4, true);
+          if (id === "data") {
+            const end = Math.min(wavBytes.length, offset + 8 + size);
+            return wavBytes.slice(offset + 8, end);
+          }
+          offset += 8 + size + (size % 2);
+        }
+        return wavBytes.slice(Math.min(44, wavBytes.length));
+      }
+      function resamplePcm16Mono(pcmBytes, srcRate, dstRate = 24000) {
+        const usable = pcmBytes.length - (pcmBytes.length % 2);
+        if (srcRate === dstRate || usable < 2) return pcmBytes.slice(0, usable);
+        const srcSamples = usable / 2;
+        const dstSamples = Math.max(1, Math.round(srcSamples * dstRate / srcRate));
+        const srcView = new DataView(pcmBytes.buffer, pcmBytes.byteOffset, usable);
+        const out = new Uint8Array(dstSamples * 2);
+        const outView = new DataView(out.buffer);
+        const ratio = (srcSamples - 1) / Math.max(1, dstSamples - 1);
+        for (let i = 0; i < dstSamples; i++) {
+          const pos = i * ratio;
+          const idx0 = Math.floor(pos);
+          const idx1 = Math.min(srcSamples - 1, idx0 + 1);
+          const frac = pos - idx0;
+          const s0 = srcView.getInt16(idx0 * 2, true);
+          const s1 = srcView.getInt16(idx1 * 2, true);
+          const sample = Math.max(-32768, Math.min(32767, Math.round(s0 + (s1 - s0) * frac)));
+          outView.setInt16(i * 2, sample, true);
+        }
+        return out;
+      }
+
       async function callCloudflareWorkerImage(englishPrompt, negativePrompt, aspectRatio) {
+        const check = validateCfWorkerText(state.cfWorkersText);
+        if (!check.ok) throw new Error(check.warning);
         const workers = parseCfWorkers();
-        if (!workers.length) throw new Error("Belum ada URL Cloudflare Worker. Klik tombol Key di kanan atas untuk menambah URL Worker FLUX.1 gratis (maks 10).");
+        if (!workers.length) throw new Error("Belum ada URL Cloudflare Worker valid. Klik tombol Key di kanan atas untuk menambah URL Worker FLUX.1 (contoh: https://...workers.dev).");
         const dims = aspectRatio === "16:9" ? [1024, 576] : aspectRatio === "9:16" ? [576, 1024] : aspectRatio === "4:5" ? [768, 960] : [1024, 1024];
         const fullPrompt = negativePrompt ? `${englishPrompt}. Avoid: ${negativePrompt}` : englishPrompt;
         let lastErr = null;
@@ -1493,13 +1807,14 @@ function corsHeaders() {
           const idx = (state.cfPoolIdx + off) % workers.length;
           const w = workers[idx];
           try {
+            logDiag(`CF Worker #${idx + 1} merender (${dims[0]}×${dims[1]})...`);
             const headers = { "Content-Type": "application/json" };
             if (w.token) headers["Authorization"] = `Bearer ${w.token}`;
             const resp = await fetch(w.url, {
               method: "POST", headers,
               body: JSON.stringify({ prompt: fullPrompt, negative_prompt: negativePrompt, width: dims[0], height: dims[1], num_steps: 4 })
             });
-            if (!resp.ok) throw new Error(`CF Worker HTTP ${resp.status}`);
+            if (!resp.ok) throw new Error(`CF Worker #${idx + 1} HTTP ${resp.status}`);
             const ct = (resp.headers.get("content-type") || "").toLowerCase();
             let url = "";
             if (ct.includes("application/json")) {
@@ -1513,10 +1828,49 @@ function corsHeaders() {
             }
             const imgEl = await loadImageEl(url);
             state.cfPoolIdx = (idx + 1) % workers.length;
+            logDiag(`CF Worker #${idx + 1} berhasil render gambar.`, "ok");
             return { url, imgEl };
-          } catch (err) { lastErr = err; }
+          } catch (err) {
+            lastErr = err;
+            logDiag(`CF Worker #${idx + 1} gagal: ${err.message}`, "warn");
+          }
         }
         throw lastErr || new Error("Semua Cloudflare Worker gagal merespons.");
+      }
+
+      async function testCfWorkerPool(rawText) {
+        const check = validateCfWorkerText(rawText);
+        if (!check.ok) return { ok: false, message: check.warning };
+        const workers = parseCfWorkers(rawText);
+        if (!workers.length) return { ok: false, message: "Belum ada URL Worker valid untuk diuji." };
+        const results = [];
+        for (let i = 0; i < workers.length; i++) {
+          const w = workers[i];
+          try {
+            logDiag(`Uji Worker #${i + 1}: ${w.url}`);
+            const headers = { "Content-Type": "application/json" };
+            if (w.token) headers["Authorization"] = `Bearer ${w.token}`;
+            const resp = await fetch(w.url, {
+              method: "POST", headers,
+              body: JSON.stringify({ prompt: "minimalist lantern warm light", num_steps: 2, width: 512, height: 512 })
+            });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const ct = (resp.headers.get("content-type") || "").toLowerCase();
+            if (ct.includes("application/json")) {
+              const j = await resp.json();
+              if (!j.image && !j.result) throw new Error("JSON tanpa field 'image'");
+            } else if (!ct.includes("image/")) {
+              throw new Error(`Content-Type tak terduga: ${ct || "kosong"}`);
+            }
+            results.push(`#${i + 1} OK`);
+            logDiag(`Uji Worker #${i + 1} SUKSES!`, "ok");
+          } catch (err) {
+            results.push(`#${i + 1} Gagal (${err.message})`);
+            logDiag(`Uji Worker #${i + 1} GAGAL: ${err.message}`, "error");
+          }
+        }
+        const okAny = results.some(r => r.includes(" OK"));
+        return { ok: okAny, message: results.join(" | ") };
       }
 
       async function generateImageBySelectedEngine(englishPrompt, negativePrompt, aspectRatio) {
@@ -1545,10 +1899,49 @@ function corsHeaders() {
         const inline = audioPart?.inlineData || audioPart?.inline_data;
         if (!inline?.data) throw new Error("Respons audio kosong.");
         const raw = base64ToBytes(inline.data);
-        const sr = parseSampleRate(inline.mimeType || inline.mime_type);
-        const wav = isWavHeader(raw) ? raw : wrapPcm16MonoAsWav(raw, sr);
+        const sr = isWavHeader(raw) ? parseWavSampleRate(raw) : parseSampleRate(inline.mimeType || inline.mime_type);
+        const pcmBytes = isWavHeader(raw) ? extractPcmFromWav(raw) : raw;
+        const wav = isWavHeader(raw) ? raw : wrapPcm16MonoAsWav(pcmBytes, sr);
         const blob = new Blob([wav], { type: "audio/wav" });
-        return { blob, url: URL.createObjectURL(blob), durationSec: Math.max(0.8, (wav.length - 44) / (sr * 2)) };
+        return { pcmBytes, sampleRate: sr, blob, url: URL.createObjectURL(blob), durationSec: Math.max(0.8, pcmBytes.length / (sr * 2)), voiceLabel: voice.id };
+      }
+
+      // Multi-Voice Dialogue Stitcher (24 kHz 16-bit mono PCM + 350 ms silence)
+      async function stitchDialogueAudioLines(lines, language, style, customStyle = "", onProgress = null) {
+        const valid = (Array.isArray(lines) ? lines : []).filter(l => l && String(l.line || "").trim());
+        if (!valid.length) throw new Error("Baris dialog kosong.");
+        const TARGET_SR = 24000;
+        const PAUSE_BYTES = Math.round(TARGET_SR * 0.35) * 2; // 350 ms 16-bit mono
+        const chunks = [];
+        const usedVoices = [];
+        for (let i = 0; i < valid.length; i++) {
+          const dl = valid[i];
+          const voice = VOICE_PERSONAS.find(v => v.id === dl.voiceId) || VOICE_PERSONAS[0];
+          const lineStyle = dl.emotion ? `${style}, ekspresi ${dl.emotion}` : style;
+          const msg = `Dialog ${i + 1}/${valid.length}: ${dl.speaker || "Pembicara"} (${voice.id})...`;
+          if (onProgress) onProgress(msg);
+          logDiag(`TTS ${msg}`);
+          const res = await callGeminiTts(dl.line, voice, language, lineStyle, customStyle);
+          const norm = resamplePcm16Mono(res.pcmBytes, res.sampleRate, TARGET_SR);
+          chunks.push(norm);
+          URL.revokeObjectURL(res.url);
+          if (!usedVoices.includes(voice.id)) usedVoices.push(voice.id);
+          if (i < valid.length - 1) chunks.push(new Uint8Array(PAUSE_BYTES));
+        }
+        const totalLen = chunks.reduce((acc, c) => acc + c.length, 0);
+        const merged = new Uint8Array(totalLen);
+        let offset = 0;
+        for (const c of chunks) { merged.set(c, offset); offset += c.length; }
+        const wav = wrapPcm16MonoAsWav(merged, TARGET_SR);
+        const blob = new Blob([wav], { type: "audio/wav" });
+        const voiceSummary = `${usedVoices.length} suara: ${usedVoices.join(", ")}`;
+        logDiag(`Multi-Voice selesai (${valid.length} dialog, ${voiceSummary}).`, "ok");
+        return {
+          blob,
+          url: URL.createObjectURL(blob),
+          durationSec: Math.max(0.8, merged.length / (TARGET_SR * 2)),
+          voiceLabel: voiceSummary
+        };
       }
 
       async function callGeminiImage(englishPrompt, negativePrompt) {
@@ -2128,13 +2521,17 @@ function corsHeaders() {
           }
           if (state.batchAbort) break;
           if (wantAud) {
-            if (st) st.textContent = `Scene ${s.sceneNumber}: merekam Voice Over (${s.suggestedVoiceId})...`;
+            const hasMulti = Array.isArray(s.dialogueLines) && s.dialogueLines.filter(l => l && String(l.line || "").trim()).length > 0;
+            if (st) st.textContent = hasMulti
+              ? `Scene ${s.sceneNumber}: merekam dialog (${s.dialogueLines.length} baris)...`
+              : `Scene ${s.sceneNumber}: merekam Voice Over (${s.suggestedVoiceId})...`;
             try {
-              const voice = VOICE_PERSONAS.find(v => v.id === s.suggestedVoiceId) || VOICE_PERSONAS[0];
-              const res = await callGeminiTts(s.dialogue, voice, state.selectedLanguage, state.selectedVoiceStyle, customStyle);
+              const res = hasMulti
+                ? await stitchDialogueAudioLines(s.dialogueLines, state.selectedLanguage, state.selectedVoiceStyle, customStyle, (m) => { if (st) st.textContent = `Scene ${s.sceneNumber}: ${m}`; })
+                : await callGeminiTts(s.dialogue, VOICE_PERSONAS.find(v => v.id === s.suggestedVoiceId) || VOICE_PERSONAS[0], state.selectedLanguage, state.selectedVoiceStyle, customStyle);
               if (state.sceneAudios[s.sceneNumber]) URL.revokeObjectURL(state.sceneAudios[s.sceneNumber].url);
               state.sceneAudios[s.sceneNumber] = res;
-            } catch (err) { showToast(`Audio Sc ${s.sceneNumber}: ${err.message}`); }
+            } catch (err) { logDiag(`Audio Sc ${s.sceneNumber} gagal: ${err.message}`, "error"); showToast(`Audio Sc ${s.sceneNumber}: ${err.message}`); }
           }
           done++;
           if (prog) prog.style.width = `${Math.round((done / targets.length) * 100)}%`;
@@ -2292,28 +2689,65 @@ function corsHeaders() {
             }
           });
 
+          const validTurns = Array.isArray(s.dialogueLines) ? s.dialogueLines.filter(l => l && String(l.line || "").trim()) : [];
+          const hasMultiDlg = validTurns.length > 1;
+          const audioBtnLabel = audState
+            ? (hasMultiDlg ? `↻ Rekam Ulang (${validTurns.length} Suara)` : "↻ Rekam Ulang Audio")
+            : (hasMultiDlg ? `🎙 Rekam Dialog (${validTurns.length} Suara)` : "🎙 Audio Scene");
+
           const audioBtn = el("button", {
-            className: "btn-outline", type: "button", text: audState ? "↻ Rekam Ulang Audio" : "🎙 Audio Scene",
+            className: "btn-outline", type: "button", text: audioBtnLabel,
             onClick: async (e) => {
               const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Merekam...";
               try {
-                const voice = VOICE_PERSONAS.find(v => v.id === s.suggestedVoiceId) || VOICE_PERSONAS[0];
-                const res = await callGeminiTts(s.dialogue, voice, state.selectedLanguage, state.selectedVoiceStyle, getCustomVoiceStyle());
+                const res = validTurns.length > 0
+                  ? await stitchDialogueAudioLines(validTurns, state.selectedLanguage, state.selectedVoiceStyle, getCustomVoiceStyle(), (m) => { b.textContent = `⏳ ${m}`; })
+                  : await callGeminiTts(s.dialogue, VOICE_PERSONAS.find(v => v.id === s.suggestedVoiceId) || VOICE_PERSONAS[0], state.selectedLanguage, state.selectedVoiceStyle, getCustomVoiceStyle());
                 if (state.sceneAudios[s.sceneNumber]) URL.revokeObjectURL(state.sceneAudios[s.sceneNumber].url);
                 state.sceneAudios[s.sceneNumber] = res;
                 renderStoryboardUI();
-                showToast(`Audio scene ${s.sceneNumber} siap.`);
-              } catch (err) { showToast(err.message); b.disabled = false; b.textContent = "🎙 Audio Scene"; }
+                showToast(hasMultiDlg ? `Dialog scene ${s.sceneNumber} (${validTurns.length} suara) digabung 1 .wav!` : `Audio scene ${s.sceneNumber} siap.`);
+              } catch (err) { logDiag(`Audio Sc ${s.sceneNumber} gagal: ${err.message}`, "error"); showToast(err.message); b.disabled = false; b.textContent = audioBtnLabel; }
             }
           });
 
-          const dialogueTurns = Array.isArray(s.dialogueLines) && s.dialogueLines.length
-            ? el("div", { style: "display:flex;flex-direction:column;gap:4px;background:var(--surface-low);padding:10px;border-radius:10px" },
-                el("div", { className: "quote-label", text: "DIALOG TURN-TAKING" }),
-                ...s.dialogueLines.map(dl => el("div", { style: "font-size:13px;line-height:1.4" },
-                  el("strong", { style: "color:var(--primary)", text: `${dl.speaker} (${dl.voiceId} • ${dl.emotion}): ` }),
-                  el("span", { text: `"${dl.line}"` })
-                ))
+          const dialogueTurns = validTurns.length
+            ? el("div", { style: "display:flex;flex-direction:column;gap:6px;background:var(--surface-low);padding:10px;border-radius:10px" },
+                el("div", { className: "idea-head" },
+                  el("div", { className: "quote-label", text: "DIALOG TURN-TAKING (MULTI-VOICE)" }),
+                  hasMultiDlg ? el("span", { className: "badge accent", style: "font-size:10px;padding:2px 7px", text: `${validTurns.length} Suara • Jeda 350ms` }) : null
+                ),
+                ...validTurns.map(dl => {
+                  const lineSel = el("select", {
+                    style: "width:auto;max-width:170px;padding:3px 7px;font-size:11.5px;min-height:30px",
+                    onChange: (ev) => {
+                      dl.voiceId = ev.target.value;
+                      logDiag(`Scene ${s.sceneNumber} suara "${dl.speaker}" → ${dl.voiceId}`);
+                    }
+                  }, ...VOICE_PERSONAS.map(v => el("option", { value: v.id, text: `${v.name} (${v.genderLabel})`, ...(v.id === dl.voiceId ? { selected: "" } : {}) })));
+                  const playBtn = el("button", {
+                    className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11px;min-height:28px",
+                    text: "▶ Tes",
+                    onClick: async (ev) => {
+                      const pb = ev.currentTarget; pb.disabled = true; pb.textContent = "⏳";
+                      try {
+                        const voice = VOICE_PERSONAS.find(v => v.id === dl.voiceId) || VOICE_PERSONAS[0];
+                        const r = await callGeminiTts(dl.line, voice, state.selectedLanguage, dl.emotion ? `${state.selectedVoiceStyle}, ekspresi ${dl.emotion}` : state.selectedVoiceStyle, getCustomVoiceStyle());
+                        const audio = new Audio(r.url);
+                        audio.onended = () => URL.revokeObjectURL(r.url);
+                        await audio.play();
+                      } catch (err) { logDiag(`Tes baris dialog gagal: ${err.message}`, "error"); showToast(err.message); }
+                      finally { pb.disabled = false; pb.textContent = "▶ Tes"; }
+                    }
+                  });
+                  return el("div", { className: "dialogue-turn-row" },
+                    el("div", { className: "dialogue-turn-head" },
+                      el("strong", { style: "font-size:12.5px;color:var(--primary)", text: `${dl.speaker || "Pembicara"}${dl.emotion ? ` • ${dl.emotion}` : ""}` }),
+                      el("div", { className: "row", style: "gap:4px" }, lineSel, playBtn)
+                    ),
+                    el("div", { style: "font-size:13px;line-height:1.4", text: `"${dl.line}"` })
+                  );
+                })
               )
             : null;
 
@@ -2338,7 +2772,10 @@ function corsHeaders() {
             el("div", { style: "font-size:15px;font-weight:500;line-height:1.5", text: `"${s.dialogue}"` }),
             dialogueTurns,
             imgState ? el("img", { className: "scene-img-preview", src: imgState.url, alt: `Visual scene ${s.sceneNumber}` }) : null,
-            audState ? el("div", { className: "audio-player-box" }, el("audio", { controls: "", src: audState.url })) : null,
+            audState ? el("div", { className: "audio-player-box", style: "flex-direction:column;align-items:stretch;gap:4px" },
+              audState.voiceLabel ? el("div", { className: "section-sub", style: "font-size:11.5px", text: `🔊 ${audState.voiceLabel} • ±${(audState.durationSec || 0).toFixed(1)} dtk` }) : null,
+              el("audio", { controls: "", src: audState.url })
+            ) : null,
             el("div", {},
               el("div", { className: "idea-head" }, el("span", { className: "quote-label", text: "Image Prompt Utama (EN)" }), el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Salin", onClick: () => copyText(s.imagePromptEn) })),
               el("div", { className: "mono-box", text: s.imagePromptEn })
@@ -2805,28 +3242,65 @@ function corsHeaders() {
           document.getElementById("modelSelect").value = getModel();
           document.getElementById("autoRotateToggle").checked = state.autoRotate;
           document.getElementById("cfWorkersInput").value = state.cfWorkersText;
+          document.getElementById("keyFormatWarn").classList.remove("show");
+          document.getElementById("cfTestResult").classList.remove("show");
+          updateCfValidatorUI();
           renderApiKeyPool();
           openModal("apiModal");
         });
+        document.getElementById("cfWorkersInput").addEventListener("input", () => {
+          document.getElementById("cfTestResult").classList.remove("show");
+          updateCfValidatorUI();
+        });
         document.getElementById("btnCopyCfTemplate").addEventListener("click", () => copyText(CF_WORKER_TEMPLATE, "Kode Cloudflare Worker FLUX.1 disalin!"));
+        document.getElementById("btnTestCfWorker").addEventListener("click", async (e) => {
+          const btn = e.currentTarget;
+          const resEl = document.getElementById("cfTestResult");
+          const warnEl = document.getElementById("cfWorkerWarn");
+          btn.disabled = true; btn.textContent = "⏳ Menguji...";
+          resEl.classList.remove("show");
+          const out = await testCfWorkerPool(document.getElementById("cfWorkersInput").value);
+          btn.disabled = false; btn.textContent = "⚡ Uji Worker";
+          if (out.ok) {
+            warnEl.classList.remove("show");
+            resEl.textContent = `✓ Berhasil: ${out.message}`;
+            resEl.classList.add("show");
+            showToast("Cloudflare Worker merespons dengan baik!");
+          } else {
+            warnEl.textContent = out.message;
+            warnEl.classList.add("show");
+            showToast("Uji Worker gagal. Cek peringatan merah.");
+          }
+        });
         document.getElementById("btnAddApiKey").addEventListener("click", () => {
           if (state.apiKeys.length >= MAX_API_KEYS) return showToast("Maksimal 10 API Key sudah tercapai.");
           const rawKey = document.getElementById("newKeyInput").value.trim();
           const label = document.getElementById("newKeyLabel").value.trim() || `Akun #${state.apiKeys.length + 1}`;
+          const warnEl = document.getElementById("keyFormatWarn");
           if (!rawKey) return showToast("Tempel API Key terlebih dahulu.");
-          state.apiKeys.push({ id: `k_${Date.now()}`, label, key: rawKey, status: "READY" });
+          const validFmt = isValidGeminiKeyFormat(rawKey);
+          if (!validFmt) {
+            warnEl.textContent = "Peringatan: Format key ini tidak berawalan 'AQ.' (format baru Google AI Studio) atau 'AIza' (format lama). Pastikan ini bukan token Cloudflare/hex biasa.";
+            warnEl.classList.add("show");
+            logDiag(`API Key "${label}" ditambahkan dengan peringatan format (${maskKey(rawKey)}).`, "warn");
+          } else {
+            warnEl.classList.remove("show");
+            logDiag(`API Key "${label}" ditambahkan (${maskKey(rawKey)}).`, "ok");
+          }
+          state.apiKeys.push({ id: `k_${Date.now()}`, label, key: rawKey, status: "READY", cooldowns: { text: 0, image: 0, tts: 0 }, authError: false });
           saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
           document.getElementById("newKeyInput").value = "";
           document.getElementById("newKeyLabel").value = "";
           updateApiStatusUI();
           renderApiKeyPool();
-          showToast(`API Key "${label}" ditambahkan.`);
+          showToast(validFmt ? `API Key "${label}" ditambahkan.` : `Ditambahkan — cek format key "${label}"!`);
         });
         document.getElementById("btnClearAllKeys").addEventListener("click", () => {
           state.apiKeys = []; state.activeKeyIdx = 0;
           saveJson(STORAGE_KEYS.API_KEYS, []);
           localStorage.removeItem(STORAGE_KEYS.API_KEY_LEGACY);
           updateApiStatusUI(); renderApiKeyPool();
+          logDiag("Semua API Key dihapus.", "info");
           showToast("Semua API Key dihapus.");
         });
         document.getElementById("btnSaveApiSettings").addEventListener("click", () => {
@@ -2835,9 +3309,29 @@ function corsHeaders() {
           localStorage.setItem(STORAGE_KEYS.AUTO_ROTATE, String(state.autoRotate));
           state.cfWorkersText = document.getElementById("cfWorkersInput").value.trim();
           localStorage.setItem(STORAGE_KEYS.CF_WORKERS, state.cfWorkersText);
+          updateCfValidatorUI();
           updateModeBadgesUI();
           closeModal("apiModal");
-          showToast("Pengaturan API Key & Cloudflare Worker disimpan.");
+          const check = validateCfWorkerText(state.cfWorkersText);
+          showToast(check.ok ? "Pengaturan API Key & Cloudflare Worker disimpan." : "Tersimpan — perhatikan peringatan URL Cloudflare Worker!");
+        });
+
+        // Diagnostic Log drawer controls
+        document.getElementById("btnDiagToggle").addEventListener("click", () => {
+          state.diagOpen = !state.diagOpen;
+          document.getElementById("diagPanel").classList.toggle("open", state.diagOpen);
+        });
+        document.getElementById("btnDiagClose").addEventListener("click", () => {
+          state.diagOpen = false;
+          document.getElementById("diagPanel").classList.remove("open");
+        });
+        document.getElementById("btnDiagClear").addEventListener("click", () => {
+          state.diagnosticLogs = [];
+          renderDiagLog();
+        });
+        document.getElementById("btnDiagCopy").addEventListener("click", () => {
+          const txt = state.diagnosticLogs.map(l => `[${l.ts}] [${l.level.toUpperCase()}] ${l.msg}`).join("\n");
+          copyText(txt || "Log kosong.", "Log diagnostik disalin!");
         });
 
         // Brand Kit & Backup
@@ -2931,6 +3425,7 @@ function corsHeaders() {
         updateApiStatusUI();
         updateModeBadgesUI();
         renderLibrary();
+        logDiag(`Dakwah Studio ${APP_VERSION} siap.`);
       }
 
       init();
