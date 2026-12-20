@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.6.1 — Studio Film AI &amp; Auto-Dracin</title>
+  <title>Dakwah Studio v2.7.0 — Studio Film AI &amp; Auto-Dracin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -496,7 +496,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.6.1</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.7.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -618,7 +618,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.6.1 • Ketat Faceless • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.7.0 • Ketat Faceless • CF FLUX.1</span>
             <h1>Studio Film AI &amp; Auto-Dracin</h1>
             <p>16 niche, 19 genre Auto-Dracin (Blok A–F full auto), 11 bahasa dialog, Turnaround Sheet 4-sudut, durasi 1–30 menit (× 4 shot), 3 engine gambar, DNA konsisten &amp; Series Bible.</p>
           </div>
@@ -918,18 +918,34 @@
       <div id="apiKeyList" style="display:flex;flex-direction:column;gap:8px"></div>
       <div class="divider"></div>
       <div>
-        <div class="section-title" style="margin-bottom:4px">⚡ Pool Cloudflare Worker FLUX.1 (Gratis • s/d 10 URL)</div>
-        <p class="helper" style="margin-bottom:6px">
-          Tempel <strong>URL Worker hasil deploy</strong> (contoh: <code>https://flux-worker-1.akun.workers.dev</code>), bukan kode JavaScript Worker atau URL <code>api.cloudflare.com/client/v4</code>. 1 baris = 1 URL (opsional <code>|TOKEN</code>).
-        </p>
-        <textarea id="cfWorkersInput" style="min-height:74px;font-family:monospace;font-size:12px" placeholder="https://flux-worker-1.akun.workers.dev|token_opsional"></textarea>
+        <div class="section-head" style="margin-bottom:6px">
+          <div class="section-title">⚡ Cloudflare Workers AI — FLUX.1 (s/d 10 Akun)</div>
+          <span class="badge accent" id="cfPoolCountLbl">0/10 Akun</span>
+        </div>
+        <div style="background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;line-height:1.5;color:var(--muted)">
+          <div style="font-weight:700;color:var(--on-surface);margin-bottom:5px">📖 Cara Ambil Account ID &amp; API Token Cloudflare (Gratis)</div>
+          <div class="row" style="gap:6px;margin-bottom:6px">
+            <a class="btn-outline" href="https://dash.cloudflare.com" target="_blank" rel="noopener" style="min-height:28px;padding:2px 9px;font-size:11.5px;text-decoration:none">🌐 Dashboard ↗</a>
+            <a class="btn-outline" href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener" style="min-height:28px;padding:2px 9px;font-size:11.5px;text-decoration:none">🔑 Buat API Token ↗</a>
+            <button class="btn-outline" id="btnCopyCfTemplate" type="button" style="min-height:28px;padding:2px 9px;font-size:11.5px">📋 Salin Kode Worker</button>
+          </div>
+          <div>1. Buka Dashboard → <strong>AI → Workers AI → REST API</strong>.</div>
+          <div>2. Salin <strong>Account ID</strong> (32 karakter hex) &amp; buat <strong>Workers AI API Token</strong>.</div>
+          <div>3. <strong>Android APK:</strong> langsung jalan memakai <em>Account ID + Token</em> (anti blokir <code>workers.dev</code>).</div>
+          <div>4. <strong>Web statis:</strong> Cloudflare REST API membatasi CORS browser — isi <em>URL Worker/Proxy Custom</em> jika tidak memakai APK Android.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <input type="password" id="cfApiTokenInput" placeholder="Cloudflare API Token (Workers AI)" autocomplete="off" />
+          <input type="text" id="cfAccountIdInput" placeholder="Cloudflare Account ID (32 karakter hex)" autocomplete="off" />
+          <input type="text" id="cfCustomUrlInput" placeholder="URL Cloudflare Worker / Proxy Custom (opsional untuk Web)" autocomplete="off" />
+          <div class="row" style="gap:8px">
+            <button class="btn-outline" id="btnTestCfWorker" type="button" style="flex:1;min-height:36px;font-size:12.5px">⚡ Tes Koneksi</button>
+            <button class="btn-primary" id="btnAddCfAccount" type="button" style="flex:1.25;min-height:36px;font-size:12.5px">+ Verifikasi &amp; Simpan Akun</button>
+          </div>
+        </div>
         <div class="inline-warn" id="cfWorkerWarn" style="margin-top:6px"></div>
         <div class="inline-ok" id="cfTestResult" style="margin-top:6px"></div>
-        <div class="row" style="margin-top:6px">
-          <button class="btn-outline" id="btnCopyCfTemplate" type="button" style="min-height:34px;padding:4px 10px;font-size:12px">📋 Salin Kode Worker FLUX.1 Gratis</button>
-          <button class="btn-outline" id="btnTestCfWorker" type="button" style="min-height:34px;padding:4px 10px;font-size:12px">⚡ Uji Worker</button>
-          <span class="helper" id="cfPoolCountLbl">0/10 Worker aktif</span>
-        </div>
+        <div id="cfAccountsList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
       </div>
       <div class="divider"></div>
       <div>
@@ -1104,7 +1120,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.6.1";
+      const APP_VERSION = "v2.7.0";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1171,7 +1187,8 @@ function corsHeaders() {
       };
 
       const CHANGELOG = [
-        { version: "v2.6.1", date: "Terbaru", summary: "Perbaikan Cloudflare Worker FLUX.1: pakai parameter resmi `steps` (1–8, hapus `width`/`height` yang ditolak model), bungkus `try/catch` dengan header CORS di semua respons agar pesan error terbaca jelas (tidak tersembunyi sebagai `Failed to fetch`)." },
+        { version: "v2.7.0", date: "Terbaru", summary: "Pool 10 Akun Cloudflare Workers AI (Account ID 32 hex + API Token + opsi URL Worker/Proxy Custom): Android memanggil REST API langsung (anti blokir workers.dev, tanpa perlu bikin Worker!), Web dilengkapi kartu akun Tersimpan N/10, panduan lengkap, Tes Koneksi & Verifikasi." },
+        { version: "v2.6.1", date: "Sebelumnya", summary: "Perbaikan Cloudflare Worker FLUX.1: pakai parameter resmi `steps` (1–8, hapus `width`/`height` yang ditolak model), bungkus `try/catch` dengan header CORS di semua respons agar pesan error terbaca jelas (tidak tersembunyi sebagai `Failed to fetch`)." },
         { version: "v2.6.0", date: "Sebelumnya", summary: "Production UX & Turnaround Visual Sheet 4-sudut per DNA (adaptif Toggle Muslim), Toggle Bahasa Prompt ID/EN, Edit Judul Inline, Panel Full Narasi TTS-Ready (Salin & Kirim ke Tab Suara), Toolbar Gambar Scene (Zoom, Edit Prompt, Regenerate, Unduh), & Toggle Layout 1-Kolom/2-Kolom di Web." },
         { version: "v2.5.0", date: "Sebelumnya", summary: "Auto-Dracin Drama Engine: 1-Box Full Auto Pipeline (Blok A–F × 3–6 panel), 19 Genre Drama, Tema Budaya/Lokasi/Audiens/Mood, Kartu Konsep Drama (Dramatic Matrix, Tropes, Wardrobe DNA, Ringkasan Blok A–F & Poster 9:16), serta 11 Bahasa Dialog." },
         { version: "v2.4.0", date: "Sebelumnya", summary: "Smart Retry (2s→5s→10s) & auto-fallback model teks saat jalur sibuk (503), jeda kuota 60 dtk per kategori (teks/gambar/TTS) tanpa mematikan key permanen, Multi-Voice Dialogue Stitcher (dropdown suara per dialog + gabung 1 file .wav jeda 350 ms), validator URL Cloudflare Worker & format API Key (AQ./AIza), tombol Uji Worker, & System Log & Diagnostic live." },
@@ -1577,43 +1594,93 @@ function corsHeaders() {
       function isValidGeminiKeyFormat(rawKey) {
         return /^(AIza|AQ\.)/.test(String(rawKey || "").trim());
       }
+      function isHex32(v) { return /^[a-f0-9]{32}$/i.test(String(v || "").trim()); }
       function validateCfWorkerText(rawText) {
         const text = String(rawText || "");
         if (!text.trim()) return { ok: true, warning: "" };
         if (/\bexport\s+default\b|\benv\.AI\b|async\s+fetch\s*\(|corsHeaders\s*\(/i.test(text)) {
           return {
             ok: false,
-            warning: "Terdeteksi kode JavaScript Worker, bukan URL! Deploy kode tersebut di Cloudflare Workers (binding AI), lalu tempel URL hasilnya (contoh: https://nama-worker.akun.workers.dev)."
+            warning: "Terdeteksi kode JavaScript Worker. Gunakan input Account ID + API Token atau URL Worker/Proxy Custom."
           };
         }
-        if (/api\.cloudflare\.com\/client\/v4/i.test(text)) {
+        const valid = parseCfWorkers(text);
+        if (!valid.length) {
           return {
             ok: false,
-            warning: "URL api.cloudflare.com/client/v4 tidak bisa dipanggil langsung dari browser (diblokir CORS & bukan endpoint gambar FLUX Worker). Gunakan URL https://...workers.dev hasil deploy."
-          };
-        }
-        const invalidLines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).filter(l => {
-          const urlPart = l.split("|", 2)[0].trim();
-          return !/^https?:\/\//i.test(urlPart);
-        });
-        if (invalidLines.length) {
-          return {
-            ok: false,
-            warning: `Ada ${invalidLines.length} baris yang bukan URL http/https valid. Format yang benar: https://nama-worker.akun.workers.dev|token_opsional`
+            warning: "Format akun belum valid. Gunakan Account ID (32 hex)|API_TOKEN atau https://url-worker|token_opsional."
           };
         }
         return { ok: true, warning: "" };
       }
       function updateCfValidatorUI() {
-        const input = document.getElementById("cfWorkersInput");
-        const warn = document.getElementById("cfWorkerWarn");
-        if (!input || !warn) return;
-        const res = validateCfWorkerText(input.value);
-        input.classList.toggle("has-err", !res.ok);
-        warn.textContent = res.warning;
-        warn.classList.toggle("show", !res.ok);
         const lbl = document.getElementById("cfPoolCountLbl");
-        if (lbl) lbl.textContent = `${parseCfWorkers(input.value).length}/10 Worker aktif`;
+        if (lbl) lbl.textContent = `${parseCfWorkers().length}/10 Akun`;
+        renderCfAccountsList();
+      }
+      function formatCfEntryLine(accId, token, customUrl) {
+        const a = String(accId || "").trim();
+        const t = String(token || "").trim();
+        const u = String(customUrl || "").trim();
+        if (u) {
+          if (!/^https?:\/\//i.test(u)) return { ok: false, error: "URL Worker/Proxy Custom harus diawali https:// atau http://" };
+          return { ok: true, line: t ? `${u}|${t}` : u };
+        }
+        if (a) {
+          if (!isHex32(a)) return { ok: false, error: "Cloudflare Account ID harus 32 karakter hex (0-9, a-f)." };
+          if (!t) return { ok: false, error: "Cloudflare API Token wajib diisi." };
+          return { ok: true, line: `${a}|${t}` };
+        }
+        return { ok: false, error: "Isi Account ID + API Token, atau isi URL Worker/Proxy Custom." };
+      }
+      function renderCfAccountsList() {
+        const box = document.getElementById("cfAccountsList");
+        if (!box) return;
+        const list = parseCfWorkers();
+        if (!list.length) {
+          box.replaceChildren(el("div", { className: "helper", text: "Belum ada akun Cloudflare tersimpan. Isi form di atas lalu klik '+ Verifikasi & Simpan Akun'." }));
+          return;
+        }
+        box.replaceChildren(...list.map((w, idx) => {
+          const titleText = w.kind === "DIRECT_API"
+            ? `${w.accountId.slice(0, 6)}…${w.accountId.slice(-4)} (API & Token)`
+            : w.url.replace(/^https?:\/\//i, "").slice(0, 36);
+          const tokText = w.token ? (w.token.length >= 10 ? `${w.token.slice(0, 5)}…${w.token.slice(-4)}` : "••••") : "tanpa token";
+          return el("div", { className: "key-row", style: "flex-wrap:wrap;align-items:center" },
+            el("div", { className: "key-row-info" },
+              el("strong", { text: `Akun #${idx + 1} • ${titleText}` }),
+              el("span", { text: `Token: ${tokText}${w.kind === "DIRECT_API" ? " • Direct REST API (APK Android)" : " • Worker/Proxy URL"}` })
+            ),
+            el("div", { className: "row", style: "gap:5px" },
+              el("button", {
+                className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 9px;font-size:11.5px", text: "Tes",
+                onClick: async (ev) => {
+                  const b = ev.currentTarget; b.disabled = true; b.textContent = "⏳";
+                  const out = await testSingleCfEntry(w, idx);
+                  b.disabled = false; b.textContent = "Tes";
+                  const resEl = document.getElementById("cfTestResult");
+                  const warnEl = document.getElementById("cfWorkerWarn");
+                  if (out.ok) {
+                    warnEl.classList.remove("show"); resEl.textContent = out.message; resEl.classList.add("show");
+                  } else {
+                    resEl.classList.remove("show"); warnEl.textContent = out.message; warnEl.classList.add("show");
+                  }
+                }
+              }),
+              el("button", {
+                className: "btn-danger", type: "button", style: "min-height:30px;padding:3px 8px;font-size:11.5px", text: "Hapus",
+                onClick: () => {
+                  const next = parseCfWorkers().filter((_, i) => i !== idx).map(x => x.raw).join("\n");
+                  state.cfWorkersText = next;
+                  localStorage.setItem(STORAGE_KEYS.CF_WORKERS, next);
+                  updateCfValidatorUI();
+                  updateModeBadgesUI();
+                  showToast(`Akun Cloudflare #${idx + 1} dihapus.`);
+                }
+              })
+            )
+          );
+        }));
       }
 
       function switchTab(tabId) {
@@ -1655,11 +1722,23 @@ function corsHeaders() {
         const src = overrideText !== undefined ? overrideText : state.cfWorkersText;
         return String(src || "").split(/\r?\n/).map(line => {
           const t = line.trim(); if (!t) return null;
-          if (/api\.cloudflare\.com\/client\/v4/i.test(t) || /\bexport\s+default\b|\benv\.AI\b/i.test(t)) return null;
-          const [url, token] = t.split("|", 2);
-          const u = (url || "").trim();
-          if (!/^https?:\/\//i.test(u)) return null;
-          return { url: u, token: (token || "").trim() };
+          if (/\bexport\s+default\b|\benv\.AI\b/i.test(t)) return null;
+          const [first, second] = t.split("|", 2);
+          const f = (first || "").trim();
+          const s = (second || "").trim();
+          if (isHex32(f) && s) {
+            return {
+              kind: "DIRECT_API",
+              accountId: f,
+              url: `https://api.cloudflare.com/client/v4/accounts/${f}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+              token: s,
+              raw: t
+            };
+          }
+          if (/^https?:\/\//i.test(f)) {
+            return { kind: "WORKER_URL", accountId: "", url: f, token: s, raw: t };
+          }
+          return null;
         }).filter(Boolean).slice(0, 10);
       }
       function updateModeBadgesUI() {
@@ -2006,8 +2085,8 @@ function corsHeaders() {
             let url = "";
             if (ct.includes("application/json")) {
               const j = await resp.json();
-              const b64 = j.image || j.result;
-              if (!b64) throw new Error("Respons Worker JSON tidak berisi 'image'.");
+              const b64 = j.image || (j.result && typeof j.result === "object" ? j.result.image : j.result);
+              if (!b64) throw new Error("Respons JSON Cloudflare tidak berisi 'image'.");
               url = b64.startsWith("data:") ? b64 : `data:image/jpeg;base64,${b64}`;
             } else {
               const blob = await resp.blob();
@@ -2015,61 +2094,73 @@ function corsHeaders() {
             }
             const imgEl = await loadImageEl(url);
             state.cfPoolIdx = (idx + 1) % workers.length;
-            logDiag(`CF Worker #${idx + 1} berhasil render gambar.`, "ok");
+            logDiag(`CF Akun #${idx + 1} berhasil render gambar.`, "ok");
             return { url, imgEl };
           } catch (err) {
             const rawMsg = err && err.message ? err.message : String(err);
-            const hint = rawMsg.includes("Failed to fetch")
-              ? "Failed to fetch (biasanya kode Worker lama error 500 tanpa CORS — perbarui worker.js dari tombol Salin Kode Worker FLUX.1 Gratis & Deploy)"
-              : rawMsg;
+            const hint = w.kind === "DIRECT_API" && rawMsg.includes("Failed to fetch")
+              ? "Browser statis diblokir CORS oleh api.cloudflare.com (405 OPTIONS). Gunakan APK Android (100% langsung tanpa Worker) atau isi kolom URL Worker/Proxy Custom."
+              : rawMsg.includes("Failed to fetch")
+                ? "Failed to fetch (domain workers.dev mungkin diblokir ISP — coba DNS 1.1.1.1 / WARP atau pakai APK Android dengan Account ID + Token)"
+                : rawMsg;
             lastErr = new Error(hint);
-            logDiag(`CF Worker #${idx + 1} gagal: ${hint}`, "warn");
+            logDiag(`CF Akun #${idx + 1} gagal: ${hint}`, "warn");
           }
         }
-        throw lastErr || new Error("Semua Cloudflare Worker gagal merespons.");
+        throw lastErr || new Error("Semua akun Cloudflare gagal merespons.");
+      }
+
+      async function testSingleCfEntry(w, idx) {
+        try {
+          logDiag(`Uji CF Akun #${idx + 1}: ${w.kind === "DIRECT_API" ? `Account ${w.accountId.slice(0, 6)}…` : w.url}`);
+          const headers = { "Content-Type": "application/json" };
+          if (w.token) headers["Authorization"] = `Bearer ${w.token}`;
+          const resp = await fetch(w.url, {
+            method: "POST", headers,
+            body: JSON.stringify({ prompt: "minimalist lantern warm light", steps: 2 })
+          });
+          if (!resp.ok) {
+            const errTxt = await resp.text().catch(() => "");
+            let msg = `HTTP ${resp.status}`;
+            try {
+              const ej = JSON.parse(errTxt);
+              const em = (ej.errors && ej.errors[0] && ej.errors[0].message) || ej.error;
+              if (em) msg += `: ${em}`;
+            } catch { if (errTxt) msg += `: ${errTxt.slice(0, 120)}`; }
+            throw new Error(msg);
+          }
+          const ct = (resp.headers.get("content-type") || "").toLowerCase();
+          if (ct.includes("application/json")) {
+            const j = await resp.json();
+            const b64 = j.image || (j.result && typeof j.result === "object" ? j.result.image : j.result);
+            if (!b64) throw new Error("JSON tanpa field 'image'");
+          } else if (!ct.includes("image/")) {
+            throw new Error(`Content-Type tak terduga: ${ct || "kosong"}`);
+          }
+          logDiag(`Uji CF Akun #${idx + 1} SUKSES!`, "ok");
+          return { ok: true, message: `✓ VALID — Akun #${idx + 1} aktif & siap generate FLUX.1!` };
+        } catch (err) {
+          const rawMsg = err && err.message ? err.message : String(err);
+          const hint = w.kind === "DIRECT_API" && rawMsg.includes("Failed to fetch")
+            ? "Diblokir CORS browser oleh api.cloudflare.com (khusus browser statis). Akun ini tetap VALID untuk APK Android! Di Web, isi URL Worker/Proxy Custom."
+            : rawMsg.includes("Failed to fetch")
+              ? "Failed to fetch — koneksi ke Worker diblokir ISP/jaringan (coba DNS 1.1.1.1 / WARP)."
+              : rawMsg;
+          logDiag(`Uji CF Akun #${idx + 1} GAGAL: ${hint}`, "error");
+          return { ok: false, message: `#${idx + 1} Gagal (${hint})` };
+        }
       }
 
       async function testCfWorkerPool(rawText) {
-        const check = validateCfWorkerText(rawText);
-        if (!check.ok) return { ok: false, message: check.warning };
         const workers = parseCfWorkers(rawText);
-        if (!workers.length) return { ok: false, message: "Belum ada URL Worker valid untuk diuji." };
+        if (!workers.length) return { ok: false, message: "Belum ada akun Cloudflare tersimpan untuk diuji." };
         const results = [];
+        let okAny = false;
         for (let i = 0; i < workers.length; i++) {
-          const w = workers[i];
-          try {
-            logDiag(`Uji Worker #${i + 1}: ${w.url}`);
-            const headers = { "Content-Type": "application/json" };
-            if (w.token) headers["Authorization"] = `Bearer ${w.token}`;
-            const resp = await fetch(w.url, {
-              method: "POST", headers,
-              body: JSON.stringify({ prompt: "minimalist lantern warm light", steps: 2 })
-            });
-            if (!resp.ok) {
-              const errTxt = await resp.text().catch(() => "");
-              let msg = `HTTP ${resp.status}`;
-              try { const ej = JSON.parse(errTxt); if (ej.error) msg += `: ${ej.error}`; } catch { if (errTxt) msg += `: ${errTxt.slice(0, 120)}`; }
-              throw new Error(msg);
-            }
-            const ct = (resp.headers.get("content-type") || "").toLowerCase();
-            if (ct.includes("application/json")) {
-              const j = await resp.json();
-              if (!j.image && !j.result) throw new Error("JSON tanpa field 'image'");
-            } else if (!ct.includes("image/")) {
-              throw new Error(`Content-Type tak terduga: ${ct || "kosong"}`);
-            }
-            results.push(`#${i + 1} OK`);
-            logDiag(`Uji Worker #${i + 1} SUKSES!`, "ok");
-          } catch (err) {
-            const rawMsg = err && err.message ? err.message : String(err);
-            const hint = rawMsg.includes("Failed to fetch")
-              ? "Failed to fetch — tempel ulang Kode Worker terbaru (v2.6.1) ke worker.js, Deploy, & pastikan binding AI aktif"
-              : rawMsg;
-            results.push(`#${i + 1} Gagal (${hint})`);
-            logDiag(`Uji Worker #${i + 1} GAGAL: ${hint}`, "error");
-          }
+          const r = await testSingleCfEntry(workers[i], i);
+          if (r.ok) okAny = true;
+          results.push(r.message);
         }
-        const okAny = results.some(r => r.includes(" OK"));
         return { ok: okAny, message: results.join(" | ") };
       }
 
@@ -3920,39 +4011,92 @@ function corsHeaders() {
           openModal("versionModal");
         });
 
-        // Multi API key + Cloudflare Workers modal
+        // Multi API key + Cloudflare Workers AI 10-Account modal (v2.7.0)
         document.getElementById("apiSettingsBtn").addEventListener("click", () => {
           document.getElementById("modelSelect").value = getModel();
           document.getElementById("autoRotateToggle").checked = state.autoRotate;
-          document.getElementById("cfWorkersInput").value = state.cfWorkersText;
           document.getElementById("keyFormatWarn").classList.remove("show");
+          document.getElementById("cfWorkerWarn").classList.remove("show");
           document.getElementById("cfTestResult").classList.remove("show");
           updateCfValidatorUI();
           renderApiKeyPool();
           openModal("apiModal");
         });
-        document.getElementById("cfWorkersInput").addEventListener("input", () => {
-          document.getElementById("cfTestResult").classList.remove("show");
-          updateCfValidatorUI();
-        });
         document.getElementById("btnCopyCfTemplate").addEventListener("click", () => copyText(CF_WORKER_TEMPLATE, "Kode Cloudflare Worker FLUX.1 disalin!"));
+        document.getElementById("btnAddCfAccount").addEventListener("click", async (e) => {
+          const existing = parseCfWorkers();
+          const warnEl = document.getElementById("cfWorkerWarn");
+          const resEl = document.getElementById("cfTestResult");
+          resEl.classList.remove("show");
+          if (existing.length >= 10) {
+            warnEl.textContent = "Maksimal 10 akun Cloudflare sudah tersimpan.";
+            warnEl.classList.add("show");
+            return;
+          }
+          const tok = document.getElementById("cfApiTokenInput").value.trim();
+          const acc = document.getElementById("cfAccountIdInput").value.trim();
+          const customUrl = document.getElementById("cfCustomUrlInput").value.trim();
+          const fmt = formatCfEntryLine(acc, tok, customUrl);
+          if (!fmt.ok) {
+            warnEl.textContent = fmt.error;
+            warnEl.classList.add("show");
+            return;
+          }
+          const btn = e.currentTarget; btn.disabled = true; btn.textContent = "⏳ Memverifikasi...";
+          const nextText = [...existing.map(x => x.raw), fmt.line].filter((v, i, a) => a.indexOf(v) === i).slice(0, 10).join("\n");
+          const testTarget = parseCfWorkers(fmt.line)[0];
+          const testRes = testTarget ? await testSingleCfEntry(testTarget, existing.length) : { ok: false, message: "Format tidak valid." };
+          btn.disabled = false; btn.textContent = "+ Verifikasi & Simpan Akun";
+
+          state.cfWorkersText = nextText;
+          localStorage.setItem(STORAGE_KEYS.CF_WORKERS, nextText);
+          document.getElementById("cfApiTokenInput").value = "";
+          document.getElementById("cfAccountIdInput").value = "";
+          document.getElementById("cfCustomUrlInput").value = "";
+          updateCfValidatorUI();
+          updateModeBadgesUI();
+          if (testRes.ok) {
+            warnEl.classList.remove("show");
+            resEl.textContent = testRes.message;
+            resEl.classList.add("show");
+            showToast("Akun Cloudflare terverifikasi & tersimpan!");
+          } else {
+            resEl.classList.remove("show");
+            warnEl.textContent = `Tersimpan (${testRes.message})`;
+            warnEl.classList.add("show");
+            showToast("Akun tersimpan — cek catatan CORS/koneksi.");
+          }
+        });
         document.getElementById("btnTestCfWorker").addEventListener("click", async (e) => {
           const btn = e.currentTarget;
           const resEl = document.getElementById("cfTestResult");
           const warnEl = document.getElementById("cfWorkerWarn");
           btn.disabled = true; btn.textContent = "⏳ Menguji...";
           resEl.classList.remove("show");
-          const out = await testCfWorkerPool(document.getElementById("cfWorkersInput").value);
-          btn.disabled = false; btn.textContent = "⚡ Uji Worker";
+          const tok = document.getElementById("cfApiTokenInput").value.trim();
+          const acc = document.getElementById("cfAccountIdInput").value.trim();
+          const customUrl = document.getElementById("cfCustomUrlInput").value.trim();
+          let out;
+          if (tok || acc || customUrl) {
+            const fmt = formatCfEntryLine(acc, tok, customUrl);
+            if (!fmt.ok) out = { ok: false, message: fmt.error };
+            else {
+              const target = parseCfWorkers(fmt.line)[0];
+              out = target ? await testSingleCfEntry(target, 0) : { ok: false, message: "Format tidak valid." };
+            }
+          } else {
+            out = await testCfWorkerPool(state.cfWorkersText);
+          }
+          btn.disabled = false; btn.textContent = "⚡ Tes Koneksi";
           if (out.ok) {
             warnEl.classList.remove("show");
-            resEl.textContent = `✓ Berhasil: ${out.message}`;
+            resEl.textContent = out.message;
             resEl.classList.add("show");
-            showToast("Cloudflare Worker merespons dengan baik!");
+            showToast("Koneksi Cloudflare berhasil!");
           } else {
             warnEl.textContent = out.message;
             warnEl.classList.add("show");
-            showToast("Uji Worker gagal. Cek peringatan merah.");
+            showToast("Tes koneksi gagal. Cek peringatan merah.");
           }
         });
         document.getElementById("btnAddApiKey").addEventListener("click", () => {
@@ -3990,13 +4134,10 @@ function corsHeaders() {
           localStorage.setItem(STORAGE_KEYS.MODEL, document.getElementById("modelSelect").value);
           state.autoRotate = document.getElementById("autoRotateToggle").checked;
           localStorage.setItem(STORAGE_KEYS.AUTO_ROTATE, String(state.autoRotate));
-          state.cfWorkersText = document.getElementById("cfWorkersInput").value.trim();
-          localStorage.setItem(STORAGE_KEYS.CF_WORKERS, state.cfWorkersText);
           updateCfValidatorUI();
           updateModeBadgesUI();
           closeModal("apiModal");
-          const check = validateCfWorkerText(state.cfWorkersText);
-          showToast(check.ok ? "Pengaturan API Key & Cloudflare Worker disimpan." : "Tersimpan — perhatikan peringatan URL Cloudflare Worker!");
+          showToast("Pengaturan API Key & Cloudflare disimpan.");
         });
 
         // Diagnostic Log drawer controls

@@ -27,6 +27,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -198,45 +202,165 @@ fun StudioSettingsDialog(
                     }
                 }
 
-                // Cloudflare Worker Pool input + inline validator + Test button
-                val cfWarning = com.example.data.CloudflareImageClient.validateWorkerText(cloudflareWorkersText)
-                androidx.compose.material3.OutlinedTextField(
-                    value = cloudflareWorkersText,
-                    onValueChange = onCloudflareWorkersChange,
-                    label = { Text("URL Cloudflare Worker FLUX.1 (maks 10 baris)") },
-                    placeholder = { Text("https://flux-worker.anda.workers.dev|token_opsional") },
-                    isError = cfWarning != null,
-                    minLines = 2,
-                    maxLines = 5,
-                    modifier = Modifier.fillMaxWidth().testTag("cloudflare_workers_input"),
-                    shape = RoundedCornerShape(12.dp)
-                )
-                if (cfWarning != null) {
-                    Text(
-                        text = "⚠️ $cfWarning",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
+                // Cloudflare Workers AI 10-Account Pool (Direct API & Token OR optional Custom Worker URL)
+                val savedCfEntries = remember(cloudflareWorkersText) {
+                    com.example.data.CloudflareImageClient.parseWorkerEntries(cloudflareWorkersText.lines())
                 }
-                Row(
+                var cfApiTokenInput by remember { mutableStateOf("") }
+                var cfAccountIdInput by remember { mutableStateOf("") }
+                var cfCustomUrlInput by remember { mutableStateOf("") }
+                var cfLocalError by remember { mutableStateOf<String?>(null) }
+
+                Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
-                    androidx.compose.material3.OutlinedButton(
-                        onClick = onTestCloudflareWorkers,
-                        modifier = Modifier.testTag("test_cf_worker_button"),
-                        shape = RoundedCornerShape(10.dp)
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("⚡ Uji Worker", style = MaterialTheme.typography.labelMedium)
-                    }
-                    if (!cfTestStatus.isNullOrBlank()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "⚡ Cloudflare Workers AI (FLUX.1)",
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                            StudioPillBadge(
+                                text = "${savedCfEntries.size}/10 Akun",
+                                isAccent = savedCfEntries.isNotEmpty()
+                            )
+                        }
                         Text(
-                            text = cfTestStatus,
+                            text = "Direkomendasikan di Android: langsung pakai Account ID (32 karakter) + API Token (tanpa perlu Worker & anti blokir workers.dev).",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        androidx.compose.material3.OutlinedTextField(
+                            value = cfApiTokenInput,
+                            onValueChange = { cfApiTokenInput = it; cfLocalError = null },
+                            label = { Text("Cloudflare API Token (Workers AI)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().testTag("cf_token_input"),
+                            shape = RoundedCornerShape(10.dp)
+                        )
+                        androidx.compose.material3.OutlinedTextField(
+                            value = cfAccountIdInput,
+                            onValueChange = { cfAccountIdInput = it; cfLocalError = null },
+                            label = { Text("Cloudflare Account ID (32 karakter hex)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().testTag("cf_account_id_input"),
+                            shape = RoundedCornerShape(10.dp)
+                        )
+                        androidx.compose.material3.OutlinedTextField(
+                            value = cfCustomUrlInput,
+                            onValueChange = { cfCustomUrlInput = it; cfLocalError = null },
+                            label = { Text("URL Worker Custom (opsional)") },
+                            placeholder = { Text("https://worker.domainanda.com") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().testTag("cf_custom_url_input"),
+                            shape = RoundedCornerShape(10.dp)
+                        )
+                        if (cfLocalError != null) {
+                            Text(
+                                text = "⚠️ $cfLocalError",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            androidx.compose.material3.OutlinedButton(
+                                onClick = onTestCloudflareWorkers,
+                                modifier = Modifier.weight(1f).testTag("test_cf_worker_button"),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text("⚡ Tes Semua", style = MaterialTheme.typography.labelMedium)
+                            }
+                            androidx.compose.material3.Button(
+                                onClick = {
+                                    if (savedCfEntries.size >= 10) {
+                                        cfLocalError = "Maksimal 10 akun Cloudflare tersimpan."
+                                        return@Button
+                                    }
+                                    val res = com.example.data.CloudflareImageClient.formatAccountLine(
+                                        accountId = cfAccountIdInput,
+                                        apiToken = cfApiTokenInput,
+                                        customWorkerUrl = cfCustomUrlInput
+                                    )
+                                    res.onSuccess { line ->
+                                        val updated = (savedCfEntries.map { it.rawLine } + line)
+                                            .distinct()
+                                            .take(10)
+                                            .joinToString("\n")
+                                        onCloudflareWorkersChange(updated)
+                                        cfApiTokenInput = ""
+                                        cfAccountIdInput = ""
+                                        cfCustomUrlInput = ""
+                                        cfLocalError = null
+                                    }.onFailure { err ->
+                                        cfLocalError = err.message
+                                    }
+                                },
+                                modifier = Modifier.weight(1.2f).testTag("add_cf_account_button"),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text("+ Simpan Akun", style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+
+                        if (!cfTestStatus.isNullOrBlank()) {
+                            Text(
+                                text = cfTestStatus,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+
+                        if (savedCfEntries.isNotEmpty()) {
+                            savedCfEntries.forEachIndexed { idx, entry ->
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = "Akun #${idx + 1} • ${entry.displayTitle}",
+                                                style = MaterialTheme.typography.labelMedium
+                                            )
+                                            Text(
+                                                text = "Token: ${entry.maskedToken}",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        androidx.compose.material3.TextButton(
+                                            onClick = {
+                                                val updated = savedCfEntries
+                                                    .filterIndexed { i, _ -> i != idx }
+                                                    .joinToString("\n") { it.rawLine }
+                                                onCloudflareWorkersChange(updated)
+                                            }
+                                        ) {
+                                            Text("Hapus", color = MaterialTheme.colorScheme.error)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 

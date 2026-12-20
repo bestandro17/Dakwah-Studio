@@ -295,7 +295,7 @@ data class GeneratedVoiceOver(
 
 // --- v2.6.0 Studio Modes, Modesty Toggle, Multi-Shot, 3 Image Engines, DNA, Series Bible, Auto-Dracin & Production UX ---
 
-const val APP_VERSION = "v2.6.1"
+const val APP_VERSION = "v2.7.0"
 
 data class VersionEntry(
     val version: String,
@@ -676,8 +676,13 @@ object StudioV2Catalog {
 
     val changelog = listOf(
         VersionEntry(
-            version = "v2.6.1",
+            version = "v2.7.0",
             date = "Terbaru",
+            summary = "Pool 10 Akun Cloudflare Workers AI (Account ID 32 hex + API Token): Android memanggil REST API langsung (anti blokir workers.dev, tanpa perlu bikin Worker!), Web dilengkapi UI 10 akun + panduan 7 langkah + opsi URL Worker/Proxy Custom."
+        ),
+        VersionEntry(
+            version = "v2.6.1",
+            date = "Sebelumnya",
             summary = "Perbaikan Cloudflare Worker FLUX.1: gunakan parameter resmi `steps` (1–8, hapus `width`/`height` yang ditolak model) & error handling CORS agar pesan error terbaca jelas."
         ),
         VersionEntry(
