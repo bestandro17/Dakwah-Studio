@@ -216,9 +216,40 @@ class DakwahAiService {
                                 )
                             )
                         ),
+                        "imagePromptId" to Schema.string(description = "Ringkasan visual scene dalam Bahasa Indonesia yang mudah dibaca"),
                         "imagePromptEn" to Schema.string(),
                         "videoPromptEn" to Schema.string(),
                         "negativePrompt" to Schema.string()
+                    )
+                )
+            )
+        )
+    )
+
+    private val dracinConceptSchema = Schema.obj(
+        properties = mapOf(
+            "title" to Schema.string(description = "Judul drama pendek yang memikat dan sinematik"),
+            "genre" to Schema.string(description = "Pilih 1 genre drama paling sesuai dari 19 genre drama"),
+            "tropes" to Schema.array(items = Schema.string(), description = "3 tag/trope drama singkat"),
+            "dramaticMatrix" to Schema.string(description = "Matriks konflik dramatik utama 2 kalimat"),
+            "wardrobeDna" to Schema.string(description = "Arahan konsistensi busana/budaya/agama karakter sesuai toggle modesty"),
+            "posterPrompt916En" to Schema.string(description = "English cinematic vertical 9:16 poster prompt matching modesty rule"),
+            "characters" to Schema.array(
+                items = Schema.obj(
+                    properties = mapOf(
+                        "name" to Schema.string(),
+                        "role" to Schema.string(),
+                        "voiceId" to Schema.string(),
+                        "dnaDescription" to Schema.string()
+                    )
+                )
+            ),
+            "blocks" to Schema.array(
+                items = Schema.obj(
+                    properties = mapOf(
+                        "blockCode" to Schema.string(description = "A, B, C, D, E, F"),
+                        "title" to Schema.string(description = "Judul babak mis. Hook & Opening"),
+                        "summary" to Schema.string(description = "Ringkasan kejadian pada babak ini")
                     )
                 )
             )
@@ -258,6 +289,9 @@ class DakwahAiService {
 
     private val storyboardPrimary by lazy { buildJsonModel(PRIMARY_MODEL, ThinkingLevel.LOW, storyboardChunkSchema, 8192) }
     private val storyboardFallback by lazy { buildJsonModel(FALLBACK_MODEL, ThinkingLevel.MINIMAL, storyboardChunkSchema, 8192) }
+
+    private val dracinPrimary by lazy { buildJsonModel(PRIMARY_MODEL, ThinkingLevel.LOW, dracinConceptSchema, 8192) }
+    private val dracinFallback by lazy { buildJsonModel(FALLBACK_MODEL, ThinkingLevel.MINIMAL, dracinConceptSchema, 8192) }
 
     private fun isTransientFailure(e: Exception): Boolean {
         if (e is RequestTimeoutException || e is QuotaExceededException) return true
@@ -598,6 +632,7 @@ class DakwahAiService {
                 - sceneNumber berurutan ($startScene..$endScene)
                 - dialogueLines (1-3 giliran dialog/narasi)
                 - shots: tepat 4 visual shot (shot 1 Establishing Wide, shot 2 Medium/Action, shot 3 Shot-Reverse-Shot / Angle B, shot 4 Detail/Emotional Beat), masing-masing berisi imagePromptEn (masukkan gaya visual & DNA!) dan videoPromptEn (gerakan kamera, aksi karakter/lingkungan, pencahayaan standar film untuk Google Flow / Veo / Kling).
+                - imagePromptId (deskripsi prompt visual dalam Bahasa Indonesia yang jelas & mudah dipahami)
                 - imagePromptEn & videoPromptEn ringkasan shot 1.
                 - negativePrompt sesuai aturan visual wajib.
                 Brand/Watermark: ${brandKit.studioName} (${brandKit.accountHandle})
@@ -659,7 +694,8 @@ class DakwahAiService {
                         videoPromptEn = s.optString("videoPromptEn").ifBlank { shots.firstOrNull()?.videoPromptEn.orEmpty() },
                         negativePrompt = s.optString("negativePrompt", modestyMode.defaultNegative),
                         shots = shots,
-                        dialogueLines = dialogueLines
+                        dialogueLines = dialogueLines,
+                        imagePromptId = s.optString("imagePromptId")
                     )
                 )
             }
@@ -686,13 +722,139 @@ class DakwahAiService {
             aspectRatio = aspectRatio,
             visualStyle = visualStyle.name,
             durationLabel = durationOption.label,
-            synopsis = finalSynopsis,
+            synopsis = finalSynopsis.ifBlank { titleOrBrief },
             scenes = allScenes,
             cta = finalCta,
             seoPack = seoPack,
-            characterDnaSummary = characterDna.joinToString(" | ") { "${it.name}: ${it.dnaDescription}" },
+            characterDnaSummary = if (characterDna.isNotEmpty()) characterDna.joinToString(", ") { "${it.name} (${it.voiceId})" } else "",
             episodeNumber = episodeNumber
         )
+    }
+
+    suspend fun generateDracinFullAuto(
+        idea: String,
+        preferredGenre: String,
+        blockCount: Int,
+        panelsPerBlock: Int,
+        culturalTheme: String,
+        location: String,
+        audience: String,
+        mood: String,
+        visualStyle: VisualStylePreset,
+        aspectRatio: String,
+        modestyMode: ModestyMode,
+        language: VoiceLanguage,
+        brandKit: BrandKit,
+        onProgress: (String) -> Unit = {},
+        onLog: (String) -> Unit = {}
+    ): Pair<DracinConcept, GeneratedStoryboard> {
+        val safeBlocks = blockCount.coerceIn(2, 6)
+        val safePanels = panelsPerBlock.coerceIn(3, 6)
+        val blockLetters = ('A'..'F').take(safeBlocks).map { it.toString() }
+        val allowedVoices = StudioCatalog.voicePersonas.joinToString(", ") { "${it.id}(${it.gender.label})" }
+        val allowedGenres = StudioV2Catalog.dramaGenres.joinToString(", ")
+
+        onProgress("1/3 Merancang Konsep Drama, Karakter & Wardrobe DNA...")
+        onLog("Auto-Dracin: merancang konsep ($safeBlocks blok × $safePanels panel)...")
+
+        val conceptPrompt = """
+            Anda adalah showrunner Auto-Dracin profesional. Rancang paket drama pendek vertikal siap produksi dalam bahasa ${language.label}.
+            Ide utama: $idea
+            Genre pilihan pengguna: ${preferredGenre.ifBlank { "Otomatis pilih terbaik dari: $allowedGenres" }}
+            Struktur babak tepat $safeBlocks blok: ${blockLetters.joinToString(", ")} (Blok A Hook & Opening, pertengahan Catalyst/Escalation/Climax, blok terakhir Resolution).
+            Tema Budaya / Agama / Gaya Busana: ${culturalTheme.ifBlank { "Islami modern elegan / Nusantara sopan" }}
+            Lokasi Spesifik: ${location.ifBlank { "Bebas sinematik" }}
+            Target Audiens: ${audience.ifBlank { "Umum dewasa muda" }}
+            Mood / Vibe: ${mood.ifBlank { "Dramatik, hangat, emosional" }}
+            ATURAN VISUAL WAJIB (SANGAT KETAT): ${modestyMode.promptDirective}
+            Panduan DNA: ${modestyMode.dnaGuidance}
+            Pilih voiceId untuk tiap karakter HANYA dari daftar: $allowedVoices.
+            Buat 2–4 karakter tetap + Wardrobe DNA konsisten + ringkasan Blok ${blockLetters.joinToString("–")} + posterPrompt916En berbahasa Inggris yang sinematik & patuh aturan visual wajib.
+        """.trimIndent()
+
+        val rawConcept = streamJsonWithFallback(dracinPrimary, dracinFallback, conceptPrompt)
+        if (rawConcept.isBlank()) error("Respons konsep Auto-Dracin kosong.")
+        val root = JSONObject(rawConcept)
+        val validVoices = StudioCatalog.voicePersonas.map { it.id }.toSet()
+
+        val chars = root.optJSONArray("characters")?.let { arr ->
+            (0 until arr.length()).map { idx ->
+                val c = arr.getJSONObject(idx)
+                val v = c.optString("voiceId", "Charon")
+                CharacterDnaProfile(
+                    name = c.optString("name", "Tokoh ${idx + 1}"),
+                    role = c.optString("role", "Pemeran"),
+                    voiceId = if (v in validVoices) v else StudioCatalog.voicePersonas[idx % 2].id,
+                    dnaDescription = c.optString("dnaDescription", "")
+                )
+            }
+        }.orEmpty()
+
+        val blocks = root.optJSONArray("blocks")?.let { arr ->
+            (0 until arr.length()).map { idx ->
+                val b = arr.getJSONObject(idx)
+                DracinBlockSummary(
+                    blockCode = b.optString("blockCode", blockLetters.getOrElse(idx) { "${idx + 1}" }),
+                    title = b.optString("title", "Blok ${idx + 1}"),
+                    summary = b.optString("summary", "")
+                )
+            }
+        }.orEmpty()
+
+        val tropes = root.optJSONArray("tropes")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
+        val concept = DracinConcept(
+            title = root.optString("title", idea.take(60)),
+            genre = root.optString("genre", preferredGenre.ifBlank { "Alur Drama & Dracin" }),
+            tropes = tropes,
+            dramaticMatrix = root.optString("dramaticMatrix", idea),
+            wardrobeDna = root.optString("wardrobeDna", culturalTheme),
+            posterPrompt916En = root.optString("posterPrompt916En", ""),
+            blocks = blocks,
+            characters = chars
+        )
+        onLog("Auto-Dracin: konsep '${concept.title}' (${concept.genre}) siap, lanjut storyboard...")
+
+        val totalScenes = (safeBlocks * safePanels).coerceIn(6, 24)
+        val syntheticDuration = VideoDurationOption(
+            minutes = (totalScenes / 2).coerceAtLeast(1),
+            label = "$safeBlocks Blok × $safePanels Panel",
+            tag = "Auto-Dracin",
+            sceneCount = totalScenes
+        )
+        val syntheticGenre = VideoGenre(
+            id = "dracin_auto",
+            name = concept.genre,
+            badge = "DRACIN",
+            description = concept.dramaticMatrix
+        )
+        val blockBrief = blocks.joinToString("\n") { "Blok ${it.blockCode} (${it.title}): ${it.summary}" }
+        val fullBrief = """
+            Judul Drama: ${concept.title}
+            Matriks Dramatik: ${concept.dramaticMatrix}
+            Wardrobe / Budaya DNA: ${concept.wardrobeDna}
+            Alur Babak:
+            $blockBrief
+        """.trimIndent()
+
+        val sb = generateVideoStoryboard(
+            titleOrBrief = fullBrief,
+            genre = syntheticGenre,
+            format = VideoFormat.DIALOGUE,
+            durationOption = syntheticDuration,
+            visualStyle = visualStyle,
+            aspectRatio = aspectRatio,
+            modestyMode = modestyMode,
+            language = language,
+            brandKit = brandKit,
+            characterDna = chars,
+            onProgress = { msg -> onProgress("2/3 $msg") }
+        ).copy(
+            title = concept.title,
+            dracinConcept = concept
+        )
+        onProgress("3/3 Pipeline Auto-Dracin selesai!")
+        onLog("Auto-Dracin selesai: ${sb.scenes.size} panel siap dirender.")
+        return concept to sb
     }
 
     private suspend fun <T> retryWithBackoff(

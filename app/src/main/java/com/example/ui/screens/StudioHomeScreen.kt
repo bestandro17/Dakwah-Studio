@@ -135,6 +135,15 @@ fun StudioHomeScreen(
     val batchStatusText by viewModel.batchStatusText.collectAsStateWithLifecycle()
     val diagnosticLogs by viewModel.diagnosticLogs.collectAsStateWithLifecycle()
     val cfTestStatus by viewModel.cfTestStatus.collectAsStateWithLifecycle()
+    val dracinGenre by viewModel.dracinGenre.collectAsStateWithLifecycle()
+    val dracinBlockCount by viewModel.dracinBlockCount.collectAsStateWithLifecycle()
+    val dracinPanelsPerBlock by viewModel.dracinPanelsPerBlock.collectAsStateWithLifecycle()
+    val dracinCulturalTheme by viewModel.dracinCulturalTheme.collectAsStateWithLifecycle()
+    val dracinLocation by viewModel.dracinLocation.collectAsStateWithLifecycle()
+    val dracinAudience by viewModel.dracinAudience.collectAsStateWithLifecycle()
+    val dracinMood by viewModel.dracinMood.collectAsStateWithLifecycle()
+    val promptLangMode by viewModel.promptLangMode.collectAsStateWithLifecycle()
+    val turnaroundImages by viewModel.turnaroundImages.collectAsStateWithLifecycle()
 
     var showSettingsDialog by remember { mutableStateOf(false) }
 
@@ -409,6 +418,15 @@ fun StudioHomeScreen(
                                             isBatchRunning = isBatchRunning,
                                             batchStatusText = batchStatusText,
                                             diagnosticLogs = diagnosticLogs,
+                                            dracinGenre = dracinGenre,
+                                            dracinBlockCount = dracinBlockCount,
+                                            dracinPanelsPerBlock = dracinPanelsPerBlock,
+                                            dracinCulturalTheme = dracinCulturalTheme,
+                                            dracinLocation = dracinLocation,
+                                            dracinAudience = dracinAudience,
+                                            dracinMood = dracinMood,
+                                            promptLangMode = promptLangMode,
+                                            turnaroundImages = turnaroundImages,
                                             onWorkflowModeChange = viewModel::selectWorkflowMode,
                                             onTitleChange = viewModel::updateVideoTitle,
                                             onGenreSearchChange = viewModel::updateGenreSearch,
@@ -426,6 +444,18 @@ fun StudioHomeScreen(
                                             onRemoveCharacterDna = viewModel::removeCharacterDna,
                                             onSelectSeriesEpisodes = viewModel::selectSeriesEpisodeCount,
                                             onGenerateSeriesBible = viewModel::generateSeriesBible,
+                                            onSelectDracinGenre = viewModel::selectDracinGenre,
+                                            onSelectDracinBlockCount = viewModel::selectDracinBlockCount,
+                                            onSelectDracinPanelsPerBlock = viewModel::selectDracinPanelsPerBlock,
+                                            onDracinCulturalThemeChange = viewModel::updateDracinCulturalTheme,
+                                            onDracinLocationChange = viewModel::updateDracinLocation,
+                                            onDracinAudienceChange = viewModel::updateDracinAudience,
+                                            onDracinMoodChange = viewModel::updateDracinMood,
+                                            onGenerateDracinFullAuto = viewModel::generateDracinFullAuto,
+                                            onSelectPromptLangMode = viewModel::selectPromptLangMode,
+                                            onUpdateStoryboardTitle = viewModel::updateStoryboardTitle,
+                                            onRenderTurnaroundSheet = viewModel::renderTurnaroundSheet,
+                                            onSendFullNarasiToVoice = viewModel::sendFullNarasiToVoiceOver,
                                             onGenerateStoryboard = viewModel::generateVideoStoryboard,
                                             onGenerateSceneImage = viewModel::generateSceneImage,
                                             onGenerateSceneAudio = viewModel::generateSceneAudio,

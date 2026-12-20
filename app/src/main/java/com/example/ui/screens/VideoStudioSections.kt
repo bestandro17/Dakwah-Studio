@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -176,7 +177,8 @@ fun CharacterDnaCard(
     modestyMode: ModestyMode,
     characters: List<CharacterDnaProfile>,
     onAddCharacter: (String, String, String, String) -> Unit,
-    onRemoveCharacter: (String) -> Unit
+    onRemoveCharacter: (String) -> Unit,
+    onOpenTurnaround: (CharacterDnaProfile) -> Unit = {}
 ) {
     var expanded by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
@@ -222,6 +224,9 @@ fun CharacterDnaCard(
                         Column(modifier = Modifier.weight(1f)) {
                             Text("${c.name} • ${c.role} (${c.voiceId})", style = MaterialTheme.typography.labelLarge)
                             Text(c.dnaDescription, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = { onOpenTurnaround(c) }) {
+                            Icon(Icons.Outlined.GridView, contentDescription = "Turnaround Sheet", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         }
                         IconButton(onClick = { onRemoveCharacter(c.id) }) {
                             Icon(Icons.Outlined.DeleteOutline, contentDescription = "Hapus DNA", modifier = Modifier.size(18.dp))

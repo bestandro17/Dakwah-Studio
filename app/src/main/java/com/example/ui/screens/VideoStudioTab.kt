@@ -33,14 +33,18 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -133,6 +137,15 @@ fun VideoStudioTab(
     isBatchRunning: Boolean,
     batchStatusText: String,
     diagnosticLogs: List<String>,
+    dracinGenre: String,
+    dracinBlockCount: Int,
+    dracinPanelsPerBlock: Int,
+    dracinCulturalTheme: String,
+    dracinLocation: String,
+    dracinAudience: String,
+    dracinMood: String,
+    promptLangMode: String,
+    turnaroundImages: Map<String, GenUiState<Bitmap>>,
     onWorkflowModeChange: (VideoWorkflowMode) -> Unit,
     onTitleChange: (String) -> Unit,
     onGenreSearchChange: (String) -> Unit,
@@ -150,6 +163,18 @@ fun VideoStudioTab(
     onRemoveCharacterDna: (String) -> Unit,
     onSelectSeriesEpisodes: (Int) -> Unit,
     onGenerateSeriesBible: () -> Unit,
+    onSelectDracinGenre: (String) -> Unit,
+    onSelectDracinBlockCount: (Int) -> Unit,
+    onSelectDracinPanelsPerBlock: (Int) -> Unit,
+    onDracinCulturalThemeChange: (String) -> Unit,
+    onDracinLocationChange: (String) -> Unit,
+    onDracinAudienceChange: (String) -> Unit,
+    onDracinMoodChange: (String) -> Unit,
+    onGenerateDracinFullAuto: () -> Unit,
+    onSelectPromptLangMode: (String) -> Unit,
+    onUpdateStoryboardTitle: (String) -> Unit,
+    onRenderTurnaroundSheet: (String, String) -> Unit,
+    onSendFullNarasiToVoice: (String) -> Unit,
     onGenerateStoryboard: (String?, Int?) -> Unit,
     onGenerateSceneImage: (VideoScene, String?) -> Unit,
     onGenerateSceneAudio: (VideoScene, File) -> Unit,
@@ -166,6 +191,10 @@ fun VideoStudioTab(
     val context = LocalContext.current
     val listState = rememberLazyListState()
     val voiceOutputDir = remember(context) { File(context.cacheDir, "voiceovers") }
+    var turnaroundTarget by remember { mutableStateOf<CharacterDnaProfile?>(null) }
+    var zoomTarget by remember { mutableStateOf<Pair<String, Bitmap>?>(null) }
+    var editPromptTarget by remember { mutableStateOf<VideoScene?>(null) }
+    var editingTitle by remember { mutableStateOf(false) }
 
     val filteredGenres = remember(genreSearchQuery) {
         val q = genreSearchQuery.trim()
@@ -239,7 +268,7 @@ fun VideoStudioTab(
                             color = Color(0xFFFBF8F1)
                         )
                         Text(
-                            text = "16 niche, 1–30 menit (4 shot/adegan), 3 engine gambar, DNA konsisten & Series Bible multi-episode.",
+                            text = "16 niche + 19 genre drama, Auto-Dracin, Turnaround 4-sudut, 3 engine gambar & Full Narasi TTS.",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFFE7E2D5)
                         )
@@ -321,37 +350,58 @@ fun VideoStudioTab(
                         )
                     )
 
-                    // 3 Angle Ideas trigger (for Single Video)
-                    if (workflowMode == VideoWorkflowMode.SINGLE) {
-                        OutlinedButton(
-                            onClick = onGenerateAngles,
-                            enabled = angleIdeasState !is GenUiState.Loading,
-                            modifier = Modifier.fillMaxWidth().testTag("generate_angles_button"),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            if (angleIdeasState is GenUiState.Loading) {
-                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                            } else {
-                                Icon(Icons.Outlined.AutoAwesome, null, modifier = Modifier.size(16.dp))
+                    // 3 Angle Ideas / Series / Auto-Dracin controls
+                    when (workflowMode) {
+                        VideoWorkflowMode.SINGLE -> {
+                            OutlinedButton(
+                                onClick = onGenerateAngles,
+                                enabled = angleIdeasState !is GenUiState.Loading,
+                                modifier = Modifier.fillMaxWidth().testTag("generate_angles_button"),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                if (angleIdeasState is GenUiState.Loading) {
+                                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                } else {
+                                    Icon(Icons.Outlined.AutoAwesome, null, modifier = Modifier.size(16.dp))
+                                }
+                                Spacer(Modifier.width(6.dp))
+                                Text("Buat 3 Angle Ide + Hook 10 Detik")
                             }
-                            Spacer(Modifier.width(6.dp))
-                            Text("Buat 3 Angle Ide + Hook 10 Detik")
-                        }
-                        when (angleIdeasState) {
-                            is GenUiState.Success -> AngleIdeasCard(angleIdeasState.data, onSelectAngle)
-                            is GenUiState.Error -> Text(angleIdeasState.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                            else -> Unit
-                        }
-                    } else {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Episode:", style = MaterialTheme.typography.labelMedium)
-                            listOf(3, 4, 6, 8).forEach { epCount ->
-                                FilterChip(
-                                    selected = seriesEpisodeCount == epCount,
-                                    onClick = { onSelectSeriesEpisodes(epCount) },
-                                    label = { Text("$epCount Ep") }
-                                )
+                            when (angleIdeasState) {
+                                is GenUiState.Success -> AngleIdeasCard(angleIdeasState.data, onSelectAngle)
+                                is GenUiState.Error -> Text(angleIdeasState.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                                else -> Unit
                             }
+                        }
+                        VideoWorkflowMode.SERIES -> {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Episode:", style = MaterialTheme.typography.labelMedium)
+                                listOf(3, 4, 6, 8).forEach { epCount ->
+                                    FilterChip(
+                                        selected = seriesEpisodeCount == epCount,
+                                        onClick = { onSelectSeriesEpisodes(epCount) },
+                                        label = { Text("$epCount Ep") }
+                                    )
+                                }
+                            }
+                        }
+                        VideoWorkflowMode.AUTO_DRACIN -> {
+                            DracinPipelineCard(
+                                selectedDramaGenre = dracinGenre,
+                                blockCount = dracinBlockCount,
+                                panelsPerBlock = dracinPanelsPerBlock,
+                                culturalTheme = dracinCulturalTheme,
+                                location = dracinLocation,
+                                audience = dracinAudience,
+                                mood = dracinMood,
+                                onSelectDramaGenre = onSelectDracinGenre,
+                                onSelectBlockCount = onSelectDracinBlockCount,
+                                onSelectPanelsPerBlock = onSelectDracinPanelsPerBlock,
+                                onCulturalThemeChange = onDracinCulturalThemeChange,
+                                onLocationChange = onDracinLocationChange,
+                                onAudienceChange = onDracinAudienceChange,
+                                onMoodChange = onDracinMoodChange
+                            )
                         }
                     }
 
@@ -470,30 +520,43 @@ fun VideoStudioTab(
                         }
                     }
 
-                    // Character DNA Lock Studio
+                    // Character DNA Lock Studio + Turnaround Sheet
                     CharacterDnaCard(
                         modestyMode = modestyMode,
                         characters = characterDnaList,
                         onAddCharacter = onAddCharacterDna,
-                        onRemoveCharacter = onRemoveCharacterDna
+                        onRemoveCharacter = onRemoveCharacterDna,
+                        onOpenTurnaround = { turnaroundTarget = it }
                     )
 
-                    if (workflowMode == VideoWorkflowMode.SERIES) {
-                        PrimaryGenerateButton(
-                            label = "Buat Series Bible ($seriesEpisodeCount Episode)",
-                            isLoading = seriesBibleState is GenUiState.Loading,
-                            onClick = onGenerateSeriesBible,
-                            testTag = "generate_series_bible_button",
-                            icon = Icons.Outlined.Movie
-                        )
-                    } else {
-                        PrimaryGenerateButton(
-                            label = "Generate Naskah + 4 Shot/Adegan (${selectedDuration.label})",
-                            isLoading = storyboardState is GenUiState.Loading,
-                            onClick = { onGenerateStoryboard(null, null) },
-                            testTag = "generate_storyboard_button",
-                            icon = Icons.Outlined.Movie
-                        )
+                    when (workflowMode) {
+                        VideoWorkflowMode.SERIES -> {
+                            PrimaryGenerateButton(
+                                label = "Buat Series Bible ($seriesEpisodeCount Episode)",
+                                isLoading = seriesBibleState is GenUiState.Loading,
+                                onClick = onGenerateSeriesBible,
+                                testTag = "generate_series_bible_button",
+                                icon = Icons.Outlined.Movie
+                            )
+                        }
+                        VideoWorkflowMode.AUTO_DRACIN -> {
+                            PrimaryGenerateButton(
+                                label = "⚡ Full Auto Pipeline ($dracinBlockCount Blok × $dracinPanelsPerBlock Panel)",
+                                isLoading = storyboardState is GenUiState.Loading,
+                                onClick = onGenerateDracinFullAuto,
+                                testTag = "generate_dracin_button",
+                                icon = Icons.Outlined.AutoAwesome
+                            )
+                        }
+                        VideoWorkflowMode.SINGLE -> {
+                            PrimaryGenerateButton(
+                                label = "Generate Naskah + 4 Shot/Adegan (${selectedDuration.label})",
+                                isLoading = storyboardState is GenUiState.Loading,
+                                onClick = { onGenerateStoryboard(null, null) },
+                                testTag = "generate_storyboard_button",
+                                icon = Icons.Outlined.Movie
+                            )
+                        }
                     }
                 }
             }
@@ -554,13 +617,63 @@ fun VideoStudioTab(
                         shape = RoundedCornerShape(20.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                text = "${if (sb.episodeNumber != null) "EP ${sb.episodeNumber} • " else ""}${sb.genre.uppercase()} • ${sb.durationLabel} • ${sb.scenes.size} SCENE",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.secondaryContainer
-                            )
-                            Text(sb.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onPrimary)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "${if (sb.episodeNumber != null) "EP ${sb.episodeNumber} • " else ""}${sb.genre.uppercase()} • ${sb.durationLabel} • ${sb.scenes.size} SCENE",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Surface(
+                                    onClick = { editingTitle = !editingTitle },
+                                    color = Color(0x28FFFFFF),
+                                    shape = RoundedCornerShape(8.dp)
+                                ) {
+                                    Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Outlined.Edit, null, tint = Color(0xFFFBF8F1), modifier = Modifier.size(12.dp))
+                                        Spacer(Modifier.width(3.dp))
+                                        Text(if (editingTitle) "Selesai" else "Edit Judul", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFBF8F1))
+                                    }
+                                }
+                            }
+                            if (editingTitle) {
+                                OutlinedTextField(
+                                    value = sb.title,
+                                    onValueChange = onUpdateStoryboardTitle,
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                        unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                                    )
+                                )
+                            } else {
+                                Text(sb.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onPrimary)
+                            }
                             Text(sb.synopsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.88f))
+                            // Prompt Language Toggle ID / EN
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Prompt:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f))
+                                listOf("EN", "ID").forEach { code ->
+                                    Surface(
+                                        onClick = { onSelectPromptLangMode(code) },
+                                        color = if (promptLangMode == code) MaterialTheme.colorScheme.secondaryContainer else Color(0x22FFFFFF),
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) {
+                                        Text(
+                                            text = code,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (promptLangMode == code) MaterialTheme.colorScheme.onSecondaryContainer else Color(0xFFFBF8F1),
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                }
+                            }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(
                                     onClick = {
@@ -588,6 +701,26 @@ fun VideoStudioTab(
                             }
                         }
                     }
+                }
+
+                // Auto-Dracin Concept & Blok A-F Summary Card
+                sb.dracinConcept?.let { dc ->
+                    item {
+                        DracinConceptCard(
+                            concept = dc,
+                            onOpenFlow = { prompt -> openPromptInGoogleFlow(context, "Poster 9:16", prompt, onShowMessage) },
+                            onShowMessage = onShowMessage
+                        )
+                    }
+                }
+
+                // Full Narasi (TTS Ready) Card
+                item {
+                    FullNarasiTtsCard(
+                        narrationText = sb.buildFullNarrationText(),
+                        onSendToVoiceTab = onSendFullNarasiToVoice,
+                        onShowMessage = onShowMessage
+                    )
                 }
 
                 // SEO & Thumbnail YouTube Pack
@@ -632,11 +765,18 @@ fun VideoStudioTab(
                         scene = scene,
                         studioMode = studioMode,
                         imageEngine = imageEngine,
+                        promptLangMode = promptLangMode,
                         imageState = sceneImages[scene.sceneNumber] ?: GenUiState.Idle,
                         audioState = sceneAudios[scene.sceneNumber] ?: GenUiState.Idle,
                         onGenerateImage = { promptOverride -> onGenerateSceneImage(scene, promptOverride) },
                         onGenerateAudio = { onGenerateSceneAudio(scene, voiceOutputDir) },
                         onUpdateDialogueVoice = { lineIdx, newVoice -> onUpdateDialogueVoice(scene.sceneNumber, lineIdx, newVoice) },
+                        onZoomImage = { bmp -> zoomTarget = "Scene ${scene.sceneNumber}" to bmp },
+                        onEditPrompt = { editPromptTarget = scene },
+                        onDownloadImage = { bmp ->
+                            val ok = saveBitmapToGallery(context, bmp, "${sb.title}_sc${scene.sceneNumber}")
+                            onShowMessage(if (ok) "Scene ${scene.sceneNumber} disimpan ke Galeri!" else "Gagal menyimpan gambar.")
+                        },
                         onCopyPrompt = { text, msg ->
                             copyTextToClipboard(context, "Scene ${scene.sceneNumber}", text)
                             onShowMessage(msg)
@@ -658,6 +798,43 @@ fun VideoStudioTab(
             )
         }
     }
+
+    turnaroundTarget?.let { ch ->
+        TurnaroundSheetDialog(
+            character = ch,
+            modestyMode = modestyMode,
+            visualStyle = selectedVisualStyle,
+            sheetImageState = turnaroundImages[ch.id] ?: GenUiState.Idle,
+            onRenderSheet = { prompt -> onRenderTurnaroundSheet(ch.id, prompt) },
+            onOpenFlow = { prompt -> openPromptInGoogleFlow(context, "Turnaround ${ch.name}", prompt, onShowMessage) },
+            onShowMessage = onShowMessage,
+            onDismiss = { turnaroundTarget = null }
+        )
+    }
+
+    zoomTarget?.let { (label, bmp) ->
+        ImageZoomDialog(
+            bitmap = bmp,
+            title = label,
+            onDownload = {
+                val ok = saveBitmapToGallery(context, bmp, label)
+                onShowMessage(if (ok) "Gambar disimpan ke Galeri!" else "Gagal menyimpan gambar.")
+            },
+            onDismiss = { zoomTarget = null }
+        )
+    }
+
+    editPromptTarget?.let { scene ->
+        PromptEditDialog(
+            initialPrompt = scene.imagePromptEn,
+            title = "Edit Prompt Scene ${scene.sceneNumber}",
+            onApplyAndRegenerate = { updatedPrompt ->
+                editPromptTarget = null
+                onGenerateSceneImage(scene, updatedPrompt)
+            },
+            onDismiss = { editPromptTarget = null }
+        )
+    }
 }
 
 @Composable
@@ -665,11 +842,15 @@ private fun VideoSceneCard(
     scene: VideoScene,
     studioMode: StudioMode,
     imageEngine: ImageEngineBackend,
+    promptLangMode: String,
     imageState: GenUiState<Bitmap>,
     audioState: GenUiState<GeneratedVoiceOver>,
     onGenerateImage: (String?) -> Unit,
     onGenerateAudio: () -> Unit,
     onUpdateDialogueVoice: (Int, String) -> Unit,
+    onZoomImage: (Bitmap) -> Unit,
+    onEditPrompt: () -> Unit,
+    onDownloadImage: (Bitmap) -> Unit,
     onCopyPrompt: (String, String) -> Unit,
     onOpenFlow: (String) -> Unit
 ) {
@@ -770,15 +951,59 @@ private fun VideoSceneCard(
                     }
                 }
                 is GenUiState.Success -> {
-                    Image(
-                        bitmap = imageState.data.asImageBitmap(),
-                        contentDescription = "Visual Scene ${scene.sceneNumber}",
-                        modifier = Modifier.fillMaxWidth().aspectRatio(16f / 10f).clip(RoundedCornerShape(14.dp)),
-                        contentScale = ContentScale.Crop
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Image(
+                            bitmap = imageState.data.asImageBitmap(),
+                            contentDescription = "Visual Scene ${scene.sceneNumber}",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(16f / 10f)
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable { onZoomImage(imageState.data) },
+                            contentScale = ContentScale.Crop
+                        )
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            OutlinedButton(onClick = { onZoomImage(imageState.data) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)) {
+                                Icon(Icons.Outlined.ZoomIn, null, modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(3.dp))
+                                Text("Zoom", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            }
+                            OutlinedButton(onClick = onEditPrompt, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)) {
+                                Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(3.dp))
+                                Text("Edit", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            }
+                            OutlinedButton(onClick = { onGenerateImage(null) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)) {
+                                Icon(Icons.Outlined.Refresh, null, modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(3.dp))
+                                Text("Ulang", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            }
+                            OutlinedButton(onClick = { onDownloadImage(imageState.data) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)) {
+                                Icon(Icons.Outlined.Download, null, modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(3.dp))
+                                Text("Simpan", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            }
+                        }
+                    }
                 }
                 is GenUiState.Error -> StudioErrorCard(message = imageState.message, onRetry = { onGenerateImage(null) })
                 GenUiState.Idle -> Unit
+            }
+
+            // ID/EN Prompt display card
+            val displayPrompt = if (promptLangMode == "ID" && scene.imagePromptId.isNotBlank()) scene.imagePromptId else scene.imagePromptEn
+            val displayLabel = if (promptLangMode == "ID" && scene.imagePromptId.isNotBlank()) "IMAGE PROMPT (ID)" else "IMAGE PROMPT (EN)"
+            Surface(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp)) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text(displayLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Edit", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.clickable { onEditPrompt() }.padding(4.dp))
+                            Text("Salin", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { onCopyPrompt(displayPrompt, "Prompt disalin.") }.padding(4.dp))
+                        }
+                    }
+                    Text(displayPrompt, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+                }
             }
 
             // 4 Visual Shots strip
@@ -789,19 +1014,6 @@ private fun VideoSceneCard(
                 onGenerateFromShot = { p -> onGenerateImage(p) },
                 onOpenInFlow = onOpenFlow
             )
-
-            // Fallback single prompt summary if shots empty
-            if (scene.shots.isEmpty()) {
-                Surface(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp)) {
-                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("IMAGE PROMPT (EN)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                            Text("Salin", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { onCopyPrompt(scene.imagePromptEn, "Image prompt disalin.") }.padding(4.dp))
-                        }
-                        Text(scene.imagePromptEn, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
-                    }
-                }
-            }
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(

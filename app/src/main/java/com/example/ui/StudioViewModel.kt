@@ -280,6 +280,35 @@ class StudioViewModel(
     private val _cfTestStatus = MutableStateFlow<String?>(null)
     val cfTestStatus: StateFlow<String?> = _cfTestStatus.asStateFlow()
 
+    // --- v2.5.0 Auto-Dracin Drama Engine state ---
+    private val _dracinGenre = MutableStateFlow("")
+    val dracinGenre: StateFlow<String> = _dracinGenre.asStateFlow()
+
+    private val _dracinBlockCount = MutableStateFlow(4)
+    val dracinBlockCount: StateFlow<Int> = _dracinBlockCount.asStateFlow()
+
+    private val _dracinPanelsPerBlock = MutableStateFlow(4)
+    val dracinPanelsPerBlock: StateFlow<Int> = _dracinPanelsPerBlock.asStateFlow()
+
+    private val _dracinCulturalTheme = MutableStateFlow("Islami Modern Elegan")
+    val dracinCulturalTheme: StateFlow<String> = _dracinCulturalTheme.asStateFlow()
+
+    private val _dracinLocation = MutableStateFlow("")
+    val dracinLocation: StateFlow<String> = _dracinLocation.asStateFlow()
+
+    private val _dracinAudience = MutableStateFlow("")
+    val dracinAudience: StateFlow<String> = _dracinAudience.asStateFlow()
+
+    private val _dracinMood = MutableStateFlow("Dramatik, Hangat")
+    val dracinMood: StateFlow<String> = _dracinMood.asStateFlow()
+
+    // --- v2.6.0 Production UX state ---
+    private val _promptLangMode = MutableStateFlow("EN") // "EN" or "ID"
+    val promptLangMode: StateFlow<String> = _promptLangMode.asStateFlow()
+
+    private val _turnaroundImages = MutableStateFlow<Map<String, GenUiState<Bitmap>>>(emptyMap())
+    val turnaroundImages: StateFlow<Map<String, GenUiState<Bitmap>>> = _turnaroundImages.asStateFlow()
+
     private var batchJob: Job? = null
 
     fun logEvent(message: String) {
@@ -317,6 +346,110 @@ class StudioViewModel(
         }
         _storyboardState.value = GenUiState.Success(current.data.copy(scenes = updatedScenes))
         logEvent("Suara Scene $sceneNumber baris ${lineIndex + 1} diubah ke $newVoiceId")
+    }
+
+    fun selectDracinGenre(value: String) { _dracinGenre.value = value }
+    fun selectDracinBlockCount(value: Int) { _dracinBlockCount.value = value }
+    fun selectDracinPanelsPerBlock(value: Int) { _dracinPanelsPerBlock.value = value }
+    fun updateDracinCulturalTheme(value: String) { _dracinCulturalTheme.value = value }
+    fun updateDracinLocation(value: String) { _dracinLocation.value = value }
+    fun updateDracinAudience(value: String) { _dracinAudience.value = value }
+    fun updateDracinMood(value: String) { _dracinMood.value = value }
+    fun selectPromptLangMode(lang: String) { _promptLangMode.value = lang }
+
+    fun updateStoryboardTitle(newTitle: String) {
+        val current = _storyboardState.value as? GenUiState.Success ?: return
+        _storyboardState.value = GenUiState.Success(current.data.copy(title = newTitle))
+    }
+
+    fun sendFullNarasiToVoiceOver(narration: String) {
+        _voiceText.value = narration
+        _voiceInputError.value = null
+        _selectedTab.value = StudioTab.VOICE
+        _events.tryEmit("Full narasi dikirim ke tab Suara!")
+    }
+
+    fun generateDracinFullAuto() {
+        val idea = _videoTitle.value.trim()
+        if (idea.isEmpty()) {
+            _videoInputError.value = "Tulis 1 ide drama dulu atau tekan 'Saran AI'."
+            return
+        }
+        _videoInputError.value = null
+        stopBatchQueue()
+        viewModelScope.launch {
+            _storyboardState.value = GenUiState.Loading
+            _storyboardProgress.value = "Memulai Full Auto Pipeline Auto-Dracin..."
+            _sceneImages.value = emptyMap()
+            _sceneAudios.value = emptyMap()
+            try {
+                val (concept, sb) = aiService.generateDracinFullAuto(
+                    idea = idea,
+                    preferredGenre = _dracinGenre.value,
+                    blockCount = _dracinBlockCount.value,
+                    panelsPerBlock = _dracinPanelsPerBlock.value,
+                    culturalTheme = _dracinCulturalTheme.value,
+                    location = _dracinLocation.value,
+                    audience = _dracinAudience.value,
+                    mood = _dracinMood.value,
+                    visualStyle = _selectedVisualStyle.value,
+                    aspectRatio = _videoRatio.value,
+                    modestyMode = _modestyMode.value,
+                    language = _selectedLanguage.value,
+                    brandKit = brandKit.value,
+                    onProgress = { msg -> _storyboardProgress.value = msg },
+                    onLog = ::logEvent
+                )
+                if (concept.characters.isNotEmpty()) {
+                    _characterDnaList.value = concept.characters
+                }
+                _storyboardState.value = GenUiState.Success(sb)
+                _storyboardProgress.value = ""
+                _events.tryEmit("Auto-Dracin '${concept.title}' siap (${sb.scenes.size} panel)!")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Auto-Dracin failed", e)
+                _storyboardProgress.value = ""
+                logEvent("Auto-Dracin ERROR: ${e.localizedMessage ?: "gagal"}")
+                _storyboardState.value = GenUiState.Error(e.localizedMessage ?: "Gagal menjalankan Auto-Dracin.")
+            }
+        }
+    }
+
+    fun renderTurnaroundSheet(characterId: String, prompt: String) {
+        viewModelScope.launch {
+            _turnaroundImages.value = _turnaroundImages.value + (characterId to GenUiState.Loading)
+            try {
+                logEvent("Render Turnaround Sheet ($characterId) via ${_imageEngine.value.shortLabel}...")
+                val bmp = when (_imageEngine.value) {
+                    ImageEngineBackend.CLOUDFLARE_WORKER -> {
+                        val workers = _cloudflareWorkersText.value.lines()
+                        val (b, nextIdx) = CloudflareImageClient.generateImageWithPool(
+                            workerLines = workers,
+                            startIndex = cloudflarePoolIndex,
+                            prompt = prompt,
+                            negativePrompt = _modestyMode.value.defaultNegative,
+                            aspectRatio = "16:9"
+                        )
+                        cloudflarePoolIndex = nextIdx
+                        b
+                    }
+                    else -> aiService.generateSceneImage(
+                        englishPrompt = prompt,
+                        negativePrompt = _modestyMode.value.defaultNegative,
+                        onLog = ::logEvent
+                    )
+                }
+                _turnaroundImages.value = _turnaroundImages.value + (characterId to GenUiState.Success(bmp))
+                logEvent("Turnaround Sheet ($characterId) selesai.")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logEvent("Turnaround ERROR: ${e.localizedMessage ?: "gagal"}")
+                _turnaroundImages.value = _turnaroundImages.value + (characterId to GenUiState.Error(e.localizedMessage ?: "Gagal render sheet."))
+            }
+        }
     }
 
     // Navigation & form setters

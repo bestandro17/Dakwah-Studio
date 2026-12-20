@@ -242,10 +242,15 @@ object StudioCatalog {
     val voiceLanguages = listOf(
         VoiceLanguage("id-ID", "Indonesia", "ID"),
         VoiceLanguage("en-US", "English", "EN"),
-        VoiceLanguage("ar-EG", "العربية (Arab)", "AR"),
-        VoiceLanguage("ms-MY", "Melayu", "MY"),
-        VoiceLanguage("tr-TR", "Türkçe", "TR"),
-        VoiceLanguage("ja-JP", "日本語", "JP")
+        VoiceLanguage("zh-CN", "Mandarin (中文)", "ZH"),
+        VoiceLanguage("ja-JP", "Jepang (日本語)", "JP"),
+        VoiceLanguage("su-ID", "Basa Sunda", "SU"),
+        VoiceLanguage("jv-ID", "Basa Jawa", "JV"),
+        VoiceLanguage("hi-IN", "India (हिन्दी)", "HI"),
+        VoiceLanguage("ru-RU", "Rusia (Русский)", "RU"),
+        VoiceLanguage("ar-EG", "Arab (العربية)", "AR"),
+        VoiceLanguage("ms-MY", "Melayu (Malaysia)", "MY"),
+        VoiceLanguage("id-MY", "Campuran Melayu & ID", "ID+MY")
     )
 
     val voiceStyles = listOf(
@@ -288,9 +293,9 @@ data class GeneratedVoiceOver(
     val durationSec: Float
 )
 
-// --- v2.3.0 Studio Modes, Modesty Toggle, Multi-Shot, 3 Image Engines, DNA Karakter, Series Bible & Changelog ---
+// --- v2.6.0 Studio Modes, Modesty Toggle, Multi-Shot, 3 Image Engines, DNA, Series Bible, Auto-Dracin & Production UX ---
 
-const val APP_VERSION = "v2.4.0"
+const val APP_VERSION = "v2.6.0"
 
 data class VersionEntry(
     val version: String,
@@ -391,7 +396,8 @@ enum class VideoFormat(val label: String, val shortDesc: String) {
 
 enum class VideoWorkflowMode(val label: String) {
     SINGLE("Video Tunggal"),
-    SERIES("Film / Drama Berseri")
+    SERIES("Drama Berseri"),
+    AUTO_DRACIN("Auto-Dracin")
 }
 
 enum class BatchFilterMode(val label: String) {
@@ -455,6 +461,23 @@ data class YoutubeSeoPack(
     val thumbnailPromptEn: String
 )
 
+data class DracinBlockSummary(
+    val blockCode: String,
+    val title: String,
+    val summary: String
+)
+
+data class DracinConcept(
+    val title: String,
+    val genre: String,
+    val tropes: List<String>,
+    val dramaticMatrix: String,
+    val wardrobeDna: String,
+    val posterPrompt916En: String,
+    val blocks: List<DracinBlockSummary>,
+    val characters: List<CharacterDnaProfile> = emptyList()
+)
+
 data class VideoScene(
     val sceneNumber: Int,
     val durationSec: Int,
@@ -465,7 +488,8 @@ data class VideoScene(
     val videoPromptEn: String,
     val negativePrompt: String,
     val shots: List<SceneShot> = emptyList(),
-    val dialogueLines: List<DialogueLine> = emptyList()
+    val dialogueLines: List<DialogueLine> = emptyList(),
+    val imagePromptId: String = ""
 )
 
 data class GeneratedStoryboard(
@@ -480,14 +504,32 @@ data class GeneratedStoryboard(
     val cta: String,
     val seoPack: YoutubeSeoPack? = null,
     val characterDnaSummary: String = "",
-    val episodeNumber: Int? = null
+    val episodeNumber: Int? = null,
+    val dracinConcept: DracinConcept? = null
 ) {
+    fun buildFullNarrationText(): String = scenes.joinToString("\n\n") { s ->
+        if (s.dialogueLines.isNotEmpty()) {
+            s.dialogueLines.joinToString("\n") { line -> "${line.speaker}: ${line.text}" }
+        } else {
+            s.dialogue
+        }
+    }.trim()
+
     fun formatForCopy(): String = buildString {
         if (episodeNumber != null) appendLine("EPISODE $episodeNumber")
         appendLine("$title ($genre • $formatLabel • $durationLabel • $aspectRatio)")
         appendLine("Gaya Visual: $visualStyle")
         if (characterDnaSummary.isNotBlank()) {
             appendLine("DNA Konsistensi: $characterDnaSummary")
+        }
+        dracinConcept?.let { dc ->
+            appendLine()
+            appendLine("=== KONSEP AUTO-DRACIN ===")
+            appendLine("Matriks Dramatik: ${dc.dramaticMatrix}")
+            if (dc.tropes.isNotEmpty()) appendLine("Tropes: ${dc.tropes.joinToString(", ")}")
+            if (dc.wardrobeDna.isNotBlank()) appendLine("Wardrobe DNA: ${dc.wardrobeDna}")
+            dc.blocks.forEach { b -> appendLine("Blok ${b.blockCode} (${b.title}): ${b.summary}") }
+            if (dc.posterPrompt916En.isNotBlank()) appendLine("Poster 9:16 (EN): ${dc.posterPrompt916En}")
         }
         appendLine(synopsis)
         appendLine()
@@ -511,6 +553,9 @@ data class GeneratedStoryboard(
             } else {
                 appendLine("Dialog: \"${s.dialogue}\"")
             }
+            if (s.imagePromptId.isNotBlank()) {
+                appendLine("Image Prompt (ID): ${s.imagePromptId}")
+            }
             if (s.shots.isNotEmpty()) {
                 s.shots.forEach { sh ->
                     appendLine("  Shot ${sh.shotNumber} [${sh.shotType}] IMG: ${sh.imagePromptEn}")
@@ -525,6 +570,19 @@ data class GeneratedStoryboard(
         }
         append("CTA: $cta")
     }.trim()
+}
+
+fun buildTurnaroundSheetPrompt(
+    character: CharacterDnaProfile,
+    modestyMode: ModestyMode,
+    visualStyle: VisualStylePreset
+): String = when (modestyMode) {
+    ModestyMode.STRICT_FACELESS ->
+        "4-view architectural/object turnaround reference sheet, clean neutral studio cream background, showing front view, side profile, rear view, and 3/4 isometric view of ${character.name} (${character.role}): ${character.dnaDescription}. ${visualStyle.promptSuffix}. Strictly faceless, zero humans, zero faces, zero animals, ultra-consistent material textures and color palette, grid layout, no text."
+    ModestyMode.MODEST_SILHOUETTE ->
+        "4-view modest wardrobe turnaround reference sheet, clean neutral light studio background, showing rear view, left side silhouette, right side silhouette, and distant 3/4 view of ${character.name} (${character.role}) wearing ${character.dnaDescription}. ${visualStyle.promptSuffix}. Modest covered attire, NO facial features, NO visible eyes/nose/mouth, consistent fabric folds and colors, neat sheet layout, no text."
+    ModestyMode.OPEN_GENERAL ->
+        "Professional 4-view character turnaround model sheet, clean neutral grey studio background, showing front view, left side profile, back view, and 3/4 dynamic pose of ${character.name} (${character.role}): ${character.dnaDescription}. ${visualStyle.promptSuffix}. Highly consistent proportions, hairstyle, outfit details, and color palette across all 4 angles, crisp studio lighting, no text."
 }
 
 data class SeriesEpisodeOutline(
@@ -594,10 +652,42 @@ object StudioV2Catalog {
         VisualStylePreset("kids_pastel", "Ilustrasi Buku Anak Pastel", "charming pastel children storybook illustration, soft gouache texture, cozy whimsical atmosphere")
     )
 
+    val dramaGenres = listOf(
+        "Romance Revenge",
+        "Mafia Romance",
+        "Cinderella Story",
+        "Reinkarnasi / Isekai",
+        "CEO Arogan Jatuh Cinta",
+        "Hidden Billionaire",
+        "Fake Marriage",
+        "Enemies to Lovers",
+        "Second Chance Romance",
+        "Supernatural Romance",
+        "Intrik Kerajaan",
+        "Revenge & Comeback",
+        "Sci-Fi Dystopia",
+        "Horror Thriller",
+        "Cyberpunk Romance",
+        "Detektif / Misteri",
+        "Slice of Life / Comedy",
+        "Medical Drama",
+        "Sports Ambition"
+    )
+
     val changelog = listOf(
         VersionEntry(
-            version = "v2.4.0",
+            version = "v2.6.0",
             date = "Terbaru",
+            summary = "Turnaround Visual Sheet 4-Sudut (adaptif Toggle Muslim), Toggle Bahasa Prompt ID/EN, Edit Judul Inline, Panel Full Narasi (TTS Ready + 1 klik kirim ke tab Suara), Toolbar Gambar (Zoom, Edit Prompt, Regenerate, Simpan ke Galeri)."
+        ),
+        VersionEntry(
+            version = "v2.5.0",
+            date = "Sebelumnya",
+            summary = "Auto-Dracin Drama Engine: Full Auto Pipeline dari 1 kotak ide, 19 Genre Drama, 11 Bahasa Dialog (termasuk Jawa & Sunda), Tema Budaya/Agama & Wardrobe DNA, Ringkasan Blok A–F × 3–6 Panel, & Prompt Poster 9:16."
+        ),
+        VersionEntry(
+            version = "v2.4.0",
+            date = "Sebelumnya",
             summary = "Multi-Voice Dialogue Stitcher (auto-gabung suara 2+ tokoh dalam 1 WAV utuh + pemilih suara per baris), Smart Retry/Cooldown 60 dtk & Fallback Model anti-503 sibuk, Validator & tombol Uji Worker Cloudflare FLUX.1, serta Live System Log & Diagnostic."
         ),
         VersionEntry(

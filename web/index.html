@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.4.0 — Studio Film AI &amp; Konten</title>
+  <title>Dakwah Studio v2.6.0 — Studio Film AI &amp; Auto-Dracin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -450,6 +450,38 @@
     .dialogue-turn-head {
       display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
     }
+    /* v2.5.0 Auto-Dracin & v2.6.0 Production UX */
+    .dracin-box {
+      display: none; flex-direction: column; gap: 10px;
+      padding: 13px; border-radius: 14px;
+      background: var(--surface-low); border: 1.5px solid var(--secondary);
+    }
+    .dracin-box.open { display: flex; }
+    .scene-grid { display: flex; flex-direction: column; gap: 16px; }
+    @media (min-width: 820px) {
+      .scene-grid.two-col {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start;
+      }
+    }
+    .img-toolbar {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+    }
+    .img-toolbar .btn-outline {
+      min-height: 32px; padding: 4px 10px; font-size: 12px;
+    }
+    .inline-title-input {
+      width: 100%; padding: 8px 12px; border-radius: 10px;
+      border: 1.5px solid #F6DFAB; background: rgba(0,0,0,0.28);
+      color: #FFFFFF; font-family: "Playfair Display", serif; font-size: 20px; font-weight: 700;
+    }
+    .modal-img-zoom {
+      max-width: 100%; max-height: 70vh; object-fit: contain;
+      border-radius: 12px; border: 1px solid var(--outline-var); display: block; margin: 0 auto;
+    }
+    .dracin-block-item {
+      background: var(--surface-low); border: 1px solid var(--outline-var);
+      border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px;
+    }
   </style>
 </head>
 <body>
@@ -464,7 +496,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.4.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.6.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -586,9 +618,9 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.4.0 • Ketat Faceless • CF FLUX.1</span>
-            <h1>Studio Film AI &amp; Drama Berseri</h1>
-            <p>16 niche, durasi 1–30 menit (3–42 adegan × 4 visual shot), 3 engine gambar (CF FLUX.1 / Gemini / Google Flow), 16 gaya visual, DNA konsisten, Batch Auto-Generator &amp; Series Bible multi-episode.</p>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.6.0 • Ketat Faceless • CF FLUX.1</span>
+            <h1>Studio Film AI &amp; Auto-Dracin</h1>
+            <p>16 niche, 19 genre Auto-Dracin (Blok A–F full auto), 11 bahasa dialog, Turnaround Sheet 4-sudut, durasi 1–30 menit (× 4 shot), 3 engine gambar, DNA konsisten &amp; Series Bible.</p>
           </div>
 
           <!-- Collapsible Beginner Quick Guide -->
@@ -607,8 +639,9 @@
 
           <div class="card">
             <div class="seg-bar">
-              <button class="seg-btn active" id="wfSingleBtn" type="button">🎬 Video Tunggal</button>
-              <button class="seg-btn" id="wfSeriesBtn" type="button">📺 Film / Drama Berseri</button>
+              <button class="seg-btn active" id="wfSingleBtn" type="button">🎬 Tunggal</button>
+              <button class="seg-btn" id="wfSeriesBtn" type="button">📺 Berseri</button>
+              <button class="seg-btn" id="wfDracinBtn" type="button">⚡ Auto-Dracin</button>
             </div>
 
             <div class="section-head">
@@ -629,6 +662,37 @@
             <div id="seriesOptWrap" style="display:none;align-items:center;gap:8px;flex-wrap:wrap">
               <span class="section-title" style="font-size:13.5px">Jumlah Episode Serial:</span>
               <div class="row" id="seriesEpisodeChips"></div>
+            </div>
+
+            <div id="dracinOptWrap" class="dracin-box">
+              <div class="section-head">
+                <div>
+                  <div class="section-title" style="color:var(--secondary)">⚡ 1-Box Auto-Dracin Pipeline (Blok A–F)</div>
+                  <div class="section-sub">1 ide langsung jadi Konsep Drama, DNA Wardrobe &amp; Budaya, Ringkasan Blok A–F, Poster 9:16 &amp; Storyboard penuh.</div>
+                </div>
+              </div>
+              <div class="row" style="justify-content:space-between">
+                <div class="row">
+                  <span class="section-title" style="font-size:12.5px">Jumlah Blok:</span>
+                  <div class="row" id="dracinBlockChips"></div>
+                </div>
+                <div class="row">
+                  <span class="section-title" style="font-size:12.5px">Panel / Blok:</span>
+                  <div class="row" id="dracinPanelChips"></div>
+                </div>
+              </div>
+              <div>
+                <div class="section-title" style="font-size:12.5px;margin-bottom:6px">Genre Drama (19 Pilihan atau Otomatis AI)</div>
+                <div class="chips-scroll" id="dracinGenreChips"></div>
+              </div>
+              <div class="row">
+                <input type="text" id="dracinCulturalTheme" placeholder="Tema Budaya/Agama (opsional, mis: Islami modern)" style="flex:1;min-width:180px" />
+                <input type="text" id="dracinLocation" placeholder="Lokasi Utama (opsional, mis: Jakarta)" style="flex:1;min-width:160px" />
+              </div>
+              <div class="row">
+                <input type="text" id="dracinAudience" placeholder="Target Audiens (opsional, mis: Dewasa muda)" style="flex:1;min-width:180px" />
+                <input type="text" id="dracinMood" placeholder="Mood / Vibe (opsional, mis: Haru, hangat)" style="flex:1;min-width:160px" />
+              </div>
             </div>
 
             <div>
@@ -961,6 +1025,63 @@
     </div>
   </div>
 
+  <!-- MODAL: TURNAROUND VISUAL SHEET 4-SUDUT (v2.6.0) -->
+  <div class="modal-backdrop" id="turnaroundModal">
+    <div class="modal" style="max-width:600px">
+      <div class="modal-head">
+        <span class="badge accent">📐 Turnaround Visual Sheet (4 Sudut)</span>
+        <button class="icon-btn" type="button" data-close="turnaroundModal">✕</button>
+      </div>
+      <h2 id="taTitle" style="font-size:19px"></h2>
+      <div class="helper" id="taSubtitle"></div>
+      <div id="taImageWrap" style="display:none;text-align:center">
+        <img id="taImage" class="modal-img-zoom" alt="Turnaround Visual Sheet 4 sudut" />
+      </div>
+      <div class="quote-label">PROMPT TURNAROUND SHEET (EN • ADAPTIF TOGGLE MUSLIM)</div>
+      <div class="mono-box" id="taPromptBox" style="max-height:170px;overflow:auto"></div>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="btn-primary" id="btnRenderTurnaround" type="button" style="flex:1">🖼 Render Sheet</button>
+        <button class="btn-outline" id="btnCopyTurnaround" type="button">Salin Prompt</button>
+        <button class="btn-outline" id="btnFlowTurnaround" type="button">↗ Flow</button>
+        <button class="btn-outline" id="btnDownloadTurnaround" type="button" style="display:none">⬇ Unduh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ZOOM GAMBAR LIGHTBOX (v2.6.0) -->
+  <div class="modal-backdrop" id="zoomModal">
+    <div class="modal" style="max-width:720px">
+      <div class="modal-head">
+        <span class="badge" id="zoomTitle">Pratinjau Gambar</span>
+        <button class="icon-btn" type="button" data-close="zoomModal">✕</button>
+      </div>
+      <img id="zoomImg" class="modal-img-zoom" alt="Pratinjau gambar diperbesar" />
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn-outline" id="btnZoomDownload" type="button">⬇ Unduh Gambar</button>
+        <button class="btn-primary" type="button" data-close="zoomModal">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT PROMPT & RENDER ULANG (v2.6.0) -->
+  <div class="modal-backdrop" id="editPromptModal">
+    <div class="modal" style="max-width:560px">
+      <div class="modal-head">
+        <span class="badge accent" id="epTitle">Edit Prompt Scene</span>
+        <button class="icon-btn" type="button" data-close="editPromptModal">✕</button>
+      </div>
+      <label class="quote-label" for="epPromptEn">IMAGE PROMPT (EN)</label>
+      <textarea id="epPromptEn" style="min-height:110px"></textarea>
+      <label class="quote-label" for="epPromptId">IMAGE PROMPT (ID — OPSIONAL)</label>
+      <textarea id="epPromptId" style="min-height:75px"></textarea>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn-outline" type="button" data-close="editPromptModal">Batal</button>
+        <button class="btn-outline" id="btnEpSaveOnly" type="button">Simpan Teks</button>
+        <button class="btn-primary" id="btnEpSaveAndRender" type="button">💾 Simpan &amp; Render</button>
+      </div>
+    </div>
+  </div>
+
   <div class="diag-wrap" id="diagWrap">
     <div class="diag-panel" id="diagPanel" aria-label="System Log dan Diagnostic">
       <div class="diag-head">
@@ -983,7 +1104,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.4.0";
+      const APP_VERSION = "v2.6.0";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1032,7 +1153,9 @@ function corsHeaders() {
       };
 
       const CHANGELOG = [
-        { version: "v2.4.0", date: "Terbaru", summary: "Smart Retry (2s→5s→10s) & auto-fallback model teks saat jalur sibuk (503), jeda kuota 60 dtk per kategori (teks/gambar/TTS) tanpa mematikan key permanen, Multi-Voice Dialogue Stitcher (dropdown suara per dialog + gabung 1 file .wav jeda 350 ms), validator URL Cloudflare Worker & format API Key (AQ./AIza), tombol Uji Worker, & System Log & Diagnostic live." },
+        { version: "v2.6.0", date: "Terbaru", summary: "Production UX & Turnaround Visual Sheet 4-sudut per DNA (adaptif Toggle Muslim), Toggle Bahasa Prompt ID/EN, Edit Judul Inline, Panel Full Narasi TTS-Ready (Salin & Kirim ke Tab Suara), Toolbar Gambar Scene (Zoom, Edit Prompt, Regenerate, Unduh), & Toggle Layout 1-Kolom/2-Kolom di Web." },
+        { version: "v2.5.0", date: "Sebelumnya", summary: "Auto-Dracin Drama Engine: 1-Box Full Auto Pipeline (Blok A–F × 3–6 panel), 19 Genre Drama, Tema Budaya/Lokasi/Audiens/Mood, Kartu Konsep Drama (Dramatic Matrix, Tropes, Wardrobe DNA, Ringkasan Blok A–F & Poster 9:16), serta 11 Bahasa Dialog." },
+        { version: "v2.4.0", date: "Sebelumnya", summary: "Smart Retry (2s→5s→10s) & auto-fallback model teks saat jalur sibuk (503), jeda kuota 60 dtk per kategori (teks/gambar/TTS) tanpa mematikan key permanen, Multi-Voice Dialogue Stitcher (dropdown suara per dialog + gabung 1 file .wav jeda 350 ms), validator URL Cloudflare Worker & format API Key (AQ./AIza), tombol Uji Worker, & System Log & Diagnostic live." },
         { version: "v2.3.0", date: "Sebelumnya", summary: "Mode Film / Drama Berseri (Series Bible + pemeran tetap + alur Episode 1..N + cliffhanger), Dialogue Turn-Taking, Prompt Shot-Reverse-Shot untuk Google Flow/Veo/Kling, & PWA Install App." },
         { version: "v2.2.0", date: "Sebelumnya", summary: "3 Engine Gambar (Cloudflare Worker FLUX.1 pool 10 URL + template kode gratis, Gemini API, Google Flow Handoff), Kunci DNA adaptif Toggle Muslim, Batch Auto-Generator + Jeda RPM (5/10/15/20 dtk), & Muat Proyek Tersimpan." },
         { version: "v2.1.0", date: "Sebelumnya", summary: "Durasi 1–30 Menit (3–42 adegan × 4 visual shot via chunked generation), 16 Niche + Pencarian, 3 Angle Ide + Hook 10 detik, 16 Gaya Visual, 30 Suara Gemini TTS (15P/15W) + Gaya Bicara Kustom, SEO & Thumbnail YouTube, & Panduan Pemula." },
@@ -1231,10 +1354,37 @@ function corsHeaders() {
       const VOICE_LANGUAGES = [
         { code: "id-ID", label: "Indonesia", shortCode: "ID" },
         { code: "en-US", label: "English", shortCode: "EN" },
+        { code: "zh-CN", label: "中文 (Mandarin)", shortCode: "ZH" },
+        { code: "ja-JP", label: "日本語 (Jepang)", shortCode: "JP" },
+        { code: "su-ID", label: "Basa Sunda", shortCode: "SU" },
+        { code: "jv-ID", label: "Basa Jawa", shortCode: "JV" },
+        { code: "hi-IN", label: "हिन्दी (India)", shortCode: "HI" },
+        { code: "ru-RU", label: "Русский (Rusia)", shortCode: "RU" },
         { code: "ar-EG", label: "العربية (Arab)", shortCode: "AR" },
-        { code: "ms-MY", label: "Melayu", shortCode: "MY" },
-        { code: "tr-TR", label: "Türkçe", shortCode: "TR" },
-        { code: "ja-JP", label: "日本語", shortCode: "JP" }
+        { code: "ms-MY", label: "Melayu (Malaysia)", shortCode: "MY" },
+        { code: "ms-ID", label: "Campuran Melayu & ID", shortCode: "MS+ID" }
+      ];
+      const DRAMA_GENRES = [
+        "Otomatis AI",
+        "Romance Revenge",
+        "Mafia Romance",
+        "Cinderella Story",
+        "Reinkarnasi / Isekai",
+        "CEO Arogan Jatuh Cinta",
+        "Hidden Billionaire",
+        "Fake Marriage",
+        "Enemies to Lovers",
+        "Second Chance Romance",
+        "Supernatural Romance",
+        "Intrik Kerajaan",
+        "Revenge & Comeback",
+        "Sci-Fi Dystopia",
+        "Horror Thriller",
+        "Cyberpunk Romance",
+        "Detektif / Misteri",
+        "Slice of Life / Comedy",
+        "Medical Drama",
+        "Sports Ambition"
       ];
       const VOICE_STYLES = ["Tenang & Merenung", "Hangat & Bercerita", "Tegas & Berwibawa", "Semangat & Menginspirasi"];
       const VOICE_SAMPLES = [
@@ -1314,7 +1464,21 @@ function corsHeaders() {
         drafts: loadJson(STORAGE_KEYS.DRAFTS, []),
         activeDraft: null,
         diagnosticLogs: [],
-        diagOpen: false
+        diagOpen: false,
+        dracinGenre: DRAMA_GENRES[0],
+        dracinBlockCount: 4,
+        dracinPanelsPerBlock: 4,
+        dracinCulturalTheme: "",
+        dracinLocation: "",
+        dracinAudience: "",
+        dracinMood: "",
+        promptLangMode: "EN",
+        sceneLayoutCols: 1,
+        turnaroundImages: {},
+        activeTurnaroundChar: null,
+        activeEditScene: null,
+        editingTitle: false,
+        zoomImgData: null
       };
 
       function getModeObj() { return STUDIO_MODES.find(m => m.id === state.studioMode) || STUDIO_MODES[0]; }
@@ -2111,6 +2275,81 @@ function corsHeaders() {
         return `KUNCI DNA KONSISTENSI (${getDnaGuidanceText()}):\n${lines.join("\n")}`;
       }
 
+      function downloadImageUrl(url, filename) {
+        if (!url) return;
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename || `dakwah-studio-${Date.now()}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`Mengunduh ${a.download}`);
+      }
+
+      function buildTurnaroundPrompt(charObj) {
+        const mod = state.modestyMode;
+        const styleName = state.videoVisualStyle ? state.videoVisualStyle.name : "Cinematic";
+        const base = `Character & costume turnaround visual reference sheet, 4 clean panels side by side on neutral studio light gray background: (1) Front view, (2) Side profile view, (3) Back view, (4) Close-up wardrobe & texture detail. Subject: ${charObj.name} — ${charObj.role}. Visual DNA: ${charObj.desc}. Art style: ${styleName}.`;
+        if (mod === "STRICT_FACELESS") {
+          return `${base} STRICT FACELESS RULE: no visible facial features, no eyes/nose/mouth on any angle — use back-view/over-shoulder silhouette, draped veil/shadowed hood, or faceless mannequin/architectural styling. Clean layout labels, 16:9 sheet, ultra-crisp studio lighting.`;
+        }
+        if (mod === "MODEST_SILHOUETTE") {
+          return `${base} MODEST SILHOUETTE RULE: modest covered clothing, natural serene posture, soft atmospheric shadow over facial features from front/side, clear silhouette consistency across all 4 angles. Clean layout, 16:9 sheet, studio lighting.`;
+        }
+        return `${base} Consistent proportions, outfit colors, hair/headwear and accessories across all 4 turnaround angles, expressive neutral pose, crisp reference sheet lighting, 16:9 layout.`;
+      }
+
+      function buildFullNarrationText(sb) {
+        if (!sb || !Array.isArray(sb.scenes)) return "";
+        return sb.scenes.map(s => {
+          const turns = Array.isArray(s.dialogueLines) ? s.dialogueLines.filter(l => l && String(l.line || "").trim()) : [];
+          if (turns.length > 0) {
+            return turns.map(t => `${t.speaker || s.speaker}: ${t.line}`).join("\n");
+          }
+          return `${s.speaker || "Narator"}: ${s.dialogue || ""}`;
+        }).filter(Boolean).join("\n\n");
+      }
+
+      function openTurnaroundModal(charObj) {
+        if (!charObj) return;
+        state.activeTurnaroundChar = charObj;
+        const prompt = buildTurnaroundPrompt(charObj);
+        document.getElementById("taTitle").textContent = `${charObj.name} • ${charObj.role || "DNA"}`;
+        document.getElementById("taSubtitle").textContent = `Mode Wajah: ${getModestyObj().shortLabel} • Gaya: ${state.videoVisualStyle.name}`;
+        document.getElementById("taPromptBox").textContent = prompt;
+        const existing = state.turnaroundImages[charObj.id];
+        const wrap = document.getElementById("taImageWrap");
+        const img = document.getElementById("taImage");
+        const dlBtn = document.getElementById("btnDownloadTurnaround");
+        if (existing && existing.url) {
+          img.src = existing.url;
+          wrap.style.display = "block";
+          dlBtn.style.display = "inline-flex";
+        } else {
+          wrap.style.display = "none";
+          dlBtn.style.display = "none";
+        }
+        const renderBtn = document.getElementById("btnRenderTurnaround");
+        renderBtn.textContent = state.imageEngine === "GOOGLE_FLOW" ? "↗ Buka Prompt di Flow" : (existing ? "↻ Render Ulang Sheet" : "🖼 Render Sheet");
+        renderBtn.disabled = false;
+        openModal("turnaroundModal");
+      }
+
+      function openZoomModal(url, title, filename) {
+        state.zoomImgData = { url, filename };
+        document.getElementById("zoomTitle").textContent = title || "Pratinjau Gambar";
+        document.getElementById("zoomImg").src = url;
+        openModal("zoomModal");
+      }
+
+      function openEditPromptModal(scene, sb) {
+        state.activeEditScene = { scene, sb };
+        document.getElementById("epTitle").textContent = `Edit Prompt — Scene ${scene.sceneNumber}`;
+        document.getElementById("epPromptEn").value = scene.imagePromptEn || "";
+        document.getElementById("epPromptId").value = scene.imagePromptId || "";
+        openModal("editPromptModal");
+      }
+
       function renderDnaList() {
         const hdr = document.getElementById("dnaHeaderLabel");
         const box = document.getElementById("dnaListBox");
@@ -2121,19 +2360,26 @@ function corsHeaders() {
           return;
         }
         box.replaceChildren(...state.characterDna.map(d =>
-          el("div", { className: "key-row", style: "align-items:flex-start" },
+          el("div", { className: "key-row", style: "align-items:flex-start;flex-wrap:wrap" },
             el("div", { className: "key-row-info" },
               el("strong", { text: `${d.name} • ${d.role} (${d.voiceId})` }),
               el("span", { style: "white-space:normal", text: d.desc })
             ),
-            el("button", {
-              className: "btn-danger", type: "button", style: "min-height:30px;padding:3px 8px;font-size:11.5px", text: "Hapus",
-              onClick: () => {
-                state.characterDna = state.characterDna.filter(x => x.id !== d.id);
-                saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
-                renderDnaList();
-              }
-            })
+            el("div", { className: "row", style: "gap:5px" },
+              el("button", {
+                className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 9px;font-size:11.5px", text: state.turnaroundImages[d.id] ? "📐 Sheet ✓" : "📐 Sheet",
+                onClick: () => openTurnaroundModal(d)
+              }),
+              el("button", {
+                className: "btn-danger", type: "button", style: "min-height:30px;padding:3px 8px;font-size:11.5px", text: "Hapus",
+                onClick: () => {
+                  state.characterDna = state.characterDna.filter(x => x.id !== d.id);
+                  delete state.turnaroundImages[d.id];
+                  saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+                  renderDnaList();
+                }
+              })
+            )
           )
         ));
       }
@@ -2303,9 +2549,195 @@ function corsHeaders() {
         );
       }
 
+      async function handleGenerateDracinFullAuto() {
+        const titleEl = document.getElementById("videoTitle");
+        const errEl = document.getElementById("videoError");
+        const idea = titleEl.value.trim();
+        if (!idea) { errEl.classList.add("show"); titleEl.focus(); return; }
+        errEl.classList.remove("show");
+
+        const box = document.getElementById("videoResults");
+        const btn = document.getElementById("btnGenStoryboard");
+        btn.disabled = true;
+        stopBatchQueue();
+        state.sceneImages = {};
+        Object.values(state.sceneAudios).forEach(a => URL.revokeObjectURL(a.url));
+        state.sceneAudios = {};
+
+        const blockCount = state.dracinBlockCount || 4;
+        const panelsPerBlock = state.dracinPanelsPerBlock || 4;
+        const totalScenes = blockCount * panelsPerBlock;
+        const mod = getModestyObj();
+        const styleSpec = state.videoVisualStyle;
+        const langLabel = state.selectedLanguage.label;
+        const voiceNames = VOICE_PERSONAS.map(v => `${v.id}(${v.genderLabel})`).join(", ");
+        const blockLetters = ["A", "B", "C", "D", "E", "F"].slice(0, blockCount);
+        const allScenes = [];
+        let concept = null;
+
+        try {
+          renderLoading(box, `Auto-Dracin 1/2: Menyusun Konsep Drama, Wardrobe DNA, Blok ${blockLetters[0]}–${blockLetters[blockLetters.length - 1]} & Poster 9:16...`);
+          logDiag(`Auto-Dracin dimulai: ${blockCount} blok × ${panelsPerBlock} panel (${totalScenes} scene), bahasa ${langLabel}`);
+          concept = await callGeminiJson(
+            `Kamu adalah Showrunner Auto-Dracin profesional. Ubah 1 ide menjadi paket konsep drama lengkap siap produksi.\nIDE: "${idea}"\nGENRE DIPILIH: ${state.dracinGenre} (jika "Otomatis AI", pilih 1 genre drama paling cocok dari: ${DRAMA_GENRES.slice(1).join(", ")})\nJUMLAH BLOK: ${blockCount} (${blockLetters.join(", ")}) × ${panelsPerBlock} panel per blok = ${totalScenes} adegan\nTEMA BUDAYA/AGAMA: ${state.dracinCulturalTheme || "Bebas/adaptif"}\nLOKASI UTAMA: ${state.dracinLocation || "Sesuaikan cerita"}\nTARGET AUDIENS: ${state.dracinAudience || "Umum"}\nMOOD/VIBE: ${state.dracinMood || "Dramatis & emosional"}\nBAHASA DIALOG: ${langLabel}\nGAYA VISUAL: ${styleSpec.name} — ${styleSpec.suffix}\nATURAN WAJIB WAJAH/SYARIAT: ${mod.directive}\nDAFTAR SUARA RESMI: ${voiceNames}\nWajib isi semua field JSON secara kaya, konsisten, dan menyertakan posterPrompt9x16 berbahasa Inggris.`,
+            {
+              type: "OBJECT",
+              properties: {
+                title: { type: "STRING" },
+                genre: { type: "STRING" },
+                synopsis: { type: "STRING" },
+                dramaticMatrix: { type: "STRING" },
+                tropes: { type: "ARRAY", items: { type: "STRING" } },
+                wardrobeDna: { type: "STRING" },
+                posterPrompt9x16: { type: "STRING" },
+                cta: { type: "STRING" },
+                characters: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      name: { type: "STRING" },
+                      role: { type: "STRING" },
+                      voiceId: { type: "STRING" },
+                      desc: { type: "STRING" }
+                    },
+                    required: ["name", "role", "voiceId", "desc"]
+                  }
+                },
+                blocks: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      blockCode: { type: "STRING" },
+                      label: { type: "STRING" },
+                      summary: { type: "STRING" }
+                    },
+                    required: ["blockCode", "label", "summary"]
+                  }
+                }
+              },
+              required: ["title", "genre", "synopsis", "dramaticMatrix", "tropes", "wardrobeDna", "posterPrompt9x16", "cta", "characters", "blocks"]
+            }
+          );
+
+          // Merge characters into DNA list (avoid duplicate names)
+          if (Array.isArray(concept.characters) && concept.characters.length) {
+            const existingNames = new Set(state.characterDna.map(d => d.name.toLowerCase()));
+            concept.characters.forEach(c => {
+              if (c.name && !existingNames.has(c.name.toLowerCase())) {
+                state.characterDna.push({
+                  id: `dna_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                  name: c.name, role: c.role || "Pemeran",
+                  voiceId: VOICE_PERSONAS.some(v => v.id === c.voiceId) ? c.voiceId : VOICE_PERSONAS[0].id,
+                  desc: c.desc || concept.wardrobeDna
+                });
+                existingNames.add(c.name.toLowerCase());
+              }
+            });
+            saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+            renderDnaList();
+          }
+
+          const BATCH_SIZE = 4;
+          const totalBatches = Math.ceil(totalScenes / BATCH_SIZE);
+          const blockPlan = (concept.blocks || []).map(b => `Blok ${b.blockCode} (${b.label}): ${b.summary}`).join("\n");
+          const charPlan = (concept.characters || []).map(c => `- ${c.name} (${c.role}, voice:${c.voiceId}): ${c.desc}`).join("\n");
+
+          for (let bIdx = 0; bIdx < totalBatches; bIdx++) {
+            const startNum = bIdx * BATCH_SIZE + 1;
+            const endNum = Math.min(totalScenes, startNum + BATCH_SIZE - 1);
+            renderLoading(box, `Auto-Dracin 2/2: Batch ${bIdx + 1}/${totalBatches} (Panel ${startNum}–${endNum}/${totalScenes}) — Bahasa ${langLabel}...`);
+            const continuity = allScenes.length
+              ? `Panel sebelumnya berakhir pada: "${allScenes[allScenes.length - 1].dialogue.slice(0, 140)}". Lanjutkan mulus.`
+              : `Buka dengan hook emosional kuat pada Panel 1.`;
+
+            const json = await callGeminiJson(
+              `Tulis panel storyboard Auto-Dracin siap produksi dalam BAHASA DIALOG: ${langLabel}.\nJUDUL: ${concept.title}\nGENRE: ${concept.genre}\nWARDROBE & BUDAYA DNA: ${concept.wardrobeDna}\nPEMERAN TETAP:\n${charPlan}\nALUR BLOK:\n${blockPlan}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan di imagePromptEn): ${styleSpec.name} — ${styleSpec.suffix}\nATURAN WAJAH/SYARIAT: ${mod.directive}\nSUARA RESMI: ${voiceNames}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum} (total ${totalScenes} panel). Tiap panel wajib berisi:\n- dialogueLines (minimal 2 giliran bicara berbeda karakter bila memungkinkan, bahasa ${langLabel})\n- imagePromptEn (EN) & imagePromptId (Bahasa Indonesia deskriptif)\n- videoPromptEn (gerakan kamera, shot-reverse-shot, ekspresi/aksi)\n- tepat 4 shots (shotNumber 1..4).`,
+              {
+                type: "OBJECT",
+                properties: {
+                  scenes: {
+                    type: "ARRAY",
+                    items: {
+                      type: "OBJECT",
+                      properties: {
+                        sceneNumber: { type: "INTEGER" }, durationSec: { type: "INTEGER" },
+                        speaker: { type: "STRING" }, dialogue: { type: "STRING" }, suggestedVoiceId: { type: "STRING" },
+                        imagePromptEn: { type: "STRING" }, imagePromptId: { type: "STRING" },
+                        videoPromptEn: { type: "STRING" }, negativePrompt: { type: "STRING" },
+                        dialogueLines: {
+                          type: "ARRAY",
+                          items: {
+                            type: "OBJECT",
+                            properties: { speaker: { type: "STRING" }, voiceId: { type: "STRING" }, line: { type: "STRING" }, emotion: { type: "STRING" } },
+                            required: ["speaker", "voiceId", "line", "emotion"]
+                          }
+                        },
+                        shots: {
+                          type: "ARRAY",
+                          items: {
+                            type: "OBJECT",
+                            properties: { shotNumber: { type: "INTEGER" }, framing: { type: "STRING" }, imagePromptEn: { type: "STRING" }, videoPromptEn: { type: "STRING" } },
+                            required: ["shotNumber", "framing", "imagePromptEn", "videoPromptEn"]
+                          }
+                        }
+                      },
+                      required: ["sceneNumber", "durationSec", "speaker", "dialogue", "suggestedVoiceId", "imagePromptEn", "imagePromptId", "videoPromptEn", "negativePrompt", "shots", "dialogueLines"]
+                    }
+                  }
+                },
+                required: ["scenes"]
+              }
+            );
+            (json.scenes || []).forEach(sc => allScenes.push(sc));
+          }
+
+          renderLoading(box, "Menyusun paket SEO & Prompt Thumbnail YouTube...");
+          let seoPack = null;
+          try { seoPack = await generateSeoPackForVideo(concept.title, concept.synopsis); } catch { seoPack = null; }
+
+          state.currentStoryboard = {
+            title: concept.title,
+            synopsis: concept.synopsis,
+            cta: concept.cta || state.brand.defaultCta,
+            scenes: allScenes,
+            genre: concept.genre,
+            format: "DIALOGUE",
+            ratio: state.videoRatio,
+            durationLabel: `${blockCount} Blok × ${panelsPerBlock} Panel`,
+            visualStyleName: styleSpec.name,
+            dracinConcept: concept,
+            seoPack,
+            createdAt: Date.now()
+          };
+          state.editingTitle = false;
+          renderStoryboardUI();
+          logDiag(`Auto-Dracin selesai: "${concept.title}" (${allScenes.length} panel)`, "ok");
+          showToast(`Auto-Dracin selesai! ${allScenes.length} panel × 4 shot siap.`);
+        } catch (err) {
+          logDiag(`Auto-Dracin error: ${err.message}`, "error");
+          if (allScenes.length && concept) {
+            state.currentStoryboard = {
+              title: concept.title, synopsis: concept.synopsis, cta: concept.cta || state.brand.defaultCta,
+              scenes: allScenes, genre: concept.genre, format: "DIALOGUE", ratio: state.videoRatio,
+              durationLabel: `${blockCount} Blok × ${panelsPerBlock} Panel`, visualStyleName: styleSpec.name,
+              dracinConcept: concept, seoPack: null, createdAt: Date.now()
+            };
+            renderStoryboardUI();
+            showToast(`Terhenti sebagian (${allScenes.length}/${totalScenes} panel): ${err.message}`);
+          } else {
+            renderError(box, err.message, () => handleGenerateDracinFullAuto());
+          }
+        } finally { btn.disabled = false; }
+      }
+
       async function handleGenerateStoryboard(overrideTitle = null, episodeNum = null, hookContext = "") {
         if (state.workflowMode === "SERIES" && !overrideTitle) {
           return handleGenerateSeriesBible();
+        }
+        if (state.workflowMode === "AUTO_DRACIN" && !overrideTitle) {
+          return handleGenerateDracinFullAuto();
         }
         const titleEl = document.getElementById("videoTitle");
         const errEl = document.getElementById("videoError");
@@ -2325,6 +2757,7 @@ function corsHeaders() {
         const mod = getModestyObj();
         const dnaBlock = buildDnaBlockText();
         const styleSpec = state.videoVisualStyle;
+        const langLabel = state.selectedLanguage.label;
         const voiceNames = VOICE_PERSONAS.map(v => `${v.id}(${v.genderLabel})`).join(", ");
         const fmtRule = state.videoFormat === "DIALOGUE"
           ? `Format DIALOG TURN-TAKING ala drama/film: tiap scene wajib punya minimal 2 baris dialogueLines bergantian speaker & voiceId berbeda dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder pada videoPromptEn.`
@@ -2342,7 +2775,7 @@ function corsHeaders() {
               ? `Adegan sebelumnya berakhir pada: "${allScenes[allScenes.length - 1].dialogue.slice(0, 140)}". Lanjutkan cerita secara mulus.`
               : (hookContext ? `Buka dengan hook/konteks berikut: "${hookContext}".` : "Buka dengan hook 10 detik pertama yang kuat.");
             const json = await callGeminiJson(
-              `Buatkan storyboard film/video AI Bahasa Indonesia.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\nTarget Durasi Total: ${state.videoDuration.label} (${totalScenes} adegan)\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan ke semua prompt EN): ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\nATURAN VISUAL WAJIB (SYARIAT/WAJAH): ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene WAJIB memiliki:\n- tepat 4 shots (shotNumber 1..4) dengan imagePromptEn & videoPromptEn (camera movement, framing, lip-sync/action hint).\n- dialogueLines (array speaker, voiceId, line, emotion).`,
+              `Buatkan storyboard film/video AI.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\nBahasa Dialog Wajib: ${langLabel}\nTarget Durasi Total: ${state.videoDuration.label} (${totalScenes} adegan)\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan ke semua prompt EN): ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\nATURAN VISUAL WAJIB (SYARIAT/WAJAH): ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene WAJIB memiliki:\n- imagePromptEn (bahasa Inggris) dan imagePromptId (bahasa Indonesia deskriptif)\n- tepat 4 shots (shotNumber 1..4) dengan imagePromptEn & videoPromptEn (camera movement, framing, lip-sync/action hint).\n- dialogueLines (array speaker, voiceId, line dalam ${langLabel}, emotion).`,
               {
                 type: "OBJECT",
                 properties: {
@@ -2354,7 +2787,8 @@ function corsHeaders() {
                       properties: {
                         sceneNumber: { type: "INTEGER" }, durationSec: { type: "INTEGER" },
                         speaker: { type: "STRING" }, dialogue: { type: "STRING" }, suggestedVoiceId: { type: "STRING" },
-                        imagePromptEn: { type: "STRING" }, videoPromptEn: { type: "STRING" }, negativePrompt: { type: "STRING" },
+                        imagePromptEn: { type: "STRING" }, imagePromptId: { type: "STRING" },
+                        videoPromptEn: { type: "STRING" }, negativePrompt: { type: "STRING" },
                         dialogueLines: {
                           type: "ARRAY",
                           items: {
@@ -2372,7 +2806,7 @@ function corsHeaders() {
                           }
                         }
                       },
-                      required: ["sceneNumber", "durationSec", "speaker", "dialogue", "suggestedVoiceId", "imagePromptEn", "videoPromptEn", "negativePrompt", "shots", "dialogueLines"]
+                      required: ["sceneNumber", "durationSec", "speaker", "dialogue", "suggestedVoiceId", "imagePromptEn", "imagePromptId", "videoPromptEn", "negativePrompt", "shots", "dialogueLines"]
                     }
                   }
                 },
@@ -2399,6 +2833,7 @@ function corsHeaders() {
             seoPack,
             createdAt: Date.now()
           };
+          state.editingTitle = false;
           renderStoryboardUI();
           showToast(`Storyboard ${allScenes.length} adegan × 4 shot selesai!`);
         } catch (err) {
@@ -2416,6 +2851,14 @@ function corsHeaders() {
       }
 
       function formatStoryboardText(sb) {
+        const dc = sb.dracinConcept ? [
+          "=== KONSEP AUTO-DRACIN ===",
+          `Matrix Dramatis: ${sb.dracinConcept.dramaticMatrix}`,
+          `Tropes: ${(sb.dracinConcept.tropes || []).join(", ")}`,
+          `Wardrobe & Budaya DNA: ${sb.dracinConcept.wardrobeDna}`,
+          ...(sb.dracinConcept.blocks || []).map(b => `Blok ${b.blockCode} (${b.label}): ${b.summary}`),
+          `Poster 9:16 Prompt (EN): ${sb.dracinConcept.posterPrompt9x16}`, ""
+        ] : [];
         const seo = sb.seoPack ? [
           "=== PAKET SEO YOUTUBE ===",
           "Alternatif Judul:", ...(sb.seoPack.viralTitles || []).map(t => `- ${t}`),
@@ -2425,16 +2868,18 @@ function corsHeaders() {
         ] : [];
         return [
           `${sb.title} (${sb.genre} • ${sb.durationLabel || ""} • ${sb.visualStyleName || ""} • ${sb.ratio})`, sb.synopsis, "",
+          ...dc,
           ...seo,
           ...sb.scenes.flatMap(s => [
             `[Scene ${s.sceneNumber} • ${s.durationSec} dtk] ${s.speaker} (${s.suggestedVoiceId})`,
             `Dialog: "${s.dialogue}"`,
             ...((s.dialogueLines || []).map(dl => `  > ${dl.speaker} (${dl.voiceId}, ${dl.emotion}): "${dl.line}"`)),
             `Image (EN): ${s.imagePromptEn}`,
+            s.imagePromptId ? `Image (ID): ${s.imagePromptId}` : null,
             `Video Motion (EN): ${s.videoPromptEn}`,
             ...((s.shots || []).map(sh => `  Shot ${sh.shotNumber} [${sh.framing}]: ${sh.imagePromptEn} | Motion: ${sh.videoPromptEn}`)),
             `Negative: ${s.negativePrompt}`, ""
-          ]),
+          ].filter(Boolean)),
           `CTA: ${sb.cta}`
         ].join("\n").trim();
       }
@@ -2554,10 +2999,30 @@ function corsHeaders() {
         const imgCount = Object.keys(state.sceneImages).length;
         const audCount = Object.keys(state.sceneAudios).length;
 
+        const titleInputEl = el("input", { className: "inline-title-input", type: "text", value: sb.title });
+        const titleBlock = state.editingTitle
+          ? el("div", { style: "display:flex;flex-direction:column;gap:8px" },
+              titleInputEl,
+              el("div", { className: "row" },
+                el("button", { className: "btn-primary", type: "button", style: "min-height:32px;padding:4px 12px;font-size:12px", text: "Simpan Judul", onClick: () => {
+                  const v = titleInputEl.value.trim();
+                  if (v) sb.title = v;
+                  state.editingTitle = false;
+                  renderStoryboardUI();
+                  showToast("Judul storyboard diperbarui.");
+                }}),
+                el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 12px;font-size:12px", text: "Batal", onClick: () => { state.editingTitle = false; renderStoryboardUI(); } })
+              )
+            )
+          : el("div", { className: "row", style: "align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px" },
+              el("h2", { style: "font-size:22px;margin:0;flex:1;min-width:180px", text: sb.title }),
+              el("button", { className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px", text: "✎ Edit Judul", onClick: () => { state.editingTitle = true; renderStoryboardUI(); } })
+            );
+
         const nodes = [
           el("div", { className: "script-banner" },
             el("div", { style: "font-size:11px;font-weight:700;color:#F6DFAB", text: `${sb.genre.toUpperCase()} • ${sb.durationLabel || ""} • ${sb.visualStyleName || ""} • ${sb.ratio}` }),
-            el("h2", { style: "font-size:22px", text: sb.title }),
+            titleBlock,
             el("div", { style: "font-size:13.5px;opacity:0.9", text: sb.synopsis }),
             el("div", { className: "row" },
               el("button", { className: "btn-outline", type: "button", text: "Salin Semua Prompt", onClick: () => copyText(formatStoryboardText(sb)) }),
@@ -2566,6 +3031,64 @@ function corsHeaders() {
             )
           )
         ];
+
+        // Auto-Dracin Concept Card (v2.5.0)
+        if (sb.dracinConcept) {
+          const dc = sb.dracinConcept;
+          nodes.push(el("div", { className: "card", style: "border-color:var(--secondary)" },
+            el("div", { className: "idea-head" },
+              el("span", { className: "badge accent", text: `⚡ Konsep Auto-Dracin • ${dc.genre || sb.genre}` }),
+              el("span", { className: "section-sub", text: `${(dc.blocks || []).length} Blok Cerita` })
+            ),
+            el("div", { style: "font-size:13px;line-height:1.5" },
+              el("strong", { text: "Dramatic Matrix: " }),
+              dc.dramaticMatrix || "-"
+            ),
+            (dc.tropes && dc.tropes.length) ? el("div", { className: "row", style: "gap:6px" },
+              ...dc.tropes.map(t => el("span", { className: "badge", style: "font-size:11px", text: `#${t}` }))
+            ) : null,
+            dc.wardrobeDna ? el("div", { style: "background:var(--surface-low);padding:9px 11px;border-radius:10px;font-size:12.5px;line-height:1.45" },
+              el("strong", { style: "color:var(--primary)", text: "Wardrobe & Budaya DNA: " }),
+              dc.wardrobeDna
+            ) : null,
+            (dc.blocks && dc.blocks.length) ? el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px" },
+              ...dc.blocks.map(b => el("div", { className: "dracin-block-item" },
+                el("strong", { style: "font-size:12px;color:var(--secondary)", text: `Blok ${b.blockCode} • ${b.label}` }),
+                el("span", { style: "font-size:12px;line-height:1.4;color:var(--muted)", text: b.summary })
+              ))
+            ) : null,
+            dc.posterPrompt9x16 ? el("div", {},
+              el("div", { className: "idea-head" },
+                el("span", { className: "quote-label", text: "POSTER PROMOSI 9:16 PROMPT (EN)" }),
+                el("div", { className: "row" },
+                  el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Salin", onClick: () => copyText(dc.posterPrompt9x16) }),
+                  el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "↗ Flow", onClick: () => openInGoogleFlow(dc.posterPrompt9x16) })
+                )
+              ),
+              el("div", { className: "mono-box", text: dc.posterPrompt9x16 })
+            ) : null
+          ));
+        }
+
+        // Full Narasi (TTS Ready) Panel (v2.6.0)
+        const fullNarasiText = buildFullNarrationText(sb);
+        if (fullNarasiText) {
+          nodes.push(el("div", { className: "card", style: "background:var(--surface-low)" },
+            el("div", { className: "idea-head" },
+              el("span", { className: "badge", text: "📜 Full Narasi (TTS Ready)" }),
+              el("div", { className: "row", style: "gap:6px" },
+                el("button", { className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px", text: "Salin Semua", onClick: () => copyText(fullNarasiText, "Full narasi disalin!") }),
+                el("button", { className: "btn-primary", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px", text: "🎙 Kirim ke Tab Suara", onClick: () => {
+                  const vt = document.getElementById("voiceText");
+                  if (vt) vt.value = fullNarasiText;
+                  switchTab("voice");
+                  showToast("Full narasi dikirim ke Tab Suara!");
+                }})
+              )
+            ),
+            el("div", { className: "mono-box", style: "max-height:130px;overflow:auto;font-family:inherit;font-size:12.5px;white-space:pre-wrap", text: fullNarasiText })
+          ));
+        }
 
         // YouTube SEO & Thumbnail Pack
         if (sb.seoPack) {
@@ -2652,6 +3175,21 @@ function corsHeaders() {
           ));
         }
 
+        // View toolbar: Prompt EN/ID + Web 1-Col / 2-Col layout toggle (v2.6.0)
+        nodes.push(el("div", { className: "row", style: "justify-content:space-between;align-items:center;flex-wrap:wrap;padding:0 2px" },
+          el("div", { className: "row", style: "gap:6px" },
+            el("span", { className: "section-sub", text: "Bahasa Prompt:" }),
+            el("button", { className: `chip ${state.promptLangMode === "EN" ? "active" : ""}`, type: "button", text: "🇬🇧 EN", onClick: () => { state.promptLangMode = "EN"; renderStoryboardUI(); } }),
+            el("button", { className: `chip ${state.promptLangMode === "ID" ? "active" : ""}`, type: "button", text: "🇮🇩 ID", onClick: () => { state.promptLangMode = "ID"; renderStoryboardUI(); } })
+          ),
+          el("div", { className: "row", style: "gap:6px" },
+            el("span", { className: "section-sub", text: "Layout Scene:" }),
+            el("button", { className: `chip accent ${state.sceneLayoutCols === 1 ? "active" : ""}`, type: "button", text: "1-Kolom", onClick: () => { state.sceneLayoutCols = 1; renderStoryboardUI(); } }),
+            el("button", { className: `chip accent ${state.sceneLayoutCols === 2 ? "active" : ""}`, type: "button", text: "2-Kolom", onClick: () => { state.sceneLayoutCols = 2; renderStoryboardUI(); } })
+          )
+        ));
+
+        const sceneNodes = [];
         sb.scenes.forEach(s => {
           const imgState = state.sceneImages[s.sceneNumber];
           const audState = state.sceneAudios[s.sceneNumber];
@@ -2764,21 +3302,53 @@ function corsHeaders() {
               )
             : null;
 
-          nodes.push(el("div", { className: "card" },
+          const displayedPrompt = (state.promptLangMode === "ID" && s.imagePromptId) ? s.imagePromptId : s.imagePromptEn;
+          const promptLabel = (state.promptLangMode === "ID" && s.imagePromptId) ? "Image Prompt Utama (ID)" : "Image Prompt Utama (EN)";
+          const safeFileName = `scene-${s.sceneNumber}.png`;
+
+          const imageBlock = imgState ? el("div", {},
+            el("img", {
+              className: "scene-img-preview", src: imgState.url, alt: `Visual scene ${s.sceneNumber}`,
+              style: "cursor:zoom-in",
+              onClick: () => openZoomModal(imgState.url, `Scene ${s.sceneNumber} — ${s.speaker}`, safeFileName)
+            }),
+            el("div", { className: "img-toolbar" },
+              el("button", { className: "btn-outline", type: "button", text: "🔍 Zoom", onClick: () => openZoomModal(imgState.url, `Scene ${s.sceneNumber} — ${s.speaker}`, safeFileName) }),
+              el("button", { className: "btn-outline", type: "button", text: "✎ Edit Prompt", onClick: () => openEditPromptModal(s, sb) }),
+              state.imageEngine !== "GOOGLE_FLOW" ? el("button", { className: "btn-outline", type: "button", text: "↻ Ulang", onClick: async (ev) => {
+                const b = ev.currentTarget; b.disabled = true; b.textContent = "⏳...";
+                try {
+                  const res = await generateImageBySelectedEngine(s.imagePromptEn, s.negativePrompt, sb.ratio);
+                  state.sceneImages[s.sceneNumber] = res;
+                  renderStoryboardUI();
+                  showToast(`Scene ${s.sceneNumber} dirender ulang!`);
+                } catch (err) { showToast(err.message); b.disabled = false; b.textContent = "↻ Ulang"; }
+              }}) : null,
+              el("button", { className: "btn-outline", type: "button", text: "⬇ Unduh", onClick: () => downloadImageUrl(imgState.url, safeFileName) })
+            )
+          ) : null;
+
+          sceneNodes.push(el("div", { className: "card" },
             el("div", { className: "idea-head" },
               el("div", { className: "row" }, el("span", { className: "badge", text: `SCENE ${s.sceneNumber} • ${s.durationSec} dtk` }), el("span", { className: "badge accent", text: s.speaker })),
               voiceSel
             ),
             el("div", { style: "font-size:15px;font-weight:500;line-height:1.5", text: `"${s.dialogue}"` }),
             dialogueTurns,
-            imgState ? el("img", { className: "scene-img-preview", src: imgState.url, alt: `Visual scene ${s.sceneNumber}` }) : null,
+            imageBlock,
             audState ? el("div", { className: "audio-player-box", style: "flex-direction:column;align-items:stretch;gap:4px" },
               audState.voiceLabel ? el("div", { className: "section-sub", style: "font-size:11.5px", text: `🔊 ${audState.voiceLabel} • ±${(audState.durationSec || 0).toFixed(1)} dtk` }) : null,
               el("audio", { controls: "", src: audState.url })
             ) : null,
             el("div", {},
-              el("div", { className: "idea-head" }, el("span", { className: "quote-label", text: "Image Prompt Utama (EN)" }), el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Salin", onClick: () => copyText(s.imagePromptEn) })),
-              el("div", { className: "mono-box", text: s.imagePromptEn })
+              el("div", { className: "idea-head" },
+                el("span", { className: "quote-label", text: promptLabel }),
+                el("div", { className: "row", style: "gap:4px" },
+                  el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "✎ Edit", onClick: () => openEditPromptModal(s, sb) }),
+                  el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Salin", onClick: () => copyText(displayedPrompt) })
+                )
+              ),
+              el("div", { className: "mono-box", text: displayedPrompt })
             ),
             el("div", {},
               el("div", { className: "idea-head" }, el("span", { className: "quote-label", style: "color:var(--tertiary)", text: "Video Motion / Shot-Reverse-Shot (EN)" }), el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Salin", onClick: () => copyText(s.videoPromptEn) })),
@@ -2794,6 +3364,7 @@ function corsHeaders() {
             )
           ));
         });
+        nodes.push(el("div", { className: `scene-grid ${state.sceneLayoutCols === 2 ? "two-col" : ""}` }, ...sceneNodes));
 
         box.replaceChildren(...nodes);
       }
@@ -3108,18 +3679,94 @@ function corsHeaders() {
         const refTones = () => renderChips("scriptToneChips", TONES, x => x.label, x => x.id === state.scriptTone.id, x => { state.scriptTone = x; refTones(); });
         refTones();
 
-        // Video Studio controls (v2.3.0)
+        // Video Studio controls (v2.6.0)
         const syncWorkflowUI = () => {
           const isSeries = state.workflowMode === "SERIES";
-          document.getElementById("wfSingleBtn").classList.toggle("active", !isSeries);
+          const isDracin = state.workflowMode === "AUTO_DRACIN";
+          document.getElementById("wfSingleBtn").classList.toggle("active", state.workflowMode === "SINGLE");
           document.getElementById("wfSeriesBtn").classList.toggle("active", isSeries);
-          document.getElementById("singleAngleWrap").style.display = isSeries ? "none" : "flex";
+          document.getElementById("wfDracinBtn").classList.toggle("active", isDracin);
+          document.getElementById("singleAngleWrap").style.display = state.workflowMode === "SINGLE" ? "flex" : "none";
           document.getElementById("seriesOptWrap").style.display = isSeries ? "flex" : "none";
-          document.getElementById("videoTitleLabel").textContent = isSeries ? "Premis Film / Drama Berseri" : "Judul / Topik Video";
-          document.getElementById("btnGenStoryboard").textContent = isSeries ? `📺 Buat Series Bible (${state.seriesEpisodeCount} Episode)` : `🎬 Generate Naskah (${state.videoDuration.label} • ${state.videoDuration.sceneCount} Adegan × 4 Shot)`;
+          document.getElementById("dracinOptWrap").classList.toggle("open", isDracin);
+          document.getElementById("videoTitleLabel").textContent = isDracin
+            ? "1-Box Ide Auto-Dracin (Otomatis Penuh)"
+            : (isSeries ? "Premis Film / Drama Berseri" : "Judul / Topik Video");
+          document.getElementById("btnGenStoryboard").textContent = isDracin
+            ? `⚡ Full Auto-Dracin (${state.dracinBlockCount} Blok × ${state.dracinPanelsPerBlock} Panel)`
+            : (isSeries ? `📺 Buat Series Bible (${state.seriesEpisodeCount} Episode)` : `🎬 Generate Naskah (${state.videoDuration.label} • ${state.videoDuration.sceneCount} Adegan × 4 Shot)`);
         };
         document.getElementById("wfSingleBtn").addEventListener("click", () => { state.workflowMode = "SINGLE"; syncWorkflowUI(); });
         document.getElementById("wfSeriesBtn").addEventListener("click", () => { state.workflowMode = "SERIES"; syncWorkflowUI(); });
+        document.getElementById("wfDracinBtn").addEventListener("click", () => { state.workflowMode = "AUTO_DRACIN"; syncWorkflowUI(); });
+
+        const refDracinBlocks = () => renderChips("dracinBlockChips", [2, 3, 4, 5, 6], x => `${x}`, x => x === state.dracinBlockCount, x => { state.dracinBlockCount = x; refDracinBlocks(); syncWorkflowUI(); }, "chip accent");
+        const refDracinPanels = () => renderChips("dracinPanelChips", [3, 4, 5, 6], x => `${x}`, x => x === state.dracinPanelsPerBlock, x => { state.dracinPanelsPerBlock = x; refDracinPanels(); syncWorkflowUI(); }, "chip accent");
+        const refDracinGenres = () => renderChips("dracinGenreChips", DRAMA_GENRES, x => x, x => x === state.dracinGenre, x => { state.dracinGenre = x; refDracinGenres(); });
+        refDracinBlocks(); refDracinPanels(); refDracinGenres();
+        document.getElementById("dracinCulturalTheme").addEventListener("input", (e) => { state.dracinCulturalTheme = e.target.value; });
+        document.getElementById("dracinLocation").addEventListener("input", (e) => { state.dracinLocation = e.target.value; });
+        document.getElementById("dracinAudience").addEventListener("input", (e) => { state.dracinAudience = e.target.value; });
+        document.getElementById("dracinMood").addEventListener("input", (e) => { state.dracinMood = e.target.value; });
+
+        // Modal Turnaround Sheet, Zoom & Edit Prompt bindings (v2.6.0)
+        document.getElementById("btnCopyTurnaround").addEventListener("click", () => copyText(document.getElementById("taPromptBox").textContent, "Prompt Turnaround Sheet disalin!"));
+        document.getElementById("btnFlowTurnaround").addEventListener("click", () => openInGoogleFlow(document.getElementById("taPromptBox").textContent));
+        document.getElementById("btnDownloadTurnaround").addEventListener("click", () => {
+          const ch = state.activeTurnaroundChar;
+          const existing = ch && state.turnaroundImages[ch.id];
+          if (existing) downloadImageUrl(existing.url, `turnaround-${(ch.name || "char").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`);
+        });
+        document.getElementById("btnRenderTurnaround").addEventListener("click", async (e) => {
+          const ch = state.activeTurnaroundChar;
+          if (!ch) return;
+          const prompt = buildTurnaroundPrompt(ch);
+          if (state.imageEngine === "GOOGLE_FLOW") { openInGoogleFlow(prompt); return; }
+          const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Merender Sheet 4-Sudut...";
+          try {
+            const res = await generateImageBySelectedEngine(prompt, "text errors, cropped panel, duplicate heads, messy background", "16:9");
+            state.turnaroundImages[ch.id] = res;
+            document.getElementById("taImage").src = res.url;
+            document.getElementById("taImageWrap").style.display = "block";
+            document.getElementById("btnDownloadTurnaround").style.display = "inline-flex";
+            renderDnaList();
+            logDiag(`Turnaround Sheet "${ch.name}" berhasil dirender`, "ok");
+            showToast(`Turnaround Sheet "${ch.name}" siap!`);
+          } catch (err) { logDiag(`Turnaround gagal: ${err.message}`, "error"); showToast(err.message); }
+          finally { b.disabled = false; b.textContent = state.turnaroundImages[ch.id] ? "↻ Render Ulang Sheet" : "🖼 Render Sheet"; }
+        });
+        document.getElementById("btnZoomDownload").addEventListener("click", () => {
+          if (state.zoomImgData) downloadImageUrl(state.zoomImgData.url, state.zoomImgData.filename);
+        });
+        document.getElementById("btnEpSaveOnly").addEventListener("click", () => {
+          if (!state.activeEditScene) return;
+          state.activeEditScene.scene.imagePromptEn = document.getElementById("epPromptEn").value.trim() || state.activeEditScene.scene.imagePromptEn;
+          state.activeEditScene.scene.imagePromptId = document.getElementById("epPromptId").value.trim();
+          closeModal("editPromptModal");
+          renderStoryboardUI();
+          showToast("Prompt scene diperbarui.");
+        });
+        document.getElementById("btnEpSaveAndRender").addEventListener("click", async (e) => {
+          if (!state.activeEditScene) return;
+          const { scene, sb } = state.activeEditScene;
+          scene.imagePromptEn = document.getElementById("epPromptEn").value.trim() || scene.imagePromptEn;
+          scene.imagePromptId = document.getElementById("epPromptId").value.trim();
+          if (state.imageEngine === "GOOGLE_FLOW") {
+            closeModal("editPromptModal");
+            renderStoryboardUI();
+            openInGoogleFlow(`${scene.imagePromptEn}\n\nMOTION: ${scene.videoPromptEn}`);
+            return;
+          }
+          const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Merender...";
+          try {
+            const res = await generateImageBySelectedEngine(scene.imagePromptEn, scene.negativePrompt, sb.ratio);
+            state.sceneImages[scene.sceneNumber] = res;
+            closeModal("editPromptModal");
+            renderStoryboardUI();
+            showToast(`Scene ${scene.sceneNumber} berhasil dirender ulang!`);
+          } catch (err) { showToast(err.message); }
+          finally { b.disabled = false; b.textContent = "💾 Simpan & Render"; }
+        });
 
         const refSeriesEp = () => renderChips("seriesEpisodeChips", [3, 4, 6, 8], x => `${x} Ep`, x => x === state.seriesEpisodeCount, x => { state.seriesEpisodeCount = x; refSeriesEp(); syncWorkflowUI(); }, "chip accent");
         refSeriesEp();
