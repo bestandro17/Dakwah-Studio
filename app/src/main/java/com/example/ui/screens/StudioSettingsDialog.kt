@@ -44,8 +44,12 @@ import com.example.ui.components.StudioPillBadge
 fun StudioSettingsDialog(
     studioMode: StudioMode,
     modestyMode: ModestyMode,
+    imageEngine: com.example.data.ImageEngineBackend,
+    cloudflareWorkersText: String,
     onSelectStudioMode: (StudioMode) -> Unit,
     onSelectModestyMode: (ModestyMode) -> Unit,
+    onSelectImageEngine: (com.example.data.ImageEngineBackend) -> Unit,
+    onCloudflareWorkersChange: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
     BackHandler(onBack = onDismiss)
@@ -158,6 +162,52 @@ fun StudioSettingsDialog(
                     }
                 }
 
+                // Image Generator Backend (3 options)
+                Text(
+                    text = "Engine Generator Gambar (3 Pilihan)",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                com.example.data.ImageEngineBackend.entries.forEach { eng ->
+                    val selected = eng == imageEngine
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelectImageEngine(eng) }
+                            .testTag("image_engine_${eng.name.lowercase()}"),
+                        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(
+                            if (selected) 1.5.dp else 1.dp,
+                            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                        )
+                    ) {
+                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(eng.label, style = MaterialTheme.typography.titleSmall)
+                                StudioPillBadge(text = eng.badge, isAccent = eng == com.example.data.ImageEngineBackend.CLOUDFLARE_WORKER)
+                            }
+                            Text(eng.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+
+                // Cloudflare Worker Pool input
+                androidx.compose.material3.OutlinedTextField(
+                    value = cloudflareWorkersText,
+                    onValueChange = onCloudflareWorkersChange,
+                    label = { Text("URL Cloudflare Worker FLUX.1 (maks 10 baris)") },
+                    placeholder = { Text("https://flux-worker.anda.workers.dev|token_opsional") },
+                    minLines = 2,
+                    maxLines = 5,
+                    modifier = Modifier.fillMaxWidth().testTag("cloudflare_workers_input"),
+                    shape = RoundedCornerShape(12.dp)
+                )
+
                 // Modesty / Faceless toggle
                 Spacer(modifier = Modifier.height(2.dp))
                 Row(
@@ -233,7 +283,7 @@ fun StudioSettingsDialog(
                             tint = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = "Catatan API Key: Aplikasi Android memakai Firebase AI Logic + App Check otomatis (tanpa API Key manual). Untuk fitur rotasi 10 API Key pribadi & render file .webm, gunakan versi Web Statis.",
+                            text = "Catatan: Android memakai Firebase AI Logic + App Check otomatis. Untuk rotasi 10 Gemini API Key pribadi, template kode Cloudflare Worker, PWA Install App & ekspor video .webm, gunakan versi Web Statis.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

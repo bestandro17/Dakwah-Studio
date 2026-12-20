@@ -133,22 +133,92 @@ class DakwahAiService {
         }
     )
 
-    private val storyboardSchema = Schema.obj(
+    private val angleListSchema = Schema.obj(
         properties = mapOf(
-            "title" to Schema.string(description = "Judul video yang menarik"),
-            "synopsis" to Schema.string(description = "Ringkasan 1-2 kalimat alur cerita/pesan"),
-            "cta" to Schema.string(description = "Kalimat penutup Call to Action"),
+            "angles" to Schema.array(
+                items = Schema.obj(
+                    properties = mapOf(
+                        "title" to Schema.string(description = "Judul video menarik & memicu rasa penasaran"),
+                        "storyAngle" to Schema.string(description = "Sudut pandang cerita singkat 1-2 kalimat"),
+                        "openingHook10s" to Schema.string(description = "Kalimat hook pembuka 10 detik pertama yang kuat")
+                    )
+                ),
+                description = "Tepat 3 angle ide video yang berbeda"
+            )
+        )
+    )
+
+    private val seoSchema = Schema.obj(
+        properties = mapOf(
+            "viralTitles" to Schema.array(items = Schema.string(), description = "3 alternatif judul viral YouTube"),
+            "seoDescription" to Schema.string(description = "Deskripsi video SEO 1 paragraf dalam Bahasa Indonesia"),
+            "hashtags" to Schema.array(items = Schema.string(), description = "6-10 hashtag populer"),
+            "thumbnailPromptEn" to Schema.string(description = "English clickbait-style YouTube thumbnail prompt honoring the modesty rule")
+        )
+    )
+
+    private val seriesBibleSchema = Schema.obj(
+        properties = mapOf(
+            "seriesTitle" to Schema.string(description = "Judul serial drama/film"),
+            "logline" to Schema.string(description = "Premis utama 1-2 kalimat"),
+            "characters" to Schema.array(
+                items = Schema.obj(
+                    properties = mapOf(
+                        "name" to Schema.string(),
+                        "role" to Schema.string(description = "Peran seperti Protagonis, Antagonis, Mentor, Narator"),
+                        "voiceId" to Schema.string(description = "ID suara Gemini TTS dari 30 pilihan"),
+                        "dnaDescription" to Schema.string(description = "Deskripsi konsistensi visual sesuai aturan modesty")
+                    )
+                )
+            ),
+            "episodes" to Schema.array(
+                items = Schema.obj(
+                    properties = mapOf(
+                        "episodeNumber" to Schema.integer(),
+                        "title" to Schema.string(),
+                        "summary" to Schema.string(description = "Ringkasan konflik episode"),
+                        "cliffhanger" to Schema.string(description = "Gantungan cerita akhir episode")
+                    )
+                )
+            )
+        )
+    )
+
+    private val storyboardChunkSchema = Schema.obj(
+        properties = mapOf(
+            "title" to Schema.string(description = "Judul video/episode"),
+            "synopsis" to Schema.string(description = "Ringkasan 1-2 kalimat"),
+            "cta" to Schema.string(description = "Kalimat penutup CTA"),
             "scenes" to Schema.array(
                 items = Schema.obj(
                     properties = mapOf(
-                        "sceneNumber" to Schema.integer(description = "Nomor urut adegan mulai 1"),
-                        "durationSec" to Schema.integer(description = "Durasi adegan dalam detik, antara 4 sampai 8"),
-                        "speaker" to Schema.string(description = "Nama pembicara seperti Narator, Tokoh A, Tokoh B"),
-                        "dialogue" to Schema.string(description = "Kalimat dialog atau narasi yang akan dibacakan"),
-                        "suggestedVoiceId" to Schema.string(description = "Salah satu ID suara: Charon, Orus, Fenrir, Puck (pria) atau Aoede, Kore, Zephyr, Leda (wanita)"),
-                        "imagePromptEn" to Schema.string(description = "Detailed English still-image prompt strictly honoring the modesty rule"),
-                        "videoPromptEn" to Schema.string(description = "Detailed English motion video prompt describing camera movement, ambient motion, and mood"),
-                        "negativePrompt" to Schema.string(description = "English negative prompt matching the modesty rule")
+                        "sceneNumber" to Schema.integer(),
+                        "durationSec" to Schema.integer(),
+                        "speaker" to Schema.string(),
+                        "dialogue" to Schema.string(description = "Ringkasan/teks utama adegan"),
+                        "suggestedVoiceId" to Schema.string(),
+                        "dialogueLines" to Schema.array(
+                            items = Schema.obj(
+                                properties = mapOf(
+                                    "speaker" to Schema.string(),
+                                    "voiceId" to Schema.string(),
+                                    "text" to Schema.string()
+                                )
+                            )
+                        ),
+                        "shots" to Schema.array(
+                            items = Schema.obj(
+                                properties = mapOf(
+                                    "shotNumber" to Schema.integer(),
+                                    "shotType" to Schema.string(description = "Contoh: Establishing Wide, Medium Shot, Close-up / Detail, Shot-Reverse-Shot"),
+                                    "imagePromptEn" to Schema.string(description = "Detailed English still-frame prompt matching visual style, character DNA, and modesty rule"),
+                                    "videoPromptEn" to Schema.string(description = "Detailed English cinematic motion prompt describing camera move, actor/ambient action, lighting for Veo/Google Flow/Kling")
+                                )
+                            )
+                        ),
+                        "imagePromptEn" to Schema.string(),
+                        "videoPromptEn" to Schema.string(),
+                        "negativePrompt" to Schema.string()
                     )
                 )
             )
@@ -177,8 +247,17 @@ class DakwahAiService {
     private val visualPrimary by lazy { buildJsonModel(PRIMARY_MODEL, ThinkingLevel.LOW, visualPromptSchema, 4096) }
     private val visualFallback by lazy { buildJsonModel(FALLBACK_MODEL, ThinkingLevel.MINIMAL, visualPromptSchema, 4096) }
 
-    private val storyboardPrimary by lazy { buildJsonModel(PRIMARY_MODEL, ThinkingLevel.LOW, storyboardSchema, 8192) }
-    private val storyboardFallback by lazy { buildJsonModel(FALLBACK_MODEL, ThinkingLevel.MINIMAL, storyboardSchema, 8192) }
+    private val anglePrimary by lazy { buildJsonModel(PRIMARY_MODEL, ThinkingLevel.LOW, angleListSchema, 2048) }
+    private val angleFallback by lazy { buildJsonModel(FALLBACK_MODEL, ThinkingLevel.MINIMAL, angleListSchema, 2048) }
+
+    private val seoPrimary by lazy { buildJsonModel(PRIMARY_MODEL, ThinkingLevel.LOW, seoSchema, 2048) }
+    private val seoFallback by lazy { buildJsonModel(FALLBACK_MODEL, ThinkingLevel.MINIMAL, seoSchema, 2048) }
+
+    private val seriesPrimary by lazy { buildJsonModel(PRIMARY_MODEL, ThinkingLevel.LOW, seriesBibleSchema, 8192) }
+    private val seriesFallback by lazy { buildJsonModel(FALLBACK_MODEL, ThinkingLevel.MINIMAL, seriesBibleSchema, 8192) }
+
+    private val storyboardPrimary by lazy { buildJsonModel(PRIMARY_MODEL, ThinkingLevel.LOW, storyboardChunkSchema, 8192) }
+    private val storyboardFallback by lazy { buildJsonModel(FALLBACK_MODEL, ThinkingLevel.MINIMAL, storyboardChunkSchema, 8192) }
 
     private fun isTransientFailure(e: Exception): Boolean {
         if (e is RequestTimeoutException || e is QuotaExceededException) return true
@@ -348,64 +427,271 @@ class DakwahAiService {
             .ifBlank { error("AI belum memberikan saran. Silakan coba lagi.") }
     }
 
+    suspend fun generateVideoAngles(
+        topic: String,
+        genre: VideoGenre,
+        language: VoiceLanguage
+    ): List<VideoAngleIdea> {
+        val prompt = """
+            Buatkan tepat 3 angle ide video yang sangat menarik dalam bahasa ${language.label}.
+            Niche/Genre: ${genre.name} (${genre.description})
+            Topik awal: $topic
+            Setiap angle harus punya judul memicu rasa penasaran, sudut pandang cerita berbeda, dan hook 10 detik pertama yang kuat.
+        """.trimIndent()
+        val raw = streamJsonWithFallback(anglePrimary, angleFallback, prompt)
+        if (raw.isBlank()) error("Respons angle ide kosong.")
+        val arr = JSONObject(raw).getJSONArray("angles")
+        return (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            VideoAngleIdea(
+                title = o.optString("title", topic),
+                storyAngle = o.optString("storyAngle", ""),
+                openingHook10s = o.optString("openingHook10s", "")
+            )
+        }
+    }
+
+    suspend fun generateSeoPack(
+        title: String,
+        synopsis: String,
+        genre: VideoGenre,
+        visualStyle: VisualStylePreset,
+        aspectRatio: String,
+        modestyMode: ModestyMode
+    ): YoutubeSeoPack {
+        val prompt = """
+            Buatkan paket pra-produksi SEO YouTube dalam Bahasa Indonesia untuk video:
+            Judul: $title
+            Genre: ${genre.name}
+            Ringkasan: $synopsis
+            Gaya visual: ${visualStyle.name} (${visualStyle.promptSuffix})
+            Rasio thumbnail: $aspectRatio
+            Aturan visual WAJIB untuk thumbnailPromptEn: ${modestyMode.promptDirective}
+            Hasilkan 3 judul viral alternatif, 1 paragraf deskripsi SEO, 6-10 hashtag populer, dan thumbnailPromptEn berbahasa Inggris yang sangat mencolok dan mudah dibaca (clickbait elegan).
+        """.trimIndent()
+        val raw = streamJsonWithFallback(seoPrimary, seoFallback, prompt)
+        if (raw.isBlank()) error("Respons SEO kosong.")
+        val root = JSONObject(raw)
+        val titlesArr = root.optJSONArray("viralTitles")
+        val tagsArr = root.optJSONArray("hashtags")
+        return YoutubeSeoPack(
+            viralTitles = titlesArr?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty(),
+            seoDescription = root.optString("seoDescription", ""),
+            hashtags = tagsArr?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty(),
+            thumbnailPromptEn = root.optString("thumbnailPromptEn", "")
+        )
+    }
+
+    suspend fun generateSeriesBible(
+        premise: String,
+        genre: VideoGenre,
+        episodeCount: Int,
+        modestyMode: ModestyMode
+    ): SeriesBible {
+        val allowedVoices = StudioCatalog.voicePersonas.joinToString(", ") { "${it.id}(${it.gender.label})" }
+        val prompt = """
+            Rancang Series Bible untuk film / drama berseri dalam Bahasa Indonesia.
+            Premis serial: $premise
+            Genre: ${genre.name} (${genre.description})
+            Jumlah episode tepat: $episodeCount episode
+            ATURAN VISUAL WAJIB UNTUK DNA KARAKTER: ${modestyMode.promptDirective}
+            Panduan DNA: ${modestyMode.dnaGuidance}
+            Pilih voiceId untuk tiap karakter HANYA dari daftar resmi ini: $allowedVoices.
+            Buat 2-4 karakter tetap yang memiliki peran jelas dan alur Episode 1 sampai Episode $episodeCount lengkap dengan ringkasan konflik serta cliffhanger akhir episode.
+        """.trimIndent()
+        val raw = streamJsonWithFallback(seriesPrimary, seriesFallback, prompt)
+        if (raw.isBlank()) error("Respons Series Bible kosong.")
+        val root = JSONObject(raw)
+        val validVoices = StudioCatalog.voicePersonas.map { it.id }.toSet()
+        val charsArr = root.optJSONArray("characters")
+        val chars = charsArr?.let { a ->
+            (0 until a.length()).map { idx ->
+                val c = a.getJSONObject(idx)
+                val v = c.optString("voiceId", "Charon")
+                CharacterDnaProfile(
+                    name = c.optString("name", "Tokoh ${idx + 1}"),
+                    role = c.optString("role", "Pemeran"),
+                    voiceId = if (v in validVoices) v else StudioCatalog.voicePersonas[idx % 2].id,
+                    dnaDescription = c.optString("dnaDescription", "")
+                )
+            }
+        }.orEmpty()
+        val epsArr = root.optJSONArray("episodes")
+        val eps = epsArr?.let { a ->
+            (0 until a.length()).map { idx ->
+                val e = a.getJSONObject(idx)
+                SeriesEpisodeOutline(
+                    episodeNumber = e.optInt("episodeNumber", idx + 1),
+                    title = e.optString("title", "Episode ${idx + 1}"),
+                    summary = e.optString("summary", ""),
+                    cliffhanger = e.optString("cliffhanger", "")
+                )
+            }
+        }.orEmpty()
+        return SeriesBible(
+            seriesTitle = root.optString("seriesTitle", premise.take(60)),
+            genre = genre.name,
+            logline = root.optString("logline", premise),
+            totalEpisodes = episodeCount,
+            characters = chars,
+            episodes = eps
+        )
+    }
+
     suspend fun generateVideoStoryboard(
         titleOrBrief: String,
         genre: VideoGenre,
         format: VideoFormat,
-        sceneCount: Int,
+        durationOption: VideoDurationOption,
+        visualStyle: VisualStylePreset,
         aspectRatio: String,
         modestyMode: ModestyMode,
-        brandKit: BrandKit
+        language: VoiceLanguage,
+        brandKit: BrandKit,
+        characterDna: List<CharacterDnaProfile> = emptyList(),
+        episodeNumber: Int? = null,
+        onProgress: (String) -> Unit = {}
     ): GeneratedStoryboard {
-        val formatRule = if (format == VideoFormat.DIALOGUE) {
-            "Gunakan format DIALOG bergantian minimal 2 karakter (misalnya Narator & Tokoh A, atau Tokoh A & Tokoh B) dengan suggestedVoiceId berbeda agar terasa hidup (pria: Charon, Orus, Fenrir, Puck; wanita: Aoede, Kore, Zephyr, Leda)."
-        } else {
-            "Gunakan format VIDEO CAROUSEL NARASI slide-by-slide yang padat dan emosional dengan 1 suara Narator konsisten."
-        }
-        val prompt = """
-            Buatkan storyboard video pendek siap produksi dalam Bahasa Indonesia.
-            Judul/Topik: $titleOrBrief
-            Genre/Niche: ${genre.name} (${genre.description})
-            Format: ${format.label} — $formatRule
-            Jumlah scene tepat: $sceneCount scene
-            Rasio aspek: $aspectRatio
-            Brand/Watermark: ${brandKit.studioName} (${brandKit.accountHandle})
-            CTA default: ${brandKit.defaultCta}
-            ATURAN VISUAL WAJIB UNTUK SEMUA SCENE: ${modestyMode.promptDirective}
-            Pastikan setiap scene memiliki:
-            - imagePromptEn (bahasa Inggris detail untuk gambar diam per adegan)
-            - videoPromptEn (bahasa Inggris detail gerakan kamera seperti slow dolly-in, pan, ambient light, particle drift)
-            - negativePrompt (sesuai aturan visual wajib di atas)
-        """.trimIndent()
-
-        val rawJson = streamJsonWithFallback(storyboardPrimary, storyboardFallback, prompt)
-        if (rawJson.isBlank()) error("Respons storyboard kosong. Silakan coba lagi.")
-
-        val root = JSONObject(rawJson)
-        val scenesArr = root.getJSONArray("scenes")
+        val totalScenes = durationOption.sceneCount
+        val chunkSize = 4
         val validVoices = StudioCatalog.voicePersonas.map { it.id }.toSet()
-        val scenes = (0 until scenesArr.length()).map { idx ->
-            val s = scenesArr.getJSONObject(idx)
-            val rawVoice = s.optString("suggestedVoiceId", "Charon")
-            VideoScene(
-                sceneNumber = s.optInt("sceneNumber", idx + 1),
-                durationSec = s.optInt("durationSec", 5).coerceIn(3, 12),
-                speaker = s.optString("speaker", if (format == VideoFormat.DIALOGUE && idx % 2 == 1) "Tokoh B" else "Narator"),
-                dialogue = s.optString("dialogue", ""),
-                suggestedVoiceId = if (rawVoice in validVoices) rawVoice else StudioCatalog.voicePersonas[idx % 2].id,
-                imagePromptEn = s.optString("imagePromptEn", ""),
-                videoPromptEn = s.optString("videoPromptEn", ""),
-                negativePrompt = s.optString("negativePrompt", modestyMode.defaultNegative)
-            )
+        val dnaText = if (characterDna.isNotEmpty()) {
+            characterDna.joinToString("\n") { "- ${it.name} (${it.role}, voice=${it.voiceId}): ${it.dnaDescription}" }
+        } else {
+            "Gunakan konsistensi visual seragam sesuai panduan: ${modestyMode.dnaGuidance}"
         }
+        val formatRule = if (format == VideoFormat.DIALOGUE) {
+            "Gunakan DIALOG TURN-TAKING bergantian minimal 2 karakter (isi dialogueLines dengan speaker, voiceId berbeda, dan teks dialog natural bergantian). Gunakan sinematografi Shot-Reverse-Shot untuk Google Flow/Veo/Kling."
+        } else {
+            "Gunakan NARASI CAROUSEL slide-by-slide yang padat, emosional, dengan 1 suara Narator konsisten."
+        }
+
+        val allScenes = mutableListOf<VideoScene>()
+        var finalTitle = titleOrBrief.take(80)
+        var finalSynopsis = ""
+        var finalCta = brandKit.defaultCta
+        val totalChunks = (totalScenes + chunkSize - 1) / chunkSize
+
+        for (chunkIdx in 0 until totalChunks) {
+            val startScene = chunkIdx * chunkSize + 1
+            val endScene = (startScene + chunkSize - 1).coerceAtMost(totalScenes)
+            val countInChunk = endScene - startScene + 1
+            onProgress("Menulis adegan $startScene–$endScene dari $totalScenes (bagian ${chunkIdx + 1}/$totalChunks)...")
+
+            val prevTail = allScenes.takeLast(2).joinToString(" | ") {
+                "Scene ${it.sceneNumber}: ${it.dialogue.take(100)}"
+            }
+            val prompt = """
+                Buatkan bagian storyboard video (${if (episodeNumber != null) "EPISODE $episodeNumber" else "Video Tunggal"}) dalam bahasa ${language.label}.
+                Judul/Premis: $titleOrBrief
+                Genre/Niche: ${genre.name} (${genre.description})
+                Target Total Durasi: ${durationOption.label} ($totalScenes adegan total)
+                Bagian Saat Ini: Scene $startScene sampai Scene $endScene (tepat $countInChunk adegan).
+                ${if (prevTail.isNotBlank()) "Kontinuitas dari adegan sebelumnya: $prevTail" else "Ini adalah adegan pembuka — mulai dengan hook kuat."}
+                Format: ${format.label} — $formatRule
+                Gaya Visual WAJIB: ${visualStyle.name} (${visualStyle.promptSuffix})
+                Rasio aspek: $aspectRatio
+                ATURAN VISUAL WAJIB UNTUK SEMUA SHOT: ${modestyMode.promptDirective}
+                DNA KONSISTENSI KARAKTER/OBJEK (WAJIB DIPERTAHANKAN DI SETIAP PROMPT):
+                $dnaText
+                Untuk SETIAP scene wajib hasilkan:
+                - sceneNumber berurutan ($startScene..$endScene)
+                - dialogueLines (1-3 giliran dialog/narasi)
+                - shots: tepat 4 visual shot (shot 1 Establishing Wide, shot 2 Medium/Action, shot 3 Shot-Reverse-Shot / Angle B, shot 4 Detail/Emotional Beat), masing-masing berisi imagePromptEn (masukkan gaya visual & DNA!) dan videoPromptEn (gerakan kamera, aksi karakter/lingkungan, pencahayaan standar film untuk Google Flow / Veo / Kling).
+                - imagePromptEn & videoPromptEn ringkasan shot 1.
+                - negativePrompt sesuai aturan visual wajib.
+                Brand/Watermark: ${brandKit.studioName} (${brandKit.accountHandle})
+                CTA default: ${brandKit.defaultCta}
+            """.trimIndent()
+
+            val rawJson = streamJsonWithFallback(storyboardPrimary, storyboardFallback, prompt)
+            if (rawJson.isBlank()) error("Respons storyboard kosong pada bagian ${chunkIdx + 1}.")
+            val root = JSONObject(rawJson)
+            if (chunkIdx == 0) {
+                finalTitle = root.optString("title", finalTitle)
+                finalSynopsis = root.optString("synopsis", "")
+                finalCta = root.optString("cta", finalCta)
+            }
+            val scenesArr = root.optJSONArray("scenes") ?: continue
+            for (idx in 0 until scenesArr.length()) {
+                val s = scenesArr.getJSONObject(idx)
+                val absNum = startScene + idx
+                val rawVoice = s.optString("suggestedVoiceId", "Charon")
+                val safeVoice = if (rawVoice in validVoices) rawVoice else StudioCatalog.voicePersonas[absNum % 2].id
+
+                val dlArr = s.optJSONArray("dialogueLines")
+                val dialogueLines = dlArr?.let { arr ->
+                    (0 until arr.length()).map { i ->
+                        val dl = arr.getJSONObject(i)
+                        val dv = dl.optString("voiceId", safeVoice)
+                        DialogueLine(
+                            speaker = dl.optString("speaker", "Narator"),
+                            voiceId = if (dv in validVoices) dv else safeVoice,
+                            text = dl.optString("text", "")
+                        )
+                    }
+                }.orEmpty()
+
+                val shotsArr = s.optJSONArray("shots")
+                val shots = shotsArr?.let { arr ->
+                    (0 until arr.length()).map { i ->
+                        val sh = arr.getJSONObject(i)
+                        SceneShot(
+                            shotNumber = sh.optInt("shotNumber", i + 1),
+                            shotType = sh.optString("shotType", "Shot ${i + 1}"),
+                            imagePromptEn = sh.optString("imagePromptEn", ""),
+                            videoPromptEn = sh.optString("videoPromptEn", "")
+                        )
+                    }
+                }.orEmpty()
+
+                val fallbackDialogue = s.optString("dialogue").ifBlank {
+                    dialogueLines.joinToString(" ") { "${it.speaker}: ${it.text}" }
+                }
+                allScenes.add(
+                    VideoScene(
+                        sceneNumber = absNum,
+                        durationSec = s.optInt("durationSec", 6).coerceIn(4, 12),
+                        speaker = s.optString("speaker", dialogueLines.firstOrNull()?.speaker ?: "Narator"),
+                        dialogue = fallbackDialogue,
+                        suggestedVoiceId = dialogueLines.firstOrNull()?.voiceId ?: safeVoice,
+                        imagePromptEn = s.optString("imagePromptEn").ifBlank { shots.firstOrNull()?.imagePromptEn.orEmpty() },
+                        videoPromptEn = s.optString("videoPromptEn").ifBlank { shots.firstOrNull()?.videoPromptEn.orEmpty() },
+                        negativePrompt = s.optString("negativePrompt", modestyMode.defaultNegative),
+                        shots = shots,
+                        dialogueLines = dialogueLines
+                    )
+                )
+            }
+        }
+
+        if (allScenes.isEmpty()) error("Tidak ada adegan yang berhasil dihasilkan. Silakan coba lagi.")
+
+        onProgress("Menyusun paket SEO & prompt thumbnail YouTube...")
+        val seoPack = runCatching {
+            generateSeoPack(
+                title = finalTitle,
+                synopsis = finalSynopsis.ifBlank { titleOrBrief },
+                genre = genre,
+                visualStyle = visualStyle,
+                aspectRatio = aspectRatio,
+                modestyMode = modestyMode
+            )
+        }.getOrNull()
+
         return GeneratedStoryboard(
-            title = root.optString("title", titleOrBrief.take(80)),
+            title = finalTitle,
             genre = genre.name,
             formatLabel = format.label,
             aspectRatio = aspectRatio,
-            synopsis = root.optString("synopsis", ""),
-            scenes = scenes,
-            cta = root.optString("cta", brandKit.defaultCta)
+            visualStyle = visualStyle.name,
+            durationLabel = durationOption.label,
+            synopsis = finalSynopsis,
+            scenes = allScenes,
+            cta = finalCta,
+            seoPack = seoPack,
+            characterDnaSummary = characterDna.joinToString(" | ") { "${it.name}: ${it.dnaDescription}" },
+            episodeNumber = episodeNumber
         )
     }
 
@@ -439,7 +725,8 @@ class DakwahAiService {
         voice: VoicePersona,
         language: VoiceLanguage,
         deliveryStyle: String,
-        outputDir: File
+        outputDir: File,
+        customDeliveryStyle: String = ""
     ): GeneratedVoiceOver {
         val ttsModel = Firebase.ai.generativeModel(
             modelName = TTS_MODEL,
@@ -451,8 +738,9 @@ class DakwahAiService {
             }
         )
 
+        val extraStyle = if (customDeliveryStyle.isNotBlank()) " — instruksi gaya tambahan: $customDeliveryStyle" else ""
         val prompt = """
-            Bacakan teks narasi berikut secara natural dalam bahasa ${language.label} (${language.code}) dengan gaya intonasi "$deliveryStyle".
+            Bacakan teks narasi berikut secara natural dalam bahasa ${language.label} (${language.code}) dengan gaya intonasi "$deliveryStyle"$extraStyle.
             Jangan tambahkan pembuka atau komentar tambahan—hanya bacakan isi teks berikut:
 
             $text
@@ -482,8 +770,7 @@ class DakwahAiService {
 
         val file = withContext(Dispatchers.IO) {
             if (!outputDir.exists()) outputDir.mkdirs()
-            // Keep cache tidy: remove previous temp files older than latest 3
-            outputDir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(3)?.forEach {
+            outputDir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(20)?.forEach {
                 runCatching { it.delete() }
             }
             val target = File(outputDir, "vo_${System.currentTimeMillis()}.wav")

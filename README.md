@@ -1,29 +1,34 @@
-# Dakwah Studio — Versi Web Statis & Android (`v2.0.0`)
+# Dakwah Studio — Versi Web Statis & Android (`v2.3.0`)
 
-**Dakwah Studio** adalah suite pembuatan konten dakwah & edukasi AI (*single-file static web app* di `web/index.html` + aplikasi native **Android Kotlin/Jetpack Compose**).
+**Dakwah Studio** adalah studio produksi konten dakwah, edukasi, & film/drama AI (*single-file static web app* di `web/index.html` + aplikasi native **Android Kotlin/Jetpack Compose**).
 
-## Fitur Utama (`v2.0.0`)
-- **Mode Produksi (Opsi A / B / C)** — satu aplikasi *full version*, pengguna memilih mode sesuai akun masing-masing:
-  - **Opsi A (Gratis / Semua Akun)**: Storyboard dialog + prompt gambar/video per scene + Voice Over 8 suara.
-  - **Opsi B (AI Image — perlu billing aktif)**: Semua fitur Opsi A + tombol **Generate Gambar AI** per scene (`gemini-nano-banana-2.1`).
-  - **Opsi C (Motion Video `.webm` / Preview)**: Rakit gambar tiap scene (hasil AI **atau unggah sendiri**) + animasi *Ken Burns* (zoom/pan) + subtitle + watermark + audio scene menjadi file video **`.webm`** di browser (dan pratinjau animasi bergerak di Android).
-- **Preferensi Visual Muslim / Wajah** — toggle 3 pilihan:
-  - **Ketat Faceless (Syariat)**: tanpa wajah, manusia, atau makhluk bernyawa.
-  - **Moderat (Siluet / Belakang)**: tanpa detail wajah jelas; boleh punggung atau siluet jauh.
-  - **Bebas / Umum**: boleh menampilkan wajah & karakter untuk konten umum.
-- **Video Studio & Storyboard (12 Genre)**: *Kisah Islami, Sejarah & Peradaban, Psikologi, Edukasi & Sains, Bisnis & Keuangan, Misteri, Nilai Kehidupan, Biografi, Drama & Dialog, Dongeng Anak, Kesehatan,* dan *Budaya Nusantara*. Mendukung format **Video Berdialog** (multi-suara pria/wanita) dan **Video Carousel**.
-- **Tombol `✨ Saran AI` di Setiap Input**: Ide, Narasi, Video/Judul, Visual, dan Voice Over.
-- **Pool hingga 10 Gemini API Key (Web)**: simpan hingga 10 API Key di `localStorage` dengan **rotasi otomatis** saat terkena limit kuota (`429`) atau error autentikasi. *(Catatan: Android menggunakan Firebase AI Logic + App Check otomatis tanpa input API Key manual.)*
-- **Ide Generator**: 6 sudut pandang + pintasan momentum Hijriyah + handoff ke **Naskah** & **Video**.
-- **Copywriter Narasi**: 15 framework carousel (PAS, AIDA, Open Loop, BAB, Storytelling, dll.), 5/7/10 slide, caption, hashtag & CTA Brand Kit.
-- **Voice Over Studio**: 8 karakter suara (**4 Pria**: Charon, Orus, Fenrir, Puck & **4 Wanita**: Aoede, Kore, Zephyr, Leda), **6 bahasa** (Indonesia, English, Arab, Melayu, Turki, Jepang), 4 gaya penyampaian, unduh `.wav`.
-- **Pustaka & Brand Kit White-Label**: simpan draf lokal, favorit, cari/filter, kustomisasi nama/handle/CTA, Ekspor & Impor JSON, serta modal **Info Update (`v2.0.0`)**.
+## Fitur Utama (`v2.3.0`)
+- **Mode Film / Drama Berseri (`Series Bible`)**: susun judul serial, logline, latar dunia, pemeran tetap + kunci suara (`voiceId`), alur Episode `1..N` lengkap dengan *cliffhanger*, dan buat storyboard per episode dengan 1 klik.
+- **Durasi 1–30 Menit (`× 4 Visual Shot/Adegan`)**: pilih `1 / 3 / 5 / 10 / 15 / 20 / 30 menit` (`3 / 6 / 10 / 16 / 24 / 30 / 42 adegan`) yang diproses bertahap (*chunked generation* 4 adegan/batch) agar stabil dan tidak terpotong.
+- **16 Niche/Genre + Pencarian & 3 Angle Ide**: cari cepat dari 16 niche berbadge, lalu buat **3 Angle Ide + Hook 10 detik pertama**.
+- **16 Gaya Visual & DNA Konsistensi Adaptif Muslim**: kunci ciri karakter/objek yang otomatis menyesuaikan Toggle Muslim (*Ketat Faceless*, *Moderat Siluet*, *Bebas / Umum*).
+- **3 Engine Generator Gambar**:
+  1. **Cloudflare Worker FLUX.1 (Gratis)**: pool rotasi hingga **10 URL Worker** (`url|token`) + tombol **Salin Kode Worker**.
+  2. **Gemini API (`gemini-nano-banana-2.1`)**: render langsung di dalam studio (memerlukan billing aktif).
+  3. **Google Flow Handoff**: salin prompt otomatis & buka `https://labs.google/fx/tools/flow` untuk video bergerak.
+- **Batch Auto-Generator Queue + Jeda Aman RPM**: filter `Belum Selesai / Semua / Gambar Saja / Audio Saja` dengan jeda countdown `5 / 10 / 15 / 20 dtk`.
+- **Voice Over Studio (`30 Suara` — 15 Pria & 15 Wanita, 6 Bahasa)**: lengkap dengan kolom **Gaya Bicara Tambahan (opsional)** dan unduh `.wav`.
+- **Paket SEO & Thumbnail YouTube**: 3 alternatif judul viral, deskripsi SEO, hashtag, & prompt thumbnail EN.
+- **Dialog Turn-Taking & Shot-Reverse-Shot**: daftar giliran dialog multi-karakter (`dialogueLines`) dan arahan kamera antar tokoh.
+- **Panduan Pemula, PWA Installable & Simpan Proyek**: banner 4 langkah yang bisa dilipat, tombol **Install App** (Web `manifest.json` + `sw.js`), serta simpan & muat ulang **Proyek Video** lengkap.
+- **Pool 10 Gemini API Key (Web)**, **Mode Opsi A/B/C**, **Render `.webm` (Web)**, **Brand Kit White-Label**, **Backup JSON**, & **Info Update**.
 
 ## Riwayat Versi
-- **`v2.0.0`**: Mode Opsi A/B/C, Toggle Faceless/Moderat/Bebas, Video Berdialog & Carousel (12 Genre), `Saran AI` di setiap isian, Prompt & Generate Gambar AI per scene, Upload Gambar per scene, Render Video Motion `.webm` (Web), Pool 10 API Key rotasi otomatis (Web), & Info Update.
-- **`v1.2.0`**: Studio Voice Over 8 suara pria & wanita, 6 bahasa, 4 gaya intonasi, ekspor `.wav`.
-- **`v1.1.0`**: Migrasi model ke `gemini-3.5-flash-lite` & `gemini-4-hydrogen`, preset visual cepat, auto-scroll hasil.
-- **`v1.0.0`**: Rilis awal (Ide Generator, Copywriter 15 Framework, Visual Faceless Prompts, Brand Kit, Pustaka).
+- **`v2.3.0`**: Mode Film / Drama Berseri (`Series Bible` + Episode `1..N` + *cliffhanger*), Dialogue Turn-Taking, Prompt *Shot-Reverse-Shot*, & PWA Install App.
+- **`v2.2.0`**: 3 Engine Gambar (Cloudflare Worker FLUX.1 pool 10 URL + template gratis, Gemini API, Google Flow Handoff), Studio Kunci DNA adaptif Toggle Muslim, Batch Auto-Generator + Jeda RPM (`5/10/15/20 dtk`), & Simpan/Muat Proyek Video.
+- **`v2.1.0`**: Durasi `1–30 menit` (`3–42 adegan × 4 visual shot` chunked), 16 Niche + Pencarian, 3 Angle Ide + Hook 10 detik, 16 Gaya Visual, 30 Suara Gemini TTS (`15P/15W`) + gaya bicara kustom, Paket SEO & Thumbnail YouTube, & Panduan Pemula.
+- **`v2.0.0`**: Mode Opsi A/B/C, Toggle Faceless/Moderat/Bebas, Video Berdialog & Carousel 12 Genre, `Saran AI` di setiap input, Upload Gambar & Render `.webm`, Pool 10 API Key rotasi otomatis, & Info Update.
+- **`v1.2.0`**: Studio Voice Over 8 suara, 6 bahasa, 4 gaya intonasi & unduh `.wav`.
+- **`v1.1.0`**: Migrasi model ke `gemini-3.5-flash-lite` & `gemini-4-hydrogen`, preset visual & panduan GitHub Pages.
+- **`v1.0.0`**: Rilis awal (Ide Generator, Copywriter 15 Framework, Visual Faceless, Brand Kit, Pustaka).
 
-## Cara Membagikan Versi Web ke Pembeli
-Unggah folder `web/` ke **GitHub Pages**, **Netlify Drop** (`https://app.netlify.com/drop`), **Vercel**, atau **Cloudflare Pages**. Setiap pembeli mengatur API Key pribadi mereka sendiri melalui tombol **0/10 Key** di pojok kanan atas (`https://aistudio.google.com/apikey`).
+## Panduan Singkat Setup
+- **Web (GitHub Pages)**: aktifkan GitHub Pages pada repo dan akses folder `/web/` (mis. `https://bestandro17.github.io/videoai_dakwah_generator-/web/`).
+- **Gemini API Key (Web)**: klik tombol **`0/10 Key`** di kanan atas, masukkan 1–10 API key dari [Google AI Studio](https://aistudio.google.com/apikey). *(Android memakai Firebase AI Logic + App Check otomatis.)*
+- **Cloudflare Worker FLUX.1 (Opsional, Gratis)**: buka modal **`Key`**, klik **Salin Kode Worker FLUX.1 Gratis**, deploy di [Cloudflare Workers](https://dash.cloudflare.com/) dengan binding **Workers AI** bernama `AI`, lalu tempel URL Worker (maks 10 URL, opsional `|TOKEN`).
+- **Google Flow (Video AI)**: pilih engine **Google Flow** atau klik **↗ Flow** pada scene/shot untuk menyalin prompt lalu tempel di [Google Flow](https://labs.google/fx/tools/flow).

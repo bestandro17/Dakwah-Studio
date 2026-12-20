@@ -102,22 +102,37 @@ fun StudioHomeScreen(
     val selectedVoice by viewModel.selectedVoice.collectAsStateWithLifecycle()
     val selectedLanguage by viewModel.selectedLanguage.collectAsStateWithLifecycle()
     val selectedVoiceStyle by viewModel.selectedVoiceStyle.collectAsStateWithLifecycle()
+    val customVoiceStyle by viewModel.customVoiceStyle.collectAsStateWithLifecycle()
     val voiceState by viewModel.voiceState.collectAsStateWithLifecycle()
 
     val studioMode by viewModel.studioMode.collectAsStateWithLifecycle()
     val modestyMode by viewModel.modestyMode.collectAsStateWithLifecycle()
+    val imageEngine by viewModel.imageEngine.collectAsStateWithLifecycle()
+    val cloudflareWorkersText by viewModel.cloudflareWorkersText.collectAsStateWithLifecycle()
     val visualSubTab by viewModel.visualSubTab.collectAsStateWithLifecycle()
     val suggestingField by viewModel.suggestingField.collectAsStateWithLifecycle()
 
+    val workflowMode by viewModel.workflowMode.collectAsStateWithLifecycle()
     val videoTitle by viewModel.videoTitle.collectAsStateWithLifecycle()
     val videoInputError by viewModel.videoInputError.collectAsStateWithLifecycle()
+    val genreSearchQuery by viewModel.genreSearchQuery.collectAsStateWithLifecycle()
     val selectedGenre by viewModel.selectedGenre.collectAsStateWithLifecycle()
     val selectedFormat by viewModel.selectedFormat.collectAsStateWithLifecycle()
-    val videoSceneCount by viewModel.videoSceneCount.collectAsStateWithLifecycle()
+    val selectedDuration by viewModel.selectedDuration.collectAsStateWithLifecycle()
+    val selectedVisualStyle by viewModel.selectedVisualStyle.collectAsStateWithLifecycle()
     val videoRatio by viewModel.videoRatio.collectAsStateWithLifecycle()
+    val angleIdeasState by viewModel.angleIdeasState.collectAsStateWithLifecycle()
+    val characterDnaList by viewModel.characterDnaList.collectAsStateWithLifecycle()
+    val seriesEpisodeCount by viewModel.seriesEpisodeCount.collectAsStateWithLifecycle()
+    val seriesBibleState by viewModel.seriesBibleState.collectAsStateWithLifecycle()
+    val storyboardProgress by viewModel.storyboardProgress.collectAsStateWithLifecycle()
     val storyboardState by viewModel.storyboardState.collectAsStateWithLifecycle()
     val sceneImages by viewModel.sceneImages.collectAsStateWithLifecycle()
     val sceneAudios by viewModel.sceneAudios.collectAsStateWithLifecycle()
+    val batchFilter by viewModel.batchFilter.collectAsStateWithLifecycle()
+    val batchCooldownSec by viewModel.batchCooldownSec.collectAsStateWithLifecycle()
+    val isBatchRunning by viewModel.isBatchRunning.collectAsStateWithLifecycle()
+    val batchStatusText by viewModel.batchStatusText.collectAsStateWithLifecycle()
 
     var showSettingsDialog by remember { mutableStateOf(false) }
 
@@ -368,26 +383,53 @@ fun StudioHomeScreen(
                                         VideoStudioTab(
                                             titleOrBrief = videoTitle,
                                             inputError = videoInputError,
+                                            workflowMode = workflowMode,
+                                            genreSearchQuery = genreSearchQuery,
                                             selectedGenre = selectedGenre,
                                             selectedFormat = selectedFormat,
-                                            sceneCount = videoSceneCount,
+                                            selectedDuration = selectedDuration,
+                                            selectedVisualStyle = selectedVisualStyle,
                                             aspectRatio = videoRatio,
                                             studioMode = studioMode,
                                             modestyMode = modestyMode,
+                                            imageEngine = imageEngine,
                                             isSuggesting = suggestingField == "video",
+                                            angleIdeasState = angleIdeasState,
+                                            characterDnaList = characterDnaList,
+                                            seriesEpisodeCount = seriesEpisodeCount,
+                                            seriesBibleState = seriesBibleState,
+                                            storyboardProgress = storyboardProgress,
                                             storyboardState = storyboardState,
                                             sceneImages = sceneImages,
                                             sceneAudios = sceneAudios,
+                                            batchFilter = batchFilter,
+                                            batchCooldownSec = batchCooldownSec,
+                                            isBatchRunning = isBatchRunning,
+                                            batchStatusText = batchStatusText,
+                                            onWorkflowModeChange = viewModel::selectWorkflowMode,
                                             onTitleChange = viewModel::updateVideoTitle,
+                                            onGenreSearchChange = viewModel::updateGenreSearch,
                                             onSelectGenre = viewModel::selectGenre,
                                             onSelectFormat = viewModel::selectVideoFormat,
-                                            onSelectSceneCount = viewModel::selectVideoSceneCount,
+                                            onSelectDuration = viewModel::selectDuration,
+                                            onSelectVisualStyle = viewModel::selectVisualStylePreset,
                                             onSelectRatio = viewModel::selectVideoRatio,
+                                            onSelectImageEngine = viewModel::selectImageEngine,
                                             onOpenSettings = { showSettingsDialog = true },
                                             onSuggestTitle = { viewModel.suggestForField("video") },
+                                            onGenerateAngles = viewModel::generateVideoAngles,
+                                            onSelectAngle = viewModel::selectAngleIdea,
+                                            onAddCharacterDna = viewModel::addCharacterDna,
+                                            onRemoveCharacterDna = viewModel::removeCharacterDna,
+                                            onSelectSeriesEpisodes = viewModel::selectSeriesEpisodeCount,
+                                            onGenerateSeriesBible = viewModel::generateSeriesBible,
                                             onGenerateStoryboard = viewModel::generateVideoStoryboard,
                                             onGenerateSceneImage = viewModel::generateSceneImage,
                                             onGenerateSceneAudio = viewModel::generateSceneAudio,
+                                            onSelectBatchFilter = viewModel::selectBatchFilter,
+                                            onSelectBatchCooldown = viewModel::selectBatchCooldown,
+                                            onStartBatch = viewModel::startBatchQueue,
+                                            onStopBatch = viewModel::stopBatchQueue,
                                             onSaveStoryboard = viewModel::saveStoryboardDraft,
                                             onShowMessage = showMessage,
                                             modifier = Modifier.weight(1f).fillMaxWidth()
@@ -401,6 +443,7 @@ fun StudioHomeScreen(
                                     selectedVoice = selectedVoice,
                                     selectedLanguage = selectedLanguage,
                                     selectedStyle = selectedVoiceStyle,
+                                    customStyle = customVoiceStyle,
                                     voiceState = voiceState,
                                     isSuggesting = suggestingField == "voice",
                                     onTextChange = viewModel::updateVoiceText,
@@ -408,6 +451,7 @@ fun StudioHomeScreen(
                                     onSelectVoice = viewModel::selectVoicePersona,
                                     onSelectLanguage = viewModel::selectVoiceLanguage,
                                     onSelectStyle = viewModel::selectVoiceStyle,
+                                    onCustomStyleChange = viewModel::updateCustomVoiceStyle,
                                     onGenerate = viewModel::generateVoiceOver,
                                     onShowMessage = showMessage,
                                     modifier = Modifier.fillMaxSize()
@@ -440,8 +484,12 @@ fun StudioHomeScreen(
             StudioSettingsDialog(
                 studioMode = studioMode,
                 modestyMode = modestyMode,
+                imageEngine = imageEngine,
+                cloudflareWorkersText = cloudflareWorkersText,
                 onSelectStudioMode = viewModel::selectStudioMode,
                 onSelectModestyMode = viewModel::selectModestyMode,
+                onSelectImageEngine = viewModel::selectImageEngine,
+                onCloudflareWorkersChange = viewModel::updateCloudflareWorkersText,
                 onDismiss = { showSettingsDialog = false }
             )
         }

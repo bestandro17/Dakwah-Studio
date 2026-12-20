@@ -76,9 +76,9 @@ import java.io.File
 import java.util.Locale
 
 private enum class VoiceGenderFilter(val label: String) {
-    ALL("Semua (8)"),
-    MALE("Pria (4)"),
-    FEMALE("Wanita (4)")
+    ALL("Semua (30)"),
+    MALE("Pria (15)"),
+    FEMALE("Wanita (15)")
 }
 
 @Composable
@@ -88,6 +88,7 @@ fun VoiceOverTab(
     selectedVoice: VoicePersona,
     selectedLanguage: VoiceLanguage,
     selectedStyle: String,
+    customStyle: String = "",
     voiceState: GenUiState<GeneratedVoiceOver>,
     isSuggesting: Boolean = false,
     onTextChange: (String) -> Unit,
@@ -95,6 +96,7 @@ fun VoiceOverTab(
     onSelectVoice: (VoicePersona) -> Unit,
     onSelectLanguage: (VoiceLanguage) -> Unit,
     onSelectStyle: (String) -> Unit,
+    onCustomStyleChange: (String) -> Unit = {},
     onGenerate: (File) -> Unit,
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -138,7 +140,7 @@ fun VoiceOverTab(
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "Ubah naskah dakwah menjadi audio narasi natural dengan 8 pilihan suara pria & wanita dalam 6 bahasa.",
+                    text = "Ubah naskah dakwah menjadi audio narasi natural dengan 30 pilihan suara pria & wanita (15P / 15W) dalam 6 bahasa.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -337,6 +339,16 @@ fun VoiceOverTab(
                             )
                         }
                     }
+
+                    OutlinedTextField(
+                        value = customStyle,
+                        onValueChange = onCustomStyleChange,
+                        label = { Text("Gaya Bicara Tambahan (Opsional)") },
+                        placeholder = { Text("Cth: pelan berjeda dramatis seperti dokumenter sejarah...") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("custom_voice_style_input"),
+                        shape = RoundedCornerShape(14.dp)
+                    )
 
                     PrimaryGenerateButton(
                         label = "Buat Audio Voice Over",

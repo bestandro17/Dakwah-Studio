@@ -1,26 +1,29 @@
-# Dakwah Studio — Versi Web Statis (`v2.0.0`)
+# Dakwah Studio — Versi Web Statis (`v2.3.0`)
 
-File `index.html` ini adalah versi web tunggal (*single-file static web app*) dari **Dakwah Studio** tanpa server backend maupun proses build.
+File `index.html` ini tetap **single-file** (tanpa proses build maupun server backend) dan dilengkapi `manifest.json` + `sw.js` agar bisa dipasang sebagai aplikasi (**PWA / Install App**).
 
-## Fitur Utama (`v2.0.0`)
-- **Mode Produksi (Opsi A / B / C)**:
-  - **Opsi A (Gratis / Semua Akun)**: Storyboard dialog + prompt gambar/video per scene + Voice Over 8 suara.
-  - **Opsi B (AI Image — perlu billing aktif)**: Semua fitur Opsi A + tombol **Generate Gambar AI** per scene (`gemini-nano-banana-2.1`).
-  - **Opsi C (Motion Video `.webm`)**: Rakit gambar tiap scene (hasil AI **atau unggah sendiri**) + animasi *Ken Burns* + subtitle + watermark + audio menjadi file video **`.webm`** siap unggah.
-- **Preferensi Visual Muslim / Wajah**: *Ketat Faceless (Syariat)*, *Moderat (Siluet/Belakang)*, atau *Bebas / Umum*.
-- **Video Studio (12 Genre)**: format **Video Berdialog** (multi-suara pria/wanita) & **Video Carousel**, plus prompt gambar & motion video (Veo/Kling/Runway) per scene.
-- **Tombol `✨ Saran AI` di Setiap Menu Isian**: Ide, Narasi, Judul Video, Visual, dan Voice Over.
-- **Pool hingga 10 Gemini API Key**: disimpan lokal di browser (`localStorage`) dengan **rotasi otomatis** saat limit kuota (`429`) tercapai.
-- **Voice Over Studio**: 8 karakter suara (**4 Pria**: Charon, Orus, Fenrir, Puck & **4 Wanita**: Aoede, Kore, Zephyr, Leda), **6 bahasa**, dan unduh `.wav`.
-- **Pustaka, Brand Kit White-Label, Backup JSON & Info Update (`v2.0.0`)**.
+## Fitur Utama (`v2.3.0`)
+- **Mode Film / Drama Berseri (`Series Bible`)**: karakter tetap + kunci suara (`voiceId`), Episode `1..N`, *cliffhanger*, dan buat storyboard tiap episode dengan 1 klik.
+- **Durasi 1–30 Menit (`3–42 adegan × 4 visual shot`)** dengan *chunked generation* (4 adegan/batch).
+- **16 Niche/Genre + Pencarian & 3 Angle Ide + Hook 10 Detik Pertama**.
+- **16 Gaya Visual** & **Studio Kunci DNA Konsistensi** (otomatis adaptif dengan Toggle Muslim: *Faceless / Moderat / Bebas*).
+- **3 Engine Gambar**: **Cloudflare Worker FLUX.1** (pool rotasi hingga 10 URL gratis), **Gemini API (`gemini-nano-banana-2.1`)**, dan **Google Flow Handoff**.
+- **Batch Auto-Generator Queue** dengan filter & jeda aman RPM (`5 / 10 / 15 / 20 dtk`).
+- **Voice Over Studio**: **30 suara** (**15 Pria & 15 Wanita**), **6 bahasa**, gaya bicara kustom, & unduh `.wav`.
+- **Paket SEO & Thumbnail YouTube**, **Dialog Turn-Taking**, **Shot-Reverse-Shot**, **Panduan Pemula**, **Render Video `.webm` (Opsi C)**, **Simpan/Muat Proyek Video**, **Pool 10 API Key**, & **Brand Kit White-Label**.
 
 ## Riwayat Versi
-- **`v2.0.0`**: Mode Opsi A/B/C, Toggle Faceless/Moderat/Bebas, Video Berdialog & Carousel 12 Genre, `Saran AI` di semua menu, Generate & Upload Gambar per scene, Render Motion `.webm`, Pool 10 API Key rotasi otomatis, & Info Update.
-- **`v1.2.0`**: Voice Over Studio 8 suara pria & wanita, 6 bahasa, ekspor `.wav`.
-- **`v1.1.0`**: Migrasi model ke `gemini-3.5-flash-lite` & `gemini-4-hydrogen`, preset visual cepat, auto-scroll hasil.
-- **`v1.0.0`**: Rilis awal Ide Generator, Copywriter 15 Framework, Visual Studio Prompts, Brand Kit & Pustaka.
+- **`v2.3.0`**: Mode Film / Drama Berseri (`Series Bible`), Dialogue Turn-Taking, *Shot-Reverse-Shot*, & PWA Install App.
+- **`v2.2.0`**: 3 Engine Gambar (CF FLUX.1 10-URL + template gratis, Gemini API, Google Flow), DNA Studio adaptif, Batch Queue + RPM timer, & Muat Proyek Video.
+- **`v2.1.0`**: Durasi `1–30 menit` (`× 4 shot` chunked), 16 Niche, 3 Angle Ide + Hook 10s, 16 Gaya Visual, 30 Suara TTS + gaya kustom, SEO & Thumbnail YouTube, & Panduan Pemula.
+- **`v2.0.0`**: Mode Opsi A/B/C, Toggle Faceless/Moderat/Bebas, Video Berdialog & Carousel 12 Genre, `Saran AI`, Render `.webm`, Pool 10 API Key.
+- **`v1.2.0`**: Voice Over Studio 8 suara, 6 bahasa, ekspor `.wav`.
+- **`v1.1.0`**: Migrasi model ke `gemini-3.5-flash-lite` & `gemini-4-hydrogen`.
+- **`v1.0.0`**: Rilis awal Ide, Copywriter 15 Framework, Visual Faceless, Brand Kit & Pustaka.
 
-## Cara Pakai oleh Pembeli
-1. Buka alamat website yang Anda bagikan (misalnya via GitHub Pages / Netlify / Vercel).
-2. Klik tombol **`0/10 Key`** di pojok kanan atas dan tambahkan 1 sampai 10 Gemini API Key (gratis di [Google AI Studio](https://aistudio.google.com/apikey)).
-3. API Key disimpan hanya di browser masing-masing (`localStorage`), tidak tertanam di dalam file.
+## Cara Pakai & Setup
+1. **Buka & Install (PWA)**: buka lewat GitHub Pages / Netlify / Vercel, lalu klik tombol **📲 Install** (jika didukung browser) atau *Add to Home Screen*.
+2. **Gemini API Key**: klik **`0/10 Key`** di pojok kanan atas dan tambahkan 1–10 key dari [Google AI Studio](https://aistudio.google.com/apikey).
+3. **Cloudflare Worker FLUX.1 (Gratis)**: di modal **`Key`**, klik **Salin Kode Worker FLUX.1 Gratis**, deploy di Cloudflare Workers dengan binding Workers AI bernama `AI`, lalu tempel hingga 10 URL (`https://...|token_opsional`).
+4. **Google Flow**: klik **↗ Flow** pada scene/shot untuk menyalin prompt lalu tempel di [Google Flow](https://labs.google/fx/tools/flow).
+5. Semua API Key, URL Worker, DNA, draf, & proyek tersimpan lokal di browser (`localStorage`).

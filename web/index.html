@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dakwah Studio v2.0.0 — Studio Konten &amp; Video AI</title>
+  <meta name="theme-color" content="#0B4232" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Dakwah Studio v2.3.0 — Studio Film AI &amp; Konten</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -397,8 +399,9 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.0.0</button>
-          <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola hingga 10 Gemini API Key">
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.3.0</button>
+          <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
+          <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
           </button>
           <button class="icon-btn" id="themeToggleBtn" type="button" title="Ganti Tema">◐</button>
@@ -410,8 +413,9 @@
       <div class="row">
         <span class="badge" id="activeModeBadge">Opsi A • Mode Gratis</span>
         <span class="badge accent" id="activeModestyBadge">🛡 Ketat Faceless</span>
+        <span class="badge" id="activeEngineBadge">⚡ CF FLUX.1</span>
       </div>
-      <button class="btn-outline" id="btnOpenModeModal" type="button" style="min-height:34px;padding:5px 12px">⚙ Atur Mode &amp; Wajah</button>
+      <button class="btn-outline" id="btnOpenModeModal" type="button" style="min-height:34px;padding:5px 12px">⚙ Mode, Engine &amp; Wajah</button>
     </div>
 
     <nav class="desktop-tabs" aria-label="Navigasi Studio">
@@ -510,28 +514,57 @@
       <!-- TAB 3: VISUAL & VIDEO STUDIO -->
       <section class="tab-panel" id="panel-visual">
         <div class="seg-bar">
-          <button class="seg-btn active" id="subTabVideo" type="button">🎬 Video Berdialog &amp; Carousel (12 Genre)</button>
+          <button class="seg-btn active" id="subTabVideo" type="button">🎬 Studio Film AI &amp; Drama Berseri (16 Niche)</button>
           <button class="seg-btn" id="subTabPrompt" type="button">🖼 Prompt Gambar Tunggal</button>
         </div>
 
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 Opsi A • Ketat Faceless</span>
-            <h1>Video Studio &amp; Storyboard</h1>
-            <p>Buat video berdialog multi-suara atau video carousel bergerak lintas 12 genre—lengkap dengan prompt gambar, prompt gerak (Veo/Kling/Runway), gambar AI per scene (Opsi B), dan render video <code>.webm</code> (Opsi C).</p>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.3.0 • Ketat Faceless • CF FLUX.1</span>
+            <h1>Studio Film AI &amp; Drama Berseri</h1>
+            <p>16 niche, durasi 1–30 menit (3–42 adegan × 4 visual shot), 3 engine gambar (CF FLUX.1 / Gemini / Google Flow), 16 gaya visual, DNA konsisten, Batch Auto-Generator &amp; Series Bible multi-episode.</p>
+          </div>
+
+          <!-- Collapsible Beginner Quick Guide -->
+          <div class="card" style="padding:13px 16px;gap:8px">
+            <button id="btnToggleGuide" type="button" style="background:none;border:none;color:inherit;display:flex;justify-content:space-between;align-items:center;cursor:pointer;width:100%;font-weight:700;font-size:14px;padding:0">
+              <span>🎓 Panduan Cepat Pemula (4 Langkah)</span>
+              <span id="guideArrow">▼</span>
+            </button>
+            <div id="guideBody" style="display:none;font-size:13px;line-height:1.6;color:var(--muted)">
+              <div><strong>1.</strong> Pilih mode (<em>Video Tunggal</em> atau <em>Film / Drama Berseri</em>), niche, gaya visual (16 opsi) &amp; durasi (1–30 menit).</div>
+              <div><strong>2.</strong> Tulis topik lalu klik <strong>Buat 3 Angle Ide</strong> untuk mendapatkan hook 10 detik pertama terbaik.</div>
+              <div><strong>3.</strong> Kunci <strong>DNA Konsistensi</strong> (otomatis adaptif dengan Toggle Faceless / Moderat / Bebas).</div>
+              <div><strong>4.</strong> Jalankan <strong>Batch Auto-Generator</strong> (jeda aman RPM), buka <strong>Google Flow</strong> untuk video bergerak, atau render <code>.webm</code> di Opsi C.</div>
+            </div>
           </div>
 
           <div class="card">
+            <div class="seg-bar">
+              <button class="seg-btn active" id="wfSingleBtn" type="button">🎬 Video Tunggal</button>
+              <button class="seg-btn" id="wfSeriesBtn" type="button">📺 Film / Drama Berseri</button>
+            </div>
+
             <div class="section-head">
               <div>
-                <div class="section-title">Judul / Premis Video</div>
-                <div class="section-sub">Bingung mau bahas apa? Pilih genre lalu tekan <strong>Saran AI</strong>!</div>
+                <div class="section-title" id="videoTitleLabel">Judul / Topik Video</div>
+                <div class="section-sub">Tulis topik, tekan <strong>Saran AI</strong>, atau buat <strong>3 Angle Ide</strong>.</div>
               </div>
               <button class="btn-ai" id="btnSuggestVideo" type="button">✨ Saran AI</button>
             </div>
-            <textarea id="videoTitle" placeholder="Tulis judul video atau tekan 'Saran AI' sesuai genre pilihan..."></textarea>
-            <div class="field-error" id="videoError">Isi judul video atau tekan 'Saran AI' terlebih dahulu.</div>
+            <textarea id="videoTitle" placeholder="Tulis judul/premis atau tekan 'Saran AI' sesuai genre pilihan..."></textarea>
+            <div class="field-error" id="videoError">Isi judul/premis atau tekan 'Saran AI' terlebih dahulu.</div>
+
+            <div id="singleAngleWrap" style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn-outline" id="btnGenAngles" type="button">✨ Buat 3 Angle Ide + Hook 10 Detik Pertama</button>
+              <div id="angleIdeasBox" style="display:flex;flex-direction:column;gap:8px"></div>
+            </div>
+
+            <div id="seriesOptWrap" style="display:none;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="section-title" style="font-size:13.5px">Jumlah Episode Serial:</span>
+              <div class="row" id="seriesEpisodeChips"></div>
+            </div>
 
             <div>
               <div class="section-title" style="margin-bottom:7px">Format Video</div>
@@ -539,29 +572,61 @@
             </div>
 
             <div>
-              <div class="section-title" style="margin-bottom:7px">Pilih Genre / Niche (12)</div>
+              <div class="section-title" style="margin-bottom:7px">Pilih Niche / Genre (16)</div>
+              <input type="text" id="genreSearchInput" placeholder="🔎 Cari dari 16 niche (sejarah, drama, horor, islami...)" style="margin-bottom:10px" />
               <div class="genre-grid" id="videoGenreGrid"></div>
+            </div>
+
+            <div>
+              <div class="section-title" style="margin-bottom:7px">Target Durasi (× 4 Visual Shot / Adegan)</div>
+              <div class="chips-scroll" id="videoDurationChips"></div>
+            </div>
+
+            <div>
+              <div class="section-title" style="margin-bottom:7px">Gaya Visual (16 Pilihan)</div>
+              <div class="chips-scroll" id="videoVisualStyleChips"></div>
             </div>
 
             <div class="row" style="justify-content:space-between">
               <div class="row">
-                <span class="section-title" style="font-size:13.5px">Jumlah Scene:</span>
-                <div class="row" id="videoSceneCountChips"></div>
-              </div>
-              <div class="row">
                 <span class="section-title" style="font-size:13.5px">Rasio:</span>
                 <div class="row" id="videoRatioChips"></div>
               </div>
+              <div class="row">
+                <span class="section-title" style="font-size:13.5px">Engine Gambar:</span>
+                <div class="row" id="videoEngineChips"></div>
+              </div>
             </div>
 
-            <button class="btn-primary" id="btnGenStoryboard" type="button">🎬 Buat Storyboard &amp; Prompt Scene</button>
+            <!-- Studio Kunci DNA Konsistensi (Adaptif Muslim Toggle) -->
+            <div style="background:var(--surface-low);border:1px solid var(--outline-var);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px">
+              <button id="btnToggleDna" type="button" style="background:none;border:none;color:inherit;display:flex;justify-content:space-between;align-items:center;cursor:pointer;width:100%;font-weight:700;font-size:13.5px;padding:0">
+                <span id="dnaHeaderLabel">🧬 Studio Kunci DNA Konsistensi (0)</span>
+                <span id="dnaArrow">▼</span>
+              </button>
+              <div class="helper" id="dnaGuidanceText" style="color:var(--primary);font-weight:600"></div>
+              <div id="dnaListBox" style="display:flex;flex-direction:column;gap:6px"></div>
+              <div id="dnaFormBox" style="display:none;flex-direction:column;gap:8px">
+                <div class="row">
+                  <input type="text" id="dnaName" placeholder="Nama tokoh / objek kunci" style="flex:1;min-width:140px" />
+                  <input type="text" id="dnaRole" placeholder="Peran (Protagonis/Narator)" style="flex:1;min-width:140px" />
+                  <select id="dnaVoice" style="flex:1;min-width:130px"></select>
+                </div>
+                <textarea id="dnaDesc" style="min-height:60px" placeholder="Ciri konsisten (mis: gamis navy & selendang krem / arsitektur batu pasir hangat)..."></textarea>
+                <button class="btn-outline" id="btnAddDna" type="button">+ Kunci DNA Ini</button>
+              </div>
+            </div>
+
+            <button class="btn-primary" id="btnGenStoryboard" type="button">🎬 Generate Naskah + 4 Shot/Adegan</button>
           </div>
+
+          <div id="seriesBibleBox" class="result-box"></div>
 
           <div class="result-box" id="videoResults">
             <div class="empty-card">
               <div style="font-size:28px">🎞</div>
-              <div class="section-title">Siap menyusun storyboard video Anda</div>
-              <div class="section-sub">Pilih genre &amp; format (Berdialog atau Carousel), lalu aktifkan Opsi B untuk generate gambar AI per scene atau Opsi C untuk merender file video <code>.webm</code>.</div>
+              <div class="section-title">Siap memproduksi film &amp; video AI</div>
+              <div class="section-sub">Pilih durasi (1–30 menit), gaya visual &amp; engine gambar (Cloudflare FLUX.1, Gemini API, atau Google Flow), lalu tekan Generate.</div>
             </div>
           </div>
         </div>
@@ -616,9 +681,9 @@
       <!-- TAB 4: VOICE OVER -->
       <section class="tab-panel" id="panel-voice">
         <div class="hero voice-hero">
-          <span class="hero-badge">🎙 8 Suara Pria &amp; Wanita • 6 Bahasa</span>
+          <span class="hero-badge">🎙 30 Suara (15P / 15W) • 6 Bahasa</span>
           <h1>Voice Over Studio</h1>
-          <p>Ubah naskah menjadi audio narasi jernih untuk Reels, TikTok, Shorts, atau podcast dengan pilihan karakter suara pria &amp; wanita lintas bahasa.</p>
+          <p>Ubah naskah menjadi audio narasi jernih dengan 30 karakter suara Gemini TTS (15 pria &amp; 15 wanita), 6 bahasa, dan instruksi gaya bicara tambahan.</p>
         </div>
 
         <div class="card">
@@ -647,6 +712,7 @@
           <div>
             <div class="section-title" style="margin-bottom:7px">Gaya Penyampaian</div>
             <div class="chips-scroll" id="voiceStyleChips"></div>
+            <input type="text" id="voiceCustomStyle" placeholder="Gaya bicara tambahan (opsional, cth: pelan berjeda dramatis seperti dokumenter sejarah...)" style="margin-top:8px" />
           </div>
 
           <button class="btn-primary" id="btnGenVoice" type="button">🎙 Buat Voice Over</button>
@@ -722,6 +788,18 @@
       <div id="apiKeyList" style="display:flex;flex-direction:column;gap:8px"></div>
       <div class="divider"></div>
       <div>
+        <div class="section-title" style="margin-bottom:4px">⚡ Pool Cloudflare Worker FLUX.1 (Gratis • s/d 10 URL)</div>
+        <p class="helper" style="margin-bottom:6px">
+          Masukkan hingga <strong>10 URL Cloudflare Worker</strong> Anda (1 baris = 1 URL, opsional tambah <code>|TOKEN</code>). Browser memutar URL otomatis jika kuota harian habis.
+        </p>
+        <textarea id="cfWorkersInput" style="min-height:74px;font-family:monospace;font-size:12px" placeholder="https://flux-worker-1.akun.workers.dev|token_opsional"></textarea>
+        <div class="row" style="margin-top:6px">
+          <button class="btn-outline" id="btnCopyCfTemplate" type="button" style="min-height:34px;padding:4px 10px;font-size:12px">📋 Salin Kode Worker FLUX.1 Gratis</button>
+          <span class="helper" id="cfPoolCountLbl">0/10 Worker aktif</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div>
         <label class="label" for="modelSelect">Model Teks Utama</label>
         <select id="modelSelect">
           <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Direkomendasikan — Cepat &amp; Gratis)</option>
@@ -755,6 +833,11 @@
       <div>
         <div class="section-title" style="margin-bottom:7px">Preferensi Visual Muslim / Wajah</div>
         <div id="modestyOptionsList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+      <div class="divider"></div>
+      <div>
+        <div class="section-title" style="margin-bottom:7px">Engine Generator Gambar Default</div>
+        <div id="imageEngineModalList" style="display:flex;flex-direction:column;gap:8px"></div>
       </div>
       <button class="btn-primary" type="button" data-close="modeModal">Terapkan Pengaturan</button>
     </div>
@@ -801,6 +884,7 @@
       <div class="divider"></div>
       <div class="draft-body" id="dmContent"></div>
       <div class="row">
+        <button class="btn-primary" id="dmLoadProject" type="button" style="display:none;flex:1">🎬 Muat ke Studio</button>
         <button class="btn-outline" id="dmCopy" type="button" style="flex:1">Salin</button>
         <button class="btn-outline" id="dmShare" type="button" style="flex:1">Bagikan</button>
         <button class="btn-danger" id="dmDelete" type="button">Hapus</button>
@@ -812,11 +896,37 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.0.0";
+      const APP_VERSION = "v2.3.0";
       const MAX_API_KEYS = 10;
+      const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
       const TTS_MODEL = "gemini-3.1-flash-tts-preview";
       const IMAGE_MODEL = "gemini-nano-banana-2.1";
+      const CF_WORKER_TEMPLATE = `// Deploy gratis di Cloudflare Workers (binding AI = Workers AI)
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers: corsHeaders() });
+    }
+    if (request.method !== "POST") return new Response("POST only", { status: 405, headers: corsHeaders() });
+    // Opsional: aktifkan token rahasia dengan env.AUTH_TOKEN
+    if (env.AUTH_TOKEN && request.headers.get("Authorization") !== "Bearer " + env.AUTH_TOKEN) {
+      return new Response("Unauthorized", { status: 401, headers: corsHeaders() });
+    }
+    const { prompt, num_steps = 4, width = 1024, height = 576 } = await request.json();
+    const res = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, num_steps, width, height });
+    return new Response(JSON.stringify({ image: res.image }), {
+      headers: { ...corsHeaders(), "Content-Type": "application/json" }
+    });
+  }
+};
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization"
+  };
+}`;
 
       const STORAGE_KEYS = {
         API_KEY_LEGACY: "dakwah_studio_api_key",
@@ -828,30 +938,20 @@
         DRAFTS: "dakwah_studio_drafts",
         THEME: "dakwah_studio_theme",
         MODE: "dakwah_studio_mode",
-        MODESTY: "dakwah_studio_modesty"
+        MODESTY: "dakwah_studio_modesty",
+        IMAGE_ENGINE: "dakwah_studio_image_engine",
+        CF_WORKERS: "dakwah_studio_cf_workers",
+        DNA_LIST: "dakwah_studio_dna_list"
       };
 
       const CHANGELOG = [
-        {
-          version: "v2.0.0",
-          date: "Terbaru",
-          summary: "Pool hingga 10 API Key rotasi otomatis, Mode Opsi A/B/C, Toggle Muslim Faceless/Moderat/Bebas, Saran AI di setiap input, Video Berdialog & Carousel 12 Genre, Prompt & Generate Gambar AI per Scene, Unggah Gambar per Scene, serta Render Video Motion (.webm)."
-        },
-        {
-          version: "v1.2.0",
-          date: "Sebelumnya",
-          summary: "Studio Voice Over dengan 8 suara pria & wanita (Charon, Orus, Fenrir, Puck, Aoede, Kore, Zephyr, Leda), 6 bahasa, 4 gaya intonasi, pemutar audio & unduh .wav."
-        },
-        {
-          version: "v1.1.0",
-          date: "Sebelumnya",
-          summary: "Migrasi ke gemini-3.5-flash-lite & gemini-4-hydrogen, preset visual cepat, auto-scroll hasil, dan panduan GitHub Pages."
-        },
-        {
-          version: "v1.0.0",
-          date: "Rilis Awal",
-          summary: "Ide Generator, Copywriter 15 Framework, Visual Studio Faceless Prompts, Brand Kit white-label & Pustaka lokal."
-        }
+        { version: "v2.3.0", date: "Terbaru", summary: "Mode Film / Drama Berseri (Series Bible + pemeran tetap + alur Episode 1..N + cliffhanger), Dialogue Turn-Taking, Prompt Shot-Reverse-Shot untuk Google Flow/Veo/Kling, & PWA Install App." },
+        { version: "v2.2.0", date: "Sebelumnya", summary: "3 Engine Gambar (Cloudflare Worker FLUX.1 pool 10 URL + template kode gratis, Gemini API, Google Flow Handoff), Kunci DNA adaptif Toggle Muslim, Batch Auto-Generator + Jeda RPM (5/10/15/20 dtk), & Muat Proyek Tersimpan." },
+        { version: "v2.1.0", date: "Sebelumnya", summary: "Durasi 1–30 Menit (3–42 adegan × 4 visual shot via chunked generation), 16 Niche + Pencarian, 3 Angle Ide + Hook 10 detik, 16 Gaya Visual, 30 Suara Gemini TTS (15P/15W) + Gaya Bicara Kustom, SEO & Thumbnail YouTube, & Panduan Pemula." },
+        { version: "v2.0.0", date: "Sebelumnya", summary: "Pool 10 API Key rotasi otomatis, Mode Opsi A/B/C, Toggle Muslim Faceless/Moderat/Bebas, Saran AI di setiap input, Video Berdialog & Carousel 12 Genre, Upload Gambar & Render .webm." },
+        { version: "v1.2.0", date: "Sebelumnya", summary: "Studio Voice Over 8 suara, 6 bahasa, 4 gaya intonasi & unduh .wav." },
+        { version: "v1.1.0", date: "Sebelumnya", summary: "Migrasi model ke gemini-3.5-flash-lite & gemini-4-hydrogen, preset visual & panduan GitHub Pages." },
+        { version: "v1.0.0", date: "Rilis Awal", summary: "Ide Generator, Copywriter 15 Framework, Visual Studio Faceless, Brand Kit & Pustaka." }
       ];
 
       const STUDIO_MODES = [
@@ -905,19 +1005,58 @@
         }
       ];
 
+      const IMAGE_ENGINES = [
+        { id: "CLOUDFLARE_WORKER", label: "CF FLUX.1", badge: "GRATIS", desc: "Cloudflare Worker pribadi (pool rotasi hingga 10 URL)." },
+        { id: "GEMINI_API", label: "Gemini", badge: "PRO", desc: "gemini-nano-banana-2.1 (perlu API Key billing aktif)." },
+        { id: "GOOGLE_FLOW", label: "Google Flow", badge: "VIDEO AI", desc: "Salin prompt & buka Google Flow untuk video bergerak." }
+      ];
+
+      const DURATION_OPTIONS = [
+        { minutes: 1, label: "1 Menit", tag: "Shorts / Reels", sceneCount: 3 },
+        { minutes: 3, label: "3 Menit", tag: "Video Ringkas", sceneCount: 6 },
+        { minutes: 5, label: "5 Menit", tag: "YouTube Standar", sceneCount: 10 },
+        { minutes: 10, label: "10 Menit", tag: "Deep Storytelling", sceneCount: 16 },
+        { minutes: 15, label: "15 Menit", tag: "Dokumenter Padat", sceneCount: 24 },
+        { minutes: 20, label: "20 Menit", tag: "Long-Form Epik", sceneCount: 30 },
+        { minutes: 30, label: "30 Menit", tag: "Master Dokumenter", sceneCount: 42 }
+      ];
+
+      const VISUAL_STYLES_16 = [
+        { id: "cinematic", name: "Sinematik Realistis", suffix: "photorealistic cinematic film still, 35mm lens, shallow depth of field, atmospheric lighting, color graded" },
+        { id: "islamic_arch", name: "Arsitektur Islami", suffix: "minimalist luxury Islamic architecture photography, warm travertine, arches, natural sunlight shadows" },
+        { id: "stickman_white", name: "Stickman Putih 2D", suffix: "clean 2D white stickman figure animation style on dark slate background, crisp vector lines" },
+        { id: "stickman_cave", name: "Stickman Purba", suffix: "hand-drawn prehistoric stickman illustration on warm parchment paper, earthy tones" },
+        { id: "pencil_sketch", name: "Sketsa Pensil", suffix: "detailed graphite pencil hand-drawn sketch on cream sketchbook paper, cross-hatching shading" },
+        { id: "anime_2d", name: "Anime Jepang 2D", suffix: "high quality 2D Japanese anime film style, painted backgrounds, glowing sky, delicate linework" },
+        { id: "pixar_3d", name: "Animasi 3D Stylized", suffix: "stylized 3D animated movie frame, soft subsurface scattering, warm global illumination" },
+        { id: "clay_3d", name: "Clay 3D / Plastisin", suffix: "handcrafted stop-motion claymation diorama, soft clay texture, warm studio lighting" },
+        { id: "paper_collage", name: "Kolase Kertas", suffix: "layered papercraft collage art style, torn textured paper edges, editorial documentary look" },
+        { id: "watercolor", name: "Cat Air Lembut", suffix: "soft dreamy watercolor painting illustration, translucent washes, gentle poetic mood" },
+        { id: "travertine", name: "Editorial Travertine", suffix: "architectural editorial photography, beige travertine stone, olive branches, calm daylight" },
+        { id: "mashrabiya", name: "Mashrabiya & Emas", suffix: "intricate emerald and brushed gold Islamic geometric mashrabiya lattice shadows, luxury minimal" },
+        { id: "noir_comic", name: "Komik Noir B&W", suffix: "dramatic black and white graphic novel noir illustration, high contrast ink shadows, rain streaks" },
+        { id: "macro_diorama", name: "Diorama Miniatur", suffix: "tilt-shift macro photography of handcrafted miniature diorama world, crisp focus, dramatic lighting" },
+        { id: "oil_painting", name: "Lukisan Minyak", suffix: "classic museum oil painting masterpiece, painterly brushstrokes, chiaroscuro golden lighting" },
+        { id: "kids_pastel", name: "Buku Anak Pastel", suffix: "charming pastel children storybook illustration, soft gouache texture, cozy whimsical mood" }
+      ];
+
       const VIDEO_GENRES = [
+        { id: "history", name: "Sejarah & Peradaban", badge: "POPULER", desc: "Dokumenter sejarah dunia & Nusantara" },
+        { id: "mystery", name: "Misteri & Investigasi", badge: "TINGGI RETENSI", desc: "Kasus unik, arsip rahasia & investigasi" },
+        { id: "horror", name: "Cerita Horor & Mistis", badge: "VIRAL", desc: "Kisah atmosferik, urban legend & twist" },
         { id: "islamic", name: "Kisah Islami & Hikmah", badge: "POPULER", desc: "Teladan sahabat, adab & muhasabah hati" },
-        { id: "history", name: "Sejarah & Peradaban", badge: "RETENSI", desc: "Peradaban dunia & kerajaan Nusantara" },
-        { id: "psychology", name: "Psikologi & Self-Dev", badge: "POPULER", desc: "Ketenangan batin & kebiasaan baik" },
-        { id: "education", name: "Edukasi & Sains", badge: "CERDAS", desc: "Fakta ilmiah & teknologi sederhana" },
-        { id: "business", name: "Bisnis & Keuangan", badge: "HIGH RPM", desc: "Strategi dagang halal & ekonomi" },
-        { id: "mystery", name: "Misteri & Investigasi", badge: "VIRAL", desc: "Arsip unik & storytelling misteri" },
-        { id: "family", name: "Nilai Kehidupan", badge: "HANGAT", desc: "Parenting, pasangan & keluarga" },
-        { id: "biography", name: "Biografi Tokoh", badge: "INSPIRATIF", desc: "Perjalanan ilmuwan & tokoh dunia" },
-        { id: "drama", name: "Drama & Dialog", badge: "SERU", desc: "Percakapan dua tokoh penuh hikmah" },
+        { id: "education", name: "Edukasi & Sains", badge: "CERDAS", desc: "Antariksa, fisika & fakta ilmiah" },
+        { id: "psychology", name: "Psikologi & Self-Dev", badge: "POPULER", desc: "Ketenangan batin & perilaku manusia" },
+        { id: "business", name: "Bisnis & Keuangan", badge: "HIGH RPM", desc: "Studi kasus merek, dagang halal & ekonomi" },
+        { id: "health", name: "Kesehatan & Gaya Hidup", badge: "HARIAN", desc: "Nutrisi, tidur sehat & kebugaran" },
+        { id: "news", name: "Berita & Geopolitik", badge: "TRENDING", desc: "Analisis kebijakan global & ekonomi dunia" },
+        { id: "biography", name: "Biografi Tokoh Dunia", badge: "INSPIRATIF", desc: "Perjalanan ilmuwan & tokoh berpengaruh" },
+        { id: "drama", name: "Alur Drama & Dracin", badge: "HIGH RPM", desc: "Drama emosional, intrik & pembalikan nasib" },
         { id: "kids", name: "Dongeng & Anak", badge: "RAMAH ANAK", desc: "Fabel lembut penuh pesan moral" },
-        { id: "health", name: "Kesehatan & Gaya Hidup", badge: "HARIAN", desc: "Tidur sehat & kebugaran alami" },
-        { id: "culture", name: "Budaya Nusantara", badge: "LOKAL", desc: "Kearifan lokal & tradisi positif" }
+        { id: "culture", name: "Budaya & Nusantara", badge: "NUSANTARA", desc: "Kearifan lokal & sejarah leluhur" },
+        { id: "family", name: "Nilai Kehidupan", badge: "HANGAT", desc: "Refleksi, parenting & keluarga" },
+        { id: "animals", name: "Hewan & Dunia Satwa", badge: "VIRAL", desc: "Fakta unik satwa & kisah menyentuh" },
+        { id: "sports", name: "Olahraga & Momen Epik", badge: "TRENDING", desc: "Comeback legendaris & perjuangan atlet" }
       ];
 
       const VIDEO_FORMATS = [
@@ -968,14 +1107,38 @@
       const LIGHTING_MOODS = ["Golden Hour Hangat", "Fajar Lembut Berkabut", "Bayangan Kisi Siang", "Senja Tenang Emerald", "Cahaya Lentera Malam"];
 
       const VOICE_PERSONAS = [
-        { id: "Charon", name: "Charon", gender: "MALE", genderLabel: "Pria", desc: "Tenang, dalam & berwibawa untuk muhasabah" },
-        { id: "Orus", name: "Orus", gender: "MALE", genderLabel: "Pria", desc: "Tegas, jelas & mantap untuk edukasi" },
-        { id: "Fenrir", name: "Fenrir", gender: "MALE", genderLabel: "Pria", desc: "Hangat & penuh semangat untuk motivasi" },
-        { id: "Puck", name: "Puck", gender: "MALE", genderLabel: "Pria", desc: "Ringan, ramah & akrab untuk Reels santai" },
-        { id: "Aoede", name: "Aoede", gender: "FEMALE", genderLabel: "Wanita", desc: "Lembut, teduh & natural untuk refleksi" },
+        // 15 Male Voices
+        { id: "Charon", name: "Charon", gender: "MALE", genderLabel: "Pria", desc: "Tenang, informatif & berwibawa untuk dokumenter/muhasabah" },
+        { id: "Orus", name: "Orus", gender: "MALE", genderLabel: "Pria", desc: "Tegas, jelas & mantap untuk sejarah/edukasi" },
+        { id: "Fenrir", name: "Fenrir", gender: "MALE", genderLabel: "Pria", desc: "Hangat, bersemangat & dramatis untuk motivasi" },
+        { id: "Puck", name: "Puck", gender: "MALE", genderLabel: "Pria", desc: "Ringan, ceria & akrab untuk Reels/Shorts" },
+        { id: "Enceladus", name: "Enceladus", gender: "MALE", genderLabel: "Pria", desc: "Lembut & berbisik tenang untuk misteri/malam" },
+        { id: "Iapetus", name: "Iapetus", gender: "MALE", genderLabel: "Pria", desc: "Jernih & artikulatif untuk sains/berita" },
+        { id: "Umbriel", name: "Umbriel", gender: "MALE", genderLabel: "Pria", desc: "Santai & natural untuk storytelling" },
+        { id: "Algieba", name: "Algieba", gender: "MALE", genderLabel: "Pria", desc: "Halus & elegan untuk bisnis/biografi" },
+        { id: "Algenib", name: "Algenib", gender: "MALE", genderLabel: "Pria", desc: "Berat & serak sinematik untuk horor/epos" },
+        { id: "Rasalgethi", name: "Rasalgethi", gender: "MALE", genderLabel: "Pria", desc: "Informatif & meyakinkan untuk ulasan" },
+        { id: "Alnilam", name: "Alnilam", gender: "MALE", genderLabel: "Pria", desc: "Kuat & mantap untuk kutipan besar" },
+        { id: "Schedar", name: "Schedar", gender: "MALE", genderLabel: "Pria", desc: "Stabil & seimbang untuk narator utama" },
+        { id: "Achird", name: "Achird", gender: "MALE", genderLabel: "Pria", desc: "Ramah & hangat untuk keluarga/anak" },
+        { id: "Zubenelgenubi", name: "Zubenelgenubi", gender: "MALE", genderLabel: "Pria", desc: "Kasual untuk dialog tokoh muda" },
+        { id: "Sadaltager", name: "Sadaltager", gender: "MALE", genderLabel: "Pria", desc: "Berwawasan & bijak untuk guru/mentor" },
+        // 15 Female Voices
+        { id: "Aoede", name: "Aoede", gender: "FEMALE", genderLabel: "Wanita", desc: "Lembut, sejuk & natural untuk refleksi" },
         { id: "Kore", name: "Kore", gender: "FEMALE", genderLabel: "Wanita", desc: "Tegas, jernih & meyakinkan untuk kajian" },
-        { id: "Zephyr", name: "Zephyr", gender: "FEMALE", genderLabel: "Wanita", desc: "Cerah, halus & hangat untuk storytelling" },
-        { id: "Leda", name: "Leda", gender: "FEMALE", genderLabel: "Wanita", desc: "Anggun, puitis & menenangkan hati" }
+        { id: "Zephyr", name: "Zephyr", gender: "FEMALE", genderLabel: "Wanita", desc: "Cerah & hangat untuk storytelling" },
+        { id: "Leda", name: "Leda", gender: "FEMALE", genderLabel: "Wanita", desc: "Muda, anggun & hidup untuk dongeng/dialog" },
+        { id: "Callirrhoe", name: "Callirrhoe", gender: "FEMALE", genderLabel: "Wanita", desc: "Santai & mengalir untuk vlog/carousel" },
+        { id: "Autonoe", name: "Autonoe", gender: "FEMALE", genderLabel: "Wanita", desc: "Terang & optimis untuk motivasi pagi" },
+        { id: "Despina", name: "Despina", gender: "FEMALE", genderLabel: "Wanita", desc: "Halus & menenangkan untuk narasi puitis" },
+        { id: "Erinome", name: "Erinome", gender: "FEMALE", genderLabel: "Wanita", desc: "Sangat jernih untuk berita/fakta" },
+        { id: "Laomedeia", name: "Laomedeia", gender: "FEMALE", genderLabel: "Wanita", desc: "Ceria & ekspresif untuk konten viral" },
+        { id: "Achernar", name: "Achernar", gender: "FEMALE", genderLabel: "Wanita", desc: "Lembut & pelan untuk doa/muhasabah malam" },
+        { id: "Gacrux", name: "Gacrux", gender: "FEMALE", genderLabel: "Wanita", desc: "Dewasa & bijaksana untuk tokoh ibu/mentor" },
+        { id: "Pulcherrima", name: "Pulcherrima", gender: "FEMALE", genderLabel: "Wanita", desc: "Percaya diri & tegas untuk presentasi" },
+        { id: "Vindemiatrix", name: "Vindemiatrix", gender: "FEMALE", genderLabel: "Wanita", desc: "Empatik & penuh kasih untuk kisah keluarga" },
+        { id: "Sadachbia", name: "Sadachbia", gender: "FEMALE", genderLabel: "Wanita", desc: "Lincah & ekspresif untuk drama/komedi" },
+        { id: "Sulafat", name: "Sulafat", gender: "FEMALE", genderLabel: "Wanita", desc: "Hangat & dalam untuk storytelling emosional" }
       ];
       const VOICE_LANGUAGES = [
         { code: "id-ID", label: "Indonesia", shortCode: "ID" },
@@ -1020,8 +1183,11 @@
       const state = {
         tab: "idea",
         visualSub: "video",
-        studioMode: localStorage.getItem(STORAGE_KEYS.MODE) || "MODE_A",
+        studioMode: localStorage.getItem(STORAGE_KEYS.MODE) || "MODE_B",
         modestyMode: localStorage.getItem(STORAGE_KEYS.MODESTY) || "STRICT_FACELESS",
+        imageEngine: localStorage.getItem(STORAGE_KEYS.IMAGE_ENGINE) || "CLOUDFLARE_WORKER",
+        cfWorkersText: localStorage.getItem(STORAGE_KEYS.CF_WORKERS) || "",
+        cfPoolIdx: 0,
         apiKeys: loadInitialApiKeys(),
         activeKeyIdx: Math.max(0, parseInt(localStorage.getItem(STORAGE_KEYS.ACTIVE_KEY_IDX) || "0", 10) || 0),
         autoRotate: localStorage.getItem(STORAGE_KEYS.AUTO_ROTATE) !== "false",
@@ -1032,13 +1198,23 @@
         visualStyle: VISUAL_STYLES[0],
         visualRatio: "4:5",
         visualLighting: LIGHTING_MOODS[0],
+        workflowMode: "SINGLE",
         videoFormat: "DIALOGUE",
-        videoGenre: VIDEO_GENRES[0],
-        videoSceneCount: 5,
+        videoGenre: VIDEO_GENRES.find(g => g.id === "islamic") || VIDEO_GENRES[0],
+        genreSearch: "",
+        videoDuration: DURATION_OPTIONS[0],
+        videoVisualStyle: VISUAL_STYLES_16[0],
         videoRatio: "9:16",
+        seriesEpisodeCount: 4,
+        seriesBible: null,
+        characterDna: loadJson(STORAGE_KEYS.DNA_LIST, []),
         currentStoryboard: null,
-        sceneImages: {}, // sceneNumber -> { url, imgEl }
-        sceneAudios: {}, // sceneNumber -> { url, blob, durationSec }
+        sceneImages: {},
+        sceneAudios: {},
+        batchFilter: "PENDING",
+        batchCooldownSec: 10,
+        batchRunning: false,
+        batchAbort: false,
         renderedVideoUrl: null,
         voiceGenderFilter: "ALL",
         selectedVoice: VOICE_PERSONAS[0],
@@ -1126,13 +1302,35 @@
         document.getElementById("apiKeyLabel").textContent = `${count}/${MAX_API_KEYS} Key`;
       }
 
+      function getEngineObj() { return IMAGE_ENGINES.find(e => e.id === state.imageEngine) || IMAGE_ENGINES[0]; }
+      function getDnaGuidanceText() {
+        if (state.modestyMode === "STRICT_FACELESS") return "Mode Faceless: Kunci Arsitektur, Objek, Properti & Palet Warna (tanpa wajah/sosok manusia).";
+        if (state.modestyMode === "MODEST_SILHOUETTE") return "Mode Moderat: Kunci Busana Syar'i, Jilbab/Pakaian & Siluet (tanpa detail wajah).";
+        return "Mode Bebas: Kunci Wajah, Usia, Ekspresi, Busana & Postur Karakter.";
+      }
+      function parseCfWorkers() {
+        return String(state.cfWorkersText || "").split(/\r?\n/).map(line => {
+          const t = line.trim(); if (!t) return null;
+          const [url, token] = t.split("|", 2);
+          const u = (url || "").trim();
+          if (!/^https?:\/\//i.test(u)) return null;
+          return { url: u, token: (token || "").trim() };
+        }).filter(Boolean).slice(0, 10);
+      }
       function updateModeBadgesUI() {
         const mode = getModeObj();
         const mod = getModestyObj();
+        const eng = getEngineObj();
         document.getElementById("activeModeBadge").textContent = `${mode.code} • ${mode.label.split(" (")[0]}`;
         document.getElementById("activeModestyBadge").textContent = `🛡 ${mod.label.split(" (")[0]}`;
-        document.getElementById("videoHeroBadge").textContent = `🎬 ${mode.code} • ${mod.shortLabel}`;
+        const engEl = document.getElementById("activeEngineBadge");
+        if (engEl) engEl.textContent = `⚡ ${eng.label}`;
+        document.getElementById("videoHeroBadge").textContent = `🎬 ${APP_VERSION} • ${mod.shortLabel} • ${eng.label}`;
         document.getElementById("visualHeroBadge").textContent = `🛡 ${mod.label}`;
+        const gEl = document.getElementById("dnaGuidanceText");
+        if (gEl) gEl.textContent = getDnaGuidanceText();
+        const cfLbl = document.getElementById("cfPoolCountLbl");
+        if (cfLbl) cfLbl.textContent = `${parseCfWorkers().length}/10 Worker aktif`;
       }
 
       function renderApiKeyPool() {
@@ -1285,9 +1483,58 @@
         return new Uint8Array(buf);
       }
 
-      async function callGeminiTts(text, voice, language, style) {
+      async function callCloudflareWorkerImage(englishPrompt, negativePrompt, aspectRatio) {
+        const workers = parseCfWorkers();
+        if (!workers.length) throw new Error("Belum ada URL Cloudflare Worker. Klik tombol Key di kanan atas untuk menambah URL Worker FLUX.1 gratis (maks 10).");
+        const dims = aspectRatio === "16:9" ? [1024, 576] : aspectRatio === "9:16" ? [576, 1024] : aspectRatio === "4:5" ? [768, 960] : [1024, 1024];
+        const fullPrompt = negativePrompt ? `${englishPrompt}. Avoid: ${negativePrompt}` : englishPrompt;
+        let lastErr = null;
+        for (let off = 0; off < workers.length; off++) {
+          const idx = (state.cfPoolIdx + off) % workers.length;
+          const w = workers[idx];
+          try {
+            const headers = { "Content-Type": "application/json" };
+            if (w.token) headers["Authorization"] = `Bearer ${w.token}`;
+            const resp = await fetch(w.url, {
+              method: "POST", headers,
+              body: JSON.stringify({ prompt: fullPrompt, negative_prompt: negativePrompt, width: dims[0], height: dims[1], num_steps: 4 })
+            });
+            if (!resp.ok) throw new Error(`CF Worker HTTP ${resp.status}`);
+            const ct = (resp.headers.get("content-type") || "").toLowerCase();
+            let url = "";
+            if (ct.includes("application/json")) {
+              const j = await resp.json();
+              const b64 = j.image || j.result;
+              if (!b64) throw new Error("Respons Worker JSON tidak berisi 'image'.");
+              url = b64.startsWith("data:") ? b64 : `data:image/png;base64,${b64}`;
+            } else {
+              const blob = await resp.blob();
+              url = URL.createObjectURL(blob);
+            }
+            const imgEl = await loadImageEl(url);
+            state.cfPoolIdx = (idx + 1) % workers.length;
+            return { url, imgEl };
+          } catch (err) { lastErr = err; }
+        }
+        throw lastErr || new Error("Semua Cloudflare Worker gagal merespons.");
+      }
+
+      async function generateImageBySelectedEngine(englishPrompt, negativePrompt, aspectRatio) {
+        if (state.imageEngine === "CLOUDFLARE_WORKER") return callCloudflareWorkerImage(englishPrompt, negativePrompt, aspectRatio);
+        if (state.imageEngine === "GEMINI_API") return callGeminiImage(englishPrompt, negativePrompt);
+        throw new Error("Engine Google Flow menggunakan tombol 'Buka di Flow' untuk salin prompt & buat video bergerak.");
+      }
+
+      function openInGoogleFlow(prompt) {
+        copyText(prompt);
+        showToast("Prompt disalin! Membuka Google Flow...");
+        window.open(GOOGLE_FLOW_URL, "_blank", "noopener,noreferrer");
+      }
+
+      async function callGeminiTts(text, voice, language, style, customStyle = "") {
+        const extra = customStyle ? ` (instruksi gaya tambahan: ${customStyle})` : "";
         const data = await fetchGeminiWithRotation(TTS_MODEL, {
-          contents: [{ role: "user", parts: [{ text: `Bacakan naskah berikut dengan pelafalan alami dalam bahasa ${language.label} (${language.code}), gaya suara ${style}. Baca hanya isi naskah:\n\n${text}` }] }],
+          contents: [{ role: "user", parts: [{ text: `Bacakan naskah berikut dengan pelafalan alami dalam bahasa ${language.label} (${language.code}), gaya suara ${style}${extra}. Baca hanya isi naskah:\n\n${text}` }] }],
           generationConfig: {
             responseModalities: ["AUDIO"],
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice.id } } }
@@ -1459,81 +1706,533 @@
         } catch (err) { renderError(box, err.message, handleGenerateScript); } finally { btn.disabled = false; }
       }
 
-      // --- Tab 3A: Video Storyboard & Motion Renderer ---
-      async function handleGenerateStoryboard() {
+      // --- Tab 3A: v2.3.0 Angles, Series Bible, DNA Studio, Chunked Storyboard & Batch Queue ---
+      function getCustomVoiceStyle() {
+        const elStyle = document.getElementById("voiceCustomStyle");
+        return elStyle ? elStyle.value.trim() : "";
+      }
+
+      function buildDnaBlockText() {
+        if (!state.characterDna.length) return "";
+        const lines = state.characterDna.map(d => `- ${d.name} (${d.role}, voice:${d.voiceId}): ${d.desc}`);
+        return `KUNCI DNA KONSISTENSI (${getDnaGuidanceText()}):\n${lines.join("\n")}`;
+      }
+
+      function renderDnaList() {
+        const hdr = document.getElementById("dnaHeaderLabel");
+        const box = document.getElementById("dnaListBox");
+        if (hdr) hdr.textContent = `🧬 Studio Kunci DNA Konsistensi (${state.characterDna.length})`;
+        if (!box) return;
+        if (!state.characterDna.length) {
+          box.replaceChildren(el("div", { className: "helper", text: "Belum ada kunci DNA. Tambahkan karakter/objek agar visual & suara konsisten antar adegan." }));
+          return;
+        }
+        box.replaceChildren(...state.characterDna.map(d =>
+          el("div", { className: "key-row", style: "align-items:flex-start" },
+            el("div", { className: "key-row-info" },
+              el("strong", { text: `${d.name} • ${d.role} (${d.voiceId})` }),
+              el("span", { style: "white-space:normal", text: d.desc })
+            ),
+            el("button", {
+              className: "btn-danger", type: "button", style: "min-height:30px;padding:3px 8px;font-size:11.5px", text: "Hapus",
+              onClick: () => {
+                state.characterDna = state.characterDna.filter(x => x.id !== d.id);
+                saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+                renderDnaList();
+              }
+            })
+          )
+        ));
+      }
+
+      async function handleGenerateAngles() {
         const titleEl = document.getElementById("videoTitle");
         const errEl = document.getElementById("videoError");
-        const title = titleEl.value.trim();
+        const topic = titleEl.value.trim();
+        if (!topic) { errEl.classList.add("show"); titleEl.focus(); return; }
+        errEl.classList.remove("show");
+        const btn = document.getElementById("btnGenAngles");
+        const box = document.getElementById("angleIdeasBox");
+        btn.disabled = true;
+        renderLoading(box, "Meracik 3 angle ide viral + hook 10 detik pertama...");
+        try {
+          const json = await callGeminiJson(
+            `Buatkan TEPAT 3 angle ide video kreatif Bahasa Indonesia.\nTopik: ${topic}\nNiche/Genre: ${state.videoGenre.name} (${state.videoGenre.desc})\nGaya Visual: ${state.videoVisualStyle.name}\nTiap angle harus punya judul memikat, sudut pandang cerita unik, dan hook 10 detik pertama.`,
+            {
+              type: "OBJECT",
+              properties: {
+                angles: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: { title: { type: "STRING" }, storyAngle: { type: "STRING" }, hook10s: { type: "STRING" } },
+                    required: ["title", "storyAngle", "hook10s"]
+                  }
+                }
+              },
+              required: ["angles"]
+            }
+          );
+          const angles = (json.angles || []).slice(0, 3);
+          box.replaceChildren(...angles.map((a, idx) =>
+            el("div", { className: "card", style: "padding:12px;background:var(--surface-low);gap:6px" },
+              el("div", { className: "idea-head" },
+                el("span", { className: "badge accent", text: `ANGLE #${idx + 1}` }),
+                el("button", {
+                  className: "btn-primary", type: "button", style: "width:auto;min-height:34px;padding:4px 12px;font-size:12px", text: "Pilih & Buat Video →",
+                  onClick: () => {
+                    titleEl.value = a.title;
+                    showToast(`Angle #${idx + 1} dipilih!`);
+                    handleGenerateStoryboard(a.title, null, a.hook10s);
+                  }
+                })
+              ),
+              el("strong", { style: "font-size:15px", text: a.title }),
+              el("div", { style: "font-size:12.5px;color:var(--muted)", text: `Sudut pandang: ${a.storyAngle}` }),
+              el("div", { className: "quote-box" },
+                el("div", { className: "quote-label", text: "HOOK 10 DETIK PERTAMA" }),
+                el("div", { className: "quote-text", style: "font-size:13px", text: `"${a.hook10s}"` })
+              )
+            )
+          ));
+        } catch (err) { renderError(box, err.message, handleGenerateAngles); } finally { btn.disabled = false; }
+      }
+
+      async function handleGenerateSeriesBible() {
+        const titleEl = document.getElementById("videoTitle");
+        const errEl = document.getElementById("videoError");
+        const premise = titleEl.value.trim();
+        if (!premise) { errEl.classList.add("show"); titleEl.focus(); return; }
+        errEl.classList.remove("show");
+        const box = document.getElementById("seriesBibleBox");
+        const btn = document.getElementById("btnGenStoryboard");
+        btn.disabled = true;
+        renderLoading(box, `Menyusun Series Bible ${state.seriesEpisodeCount} episode (${state.videoGenre.name})...`);
+        try {
+          const mod = getModestyObj();
+          const voiceListStr = VOICE_PERSONAS.map(v => `${v.id} (${v.genderLabel})`).join(", ");
+          const json = await callGeminiJson(
+            `Buatkan Series Bible lengkap untuk Film / Drama Berseri Bahasa Indonesia.\nPremis Serial: ${premise}\nGenre: ${state.videoGenre.name}\nJumlah Episode tepat: ${state.seriesEpisodeCount}\nGaya Visual: ${state.videoVisualStyle.name}\nAturan visual wajib: ${mod.directive}\n${buildDnaBlockText()}\nTentukan 2-4 pemeran/elemen tetap dengan voiceId dari daftar resmi: ${voiceListStr}. Tiap episode wajib punya cliffhanger kuat.`,
+            {
+              type: "OBJECT",
+              properties: {
+                seriesTitle: { type: "STRING" },
+                logline: { type: "STRING" },
+                worldSetting: { type: "STRING" },
+                characters: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: { name: { type: "STRING" }, role: { type: "STRING" }, voiceId: { type: "STRING" }, dnaDescription: { type: "STRING" } },
+                    required: ["name", "role", "voiceId", "dnaDescription"]
+                  }
+                },
+                episodes: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: { episodeNumber: { type: "INTEGER" }, title: { type: "STRING" }, synopsis: { type: "STRING" }, cliffhanger: { type: "STRING" } },
+                    required: ["episodeNumber", "title", "synopsis", "cliffhanger"]
+                  }
+                }
+              },
+              required: ["seriesTitle", "logline", "worldSetting", "characters", "episodes"]
+            }
+          );
+          state.seriesBible = { ...json, genre: state.videoGenre.name };
+          // Auto-sync characters to DNA studio
+          if (Array.isArray(json.characters) && json.characters.length) {
+            state.characterDna = json.characters.slice(0, 6).map((c, i) => ({
+              id: `series_${Date.now()}_${i}`, name: c.name, role: c.role, voiceId: c.voiceId, desc: c.dnaDescription
+            }));
+            saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+            renderDnaList();
+          }
+          renderSeriesBibleUI();
+          showToast(`Series Bible "${json.seriesTitle}" siap! DNA karakter dikunci otomatis.`);
+        } catch (err) { renderError(box, err.message, handleGenerateSeriesBible); } finally { btn.disabled = false; }
+      }
+
+      function renderSeriesBibleUI() {
+        const sb = state.seriesBible;
+        const box = document.getElementById("seriesBibleBox");
+        if (!sb || !box) return;
+        const formatBible = [
+          `SERIES BIBLE: ${sb.seriesTitle} (${sb.genre})`, sb.logline, `Latar Dunia: ${sb.worldSetting}`, "",
+          "PEMERAN & KUNCI DNA:",
+          ...(sb.characters || []).map(c => `- ${c.name} (${c.role}, suara:${c.voiceId}): ${c.dnaDescription}`), "",
+          "DAFTAR EPISODE:",
+          ...(sb.episodes || []).map(ep => `Ep ${ep.episodeNumber}: ${ep.title}\n  Sinopsis: ${ep.synopsis}\n  Cliffhanger: ${ep.cliffhanger}`)
+        ].join("\n");
+        box.replaceChildren(
+          el("div", { className: "card", style: "border-color:var(--primary)" },
+            el("div", { className: "idea-head" },
+              el("span", { className: "badge", text: `📺 SERIES BIBLE • ${(sb.episodes || []).length} EPISODE` }),
+              el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:12px", text: "Salin Series Bible", onClick: () => copyText(formatBible) })
+            ),
+            el("h3", { style: "font-size:20px", text: sb.seriesTitle }),
+            el("div", { style: "font-size:13.5px;line-height:1.5", text: sb.logline }),
+            el("div", { className: "section-sub", text: `Latar: ${sb.worldSetting}` }),
+            el("div", { className: "row" }, ...(sb.characters || []).map(c =>
+              el("span", { className: "badge accent", text: `🎭 ${c.name} (${c.voiceId})` })
+            )),
+            el("div", { style: "display:flex;flex-direction:column;gap:8px;margin-top:4px" }, ...(sb.episodes || []).map(ep =>
+              el("div", { className: "key-row", style: "flex-direction:column;align-items:stretch;gap:6px" },
+                el("div", { className: "idea-head" },
+                  el("strong", { text: `Ep ${ep.episodeNumber}: ${ep.title}` }),
+                  el("button", {
+                    className: "btn-primary", type: "button", style: "width:auto;min-height:32px;padding:4px 10px;font-size:12px", text: "🎬 Buat Storyboard Ep Ini",
+                    onClick: () => handleGenerateStoryboard(`${sb.seriesTitle} — Ep ${ep.episodeNumber}: ${ep.title}`, ep.episodeNumber, ep.synopsis)
+                  })
+                ),
+                el("div", { style: "font-size:12.5px;color:var(--muted)", text: ep.synopsis }),
+                el("div", { style: "font-size:12px;color:var(--tertiary);font-weight:600", text: `Cliffhanger: ${ep.cliffhanger}` })
+              )
+            ))
+          )
+        );
+      }
+
+      async function generateSeoPackForVideo(title, synopsis) {
+        const mod = getModestyObj();
+        return callGeminiJson(
+          `Buatkan paket SEO & Thumbnail YouTube siap pakai (Bahasa Indonesia + prompt thumbnail EN).\nJudul: ${title}\nSinopsis: ${synopsis}\nGenre: ${state.videoGenre.name}\nGaya Visual: ${state.videoVisualStyle.name} (${state.videoVisualStyle.suffix})\nRasio: ${state.videoRatio}\nAturan visual wajib: ${mod.directive}`,
+          {
+            type: "OBJECT",
+            properties: {
+              viralTitles: { type: "ARRAY", items: { type: "STRING" } },
+              description: { type: "STRING" },
+              hashtags: { type: "ARRAY", items: { type: "STRING" } },
+              thumbnailPromptEn: { type: "STRING" }
+            },
+            required: ["viralTitles", "description", "hashtags", "thumbnailPromptEn"]
+          }
+        );
+      }
+
+      async function handleGenerateStoryboard(overrideTitle = null, episodeNum = null, hookContext = "") {
+        if (state.workflowMode === "SERIES" && !overrideTitle) {
+          return handleGenerateSeriesBible();
+        }
+        const titleEl = document.getElementById("videoTitle");
+        const errEl = document.getElementById("videoError");
+        const title = (typeof overrideTitle === "string" && overrideTitle.trim()) ? overrideTitle.trim() : titleEl.value.trim();
         if (!title) { errEl.classList.add("show"); titleEl.focus(); return; }
         errEl.classList.remove("show");
         const box = document.getElementById("videoResults");
         const btn = document.getElementById("btnGenStoryboard");
         btn.disabled = true;
+        stopBatchQueue();
         state.sceneImages = {};
         Object.values(state.sceneAudios).forEach(a => URL.revokeObjectURL(a.url));
         state.sceneAudios = {};
-        renderLoading(box, `Menyusun ${state.videoSceneCount} scene ${state.videoFormat === "DIALOGUE" ? "Video Berdialog" : "Video Carousel"} (${state.videoGenre.name})...`);
+
+        const totalScenes = state.videoDuration.sceneCount;
+        const BATCH_SIZE = 4;
+        const mod = getModestyObj();
+        const dnaBlock = buildDnaBlockText();
+        const styleSpec = state.videoVisualStyle;
+        const voiceNames = VOICE_PERSONAS.map(v => `${v.id}(${v.genderLabel})`).join(", ");
+        const fmtRule = state.videoFormat === "DIALOGUE"
+          ? `Format DIALOG TURN-TAKING ala drama/film: tiap scene wajib punya minimal 2 baris dialogueLines bergantian speaker & voiceId berbeda dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder pada videoPromptEn.`
+          : `Format VIDEO CAROUSEL NARASI padat: 1 narator konsisten + 4 visual shot dinamis per scene.`;
+        const allScenes = [];
+        let meta = { title, synopsis: hookContext || `Video ${state.videoDuration.label} bergenre ${state.videoGenre.name}.`, cta: state.brand.defaultCta };
+
         try {
-          const mod = getModestyObj();
-          const fmtRule = state.videoFormat === "DIALOGUE"
-            ? "Format DIALOG bergantian minimal 2 karakter (Narator & Tokoh A/B) dengan suggestedVoiceId berbeda (pria: Charon, Orus, Fenrir, Puck; wanita: Aoede, Kore, Zephyr, Leda)."
-            : "Format VIDEO CAROUSEL NARASI slide-by-slide padat dengan 1 suara Narator konsisten.";
-          const json = await callGeminiJson(
-            `Buatkan storyboard video pendek Bahasa Indonesia.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\n${fmtRule}\nJumlah scene tepat: ${state.videoSceneCount}\nRasio: ${state.videoRatio}\nCTA: ${state.brand.defaultCta}\nATURAN VISUAL WAJIB SEMUA SCENE: ${mod.directive}`,
-            {
-              type: "OBJECT",
-              properties: {
-                title: { type: "STRING" }, synopsis: { type: "STRING" }, cta: { type: "STRING" },
-                scenes: {
-                  type: "ARRAY",
-                  items: {
-                    type: "OBJECT",
-                    properties: {
-                      sceneNumber: { type: "INTEGER" }, durationSec: { type: "INTEGER" }, speaker: { type: "STRING" },
-                      dialogue: { type: "STRING" }, suggestedVoiceId: { type: "STRING" },
-                      imagePromptEn: { type: "STRING" }, videoPromptEn: { type: "STRING" }, negativePrompt: { type: "STRING" }
-                    },
-                    required: ["sceneNumber", "durationSec", "speaker", "dialogue", "suggestedVoiceId", "imagePromptEn", "videoPromptEn", "negativePrompt"]
+          const totalBatches = Math.ceil(totalScenes / BATCH_SIZE);
+          for (let bIdx = 0; bIdx < totalBatches; bIdx++) {
+            const startNum = bIdx * BATCH_SIZE + 1;
+            const endNum = Math.min(totalScenes, startNum + BATCH_SIZE - 1);
+            renderLoading(box, `Menyusun batch ${bIdx + 1}/${totalBatches} (Adegan ${startNum}–${endNum} dari ${totalScenes}) × 4 visual shot...`);
+            const continuity = allScenes.length
+              ? `Adegan sebelumnya berakhir pada: "${allScenes[allScenes.length - 1].dialogue.slice(0, 140)}". Lanjutkan cerita secara mulus.`
+              : (hookContext ? `Buka dengan hook/konteks berikut: "${hookContext}".` : "Buka dengan hook 10 detik pertama yang kuat.");
+            const json = await callGeminiJson(
+              `Buatkan storyboard film/video AI Bahasa Indonesia.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\nTarget Durasi Total: ${state.videoDuration.label} (${totalScenes} adegan)\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan ke semua prompt EN): ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\nATURAN VISUAL WAJIB (SYARIAT/WAJAH): ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene WAJIB memiliki:\n- tepat 4 shots (shotNumber 1..4) dengan imagePromptEn & videoPromptEn (camera movement, framing, lip-sync/action hint).\n- dialogueLines (array speaker, voiceId, line, emotion).`,
+              {
+                type: "OBJECT",
+                properties: {
+                  title: { type: "STRING" }, synopsis: { type: "STRING" }, cta: { type: "STRING" },
+                  scenes: {
+                    type: "ARRAY",
+                    items: {
+                      type: "OBJECT",
+                      properties: {
+                        sceneNumber: { type: "INTEGER" }, durationSec: { type: "INTEGER" },
+                        speaker: { type: "STRING" }, dialogue: { type: "STRING" }, suggestedVoiceId: { type: "STRING" },
+                        imagePromptEn: { type: "STRING" }, videoPromptEn: { type: "STRING" }, negativePrompt: { type: "STRING" },
+                        dialogueLines: {
+                          type: "ARRAY",
+                          items: {
+                            type: "OBJECT",
+                            properties: { speaker: { type: "STRING" }, voiceId: { type: "STRING" }, line: { type: "STRING" }, emotion: { type: "STRING" } },
+                            required: ["speaker", "voiceId", "line", "emotion"]
+                          }
+                        },
+                        shots: {
+                          type: "ARRAY",
+                          items: {
+                            type: "OBJECT",
+                            properties: { shotNumber: { type: "INTEGER" }, framing: { type: "STRING" }, imagePromptEn: { type: "STRING" }, videoPromptEn: { type: "STRING" } },
+                            required: ["shotNumber", "framing", "imagePromptEn", "videoPromptEn"]
+                          }
+                        }
+                      },
+                      required: ["sceneNumber", "durationSec", "speaker", "dialogue", "suggestedVoiceId", "imagePromptEn", "videoPromptEn", "negativePrompt", "shots", "dialogueLines"]
+                    }
                   }
-                }
-              },
-              required: ["title", "synopsis", "cta", "scenes"]
-            }
-          );
-          state.currentStoryboard = { ...json, genre: state.videoGenre.name, format: state.videoFormat, ratio: state.videoRatio };
+                },
+                required: ["title", "synopsis", "cta", "scenes"]
+              }
+            );
+            if (bIdx === 0) meta = { title: json.title || title, synopsis: json.synopsis || meta.synopsis, cta: json.cta || state.brand.defaultCta };
+            (json.scenes || []).forEach(sc => allScenes.push(sc));
+          }
+
+          renderLoading(box, "Menyusun paket SEO & Prompt Thumbnail YouTube...");
+          let seoPack = null;
+          try { seoPack = await generateSeoPackForVideo(meta.title, meta.synopsis); } catch { seoPack = null; }
+
+          state.currentStoryboard = {
+            ...meta,
+            scenes: allScenes,
+            genre: state.videoGenre.name,
+            format: state.videoFormat,
+            ratio: state.videoRatio,
+            durationLabel: state.videoDuration.label,
+            visualStyleName: styleSpec.name,
+            episodeNumber: episodeNum,
+            seoPack,
+            createdAt: Date.now()
+          };
           renderStoryboardUI();
-        } catch (err) { renderError(box, err.message, handleGenerateStoryboard); } finally { btn.disabled = false; }
+          showToast(`Storyboard ${allScenes.length} adegan × 4 shot selesai!`);
+        } catch (err) {
+          if (allScenes.length) {
+            state.currentStoryboard = {
+              ...meta, scenes: allScenes, genre: state.videoGenre.name, format: state.videoFormat,
+              ratio: state.videoRatio, durationLabel: state.videoDuration.label, visualStyleName: styleSpec.name, episodeNumber: episodeNum, seoPack: null, createdAt: Date.now()
+            };
+            renderStoryboardUI();
+            showToast(`Terhenti sebagian (${allScenes.length}/${totalScenes} adegan): ${err.message}`);
+          } else {
+            renderError(box, err.message, () => handleGenerateStoryboard(overrideTitle, episodeNum, hookContext));
+          }
+        } finally { btn.disabled = false; }
       }
 
       function formatStoryboardText(sb) {
+        const seo = sb.seoPack ? [
+          "=== PAKET SEO YOUTUBE ===",
+          "Alternatif Judul:", ...(sb.seoPack.viralTitles || []).map(t => `- ${t}`),
+          `Deskripsi: ${sb.seoPack.description}`,
+          `Hashtags: ${(sb.seoPack.hashtags || []).join(" ")}`,
+          `Thumbnail Prompt (EN): ${sb.seoPack.thumbnailPromptEn}`, ""
+        ] : [];
         return [
-          `${sb.title} (${sb.genre} • ${sb.ratio})`, sb.synopsis, "",
+          `${sb.title} (${sb.genre} • ${sb.durationLabel || ""} • ${sb.visualStyleName || ""} • ${sb.ratio})`, sb.synopsis, "",
+          ...seo,
           ...sb.scenes.flatMap(s => [
             `[Scene ${s.sceneNumber} • ${s.durationSec} dtk] ${s.speaker} (${s.suggestedVoiceId})`,
-            `Dialog: "${s.dialogue}"`, `Image (EN): ${s.imagePromptEn}`, `Video Motion (EN): ${s.videoPromptEn}`, `Negative: ${s.negativePrompt}`, ""
+            `Dialog: "${s.dialogue}"`,
+            ...((s.dialogueLines || []).map(dl => `  > ${dl.speaker} (${dl.voiceId}, ${dl.emotion}): "${dl.line}"`)),
+            `Image (EN): ${s.imagePromptEn}`,
+            `Video Motion (EN): ${s.videoPromptEn}`,
+            ...((s.shots || []).map(sh => `  Shot ${sh.shotNumber} [${sh.framing}]: ${sh.imagePromptEn} | Motion: ${sh.videoPromptEn}`)),
+            `Negative: ${s.negativePrompt}`, ""
           ]),
           `CTA: ${sb.cta}`
         ].join("\n").trim();
+      }
+
+      function saveVideoProject(sb) {
+        const payload = JSON.stringify(sb);
+        state.drafts.unshift({
+          id: `vp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          draftType: "VIDEO_PROJECT",
+          title: sb.title.slice(0, 140),
+          category: sb.genre,
+          framework: `${sb.durationLabel || `${sb.scenes.length} Sc`} • ${sb.ratio}`,
+          content: payload,
+          promptSummary: sb.synopsis.slice(0, 300),
+          favorite: false,
+          createdAt: Date.now()
+        });
+        saveJson(STORAGE_KEYS.DRAFTS, state.drafts);
+        showToast("Proyek Video tersimpan! Bisa dimuat ulang dari tab Pustaka.");
+      }
+
+      function stopBatchQueue() {
+        state.batchAbort = true;
+        state.batchRunning = false;
+        const st = document.getElementById("batchStatusText");
+        if (st) st.textContent = "Antrean dihentikan.";
+        const runBtn = document.getElementById("btnStartBatch");
+        const stopBtn = document.getElementById("btnStopBatch");
+        if (runBtn) runBtn.disabled = false;
+        if (stopBtn) stopBtn.style.display = "none";
+      }
+
+      async function sleepWithCountdown(sec, labelPrefix) {
+        const st = document.getElementById("batchStatusText");
+        for (let r = sec; r > 0; r--) {
+          if (state.batchAbort) return false;
+          if (st) st.textContent = `${labelPrefix} • Jeda aman RPM ${r} dtk...`;
+          await new Promise(res => setTimeout(res, 1000));
+        }
+        return !state.batchAbort;
+      }
+
+      async function runBatchQueue(sb) {
+        if (state.batchRunning) return;
+        state.batchRunning = true;
+        state.batchAbort = false;
+        const runBtn = document.getElementById("btnStartBatch");
+        const stopBtn = document.getElementById("btnStopBatch");
+        const st = document.getElementById("batchStatusText");
+        const prog = document.getElementById("batchProgFill");
+        if (runBtn) runBtn.disabled = true;
+        if (stopBtn) stopBtn.style.display = "inline-flex";
+
+        const targets = sb.scenes.filter(s => {
+          const hasImg = !!state.sceneImages[s.sceneNumber];
+          const hasAud = !!state.sceneAudios[s.sceneNumber];
+          if (state.batchFilter === "IMAGES_ONLY") return !hasImg && state.imageEngine !== "GOOGLE_FLOW";
+          if (state.batchFilter === "AUDIO_ONLY") return !hasAud;
+          if (state.batchFilter === "PENDING") return (!hasImg && state.imageEngine !== "GOOGLE_FLOW") || !hasAud;
+          return true;
+        });
+
+        if (!targets.length) {
+          if (st) st.textContent = "Tidak ada item antrean sesuai filter (semua selesai atau engine = Google Flow).";
+          state.batchRunning = false;
+          if (runBtn) runBtn.disabled = false;
+          if (stopBtn) stopBtn.style.display = "none";
+          return;
+        }
+
+        const customStyle = getCustomVoiceStyle();
+        let done = 0;
+        for (let i = 0; i < targets.length; i++) {
+          if (state.batchAbort) break;
+          const s = targets[i];
+          const wantImg = (state.batchFilter === "ALL" || state.batchFilter === "PENDING" || state.batchFilter === "IMAGES_ONLY") && state.imageEngine !== "GOOGLE_FLOW" && !state.sceneImages[s.sceneNumber];
+          const wantAud = (state.batchFilter === "ALL" || state.batchFilter === "PENDING" || state.batchFilter === "AUDIO_ONLY") && !state.sceneAudios[s.sceneNumber];
+          if (wantImg) {
+            if (st) st.textContent = `Scene ${s.sceneNumber}: merender gambar (${getEngineObj().label})...`;
+            try {
+              const res = await generateImageBySelectedEngine(s.imagePromptEn, s.negativePrompt, sb.ratio);
+              state.sceneImages[s.sceneNumber] = res;
+            } catch (err) { showToast(`Gambar Sc ${s.sceneNumber}: ${err.message}`); }
+          }
+          if (state.batchAbort) break;
+          if (wantAud) {
+            if (st) st.textContent = `Scene ${s.sceneNumber}: merekam Voice Over (${s.suggestedVoiceId})...`;
+            try {
+              const voice = VOICE_PERSONAS.find(v => v.id === s.suggestedVoiceId) || VOICE_PERSONAS[0];
+              const res = await callGeminiTts(s.dialogue, voice, state.selectedLanguage, state.selectedVoiceStyle, customStyle);
+              if (state.sceneAudios[s.sceneNumber]) URL.revokeObjectURL(state.sceneAudios[s.sceneNumber].url);
+              state.sceneAudios[s.sceneNumber] = res;
+            } catch (err) { showToast(`Audio Sc ${s.sceneNumber}: ${err.message}`); }
+          }
+          done++;
+          if (prog) prog.style.width = `${Math.round((done / targets.length) * 100)}%`;
+          if (i < targets.length - 1 && !state.batchAbort) {
+            const ok = await sleepWithCountdown(state.batchCooldownSec, `Selesai ${done}/${targets.length}`);
+            if (!ok) break;
+          }
+        }
+        state.batchRunning = false;
+        renderStoryboardUI();
+        showToast(state.batchAbort ? "Batch Queue dihentikan." : `Batch Queue selesai (${done}/${targets.length} adegan)!`);
       }
 
       function renderStoryboardUI() {
         const sb = state.currentStoryboard;
         if (!sb) return;
         const box = document.getElementById("videoResults");
-        const isImgAllowed = state.studioMode !== "MODE_A";
         const isMotionMode = state.studioMode === "MODE_C";
+        const eng = getEngineObj();
+        const imgCount = Object.keys(state.sceneImages).length;
+        const audCount = Object.keys(state.sceneAudios).length;
 
         const nodes = [
           el("div", { className: "script-banner" },
-            el("div", { style: "font-size:11px;font-weight:700;color:#F6DFAB", text: `${sb.genre.toUpperCase()} • ${sb.format === "DIALOGUE" ? "VIDEO BERDIALOG" : "VIDEO CAROUSEL"} • ${sb.ratio}` }),
+            el("div", { style: "font-size:11px;font-weight:700;color:#F6DFAB", text: `${sb.genre.toUpperCase()} • ${sb.durationLabel || ""} • ${sb.visualStyleName || ""} • ${sb.ratio}` }),
             el("h2", { style: "font-size:22px", text: sb.title }),
             el("div", { style: "font-size:13.5px;opacity:0.9", text: sb.synopsis }),
             el("div", { className: "row" },
               el("button", { className: "btn-outline", type: "button", text: "Salin Semua Prompt", onClick: () => copyText(formatStoryboardText(sb)) }),
-              el("button", { className: "btn-outline", type: "button", text: "Simpan", onClick: () => saveDraft("VIDEO_STORYBOARD", sb.title, sb.genre, sb.ratio, formatStoryboardText(sb), sb.synopsis) })
+              el("button", { className: "btn-outline", type: "button", text: "💾 Simpan Proyek", onClick: () => saveVideoProject(sb) }),
+              el("button", { className: "btn-outline", type: "button", text: "Simpan Teks", onClick: () => saveDraft("VIDEO_STORYBOARD", sb.title, sb.genre, sb.ratio, formatStoryboardText(sb), sb.synopsis) })
             )
           )
         ];
+
+        // YouTube SEO & Thumbnail Pack
+        if (sb.seoPack) {
+          const sp = sb.seoPack;
+          nodes.push(el("div", { className: "card" },
+            el("div", { className: "idea-head" },
+              el("span", { className: "badge accent", text: "🚀 Paket SEO & Thumbnail YouTube" }),
+              el("button", { className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 9px;font-size:11.5px", text: "Salin Deskripsi", onClick: () => copyText(`${sp.description}\n\n${(sp.hashtags || []).join(" ")}`) })
+            ),
+            el("div", { style: "display:flex;flex-direction:column;gap:5px" },
+              el("div", { className: "quote-label", text: "3 ALTERNATIF JUDUL VIRAL (KLIK UNTUK PAKAI)" }),
+              ...(sp.viralTitles || []).map(vt => el("button", {
+                className: "btn-outline", type: "button", style: "justify-content:flex-start;text-align:left;font-size:12.5px;padding:7px 10px", text: `• ${vt}`,
+                onClick: () => { sb.title = vt; renderStoryboardUI(); showToast("Judul diperbarui!"); }
+              }))
+            ),
+            el("div", { style: "font-size:13px;line-height:1.5;white-space:pre-wrap", text: sp.description }),
+            el("div", { style: "font-size:12.5px;color:var(--secondary);font-weight:600", text: (sp.hashtags || []).join(" ") }),
+            el("div", {},
+              el("div", { className: "idea-head" },
+                el("span", { className: "quote-label", style: "color:var(--tertiary)", text: "Prompt Thumbnail YouTube (EN)" }),
+                el("div", { className: "row" },
+                  el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Salin", onClick: () => copyText(sp.thumbnailPromptEn) }),
+                  el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Buka di Flow", onClick: () => openInGoogleFlow(sp.thumbnailPromptEn) })
+                )
+              ),
+              el("div", { className: "mono-box", text: sp.thumbnailPromptEn })
+            )
+          ));
+        }
+
+        // Batch Auto-Generator Queue + RPM Cooldown
+        const batchFilters = [
+          { id: "PENDING", label: "Belum Selesai" },
+          { id: "ALL", label: "Semua" },
+          { id: "IMAGES_ONLY", label: "Gambar Saja" },
+          { id: "AUDIO_ONLY", label: "Audio Saja" }
+        ];
+        const cooldowns = [5, 10, 15, 20];
+        nodes.push(el("div", { className: "card", style: "background:var(--surface-low)" },
+          el("div", { className: "idea-head" },
+            el("span", { className: "badge", text: "⚡ Batch Auto-Generator & Jeda RPM" }),
+            el("span", { className: "section-sub", text: `Gambar ${imgCount}/${sb.scenes.length} • Audio ${audCount}/${sb.scenes.length} • ${eng.label}` })
+          ),
+          el("div", { className: "row" },
+            ...batchFilters.map(bf => el("button", {
+              className: `chip ${state.batchFilter === bf.id ? "active" : ""}`, type: "button", text: bf.label,
+              onClick: () => { state.batchFilter = bf.id; renderStoryboardUI(); }
+            }))
+          ),
+          el("div", { className: "row" },
+            el("span", { className: "section-sub", text: "Jeda aman RPM:" }),
+            ...cooldowns.map(sec => el("button", {
+              className: `chip accent ${state.batchCooldownSec === sec ? "active" : ""}`, type: "button", text: `${sec} dtk`,
+              onClick: () => { state.batchCooldownSec = sec; renderStoryboardUI(); }
+            }))
+          ),
+          el("div", { className: "progress-track" }, el("div", { className: "progress-fill", id: "batchProgFill", style: `width:${sb.scenes.length ? Math.round(((imgCount + audCount) / (sb.scenes.length * 2)) * 100) : 0}%` })),
+          el("div", { className: "section-sub", id: "batchStatusText", text: state.imageEngine === "GOOGLE_FLOW" ? "Mode Google Flow aktif: Batch otomatis hanya merekam audio; gunakan tombol 'Buka di Flow' pada tiap scene/shot." : "Klik Mulai Batch untuk merender gambar & audio otomatis dengan jeda aman." }),
+          el("div", { className: "row" },
+            el("button", { className: "btn-primary", id: "btnStartBatch", type: "button", style: "flex:1", text: "🚀 Mulai Batch Auto-Generator", onClick: () => runBatchQueue(sb) }),
+            el("button", { className: "btn-danger", id: "btnStopBatch", type: "button", style: "display:none", text: "⏹ Stop", onClick: stopBatchQueue })
+          )
+        ));
 
         if (isMotionMode) {
           const canvas = el("canvas", { id: "motionCanvas", width: 720, height: 1280 });
@@ -1577,18 +2276,21 @@
             onChange: (e) => { s.suggestedVoiceId = e.target.value; }
           }, ...VOICE_PERSONAS.map(v => el("option", { value: v.id, text: `${v.name} (${v.genderLabel})`, ...(v.id === s.suggestedVoiceId ? { selected: "" } : {}) })));
 
-          const imgGenBtn = isImgAllowed ? el("button", {
-            className: "btn-outline", type: "button", text: imgState ? "↻ Ulang Gambar AI" : "🖼 Gambar AI",
+          const imgGenBtn = state.imageEngine === "GOOGLE_FLOW" ? el("button", {
+            className: "btn-outline", type: "button", text: "↗ Buka di Google Flow",
+            onClick: () => openInGoogleFlow(`${s.imagePromptEn}\n\nMOTION: ${s.videoPromptEn}`)
+          }) : el("button", {
+            className: "btn-outline", type: "button", text: imgState ? `↻ Gambar (${eng.label})` : `🖼 Gambar (${eng.label})`,
             onClick: async (e) => {
               const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Merender...";
               try {
-                const res = await callGeminiImage(s.imagePromptEn, s.negativePrompt);
+                const res = await generateImageBySelectedEngine(s.imagePromptEn, s.negativePrompt, sb.ratio);
                 state.sceneImages[s.sceneNumber] = res;
                 renderStoryboardUI();
-                showToast(`Gambar AI scene ${s.sceneNumber} selesai!`);
-              } catch (err) { showToast(err.message); b.disabled = false; b.textContent = "🖼 Gambar AI"; }
+                showToast(`Gambar scene ${s.sceneNumber} (${eng.label}) selesai!`);
+              } catch (err) { showToast(err.message); b.disabled = false; b.textContent = `🖼 Gambar (${eng.label})`; }
             }
-          }) : null;
+          });
 
           const audioBtn = el("button", {
             className: "btn-outline", type: "button", text: audState ? "↻ Rekam Ulang Audio" : "🎙 Audio Scene",
@@ -1596,7 +2298,7 @@
               const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Merekam...";
               try {
                 const voice = VOICE_PERSONAS.find(v => v.id === s.suggestedVoiceId) || VOICE_PERSONAS[0];
-                const res = await callGeminiTts(s.dialogue, voice, state.selectedLanguage, state.selectedVoiceStyle);
+                const res = await callGeminiTts(s.dialogue, voice, state.selectedLanguage, state.selectedVoiceStyle, getCustomVoiceStyle());
                 if (state.sceneAudios[s.sceneNumber]) URL.revokeObjectURL(state.sceneAudios[s.sceneNumber].url);
                 state.sceneAudios[s.sceneNumber] = res;
                 renderStoryboardUI();
@@ -1605,25 +2307,51 @@
             }
           });
 
+          const dialogueTurns = Array.isArray(s.dialogueLines) && s.dialogueLines.length
+            ? el("div", { style: "display:flex;flex-direction:column;gap:4px;background:var(--surface-low);padding:10px;border-radius:10px" },
+                el("div", { className: "quote-label", text: "DIALOG TURN-TAKING" }),
+                ...s.dialogueLines.map(dl => el("div", { style: "font-size:13px;line-height:1.4" },
+                  el("strong", { style: "color:var(--primary)", text: `${dl.speaker} (${dl.voiceId} • ${dl.emotion}): ` }),
+                  el("span", { text: `"${dl.line}"` })
+                ))
+              )
+            : null;
+
+          const shotStrip = Array.isArray(s.shots) && s.shots.length
+            ? el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px" },
+                ...s.shots.map(sh => el("div", { style: "background:var(--surface-low);border:1px solid var(--outline-var);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px" },
+                  el("div", { className: "idea-head" },
+                    el("span", { className: "badge accent", style: "font-size:10px;padding:2px 6px", text: `SHOT ${sh.shotNumber} • ${sh.framing}` }),
+                    el("button", { className: "btn-ghost", type: "button", style: "padding:1px 6px;font-size:11px", text: "↗ Flow", onClick: () => openInGoogleFlow(`${sh.imagePromptEn}\n\nMOTION: ${sh.videoPromptEn}`) })
+                  ),
+                  el("div", { style: "font-size:11.5px;color:var(--muted)", text: sh.imagePromptEn }),
+                  el("div", { style: "font-size:11px;color:var(--tertiary)", text: `🎥 ${sh.videoPromptEn}` })
+                ))
+              )
+            : null;
+
           nodes.push(el("div", { className: "card" },
             el("div", { className: "idea-head" },
               el("div", { className: "row" }, el("span", { className: "badge", text: `SCENE ${s.sceneNumber} • ${s.durationSec} dtk` }), el("span", { className: "badge accent", text: s.speaker })),
               voiceSel
             ),
             el("div", { style: "font-size:15px;font-weight:500;line-height:1.5", text: `"${s.dialogue}"` }),
+            dialogueTurns,
             imgState ? el("img", { className: "scene-img-preview", src: imgState.url, alt: `Visual scene ${s.sceneNumber}` }) : null,
             audState ? el("div", { className: "audio-player-box" }, el("audio", { controls: "", src: audState.url })) : null,
             el("div", {},
-              el("div", { className: "idea-head" }, el("span", { className: "quote-label", text: "Image Prompt (EN)" }), el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Salin", onClick: () => copyText(s.imagePromptEn) })),
+              el("div", { className: "idea-head" }, el("span", { className: "quote-label", text: "Image Prompt Utama (EN)" }), el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Salin", onClick: () => copyText(s.imagePromptEn) })),
               el("div", { className: "mono-box", text: s.imagePromptEn })
             ),
             el("div", {},
-              el("div", { className: "idea-head" }, el("span", { className: "quote-label", style: "color:var(--tertiary)", text: "Video Motion Prompt (EN)" }), el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Salin", onClick: () => copyText(s.videoPromptEn) })),
+              el("div", { className: "idea-head" }, el("span", { className: "quote-label", style: "color:var(--tertiary)", text: "Video Motion / Shot-Reverse-Shot (EN)" }), el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Salin", onClick: () => copyText(s.videoPromptEn) })),
               el("div", { className: "mono-box neg", text: s.videoPromptEn })
             ),
+            shotStrip,
             el("div", { className: "row" },
               audioBtn,
               imgGenBtn,
+              state.imageEngine !== "GOOGLE_FLOW" ? el("button", { className: "btn-outline", type: "button", text: "↗ Flow", onClick: () => openInGoogleFlow(`${s.imagePromptEn}\n\nMOTION: ${s.videoPromptEn}`) }) : null,
               fileInput,
               el("button", { className: "btn-outline", type: "button", text: "⬆ Upload Gambar", onClick: () => fileInput.click() })
             )
@@ -1795,19 +2523,23 @@
           );
           const full = `PROMPT (EN):\n${json.englishPrompt}\n\nNEGATIVE:\n${json.negativePrompt}\n\nRasio: ${json.aspectRatio} | ${json.lightingGuide}\n${json.styleNotes}`;
           const imgHolder = el("div", {});
-          const genImgBtn = state.studioMode !== "MODE_A" ? el("button", {
-            className: "btn-outline", type: "button", text: "🖼 Generate Gambar AI Sekarang",
+          const eng = getEngineObj();
+          const genImgBtn = state.imageEngine === "GOOGLE_FLOW" ? el("button", {
+            className: "btn-outline", type: "button", text: "↗ Buka di Google Flow",
+            onClick: () => openInGoogleFlow(json.englishPrompt)
+          }) : el("button", {
+            className: "btn-outline", type: "button", text: `🖼 Generate Gambar (${eng.label})`,
             onClick: async (e) => {
-              const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Merender (30-60 dtk)...";
+              const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Merender...";
               try {
-                const res = await callGeminiImage(json.englishPrompt, json.negativePrompt);
+                const res = await generateImageBySelectedEngine(json.englishPrompt, json.negativePrompt, json.aspectRatio);
                 imgHolder.replaceChildren(
                   el("img", { className: "scene-img-preview", src: res.url, alt: json.title }),
                   el("a", { className: "btn-outline", href: res.url, download: "dakwah-visual.png", style: "margin-top:8px", text: "⬇ Unduh Gambar PNG" })
                 );
-              } catch (err) { showToast(err.message); } finally { b.disabled = false; b.textContent = "🖼 Generate Gambar AI Sekarang"; }
+              } catch (err) { showToast(err.message); } finally { b.disabled = false; b.textContent = `🖼 Generate Gambar (${eng.label})`; }
             }
-          }) : null;
+          });
           box.replaceChildren(el("div", { className: "card" },
             el("div", { className: "idea-head" }, el("span", { className: "badge", text: `🛡 ${mod.shortLabel}` }), el("span", { className: "badge accent", text: json.aspectRatio })),
             el("h3", { style: "font-size:20px", text: json.title }),
@@ -1818,6 +2550,7 @@
             el("div", { className: "row" },
               el("button", { className: "btn-outline", type: "button", text: "Salin EN", onClick: () => copyText(json.englishPrompt) }),
               genImgBtn,
+              state.imageEngine !== "GOOGLE_FLOW" ? el("button", { className: "btn-outline", type: "button", text: "↗ Flow", onClick: () => openInGoogleFlow(json.englishPrompt) }) : null,
               el("button", { className: "btn-primary", type: "button", style: "flex:1", text: "Simpan Prompt", onClick: () => saveDraft("VISUAL_PROMPT", json.title, state.visualStyle, json.aspectRatio, full, concept) })
             )
           ));
@@ -1836,7 +2569,7 @@
         btn.disabled = true;
         renderLoading(box, `Merekam suara ${state.selectedVoice.name} (${state.selectedLanguage.label})...`);
         try {
-          const { url, durationSec } = await callGeminiTts(text, state.selectedVoice, state.selectedLanguage, state.selectedVoiceStyle);
+          const { url, durationSec } = await callGeminiTts(text, state.selectedVoice, state.selectedLanguage, state.selectedVoiceStyle, getCustomVoiceStyle());
           if (state.voiceObjectUrl) URL.revokeObjectURL(state.voiceObjectUrl);
           state.voiceObjectUrl = url;
           const audioEl = el("audio", { controls: "", preload: "metadata", src: url });
@@ -1855,8 +2588,8 @@
       }
 
       // --- Tab 5: Library ---
-      function typeLabel(t) { return t === "SCRIPT" ? "Narasi" : t === "VISUAL_PROMPT" ? "Visual" : t === "VIDEO_STORYBOARD" ? "Video" : "Ide"; }
-      function typeBadgeClass(t) { return t === "SCRIPT" ? "badge" : t === "VISUAL_PROMPT" ? "badge ter" : t === "VIDEO_STORYBOARD" ? "badge" : "badge accent"; }
+      function typeLabel(t) { return t === "SCRIPT" ? "Narasi" : t === "VISUAL_PROMPT" ? "Visual" : t === "VIDEO_STORYBOARD" ? "Video" : t === "VIDEO_PROJECT" ? "Proyek Video" : "Ide"; }
+      function typeBadgeClass(t) { return t === "SCRIPT" || t === "VIDEO_STORYBOARD" || t === "VIDEO_PROJECT" ? "badge" : t === "VISUAL_PROMPT" ? "badge ter" : "badge accent"; }
 
       function renderLibrary() {
         const list = document.getElementById("libraryList");
@@ -1867,22 +2600,33 @@
           return okT && okQ;
         });
         if (!filtered.length) {
-          list.replaceChildren(el("div", { className: "empty-card" }, el("div", { style: "font-size:28px", text: "🔖" }), el("div", { className: "section-title", text: state.drafts.length ? "Tidak ada hasil cocok" : "Pustaka masih kosong" }), el("div", { className: "section-sub", text: "Simpan ide, naskah, prompt, atau storyboard video Anda di sini." })));
+          list.replaceChildren(el("div", { className: "empty-card" }, el("div", { style: "font-size:28px", text: "🔖" }), el("div", { className: "section-title", text: state.drafts.length ? "Tidak ada hasil cocok" : "Pustaka masih kosong" }), el("div", { className: "section-sub", text: "Simpan ide, naskah, prompt, atau proyek video Anda di sini." })));
           return;
         }
-        list.replaceChildren(...filtered.map(d => el("div", { className: "card", style: "cursor:pointer", onClick: () => { state.activeDraft = d; document.getElementById("dmType").className = typeBadgeClass(d.draftType); document.getElementById("dmType").textContent = typeLabel(d.draftType); document.getElementById("dmTitle").textContent = d.title; document.getElementById("dmMeta").textContent = [d.category, d.framework].filter(Boolean).join(" • "); document.getElementById("dmContent").textContent = d.content; openModal("draftModal"); } },
+        list.replaceChildren(...filtered.map(d => el("div", { className: "card", style: "cursor:pointer", onClick: () => {
+            state.activeDraft = d;
+            document.getElementById("dmType").className = typeBadgeClass(d.draftType);
+            document.getElementById("dmType").textContent = typeLabel(d.draftType);
+            document.getElementById("dmTitle").textContent = d.title;
+            document.getElementById("dmMeta").textContent = [d.category, d.framework].filter(Boolean).join(" • ");
+            document.getElementById("dmContent").textContent = d.draftType === "VIDEO_PROJECT" ? (d.promptSummary || "Proyek video lengkap (klik 'Muat ke Studio' untuk melanjutkan produksi).") : d.content;
+            document.getElementById("dmLoadProject").style.display = d.draftType === "VIDEO_PROJECT" ? "inline-flex" : "none";
+            openModal("draftModal");
+          } },
           el("div", { className: "idea-head" },
             el("div", { className: "row" }, el("span", { className: typeBadgeClass(d.draftType), text: typeLabel(d.draftType) }), el("span", { className: "section-sub", text: d.framework })),
             el("button", { className: "icon-btn", type: "button", text: d.favorite ? "♥" : "♡", style: d.favorite ? "color:var(--tertiary)" : "", onClick: (e) => { e.stopPropagation(); d.favorite = !d.favorite; saveJson(STORAGE_KEYS.DRAFTS, state.drafts); renderLibrary(); } })
           ),
           el("h3", { style: "font-size:18px", text: d.title }),
-          el("div", { className: "section-sub", style: "display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden", text: d.content })
+          el("div", { className: "section-sub", style: "display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden", text: d.draftType === "VIDEO_PROJECT" ? (d.promptSummary || "Proyek video lengkap tersimpan.") : d.content })
         )));
       }
 
       // --- Controls init ---
       function renderChips(id, items, getLbl, isSel, onPick, cls = "chip") {
-        document.getElementById(id).replaceChildren(...items.map(item => el("button", { className: `${cls} ${isSel(item) ? "active" : ""}`, type: "button", text: getLbl(item), onClick: () => onPick(item) })));
+        const container = document.getElementById(id);
+        if (!container) return;
+        container.replaceChildren(...items.map(item => el("button", { className: `${cls} ${isSel(item) ? "active" : ""}`, type: "button", text: getLbl(item), onClick: () => onPick(item) })));
       }
 
       function renderModeModalLists() {
@@ -1898,6 +2642,15 @@
             el("div", { className: "fw-desc", text: m.desc })
           )
         ));
+        const engList = document.getElementById("imageEngineModalList");
+        if (engList) {
+          engList.replaceChildren(...IMAGE_ENGINES.map(e =>
+            el("button", { className: `mode-card ${e.id === state.imageEngine ? "active" : ""}`, type: "button", onClick: () => { state.imageEngine = e.id; localStorage.setItem(STORAGE_KEYS.IMAGE_ENGINE, e.id); updateModeBadgesUI(); renderModeModalLists(); if (state.currentStoryboard) renderStoryboardUI(); } },
+              el("div", { className: "card-top" }, el("strong", { text: e.label }), el("span", { className: "badge accent", text: e.badge })),
+              el("div", { className: "fw-desc", text: e.desc })
+            )
+          ));
+        }
       }
 
       function init() {
@@ -1918,15 +2671,77 @@
         const refTones = () => renderChips("scriptToneChips", TONES, x => x.label, x => x.id === state.scriptTone.id, x => { state.scriptTone = x; refTones(); });
         refTones();
 
-        // Video Studio controls
+        // Video Studio controls (v2.3.0)
+        const syncWorkflowUI = () => {
+          const isSeries = state.workflowMode === "SERIES";
+          document.getElementById("wfSingleBtn").classList.toggle("active", !isSeries);
+          document.getElementById("wfSeriesBtn").classList.toggle("active", isSeries);
+          document.getElementById("singleAngleWrap").style.display = isSeries ? "none" : "flex";
+          document.getElementById("seriesOptWrap").style.display = isSeries ? "flex" : "none";
+          document.getElementById("videoTitleLabel").textContent = isSeries ? "Premis Film / Drama Berseri" : "Judul / Topik Video";
+          document.getElementById("btnGenStoryboard").textContent = isSeries ? `📺 Buat Series Bible (${state.seriesEpisodeCount} Episode)` : `🎬 Generate Naskah (${state.videoDuration.label} • ${state.videoDuration.sceneCount} Adegan × 4 Shot)`;
+        };
+        document.getElementById("wfSingleBtn").addEventListener("click", () => { state.workflowMode = "SINGLE"; syncWorkflowUI(); });
+        document.getElementById("wfSeriesBtn").addEventListener("click", () => { state.workflowMode = "SERIES"; syncWorkflowUI(); });
+
+        const refSeriesEp = () => renderChips("seriesEpisodeChips", [3, 4, 6, 8], x => `${x} Ep`, x => x === state.seriesEpisodeCount, x => { state.seriesEpisodeCount = x; refSeriesEp(); syncWorkflowUI(); }, "chip accent");
+        refSeriesEp();
+
+        // Collapsible Beginner Quick Guide
+        document.getElementById("btnToggleGuide").addEventListener("click", () => {
+          const body = document.getElementById("guideBody");
+          const open = body.style.display === "block";
+          body.style.display = open ? "none" : "block";
+          document.getElementById("guideArrow").textContent = open ? "▼" : "▲";
+        });
+
         const refFormats = () => document.getElementById("videoFormatGrid").replaceChildren(...VIDEO_FORMATS.map(f => el("button", { className: `mode-card ${f.id === state.videoFormat ? "active" : ""}`, style: "flex:1;min-width:170px", type: "button", onClick: () => { state.videoFormat = f.id; refFormats(); } }, el("strong", { text: f.label }), el("div", { className: "fw-desc", text: f.desc }))));
         refFormats();
-        const refGenres = () => document.getElementById("videoGenreGrid").replaceChildren(...VIDEO_GENRES.map(g => el("button", { className: `fw-card ${g.id === state.videoGenre.id ? "active" : ""}`, type: "button", onClick: () => { state.videoGenre = g; refGenres(); } }, el("div", { className: "card-top" }, el("span", { className: "badge accent", text: g.badge })), el("div", { className: "fw-name", text: g.name }), el("div", { className: "fw-desc", text: g.desc }))));
+
+        const refGenres = () => {
+          const q = (state.genreSearch || "").trim().toLowerCase();
+          const list = VIDEO_GENRES.filter(g => !q || g.name.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q) || g.badge.toLowerCase().includes(q));
+          document.getElementById("videoGenreGrid").replaceChildren(...list.map(g => el("button", { className: `fw-card ${g.id === state.videoGenre.id ? "active" : ""}`, type: "button", onClick: () => { state.videoGenre = g; refGenres(); } }, el("div", { className: "card-top" }, el("span", { className: "badge accent", text: g.badge })), el("div", { className: "fw-name", text: g.name }), el("div", { className: "fw-desc", text: g.desc }))));
+        };
         refGenres();
-        const refVCount = () => renderChips("videoSceneCountChips", [3, 5, 7], x => `${x} Scene`, x => x === state.videoSceneCount, x => { state.videoSceneCount = x; refVCount(); });
-        refVCount();
+        document.getElementById("genreSearchInput").addEventListener("input", (e) => { state.genreSearch = e.target.value; refGenres(); });
+
+        const refDuration = () => renderChips("videoDurationChips", DURATION_OPTIONS, d => `${d.label} (${d.sceneCount} Sc)`, d => d.minutes === state.videoDuration.minutes, d => { state.videoDuration = d; refDuration(); syncWorkflowUI(); });
+        refDuration();
+
+        const refVStyles16 = () => renderChips("videoVisualStyleChips", VISUAL_STYLES_16, s => s.name, s => s.id === state.videoVisualStyle.id, s => { state.videoVisualStyle = s; refVStyles16(); }, "chip accent");
+        refVStyles16();
+
         const refVRatio = () => renderChips("videoRatioChips", ASPECT_RATIOS, x => x.id, x => x.id === state.videoRatio, x => { state.videoRatio = x.id; refVRatio(); }, "chip accent");
         refVRatio();
+
+        const refEngines = () => renderChips("videoEngineChips", IMAGE_ENGINES, e => e.label, e => e.id === state.imageEngine, e => { state.imageEngine = e.id; localStorage.setItem(STORAGE_KEYS.IMAGE_ENGINE, e.id); refEngines(); updateModeBadgesUI(); if (state.currentStoryboard) renderStoryboardUI(); });
+        refEngines();
+        syncWorkflowUI();
+
+        // DNA Consistency Studio
+        document.getElementById("dnaVoice").replaceChildren(...VOICE_PERSONAS.map(v => el("option", { value: v.id, text: `${v.name} (${v.genderLabel})` })));
+        document.getElementById("btnToggleDna").addEventListener("click", () => {
+          const f = document.getElementById("dnaFormBox");
+          const open = f.style.display === "flex";
+          f.style.display = open ? "none" : "flex";
+          document.getElementById("dnaArrow").textContent = open ? "▼" : "▲";
+        });
+        document.getElementById("btnAddDna").addEventListener("click", () => {
+          const name = document.getElementById("dnaName").value.trim();
+          const role = document.getElementById("dnaRole").value.trim() || "Karakter / Objek";
+          const voiceId = document.getElementById("dnaVoice").value;
+          const desc = document.getElementById("dnaDesc").value.trim();
+          if (!name || !desc) return showToast("Isi nama & ciri konsisten terlebih dahulu.");
+          state.characterDna.push({ id: `dna_${Date.now()}`, name, role, voiceId, desc });
+          saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+          document.getElementById("dnaName").value = "";
+          document.getElementById("dnaRole").value = "";
+          document.getElementById("dnaDesc").value = "";
+          renderDnaList();
+          showToast(`DNA "${name}" dikunci.`);
+        });
+        renderDnaList();
 
         // Single visual prompt controls
         renderChips("visualPresetChips", VISUAL_PRESETS, x => x, () => false, x => { document.getElementById("visualConcept").value = x; }, "chip soft");
@@ -1937,10 +2752,12 @@
         const refLights = () => renderChips("visualLightChips", LIGHTING_MOODS, x => x, x => x === state.visualLighting, x => { state.visualLighting = x; refLights(); }, "chip accent");
         refLights();
 
-        // Voice controls
+        // Voice controls (30 Gemini TTS voices: 15M / 15F)
+        const maleCnt = VOICE_PERSONAS.filter(v => v.gender === "MALE").length;
+        const femCnt = VOICE_PERSONAS.filter(v => v.gender === "FEMALE").length;
         renderChips("voiceSampleChips", VOICE_SAMPLES, x => x.label, () => false, x => { document.getElementById("voiceText").value = x.text; document.getElementById("voiceError").classList.remove("show"); }, "chip soft");
         const refVoices = () => document.getElementById("voicePersonaGrid").replaceChildren(...VOICE_PERSONAS.filter(v => state.voiceGenderFilter === "ALL" || v.gender === state.voiceGenderFilter).map(v => el("button", { className: `voice-card ${v.id === state.selectedVoice.id ? "active" : ""}`, type: "button", onClick: () => { state.selectedVoice = v; refVoices(); } }, el("div", { className: "card-top" }, el("strong", { text: v.name }), el("span", { className: v.gender === "MALE" ? "badge" : "badge ter", text: v.genderLabel })), el("div", { className: "fw-desc", text: v.desc }))));
-        const refGenders = () => renderChips("voiceGenderChips", [{ id: "ALL", label: "Semua (8)" }, { id: "MALE", label: "Pria (4)" }, { id: "FEMALE", label: "Wanita (4)" }], x => x.label, x => x.id === state.voiceGenderFilter, x => { state.voiceGenderFilter = x.id; refGenders(); refVoices(); }, "chip accent");
+        const refGenders = () => renderChips("voiceGenderChips", [{ id: "ALL", label: `Semua (${VOICE_PERSONAS.length})` }, { id: "MALE", label: `Pria (${maleCnt})` }, { id: "FEMALE", label: `Wanita (${femCnt})` }], x => x.label, x => x.id === state.voiceGenderFilter, x => { state.voiceGenderFilter = x.id; refGenders(); refVoices(); }, "chip accent");
         refGenders(); refVoices();
         const refLangs = () => renderChips("voiceLanguageChips", VOICE_LANGUAGES, x => `${x.shortCode} • ${x.label}`, x => x.code === state.selectedLanguage.code, x => { state.selectedLanguage = x; refLangs(); });
         refLangs();
@@ -1948,7 +2765,7 @@
         refVStyles();
 
         // Library filters
-        const refLibF = () => renderChips("libraryFilterChips", [{ id: "ALL", label: "Semua" }, { id: "IDEA", label: "Ide" }, { id: "SCRIPT", label: "Narasi" }, { id: "VIDEO_STORYBOARD", label: "Video" }, { id: "VISUAL_PROMPT", label: "Visual" }, { id: "FAV", label: "Favorit" }], x => x.label, x => x.id === state.libraryFilter, x => { state.libraryFilter = x.id; refLibF(); renderLibrary(); });
+        const refLibF = () => renderChips("libraryFilterChips", [{ id: "ALL", label: "Semua" }, { id: "VIDEO_PROJECT", label: "Proyek" }, { id: "IDEA", label: "Ide" }, { id: "SCRIPT", label: "Narasi" }, { id: "VIDEO_STORYBOARD", label: "Video" }, { id: "VISUAL_PROMPT", label: "Visual" }, { id: "FAV", label: "Favorit" }], x => x.label, x => x.id === state.libraryFilter, x => { state.libraryFilter = x.id; refLibF(); renderLibrary(); });
         refLibF();
         document.getElementById("librarySearch").addEventListener("input", renderLibrary);
         document.getElementById("bkTone").replaceChildren(...TONES.map(t => el("option", { value: t.id, text: t.label })));
@@ -1956,14 +2773,15 @@
         // Action buttons
         document.getElementById("btnGenIdeas").addEventListener("click", handleGenerateIdeas);
         document.getElementById("btnGenScript").addEventListener("click", handleGenerateScript);
-        document.getElementById("btnGenStoryboard").addEventListener("click", handleGenerateStoryboard);
+        document.getElementById("btnGenAngles").addEventListener("click", handleGenerateAngles);
+        document.getElementById("btnGenStoryboard").addEventListener("click", () => handleGenerateStoryboard());
         document.getElementById("btnGenVisual").addEventListener("click", handleGenerateVisual);
         document.getElementById("btnGenVoice").addEventListener("click", handleGenerateVoiceOver);
 
         // Saran AI buttons
         document.getElementById("btnSuggestIdea").addEventListener("click", (e) => callGeminiSuggest(`Sarankan 1 topik konten dakwah segar untuk sudut pandang ${state.ideaAngle}.`, document.getElementById("ideaTopic"), e.currentTarget));
         document.getElementById("btnSuggestScript").addEventListener("click", (e) => callGeminiSuggest(`Sarankan 1 judul carousel dakwah menarik untuk gaya ${state.scriptTone.label}.`, document.getElementById("scriptTopic"), e.currentTarget));
-        document.getElementById("btnSuggestVideo").addEventListener("click", (e) => callGeminiSuggest(`Sarankan 1 judul video pendek yang menarik untuk genre ${state.videoGenre.name} (${state.videoGenre.desc}) format ${state.videoFormat === "DIALOGUE" ? "dialog" : "narasi carousel"}.`, document.getElementById("videoTitle"), e.currentTarget));
+        document.getElementById("btnSuggestVideo").addEventListener("click", (e) => callGeminiSuggest(`Sarankan 1 ${state.workflowMode === "SERIES" ? "premis film/drama berseri" : "judul video pendek"} yang menarik untuk genre ${state.videoGenre.name} (${state.videoGenre.desc}) gaya ${state.videoVisualStyle.name}.`, document.getElementById("videoTitle"), e.currentTarget));
         document.getElementById("btnSuggestVisual").addEventListener("click", (e) => callGeminiSuggest(`Sarankan 1 adegan visual pendek Bahasa Indonesia bergaya ${state.visualStyle}, pencahayaan ${state.visualLighting}, aturan: ${getModestyObj().desc}.`, document.getElementById("visualConcept"), e.currentTarget));
         document.getElementById("btnSuggestVoice").addEventListener("click", (e) => callGeminiSuggest(`Tuliskan 1 naskah voice over singkat (2 kalimat) bahasa ${state.selectedLanguage.label} gaya ${state.selectedVoiceStyle}.`, document.getElementById("voiceText"), e.currentTarget));
 
@@ -1982,13 +2800,15 @@
           openModal("versionModal");
         });
 
-        // Multi API key modal
+        // Multi API key + Cloudflare Workers modal
         document.getElementById("apiSettingsBtn").addEventListener("click", () => {
           document.getElementById("modelSelect").value = getModel();
           document.getElementById("autoRotateToggle").checked = state.autoRotate;
+          document.getElementById("cfWorkersInput").value = state.cfWorkersText;
           renderApiKeyPool();
           openModal("apiModal");
         });
+        document.getElementById("btnCopyCfTemplate").addEventListener("click", () => copyText(CF_WORKER_TEMPLATE, "Kode Cloudflare Worker FLUX.1 disalin!"));
         document.getElementById("btnAddApiKey").addEventListener("click", () => {
           if (state.apiKeys.length >= MAX_API_KEYS) return showToast("Maksimal 10 API Key sudah tercapai.");
           const rawKey = document.getElementById("newKeyInput").value.trim();
@@ -2013,8 +2833,11 @@
           localStorage.setItem(STORAGE_KEYS.MODEL, document.getElementById("modelSelect").value);
           state.autoRotate = document.getElementById("autoRotateToggle").checked;
           localStorage.setItem(STORAGE_KEYS.AUTO_ROTATE, String(state.autoRotate));
+          state.cfWorkersText = document.getElementById("cfWorkersInput").value.trim();
+          localStorage.setItem(STORAGE_KEYS.CF_WORKERS, state.cfWorkersText);
+          updateModeBadgesUI();
           closeModal("apiModal");
-          showToast("Pengaturan API Key disimpan.");
+          showToast("Pengaturan API Key & Cloudflare Worker disimpan.");
         });
 
         // Brand Kit & Backup
@@ -2033,15 +2856,29 @@
           saveJson(STORAGE_KEYS.BRAND, state.brand);
           renderBrandUI(); closeModal("brandModal"); showToast("Brand Kit diperbarui.");
         });
-        document.getElementById("dmCopy").addEventListener("click", () => state.activeDraft && copyText(state.activeDraft.content));
-        document.getElementById("dmShare").addEventListener("click", () => state.activeDraft && shareText(state.activeDraft.title, state.activeDraft.content));
+        document.getElementById("dmLoadProject").addEventListener("click", () => {
+          if (!state.activeDraft || state.activeDraft.draftType !== "VIDEO_PROJECT") return;
+          try {
+            const parsed = JSON.parse(state.activeDraft.content);
+            state.currentStoryboard = parsed;
+            state.sceneImages = {};
+            state.sceneAudios = {};
+            closeModal("draftModal");
+            switchTab("visual");
+            switchVisualSub("video");
+            renderStoryboardUI();
+            showToast(`Proyek "${parsed.title}" dimuat ke Studio!`);
+          } catch { showToast("Data proyek tidak dapat dibaca."); }
+        });
+        document.getElementById("dmCopy").addEventListener("click", () => state.activeDraft && copyText(state.activeDraft.draftType === "VIDEO_PROJECT" ? formatStoryboardText(JSON.parse(state.activeDraft.content)) : state.activeDraft.content));
+        document.getElementById("dmShare").addEventListener("click", () => state.activeDraft && shareText(state.activeDraft.title, state.activeDraft.draftType === "VIDEO_PROJECT" ? formatStoryboardText(JSON.parse(state.activeDraft.content)) : state.activeDraft.content));
         document.getElementById("dmDelete").addEventListener("click", () => {
           if (!state.activeDraft) return;
           state.drafts = state.drafts.filter(x => x.id !== state.activeDraft.id);
           saveJson(STORAGE_KEYS.DRAFTS, state.drafts); closeModal("draftModal"); renderLibrary(); showToast("Draf dihapus.");
         });
         document.getElementById("btnExportBackup").addEventListener("click", () => {
-          const blob = new Blob([JSON.stringify({ version: APP_VERSION, brand: state.brand, drafts: state.drafts }, null, 2)], { type: "application/json" });
+          const blob = new Blob([JSON.stringify({ version: APP_VERSION, brand: state.brand, drafts: state.drafts, dna: state.characterDna }, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = el("a", { href: url, download: `dakwah-studio-${APP_VERSION}-backup.json` }); a.click(); URL.revokeObjectURL(url);
         });
@@ -2049,9 +2886,38 @@
         document.getElementById("importFileInput").addEventListener("change", (e) => {
           const f = e.target.files?.[0]; if (!f) return;
           const r = new FileReader();
-          r.onload = () => { try { const p = JSON.parse(String(r.result)); if (p.brand?.studioName) { state.brand = { ...DEFAULT_BRAND, ...p.brand }; saveJson(STORAGE_KEYS.BRAND, state.brand); renderBrandUI(); } if (Array.isArray(p.drafts)) { state.drafts = p.drafts; saveJson(STORAGE_KEYS.DRAFTS, state.drafts); renderLibrary(); } showToast("Backup berhasil diimpor."); } catch { showToast("JSON tidak valid."); } };
+          r.onload = () => {
+            try {
+              const p = JSON.parse(String(r.result));
+              if (p.brand?.studioName) { state.brand = { ...DEFAULT_BRAND, ...p.brand }; saveJson(STORAGE_KEYS.BRAND, state.brand); renderBrandUI(); }
+              if (Array.isArray(p.drafts)) { state.drafts = p.drafts; saveJson(STORAGE_KEYS.DRAFTS, state.drafts); renderLibrary(); }
+              if (Array.isArray(p.dna)) { state.characterDna = p.dna; saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna); renderDnaList(); }
+              showToast("Backup berhasil diimpor.");
+            } catch { showToast("JSON tidak valid."); }
+          };
           r.readAsText(f); e.target.value = "";
         });
+
+        // PWA Install + Service Worker
+        let deferredInstallPrompt = null;
+        const installBtn = document.getElementById("btnInstallPwa");
+        window.addEventListener("beforeinstallprompt", (ev) => {
+          ev.preventDefault();
+          deferredInstallPrompt = ev;
+          if (installBtn) installBtn.style.display = "inline-flex";
+        });
+        if (installBtn) {
+          installBtn.addEventListener("click", async () => {
+            if (!deferredInstallPrompt) return showToast("Gunakan menu browser → Add to Home Screen.");
+            deferredInstallPrompt.prompt();
+            const res = await deferredInstallPrompt.userChoice;
+            if (res.outcome === "accepted") installBtn.style.display = "none";
+            deferredInstallPrompt = null;
+          });
+        }
+        if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
+          navigator.serviceWorker.register("sw.js").catch(() => {});
+        }
 
         const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
         if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);

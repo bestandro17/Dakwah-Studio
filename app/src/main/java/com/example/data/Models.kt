@@ -205,14 +205,38 @@ object StudioCatalog {
     )
 
     val voicePersonas = listOf(
-        VoicePersona("Charon", "Charon", VoiceGender.MALE, "Tenang, dalam & berwibawa untuk muhasabah"),
-        VoicePersona("Orus", "Orus", VoiceGender.MALE, "Tegas, jelas & mantap untuk edukasi"),
-        VoicePersona("Fenrir", "Fenrir", VoiceGender.MALE, "Hangat & penuh semangat untuk motivasi"),
-        VoicePersona("Puck", "Puck", VoiceGender.MALE, "Ringan, ramah & akrab untuk Reels santai"),
-        VoicePersona("Aoede", "Aoede", VoiceGender.FEMALE, "Lembut, teduh & natural untuk refleksi"),
-        VoicePersona("Kore", "Kore", VoiceGender.FEMALE, "Tegas, jernih & meyakinkan untuk kajian"),
-        VoicePersona("Zephyr", "Zephyr", VoiceGender.FEMALE, "Cerah, halus & hangat untuk storytelling"),
-        VoicePersona("Leda", "Leda", VoiceGender.FEMALE, "Anggun, puitis & menenangkan hati")
+        // 15 Male Voices
+        VoicePersona("Charon", "Charon", VoiceGender.MALE, "Tenang, informatif & berwibawa untuk muhasabah/dokumenter"),
+        VoicePersona("Orus", "Orus", VoiceGender.MALE, "Tegas, jelas & mantap untuk edukasi & sejarah"),
+        VoicePersona("Fenrir", "Fenrir", VoiceGender.MALE, "Hangat, bersemangat & dramatis untuk motivasi"),
+        VoicePersona("Puck", "Puck", VoiceGender.MALE, "Ringan, ceria & akrab untuk Reels/Shorts santai"),
+        VoicePersona("Enceladus", "Enceladus", VoiceGender.MALE, "Lembut, berbisik tenang untuk misteri/renungan malam"),
+        VoicePersona("Iapetus", "Iapetus", VoiceGender.MALE, "Jernih, artikulatif & rapi untuk narasi sains/berita"),
+        VoicePersona("Umbriel", "Umbriel", VoiceGender.MALE, "Santai, natural & bersahabat untuk storytelling"),
+        VoicePersona("Algieba", "Algieba", VoiceGender.MALE, "Halus, elegan & profesional untuk bisnis/biografi"),
+        VoicePersona("Algenib", "Algenib", VoiceGender.MALE, "Berat, serak sinematik untuk horor/epos sejarah"),
+        VoicePersona("Rasalgethi", "Rasalgethi", VoiceGender.MALE, "Informatif, tenang & meyakinkan untuk ulasan mendalam"),
+        VoicePersona("Alnilam", "Alnilam", VoiceGender.MALE, "Kuat, mantap & tegas untuk pidato/kutipan besar"),
+        VoicePersona("Schedar", "Schedar", VoiceGender.MALE, "Stabil, seimbang & netral untuk narator utama"),
+        VoicePersona("Achird", "Achird", VoiceGender.MALE, "Ramah, hangat & dekat untuk konten keluarga/anak"),
+        VoicePersona("Zubenelgenubi", "Zubenelgenubi", VoiceGender.MALE, "Kasual, obrolan santai untuk dialog tokoh muda"),
+        VoicePersona("Sadaltager", "Sadaltager", VoiceGender.MALE, "Berwawasan, bijak & dewasa untuk guru/ulama"),
+        // 15 Female Voices
+        VoicePersona("Aoede", "Aoede", VoiceGender.FEMALE, "Lembut, sejuk & natural untuk refleksi hati"),
+        VoicePersona("Kore", "Kore", VoiceGender.FEMALE, "Tegas, jernih & meyakinkan untuk kajian/edukasi"),
+        VoicePersona("Zephyr", "Zephyr", VoiceGender.FEMALE, "Cerah, jernih & hangat untuk storytelling"),
+        VoicePersona("Leda", "Leda", VoiceGender.FEMALE, "Muda, anggun & hidup untuk dongeng/dialog"),
+        VoicePersona("Callirrhoe", "Callirrhoe", VoiceGender.FEMALE, "Santai, mengalir & akrab untuk vlog/carousel"),
+        VoicePersona("Autonoe", "Autonoe", VoiceGender.FEMALE, "Terang, optimis & segar untuk motivasi pagi"),
+        VoicePersona("Despina", "Despina", VoiceGender.FEMALE, "Halus, menenangkan & mewah untuk narasi puitis"),
+        VoicePersona("Erinome", "Erinome", VoiceGender.FEMALE, "Sangat jernih & artikulatif untuk berita/fakta"),
+        VoicePersona("Laomedeia", "Laomedeia", VoiceGender.FEMALE, "Ceria, dinamis & ekspresif untuk konten viral"),
+        VoicePersona("Achernar", "Achernar", VoiceGender.FEMALE, "Lembut, pelan & teduh untuk doa/muhasabah malam"),
+        VoicePersona("Gacrux", "Gacrux", VoiceGender.FEMALE, "Dewasa, matang & bijaksana untuk tokoh ibu/mentor"),
+        VoicePersona("Pulcherrima", "Pulcherrima", VoiceGender.FEMALE, "Maju, percaya diri & tegas untuk presentasi"),
+        VoicePersona("Vindemiatrix", "Vindemiatrix", VoiceGender.FEMALE, "Lembut, empatik & penuh kasih untuk kisah keluarga"),
+        VoicePersona("Sadachbia", "Sadachbia", VoiceGender.FEMALE, "Lincah, ekspresif & penuh energi untuk drama/komedi"),
+        VoicePersona("Sulafat", "Sulafat", VoiceGender.FEMALE, "Hangat, merangkul & dalam untuk storytelling emosional")
     )
 
     val voiceLanguages = listOf(
@@ -264,9 +288,9 @@ data class GeneratedVoiceOver(
     val durationSec: Float
 )
 
-// --- v2.0.0 Studio Modes, Modesty Toggle, Version History & Video Storyboard ---
+// --- v2.3.0 Studio Modes, Modesty Toggle, Multi-Shot, 3 Image Engines, DNA Karakter, Series Bible & Changelog ---
 
-const val APP_VERSION = "v2.0.0"
+const val APP_VERSION = "v2.3.0"
 
 data class VersionEntry(
     val version: String,
@@ -279,28 +303,32 @@ enum class ModestyMode(
     val shortLabel: String,
     val description: String,
     val promptDirective: String,
-    val defaultNegative: String
+    val defaultNegative: String,
+    val dnaGuidance: String
 ) {
     STRICT_FACELESS(
         label = "Ketat Faceless (Syariat)",
         shortLabel = "Faceless",
         description = "Tanpa wajah, tanpa sosok manusia/makhluk bernyawa.",
         promptDirective = "STRICTLY FACELESS and aniconic (100% Sharia-compliant): NO human faces, NO human figures, NO silhouettes of people, NO animals or living creatures. Focus purely on Islamic architecture, nature, objects, light, calligraphy textures, and geometric shadows.",
-        defaultNegative = "human face, portrait, person, human figure, silhouette of people, hands, body, animals, birds, living creatures, text, watermark, blurry, low quality"
+        defaultNegative = "human face, portrait, person, human figure, silhouette of people, hands, body, animals, birds, living creatures, text, watermark, blurry, low quality",
+        dnaGuidance = "Kunci Arsitektur, Objek & Palet Warna (tanpa wajah/sosok manusia)."
     ),
     MODEST_SILHOUETTE(
         label = "Moderat (Siluet / Belakang)",
         shortLabel = "Moderat",
         description = "Tanpa detail wajah jelas; boleh punggung atau siluet jauh.",
         promptDirective = "MODEST visual framing: NO visible facial features, NO close-up faces, NO eye/nose/mouth details. If a human presence appears for storytelling, show ONLY distant silhouette, rear view (from behind), or gentle blurred figure in modest clothing.",
-        defaultNegative = "detailed face, front-facing portrait, eyes, close-up human face, revealing clothing, text, watermark, deformed anatomy, low quality"
+        defaultNegative = "detailed face, front-facing portrait, eyes, close-up human face, revealing clothing, text, watermark, deformed anatomy, low quality",
+        dnaGuidance = "Kunci Busana Syar'i, Jilbab/Pakaian, Postur & Siluet (tanpa detail wajah)."
     ),
     OPEN_GENERAL(
         label = "Bebas / Umum",
         shortLabel = "Bebas",
         description = "Boleh menampilkan wajah & karakter untuk konten umum.",
         promptDirective = "General cinematic storytelling framing: expressive characters and faces are allowed when suitable for the scene, kept respectful, well-lit, and tasteful.",
-        defaultNegative = "text, watermark, signature, distorted face, extra limbs, low quality, blurry, nsfw, gore"
+        defaultNegative = "text, watermark, signature, distorted face, extra limbs, low quality, blurry, nsfw, gore",
+        dnaGuidance = "Kunci Wajah, Usia, Ekspresi, Busana & Fisik Karakter."
     )
 }
 
@@ -312,21 +340,47 @@ enum class StudioMode(
 ) {
     MODE_A_FREE(
         code = "Opsi A",
-        label = "Mode Gratis (Semua Akun)",
+        label = "Mode Gratis (Prompt & Audio)",
         requirement = "Tanpa billing",
-        description = "Storyboard dialog + prompt gambar/video per scene + Voice Over."
+        description = "Storyboard dialog + 4 prompt shot/adegan + SEO & Thumbnail + Voice Over."
     ),
     MODE_B_AI_IMAGE(
         code = "Opsi B",
-        label = "Mode AI Image",
-        requirement = "Perlu billing Blaze",
-        description = "Semua fitur Opsi A + tombol generate gambar AI langsung per scene."
+        label = "Mode AI Image (3 Engine)",
+        requirement = "CF Gratis / Blaze",
+        description = "Semua fitur Opsi A + generate gambar per shot (Cloudflare FLUX.1, Gemini API, atau Google Flow)."
     ),
     MODE_C_MOTION(
         code = "Opsi C",
         label = "Mode Motion Video",
         requirement = "Animasi & Audio",
-        description = "Pratinjau & rakit slideshow bergerak (Ken Burns + subtitle + audio scene)."
+        description = "Pratinjau & rakit slideshow bergerak (Ken Burns + subtitle + audio multi-suara)."
+    )
+}
+
+enum class ImageEngineBackend(
+    val label: String,
+    val shortLabel: String,
+    val badge: String,
+    val description: String
+) {
+    CLOUDFLARE_WORKER(
+        label = "Cloudflare Worker (FLUX.1)",
+        shortLabel = "CF FLUX.1",
+        badge = "GRATIS",
+        description = "Gratis via Worker pribadi (pool rotasi otomatis hingga 10 URL)."
+    ),
+    GEMINI_API(
+        label = "Gemini API (Nano Banana)",
+        shortLabel = "Gemini",
+        badge = "PRO",
+        description = "Kualitas sinematik via Firebase AI Logic (membutuhkan billing Blaze)."
+    ),
+    GOOGLE_FLOW(
+        label = "Google Flow (Handoff)",
+        shortLabel = "Flow",
+        badge = "VIDEO AI",
+        description = "Salin prompt siap pakai & buka Google Flow untuk video/gambar bergerak."
     )
 }
 
@@ -335,11 +389,70 @@ enum class VideoFormat(val label: String, val shortDesc: String) {
     CAROUSEL_MOTION("Video Carousel", "Narasi slide-by-slide bergerak")
 }
 
+enum class VideoWorkflowMode(val label: String) {
+    SINGLE("Video Tunggal"),
+    SERIES("Film / Drama Berseri")
+}
+
+enum class BatchFilterMode(val label: String) {
+    ALL("Semua"),
+    PENDING("Belum Jadi"),
+    IMAGES_ONLY("Hanya Gambar"),
+    AUDIO_ONLY("Hanya Audio")
+}
+
+data class VideoDurationOption(
+    val minutes: Int,
+    val label: String,
+    val tag: String,
+    val sceneCount: Int
+)
+
 data class VideoGenre(
     val id: String,
     val name: String,
     val badge: String,
     val description: String
+)
+
+data class VisualStylePreset(
+    val id: String,
+    val name: String,
+    val promptSuffix: String
+)
+
+data class VideoAngleIdea(
+    val title: String,
+    val storyAngle: String,
+    val openingHook10s: String
+)
+
+data class CharacterDnaProfile(
+    val id: String = java.util.UUID.randomUUID().toString(),
+    val name: String,
+    val role: String,
+    val voiceId: String,
+    val dnaDescription: String
+)
+
+data class SceneShot(
+    val shotNumber: Int,
+    val shotType: String,
+    val imagePromptEn: String,
+    val videoPromptEn: String
+)
+
+data class DialogueLine(
+    val speaker: String,
+    val voiceId: String,
+    val text: String
+)
+
+data class YoutubeSeoPack(
+    val viralTitles: List<String>,
+    val seoDescription: String,
+    val hashtags: List<String>,
+    val thumbnailPromptEn: String
 )
 
 data class VideoScene(
@@ -350,7 +463,9 @@ data class VideoScene(
     val suggestedVoiceId: String,
     val imagePromptEn: String,
     val videoPromptEn: String,
-    val negativePrompt: String
+    val negativePrompt: String,
+    val shots: List<SceneShot> = emptyList(),
+    val dialogueLines: List<DialogueLine> = emptyList()
 )
 
 data class GeneratedStoryboard(
@@ -358,19 +473,53 @@ data class GeneratedStoryboard(
     val genre: String,
     val formatLabel: String,
     val aspectRatio: String,
+    val visualStyle: String,
+    val durationLabel: String,
     val synopsis: String,
     val scenes: List<VideoScene>,
-    val cta: String
+    val cta: String,
+    val seoPack: YoutubeSeoPack? = null,
+    val characterDnaSummary: String = "",
+    val episodeNumber: Int? = null
 ) {
     fun formatForCopy(): String = buildString {
-        appendLine("$title ($genre • $formatLabel • $aspectRatio)")
+        if (episodeNumber != null) appendLine("EPISODE $episodeNumber")
+        appendLine("$title ($genre • $formatLabel • $durationLabel • $aspectRatio)")
+        appendLine("Gaya Visual: $visualStyle")
+        if (characterDnaSummary.isNotBlank()) {
+            appendLine("DNA Konsistensi: $characterDnaSummary")
+        }
         appendLine(synopsis)
         appendLine()
+        seoPack?.let { seo ->
+            appendLine("=== ASET SEO & THUMBNAIL ===")
+            if (seo.viralTitles.isNotEmpty()) {
+                appendLine("Judul Viral:")
+                seo.viralTitles.forEach { appendLine("- $it") }
+            }
+            appendLine("Deskripsi: ${seo.seoDescription}")
+            appendLine("Hashtag: ${seo.hashtags.joinToString(" ")}")
+            appendLine("Prompt Thumbnail: ${seo.thumbnailPromptEn}")
+            appendLine()
+        }
         scenes.forEach { s ->
             appendLine("[Scene ${s.sceneNumber} • ${s.durationSec} dtk] ${s.speaker} (${s.suggestedVoiceId})")
-            appendLine("Dialog: \"${s.dialogue}\"")
-            appendLine("Image Prompt (EN): ${s.imagePromptEn}")
-            appendLine("Video Prompt (EN): ${s.videoPromptEn}")
+            if (s.dialogueLines.isNotEmpty()) {
+                s.dialogueLines.forEach { line ->
+                    appendLine("  ${line.speaker} (${line.voiceId}): \"${line.text}\"")
+                }
+            } else {
+                appendLine("Dialog: \"${s.dialogue}\"")
+            }
+            if (s.shots.isNotEmpty()) {
+                s.shots.forEach { sh ->
+                    appendLine("  Shot ${sh.shotNumber} [${sh.shotType}] IMG: ${sh.imagePromptEn}")
+                    appendLine("  Shot ${sh.shotNumber} [${sh.shotType}] VID: ${sh.videoPromptEn}")
+                }
+            } else {
+                appendLine("Image Prompt (EN): ${s.imagePromptEn}")
+                appendLine("Video Prompt (EN): ${s.videoPromptEn}")
+            }
             appendLine("Negative: ${s.negativePrompt}")
             appendLine()
         }
@@ -378,37 +527,103 @@ data class GeneratedStoryboard(
     }.trim()
 }
 
+data class SeriesEpisodeOutline(
+    val episodeNumber: Int,
+    val title: String,
+    val summary: String,
+    val cliffhanger: String
+)
+
+data class SeriesBible(
+    val seriesTitle: String,
+    val genre: String,
+    val logline: String,
+    val totalEpisodes: Int,
+    val characters: List<CharacterDnaProfile>,
+    val episodes: List<SeriesEpisodeOutline>
+)
+
 object StudioV2Catalog {
+    val durationOptions = listOf(
+        VideoDurationOption(1, "1 Menit", "Shorts / Reels", 3),
+        VideoDurationOption(3, "3 Menit", "Video Ringkas", 6),
+        VideoDurationOption(5, "5 Menit", "YouTube Standar", 10),
+        VideoDurationOption(10, "10 Menit", "Deep Storytelling", 16),
+        VideoDurationOption(15, "15 Menit", "Dokumenter Padat", 24),
+        VideoDurationOption(20, "20 Menit", "Long-Form Epik", 30),
+        VideoDurationOption(30, "30 Menit", "Master Dokumenter", 42)
+    )
+
+    val rpmCooldownOptions = listOf(5, 10, 15, 20)
+
     val videoGenres = listOf(
-        VideoGenre("islamic", "Kisah Islami & Hikmah", "POPULER", "Teladan sahabat, adab, muhasabah & renungan hati"),
-        VideoGenre("history", "Sejarah & Peradaban", "RETENSI", "Peradaban dunia, kerajaan Nusantara & kisah masa lalu"),
-        VideoGenre("psychology", "Psikologi & Self-Dev", "POPULER", "Ketenangan batin, kebiasaan baik & perilaku manusia"),
-        VideoGenre("education", "Edukasi & Sains Modern", "CERDAS", "Fakta ilmiah, teknologi & alam semesta sederhana"),
-        VideoGenre("business", "Bisnis & Keuangan", "HIGH RPM", "Strategi dagang halal, ekonomi & kisah usaha"),
-        VideoGenre("mystery", "Misteri & Investigasi", "VIRAL", "Arsip unik, fenomena alam & storytelling penuh rasa ingin tahu"),
-        VideoGenre("family", "Nilai Kehidupan & Keluarga", "HANGAT", "Parenting, pasangan, orang tua & keteduhan rumah"),
-        VideoGenre("biography", "Biografi Tokoh Dunia", "INSPIRATIF", "Perjalanan hidup ilmuwan & tokoh berpengaruh"),
-        VideoGenre("drama", "Drama & Dialog Inspiratif", "SERU", "Percakapan dua tokoh dengan pesan moral mendalam"),
-        VideoGenre("kids", "Dongeng & Animasi Anak", "RAMAH ANAK", "Cerita fabel lembut penuh pesan kebaikan"),
-        VideoGenre("health", "Kesehatan & Gaya Hidup", "HARIAN", "Tidur berkualitas, pola hidup sehat & kebugaran"),
-        VideoGenre("culture", "Budaya & Nusantara", "LOKAL", "Kearifan lokal, sejarah daerah & tradisi positif")
+        VideoGenre("history", "Sejarah & Peradaban", "POPULER", "Dokumenter sejarah dunia, kerajaan Nusantara & masa lalu"),
+        VideoGenre("mystery", "Misteri & Investigasi", "TINGGI RETENSI", "Kasus unik, arsip rahasia, fenomena ganjil & investigasi"),
+        VideoGenre("horror", "Cerita Horor & Mistis", "VIRAL", "Kisah seram atmosferik, urban legend & plot twist"),
+        VideoGenre("islamic", "Kisah Islami & Hikmah", "POPULER", "Sejarah Islam, teladan sahabat & renungan menyentuh hati"),
+        VideoGenre("education", "Edukasi & Sains Modern", "CERDAS", "Antariksa, fisika, teknologi & fakta ilmiah sederhana"),
+        VideoGenre("psychology", "Psikologi & Self-Dev", "POPULER", "Kebiasaan sukses, ketenangan batin & perilaku manusia"),
+        VideoGenre("business", "Bisnis & Keuangan", "HIGH RPM", "Studi kasus merek, ekonomi, strategi dagang halal"),
+        VideoGenre("health", "Kesehatan & Gaya Hidup", "HARIAN", "Nutrisi, tidur berkualitas & edukasi kebugaran"),
+        VideoGenre("news", "Berita & Geopolitik", "TRENDING", "Analisis kebijakan global, ekonomi dunia & isu strategis"),
+        VideoGenre("biography", "Biografi Tokoh Dunia", "INSPIRATIF", "Perjalanan hidup, perjuangan & warisan tokoh berpengaruh"),
+        VideoGenre("drama", "Alur Drama & Dracin", "HIGH RPM", "Narasi drama emosional, intrik & pembalikan nasib"),
+        VideoGenre("kids", "Dongeng & Animasi Anak", "RAMAH ANAK", "Cerita fabel imajinatif ramah anak penuh pesan moral"),
+        VideoGenre("culture", "Budaya & Nusantara", "NUSANTARA", "Kearifan lokal, filosofi daerah & sejarah leluhur"),
+        VideoGenre("family", "Nilai Kehidupan & Keluarga", "HANGAT", "Refleksi kebijaksanaan, parenting & pembelajaran moral"),
+        VideoGenre("animals", "Hewan & Dunia Satwa", "VIRAL", "Fakta unik satwa liar & cerita menyentuh tentang hewan"),
+        VideoGenre("sports", "Olahraga & Momen Epik", "TRENDING", "Comeback legendaris, taktik & perjuangan atlet dunia")
+    )
+
+    val visualStyles16 = listOf(
+        VisualStylePreset("cinematic", "Sinematik Realistis", "photorealistic cinematic film still, 35mm lens, shallow depth of field, rich atmospheric lighting, color graded"),
+        VisualStylePreset("islamic_arch", "Arsitektur Islami Minimalis", "minimalist luxury Islamic architecture editorial photography, warm travertine, arches, natural sunlight shadows"),
+        VisualStylePreset("stickman_white", "Stickman Putih 2D", "clean 2D white stickman figure animation style on dark slate background, crisp vector lines, expressive minimal poses"),
+        VisualStylePreset("stickman_cave", "Stickman Manusia Purba", "playful hand-drawn prehistoric stickman illustration on warm parchment paper, simple earthy tones, storybook look"),
+        VisualStylePreset("pencil_sketch", "Sketsa Gambar Tangan", "detailed graphite pencil hand-drawn sketch on textured cream sketchbook paper, fine cross-hatching shading"),
+        VisualStylePreset("anime_2d", "Anime Jepang 2D", "high quality 2D Japanese anime film art style, painted backgrounds, glowing sky, delicate linework, cinematic composition"),
+        VisualStylePreset("pixar_3d", "Animasi 3D Stylized", "stylized 3D animated movie frame, soft subsurface scattering, warm global illumination, detailed miniature world"),
+        VisualStylePreset("clay_3d", "Clay 3D / Plastisin", "handcrafted stop-motion claymation diorama, soft fingerprint clay texture, warm studio miniature lighting"),
+        VisualStylePreset("paper_collage", "Kolase & Potongan Kertas", "layered papercraft collage art style, torn textured paper edges, subtle drop shadows, editorial documentary aesthetic"),
+        VisualStylePreset("watercolor", "Lukisan Cat Air Lembut", "soft dreamy watercolor painting illustration, translucent washes, subtle paper grain, gentle poetic mood"),
+        VisualStylePreset("travertine", "Editorial Travertine", "high-fashion architectural editorial photography, beige travertine stone, olive branches, calm diffused daylight"),
+        VisualStylePreset("mashrabiya", "Geometri Mashrabiya & Emas", "intricate emerald and brushed gold Islamic geometric mashrabiya lattice shadows, ultra-refined luxury minimal art"),
+        VisualStylePreset("noir_comic", "Komik Noir Hitam-Putih", "dramatic black and white graphic novel noir illustration, high contrast ink shadows, cinematic rain streaks"),
+        VisualStylePreset("macro_diorama", "Diorama Miniatur Makro", "tilt-shift macro photography of handcrafted miniature diorama world, crisp focus band, warm dramatic lighting"),
+        VisualStylePreset("oil_painting", "Lukisan Minyak Klasik", "classic museum oil painting masterpiece, visible painterly brushstrokes, dramatic chiaroscuro golden lighting"),
+        VisualStylePreset("kids_pastel", "Ilustrasi Buku Anak Pastel", "charming pastel children storybook illustration, soft gouache texture, cozy whimsical atmosphere")
     )
 
     val changelog = listOf(
         VersionEntry(
-            version = "v2.0.0",
+            version = "v2.3.0",
             date = "Terbaru",
-            summary = "Mode Opsi A/B/C, Toggle Muslim Faceless/Moderat/Bebas, Video Berdialog & Carousel (12 Genre), Saran AI di setiap isian, Prompt & Generate Gambar AI per Scene, serta 10 API Key rotasi otomatis (Web) dan Render Video Motion .webm (Web)."
+            summary = "Mode Film / Drama Berseri (Series Bible + daftar pemeran tetap + alur Episode 1..N + cliffhanger), Dialogue Turn-Taking, Prompt Shot-Reverse-Shot untuk Google Flow/Veo/Kling, & PWA Installable (Web)."
+        ),
+        VersionEntry(
+            version = "v2.2.0",
+            date = "Sebelumnya",
+            summary = "3 Engine Gambar (Cloudflare Worker FLUX.1 pool 10 URL + Gemini API + Google Flow Handoff), Studio Kunci DNA Konsistensi adaptif Toggle Muslim, Batch Auto-Generator + Jeda RPM (5/10/15/20 dtk), & Simpan Proyek Multi-Adegan."
+        ),
+        VersionEntry(
+            version = "v2.1.0",
+            date = "Sebelumnya",
+            summary = "Durasi Video 1–30 Menit (3–42 adegan × 4 visual shot/adegan dengan chunked generation), 16 Niche + Pencarian, 3 Angle Ide + Hook 10 detik, 16 Gaya Visual, 30 Suara Gemini TTS (15P/15W) + Gaya Bicara Kustom, SEO & Thumbnail YouTube, & Panduan Pemula."
+        ),
+        VersionEntry(
+            version = "v2.0.0",
+            date = "Sebelumnya",
+            summary = "Mode Opsi A/B/C, Toggle Muslim Faceless/Moderat/Bebas, Video Berdialog & Carousel (12 Genre), Saran AI di setiap isian, Prompt & Gambar AI per Scene, 10 API Key rotasi otomatis (Web) & Render .webm (Web)."
         ),
         VersionEntry(
             version = "v1.2.0",
             date = "Sebelumnya",
-            summary = "Studio Voice Over dengan 8 suara pria & wanita (Charon, Orus, Fenrir, Puck, Aoede, Kore, Zephyr, Leda), 6 bahasa, 4 gaya intonasi, ekspor WAV."
+            summary = "Studio Voice Over dengan 8 suara pria & wanita, 6 bahasa, 4 gaya intonasi, ekspor WAV."
         ),
         VersionEntry(
             version = "v1.1.0",
             date = "Sebelumnya",
-            summary = "Migrasi model ke gemini-3.5-flash-lite & gemini-4-hydrogen, preset visual cepat, auto-scroll hasil, dan panduan GitHub Pages."
+            summary = "Migrasi model ke gemini-3.5-flash-lite & gemini-4-hydrogen, preset visual cepat, auto-scroll hasil."
         ),
         VersionEntry(
             version = "v1.0.0",
@@ -417,4 +632,5 @@ object StudioV2Catalog {
         )
     )
 }
+
 

@@ -4,7 +4,10 @@ import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.BatchFilterMode
 import com.example.data.BrandKit
+import com.example.data.CharacterDnaProfile
+import com.example.data.CloudflareImageClient
 import com.example.data.ContentTone
 import com.example.data.CopywritingFramework
 import com.example.data.DakwahAiService
@@ -15,20 +18,28 @@ import com.example.data.GeneratedScript
 import com.example.data.GeneratedStoryboard
 import com.example.data.GeneratedVisualPrompt
 import com.example.data.GeneratedVoiceOver
+import com.example.data.ImageEngineBackend
 import com.example.data.ModestyMode
+import com.example.data.SeriesBible
 import com.example.data.StudioCatalog
 import com.example.data.StudioMode
 import com.example.data.StudioRepository
 import com.example.data.StudioV2Catalog
+import com.example.data.VideoAngleIdea
+import com.example.data.VideoDurationOption
 import com.example.data.VideoFormat
 import com.example.data.VideoGenre
 import com.example.data.VideoScene
+import com.example.data.VideoWorkflowMode
+import com.example.data.VisualStylePreset
 import com.example.data.VoiceLanguage
 import com.example.data.VoicePersona
 import java.io.File
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -173,15 +184,25 @@ class StudioViewModel(
     private val _selectedVoiceStyle = MutableStateFlow(StudioCatalog.voiceStyles.first())
     val selectedVoiceStyle: StateFlow<String> = _selectedVoiceStyle.asStateFlow()
 
+    private val _customVoiceStyle = MutableStateFlow("")
+    val customVoiceStyle: StateFlow<String> = _customVoiceStyle.asStateFlow()
+
     private val _voiceState = MutableStateFlow<GenUiState<GeneratedVoiceOver>>(GenUiState.Idle)
     val voiceState: StateFlow<GenUiState<GeneratedVoiceOver>> = _voiceState.asStateFlow()
 
-    // --- v2.0.0 Studio Mode, Modesty Toggle, AI Suggest & Video Studio state ---
-    private val _studioMode = MutableStateFlow(StudioMode.MODE_A_FREE)
+    // --- v2.3.0 Studio Mode, Modesty Toggle, Multi-Shot, 3 Engines, DNA & Series Bible state ---
+    private val _studioMode = MutableStateFlow(StudioMode.MODE_B_AI_IMAGE)
     val studioMode: StateFlow<StudioMode> = _studioMode.asStateFlow()
 
     private val _modestyMode = MutableStateFlow(ModestyMode.STRICT_FACELESS)
     val modestyMode: StateFlow<ModestyMode> = _modestyMode.asStateFlow()
+
+    private val _imageEngine = MutableStateFlow(ImageEngineBackend.CLOUDFLARE_WORKER)
+    val imageEngine: StateFlow<ImageEngineBackend> = _imageEngine.asStateFlow()
+
+    private val _cloudflareWorkersText = MutableStateFlow("")
+    val cloudflareWorkersText: StateFlow<String> = _cloudflareWorkersText.asStateFlow()
+    private var cloudflarePoolIndex = 0
 
     private val _visualSubTab = MutableStateFlow(0) // 0 = Prompt Tunggal, 1 = Video & Storyboard
     val visualSubTab: StateFlow<Int> = _visualSubTab.asStateFlow()
@@ -189,32 +210,70 @@ class StudioViewModel(
     private val _suggestingField = MutableStateFlow<String?>(null)
     val suggestingField: StateFlow<String?> = _suggestingField.asStateFlow()
 
+    private val _workflowMode = MutableStateFlow(VideoWorkflowMode.SINGLE)
+    val workflowMode: StateFlow<VideoWorkflowMode> = _workflowMode.asStateFlow()
+
     private val _videoTitle = MutableStateFlow("")
     val videoTitle: StateFlow<String> = _videoTitle.asStateFlow()
 
     private val _videoInputError = MutableStateFlow<String?>(null)
     val videoInputError: StateFlow<String?> = _videoInputError.asStateFlow()
 
-    private val _selectedGenre = MutableStateFlow(StudioV2Catalog.videoGenres.first())
+    private val _genreSearchQuery = MutableStateFlow("")
+    val genreSearchQuery: StateFlow<String> = _genreSearchQuery.asStateFlow()
+
+    private val _selectedGenre = MutableStateFlow(StudioV2Catalog.videoGenres.first { it.id == "islamic" })
     val selectedGenre: StateFlow<VideoGenre> = _selectedGenre.asStateFlow()
 
     private val _selectedFormat = MutableStateFlow(VideoFormat.DIALOGUE)
     val selectedFormat: StateFlow<VideoFormat> = _selectedFormat.asStateFlow()
 
-    private val _videoSceneCount = MutableStateFlow(5)
-    val videoSceneCount: StateFlow<Int> = _videoSceneCount.asStateFlow()
+    private val _selectedDuration = MutableStateFlow(StudioV2Catalog.durationOptions.first())
+    val selectedDuration: StateFlow<VideoDurationOption> = _selectedDuration.asStateFlow()
+
+    private val _selectedVisualStyle = MutableStateFlow(StudioV2Catalog.visualStyles16.first())
+    val selectedVisualStyle: StateFlow<VisualStylePreset> = _selectedVisualStyle.asStateFlow()
 
     private val _videoRatio = MutableStateFlow("9:16")
     val videoRatio: StateFlow<String> = _videoRatio.asStateFlow()
 
+    private val _angleIdeasState = MutableStateFlow<GenUiState<List<VideoAngleIdea>>>(GenUiState.Idle)
+    val angleIdeasState: StateFlow<GenUiState<List<VideoAngleIdea>>> = _angleIdeasState.asStateFlow()
+
+    private val _characterDnaList = MutableStateFlow<List<CharacterDnaProfile>>(emptyList())
+    val characterDnaList: StateFlow<List<CharacterDnaProfile>> = _characterDnaList.asStateFlow()
+
+    private val _storyboardProgress = MutableStateFlow("")
+    val storyboardProgress: StateFlow<String> = _storyboardProgress.asStateFlow()
+
     private val _storyboardState = MutableStateFlow<GenUiState<GeneratedStoryboard>>(GenUiState.Idle)
     val storyboardState: StateFlow<GenUiState<GeneratedStoryboard>> = _storyboardState.asStateFlow()
+
+    private val _seriesEpisodeCount = MutableStateFlow(4)
+    val seriesEpisodeCount: StateFlow<Int> = _seriesEpisodeCount.asStateFlow()
+
+    private val _seriesBibleState = MutableStateFlow<GenUiState<SeriesBible>>(GenUiState.Idle)
+    val seriesBibleState: StateFlow<GenUiState<SeriesBible>> = _seriesBibleState.asStateFlow()
 
     private val _sceneImages = MutableStateFlow<Map<Int, GenUiState<Bitmap>>>(emptyMap())
     val sceneImages: StateFlow<Map<Int, GenUiState<Bitmap>>> = _sceneImages.asStateFlow()
 
     private val _sceneAudios = MutableStateFlow<Map<Int, GenUiState<GeneratedVoiceOver>>>(emptyMap())
     val sceneAudios: StateFlow<Map<Int, GenUiState<GeneratedVoiceOver>>> = _sceneAudios.asStateFlow()
+
+    private val _batchFilter = MutableStateFlow(BatchFilterMode.PENDING)
+    val batchFilter: StateFlow<BatchFilterMode> = _batchFilter.asStateFlow()
+
+    private val _batchCooldownSec = MutableStateFlow(10)
+    val batchCooldownSec: StateFlow<Int> = _batchCooldownSec.asStateFlow()
+
+    private val _isBatchRunning = MutableStateFlow(false)
+    val isBatchRunning: StateFlow<Boolean> = _isBatchRunning.asStateFlow()
+
+    private val _batchStatusText = MutableStateFlow("")
+    val batchStatusText: StateFlow<String> = _batchStatusText.asStateFlow()
+
+    private var batchJob: Job? = null
 
     // Navigation & form setters
     fun selectTab(tab: StudioTab) {
@@ -229,13 +288,29 @@ class StudioViewModel(
         _modestyMode.value = mode
     }
 
+    fun selectImageEngine(engine: ImageEngineBackend) {
+        _imageEngine.value = engine
+    }
+
+    fun updateCloudflareWorkersText(value: String) {
+        _cloudflareWorkersText.value = value
+    }
+
     fun selectVisualSubTab(index: Int) {
         _visualSubTab.value = index
+    }
+
+    fun selectWorkflowMode(mode: VideoWorkflowMode) {
+        _workflowMode.value = mode
     }
 
     fun updateVideoTitle(value: String) {
         _videoTitle.value = value
         if (value.isNotBlank()) _videoInputError.value = null
+    }
+
+    fun updateGenreSearch(query: String) {
+        _genreSearchQuery.value = query
     }
 
     fun selectGenre(genre: VideoGenre) {
@@ -246,12 +321,46 @@ class StudioViewModel(
         _selectedFormat.value = format
     }
 
-    fun selectVideoSceneCount(count: Int) {
-        _videoSceneCount.value = count
+    fun selectDuration(option: VideoDurationOption) {
+        _selectedDuration.value = option
+    }
+
+    fun selectVisualStylePreset(style: VisualStylePreset) {
+        _selectedVisualStyle.value = style
     }
 
     fun selectVideoRatio(ratio: String) {
         _videoRatio.value = ratio
+    }
+
+    fun updateCustomVoiceStyle(value: String) {
+        _customVoiceStyle.value = value
+    }
+
+    fun selectSeriesEpisodeCount(count: Int) {
+        _seriesEpisodeCount.value = count.coerceIn(2, 12)
+    }
+
+    fun addCharacterDna(name: String, role: String, voiceId: String, description: String) {
+        if (name.isBlank() || description.isBlank()) return
+        _characterDnaList.value = _characterDnaList.value + CharacterDnaProfile(
+            name = name.trim(),
+            role = role.trim().ifBlank { "Tokoh" },
+            voiceId = voiceId,
+            dnaDescription = description.trim()
+        )
+    }
+
+    fun removeCharacterDna(id: String) {
+        _characterDnaList.value = _characterDnaList.value.filterNot { it.id == id }
+    }
+
+    fun selectBatchFilter(mode: BatchFilterMode) {
+        _batchFilter.value = mode
+    }
+
+    fun selectBatchCooldown(seconds: Int) {
+        _batchCooldownSec.value = seconds
     }
 
     fun updateIdeaTopic(value: String) {
@@ -470,7 +579,8 @@ class StudioViewModel(
                     voice = _selectedVoice.value,
                     language = _selectedLanguage.value,
                     deliveryStyle = _selectedVoiceStyle.value,
-                    outputDir = outputDir
+                    outputDir = outputDir,
+                    customDeliveryStyle = _customVoiceStyle.value.trim()
                 )
                 _voiceState.value = GenUiState.Success(result)
             } catch (e: TimeoutCancellationException) {
@@ -485,7 +595,7 @@ class StudioViewModel(
         }
     }
 
-    // --- v2.0.0 AI Suggestion & Video Studio Actions ---
+    // --- v2.3.0 AI Suggestion, Angles, Series Bible, Chunked Storyboard & Batch Queue ---
     fun suggestForField(fieldKey: String) {
         if (_suggestingField.value != null) return
         val instruction = when (fieldKey) {
@@ -493,7 +603,7 @@ class StudioViewModel(
             "script" -> "Sarankan 1 judul carousel dakwah yang kuat & menyentuh hati dalam Bahasa Indonesia untuk gaya bahasa ${_selectedTone.value.label}."
             "visual" -> "Sarankan 1 deskripsi adegan visual pendek dalam Bahasa Indonesia sesuai gaya ${_visualStyle.value}, pencahayaan ${_visualLighting.value}, dan aturan: ${_modestyMode.value.description}"
             "voice" -> "Tuliskan 1 naskah voice over dakwah/hikmah singkat (2 kalimat) dalam bahasa ${_selectedLanguage.value.label} dengan gaya ${_selectedVoiceStyle.value}."
-            "video" -> "Sarankan 1 judul video pendek yang menarik dan memicu rasa penasaran untuk genre ${_selectedGenre.value.name} (${_selectedGenre.value.description}) dengan format ${_selectedFormat.value.label}."
+            "video" -> "Sarankan 1 judul/premis ${_workflowMode.value.label} yang kuat & memicu rasa penasaran untuk genre ${_selectedGenre.value.name} (${_selectedGenre.value.description}) dengan format ${_selectedFormat.value.label}."
             else -> return
         }
         viewModelScope.launch {
@@ -519,16 +629,75 @@ class StudioViewModel(
         }
     }
 
-    fun generateVideoStoryboard() {
-        val title = _videoTitle.value.trim()
+    fun generateVideoAngles() {
+        val topic = _videoTitle.value.trim()
+        if (topic.isEmpty()) {
+            _videoInputError.value = "Isi topik awal dulu atau tekan 'Saran AI'."
+            return
+        }
+        _videoInputError.value = null
+        viewModelScope.launch {
+            _angleIdeasState.value = GenUiState.Loading
+            try {
+                val angles = aiService.generateVideoAngles(topic, _selectedGenre.value, _selectedLanguage.value)
+                _angleIdeasState.value = GenUiState.Success(angles)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Angle ideas failed", e)
+                _angleIdeasState.value = GenUiState.Error(e.localizedMessage ?: "Gagal membuat 3 angle ide.")
+            }
+        }
+    }
+
+    fun selectAngleIdea(angle: VideoAngleIdea) {
+        _videoTitle.value = "${angle.title}\nHook: ${angle.openingHook10s}"
+        _videoInputError.value = null
+        _events.tryEmit("Angle dipilih! Tekan Buat Storyboard.")
+    }
+
+    fun generateSeriesBible() {
+        val premise = _videoTitle.value.trim()
+        if (premise.isEmpty()) {
+            _videoInputError.value = "Isi premis serial drama/film dulu atau tekan 'Saran AI'."
+            return
+        }
+        _videoInputError.value = null
+        viewModelScope.launch {
+            _seriesBibleState.value = GenUiState.Loading
+            try {
+                val bible = aiService.generateSeriesBible(
+                    premise = premise,
+                    genre = _selectedGenre.value,
+                    episodeCount = _seriesEpisodeCount.value,
+                    modestyMode = _modestyMode.value
+                )
+                _seriesBibleState.value = GenUiState.Success(bible)
+                if (bible.characters.isNotEmpty()) {
+                    _characterDnaList.value = bible.characters
+                }
+                _events.tryEmit("Series Bible & DNA Karakter berhasil dibuat!")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Series Bible failed", e)
+                _seriesBibleState.value = GenUiState.Error(e.localizedMessage ?: "Gagal membuat Series Bible.")
+            }
+        }
+    }
+
+    fun generateVideoStoryboard(overrideTitle: String? = null, episodeNumber: Int? = null) {
+        val title = (overrideTitle ?: _videoTitle.value).trim()
         if (title.isEmpty()) {
             _videoInputError.value = "Isi judul/premis atau tekan 'Saran AI' di atas."
             _events.tryEmit("Isi judul video terlebih dahulu.")
             return
         }
         _videoInputError.value = null
+        stopBatchQueue()
         viewModelScope.launch {
             _storyboardState.value = GenUiState.Loading
+            _storyboardProgress.value = "Menyiapkan kerangka adegan..."
             _sceneImages.value = emptyMap()
             _sceneAudios.value = emptyMap()
             try {
@@ -536,82 +705,182 @@ class StudioViewModel(
                     titleOrBrief = title,
                     genre = _selectedGenre.value,
                     format = _selectedFormat.value,
-                    sceneCount = _videoSceneCount.value,
+                    durationOption = _selectedDuration.value,
+                    visualStyle = _selectedVisualStyle.value,
                     aspectRatio = _videoRatio.value,
                     modestyMode = _modestyMode.value,
-                    brandKit = brandKit.value
+                    language = _selectedLanguage.value,
+                    brandKit = brandKit.value,
+                    characterDna = _characterDnaList.value,
+                    episodeNumber = episodeNumber,
+                    onProgress = { msg -> _storyboardProgress.value = msg }
                 )
                 _storyboardState.value = GenUiState.Success(sb)
+                _storyboardProgress.value = ""
             } catch (e: TimeoutCancellationException) {
                 Log.e(TAG, "Storyboard timed out", e)
-                _storyboardState.value = GenUiState.Error("Waktu pembuatan storyboard habis. Silakan coba lagi.")
+                _storyboardProgress.value = ""
+                _storyboardState.value = GenUiState.Error("Waktu pembuatan storyboard habis. Coba durasi lebih singkat.")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Storyboard failed", e)
+                _storyboardProgress.value = ""
                 _storyboardState.value = GenUiState.Error(e.localizedMessage ?: "Gagal membuat storyboard video.")
             }
         }
     }
 
-    fun generateSceneImage(scene: VideoScene) {
+    fun generateSceneImage(scene: VideoScene, promptOverride: String? = null) {
+        val promptToUse = (promptOverride ?: scene.imagePromptEn).trim()
+        if (promptToUse.isBlank()) {
+            _events.tryEmit("Prompt gambar scene ${scene.sceneNumber} kosong.")
+            return
+        }
         viewModelScope.launch {
-            _sceneImages.value = _sceneImages.value + (scene.sceneNumber to GenUiState.Loading)
-            try {
-                val bmp = aiService.generateSceneImage(scene.imagePromptEn, scene.negativePrompt)
-                _sceneImages.value = _sceneImages.value + (scene.sceneNumber to GenUiState.Success(bmp))
-            } catch (e: TimeoutCancellationException) {
-                _sceneImages.value = _sceneImages.value + (scene.sceneNumber to GenUiState.Error("Timeout 60 detik saat membuat gambar."))
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Scene image failed", e)
-                _sceneImages.value = _sceneImages.value + (scene.sceneNumber to GenUiState.Error(
-                    e.localizedMessage ?: "Gagal membuat gambar AI. Pastikan paket Firebase Blaze aktif."
-                ))
+            generateSceneImageSuspend(scene.sceneNumber, promptToUse, scene.negativePrompt)
+        }
+    }
+
+    private suspend fun generateSceneImageSuspend(
+        sceneNumber: Int,
+        prompt: String,
+        negativePrompt: String
+    ) {
+        _sceneImages.value = _sceneImages.value + (sceneNumber to GenUiState.Loading)
+        try {
+            val bmp = when (_imageEngine.value) {
+                ImageEngineBackend.CLOUDFLARE_WORKER -> {
+                    val lines = _cloudflareWorkersText.value.lines()
+                    val (result, nextIdx) = CloudflareImageClient.generateImageWithPool(
+                        workerLines = lines,
+                        startIndex = cloudflarePoolIndex,
+                        prompt = prompt,
+                        negativePrompt = negativePrompt,
+                        aspectRatio = _videoRatio.value
+                    )
+                    cloudflarePoolIndex = nextIdx
+                    result
+                }
+                ImageEngineBackend.GEMINI_API -> {
+                    aiService.generateSceneImage(prompt, negativePrompt)
+                }
+                ImageEngineBackend.GOOGLE_FLOW -> {
+                    error("Engine Google Flow memakai tombol 'Buka di Flow' untuk salin prompt & buat video bergerak.")
+                }
             }
+            _sceneImages.value = _sceneImages.value + (sceneNumber to GenUiState.Success(bmp))
+        } catch (e: TimeoutCancellationException) {
+            _sceneImages.value = _sceneImages.value + (sceneNumber to GenUiState.Error("Timeout saat membuat gambar."))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Scene image failed", e)
+            _sceneImages.value = _sceneImages.value + (sceneNumber to GenUiState.Error(
+                e.localizedMessage ?: "Gagal membuat gambar AI."
+            ))
         }
     }
 
     fun generateSceneAudio(scene: VideoScene, outputDir: File) {
+        viewModelScope.launch {
+            generateSceneAudioSuspend(scene, outputDir)
+        }
+    }
+
+    private suspend fun generateSceneAudioSuspend(scene: VideoScene, outputDir: File) {
         val voice = StudioCatalog.voicePersonas.firstOrNull { it.id == scene.suggestedVoiceId }
             ?: _selectedVoice.value
-        viewModelScope.launch {
-            _sceneAudios.value = _sceneAudios.value + (scene.sceneNumber to GenUiState.Loading)
+        val textToRead = if (scene.dialogueLines.isNotEmpty()) {
+            scene.dialogueLines.joinToString(" ") { it.text }
+        } else {
+            scene.dialogue
+        }
+        _sceneAudios.value = _sceneAudios.value + (scene.sceneNumber to GenUiState.Loading)
+        try {
+            val result = aiService.generateVoiceOver(
+                text = textToRead,
+                voice = voice,
+                language = _selectedLanguage.value,
+                deliveryStyle = _selectedVoiceStyle.value,
+                outputDir = outputDir,
+                customDeliveryStyle = _customVoiceStyle.value.trim()
+            )
+            _sceneAudios.value = _sceneAudios.value + (scene.sceneNumber to GenUiState.Success(result))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Scene audio failed", e)
+            _sceneAudios.value = _sceneAudios.value + (scene.sceneNumber to GenUiState.Error(
+                e.localizedMessage ?: "Gagal membuat audio scene."
+            ))
+        }
+    }
+
+    fun startBatchQueue(storyboard: GeneratedStoryboard, outputDir: File) {
+        if (_isBatchRunning.value) return
+        val filter = _batchFilter.value
+        val cooldownMs = (_batchCooldownSec.value.coerceAtLeast(3)) * 1000L
+        batchJob = viewModelScope.launch {
+            _isBatchRunning.value = true
             try {
-                val result = aiService.generateVoiceOver(
-                    text = scene.dialogue,
-                    voice = voice,
-                    language = _selectedLanguage.value,
-                    deliveryStyle = _selectedVoiceStyle.value,
-                    outputDir = outputDir
-                )
-                _sceneAudios.value = _sceneAudios.value + (scene.sceneNumber to GenUiState.Success(result))
+                val scenes = storyboard.scenes
+                for ((idx, scene) in scenes.withIndex()) {
+                    val hasImg = _sceneImages.value[scene.sceneNumber] is GenUiState.Success
+                    val hasAudio = _sceneAudios.value[scene.sceneNumber] is GenUiState.Success
+                    val wantImg = filter != BatchFilterMode.AUDIO_ONLY &&
+                        _imageEngine.value != ImageEngineBackend.GOOGLE_FLOW &&
+                        (filter != BatchFilterMode.PENDING || !hasImg)
+                    val wantAudio = filter != BatchFilterMode.IMAGES_ONLY &&
+                        (filter != BatchFilterMode.PENDING || !hasAudio)
+
+                    if (wantAudio) {
+                        _batchStatusText.value = "Merekam VO Scene ${scene.sceneNumber}/${scenes.size}..."
+                        generateSceneAudioSuspend(scene, outputDir)
+                    }
+                    if (wantImg) {
+                        _batchStatusText.value = "Membuat gambar Scene ${scene.sceneNumber}/${scenes.size} (${_imageEngine.value.shortLabel})..."
+                        generateSceneImageSuspend(scene.sceneNumber, scene.imagePromptEn, scene.negativePrompt)
+                    }
+                    if ((wantImg || wantAudio) && idx < scenes.lastIndex) {
+                        for (sec in (cooldownMs / 1000L) downTo 1) {
+                            _batchStatusText.value = "Jeda aman RPM: ${sec} dtk sebelum Scene ${scene.sceneNumber + 1}..."
+                            delay(1000L)
+                        }
+                    }
+                }
+                _batchStatusText.value = "Antrean otomatis selesai!"
+                _events.tryEmit("Batch Auto-Generator selesai!")
             } catch (e: CancellationException) {
+                _batchStatusText.value = "Antrean dihentikan."
                 throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Scene audio failed", e)
-                _sceneAudios.value = _sceneAudios.value + (scene.sceneNumber to GenUiState.Error(
-                    e.localizedMessage ?: "Gagal membuat audio scene."
-                ))
+            } finally {
+                _isBatchRunning.value = false
             }
         }
+    }
+
+    fun stopBatchQueue() {
+        batchJob?.cancel()
+        batchJob = null
+        _isBatchRunning.value = false
+        _batchStatusText.value = ""
     }
 
     fun saveStoryboardDraft(sb: GeneratedStoryboard) {
         viewModelScope.launch {
             val result = repository.saveDraft(
                 draftType = DraftType.VISUAL_PROMPT,
-                title = sb.title,
-                category = sb.genre,
-                framework = sb.formatLabel,
+                title = if (sb.episodeNumber != null) "EP${sb.episodeNumber}: ${sb.title}" else sb.title,
+                category = "PROYEK • ${sb.genre}",
+                framework = "${sb.durationLabel} • ${sb.formatLabel}",
                 content = sb.formatForCopy(),
                 promptSummary = sb.synopsis
             )
             result.onSuccess {
-                _events.tryEmit("Storyboard tersimpan ke Pustaka.")
+                _events.tryEmit("Proyek video tersimpan ke Pustaka.")
             }.onFailure { err ->
-                _events.tryEmit(err.localizedMessage ?: "Gagal menyimpan storyboard.")
+                _events.tryEmit(err.localizedMessage ?: "Gagal menyimpan proyek.")
             }
         }
     }
