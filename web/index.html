@@ -4234,7 +4234,9 @@ function corsHeaders() {
           });
         }
         if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
-          navigator.serviceWorker.register("sw.js").catch(() => {});
+          navigator.serviceWorker.register("sw.js?v=" + encodeURIComponent(APP_VERSION), { updateViaCache: "none" })
+            .then((reg) => reg.update().catch(() => {}))
+            .catch(() => {});
         }
 
         const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
