@@ -1,8 +1,10 @@
-# Dakwah Studio — Versi Web Statis & Android (`v2.7.0`)
+# Dakwah Studio — Versi Web Statis & Android (`v2.8.0`)
 
 **Dakwah Studio** adalah studio produksi konten dakwah, edukasi, & film/drama AI (*single-file static web app* di `web/index.html` + aplikasi native **Android Kotlin/Jetpack Compose**).
 
-## Fitur Utama (`v2.7.0`)
+## Fitur Utama (`v2.8.0`)
+- **Fokus Prompt Produksi Episode Lengkap (`v2.8.0`)**: buat seluruh paket prompt siap pakai per judul episode — **Gambar Hero Episode**, **Thumbnail High-CTR**, **Arahan Suara (Voice Over Direction)**, **Prompt Gambar**, **Storyboard 4-Shot**, & **Master Prompt Google Flow All-in-One** per scene (Character & Wardrobe Lock, Lokasi & Pencahayaan, Timeline `0s–Xs`, Voice Over, Overlay Text, Kinetic Typography, Safe Subtitle, SFX/BGM, Continuity Link & Negative Guardrails).
+- **Toggle ON/OFF Global + Per Scene & Durasi Scene Fleksibel (`v2.8.0`)**: atur **ON/OFF** (*Voice Over, Overlay Text, Kinetic Typography, Wardrobe Lock, SFX/BGM, Safe Subtitle*) baik **sebelum produksi** (default global + tombol *Terapkan ke Semua Scene*) maupun **per scene**, plus pilihan **durasi `5 dtk` / `8 dtk` / `10 dtk` / ketik bebas** (mis. `15 dtk`) yang otomatis menghitung ulang timeline shot secara *live*.
 - **Pool 10 Akun Cloudflare Workers AI (`Account ID + API Token`)**: Android memanggil langsung `api.cloudflare.com/client/v4/accounts/{id}/ai/run/@cf/black-forest-labs/flux-1-schnell` (**tanpa perlu deploy Worker & anti blokir `*.workers.dev`**). Web dilengkapi form 10 akun, panduan ambil Account ID & Token, tombol `Tes Koneksi` / `+ Verifikasi & Simpan Akun`, serta opsi **URL Worker/Proxy Custom** (karena browser statis dibatasi CORS oleh Cloudflare REST API).
 - **Production UX & Turnaround Visual Sheet 4-Sudut (`v2.6.0`)**: lembar referensi 4-sudut (**Depan / Samping / Belakang / Detail Wardrobe**) per karakter DNA (adaptif Toggle Muslim: *Faceless / Moderat / Bebas*), **Toggle Bahasa Prompt `EN / ID`**, **Edit Judul Inline**, panel **Full Narasi (TTS Ready)** + **1-klik Kirim ke Tab Suara**, toolbar gambar (**Zoom Lightbox, Edit Prompt, Regenerate, Simpan Galeri / Unduh**), & **Toggle Layout `1-Kolom / 2-Kolom` (Web)**.
 - **Auto-Dracin Drama Engine (`v2.5.0`)**: **1-Box Full Auto Pipeline** (`Blok A–F` × `3–6 panel`), **19 Genre Drama** (atau Otomatis AI), input opsional **Tema Budaya/Agama, Lokasi, Target Audiens, Mood/Vibe**, **Kartu Konsep Drama** (Dramatic Matrix, Tropes, Wardrobe & Budaya DNA, Ringkasan Blok A–F, & Poster 9:16), serta **11 Bahasa Dialog**.
@@ -26,6 +28,7 @@
 - **Pool 10 Gemini API Key (Web)**, **Mode Opsi A/B/C**, **Render `.webm` (Web)**, **Brand Kit White-Label**, **Backup JSON**, & **Info Update**.
 
 ## Riwayat Versi
+- **`v2.8.0`**: Fokus Prompt Produksi Lengkap (**Gambar Hero, Thumbnail, Arahan Suara, Storyboard**), **Master Prompt Google Flow All-in-One** per scene (Wardrobe Lock, Lokasi, Timeline Shot, VO, Overlay Text, Kinetic Typography, SFX/BGM), **Toggle ON/OFF global + per scene**, dan **Durasi `5 / 8 / 10 dtk` + ketik bebas** di Android & Web.
 - **`v2.7.0`**: Pool 10 Akun Cloudflare Workers AI (`Account ID 32 hex + API Token` langsung di Android anti blokir `workers.dev`, plus UI 10 akun + panduan + opsi URL Worker/Proxy Custom di Web).
 - **`v2.6.1`**: Perbaikan Cloudflare Worker FLUX.1 — gunakan parameter resmi `steps` (1–8, hapus `width`/`height` yang ditolak model) & `try/catch` dengan header CORS agar error asli terbaca jelas.
 - **`v2.6.0`**: Production UX & Turnaround Visual Sheet 4-sudut per DNA (adaptif Toggle Muslim), Toggle Prompt `EN/ID`, Edit Judul Inline, Panel Full Narasi (TTS Ready) + Kirim ke Tab Suara, Toolbar Gambar (Zoom, Edit Prompt, Ulang, Simpan/Unduh), & Layout `1-Kolom / 2-Kolom` (Web).

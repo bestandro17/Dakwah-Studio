@@ -21,6 +21,7 @@ import com.example.data.GeneratedVisualPrompt
 import com.example.data.GeneratedVoiceOver
 import com.example.data.ImageEngineBackend
 import com.example.data.ModestyMode
+import com.example.data.ScenePromptOptions
 import com.example.data.SeriesBible
 import com.example.data.StudioCatalog
 import com.example.data.StudioMode
@@ -309,6 +310,13 @@ class StudioViewModel(
     private val _turnaroundImages = MutableStateFlow<Map<String, GenUiState<Bitmap>>>(emptyMap())
     val turnaroundImages: StateFlow<Map<String, GenUiState<Bitmap>>> = _turnaroundImages.asStateFlow()
 
+    // --- v2.8.0 Prompt Production defaults (Global before production + per-scene overrides) ---
+    private val _defaultSceneDurationSec = MutableStateFlow(8)
+    val defaultSceneDurationSec: StateFlow<Int> = _defaultSceneDurationSec.asStateFlow()
+
+    private val _defaultSceneOptions = MutableStateFlow(ScenePromptOptions())
+    val defaultSceneOptions: StateFlow<ScenePromptOptions> = _defaultSceneOptions.asStateFlow()
+
     private var batchJob: Job? = null
 
     fun logEvent(message: String) {
@@ -362,6 +370,64 @@ class StudioViewModel(
         _storyboardState.value = GenUiState.Success(current.data.copy(title = newTitle))
     }
 
+    fun selectDefaultSceneDurationSec(seconds: Int) {
+        _defaultSceneDurationSec.value = seconds.coerceIn(1, 120)
+    }
+
+    fun applyDefaultDurationToAllScenes() {
+        val current = _storyboardState.value as? GenUiState.Success ?: return
+        val dur = _defaultSceneDurationSec.value.coerceIn(1, 120)
+        _storyboardState.value = GenUiState.Success(
+            current.data.copy(scenes = current.data.scenes.map { it.copy(durationSec = dur) })
+        )
+        _events.tryEmit("Durasi semua scene diatur ke ${dur} detik.")
+    }
+
+    fun updateDefaultSceneOptions(transform: (ScenePromptOptions) -> ScenePromptOptions) {
+        _defaultSceneOptions.value = transform(_defaultSceneOptions.value)
+    }
+
+    fun applyDefaultOptionsToAllScenes() {
+        val current = _storyboardState.value as? GenUiState.Success ?: return
+        val opts = _defaultSceneOptions.value
+        _storyboardState.value = GenUiState.Success(
+            current.data.copy(scenes = current.data.scenes.map { it.copy(options = opts) })
+        )
+        _events.tryEmit("Pengaturan ON/OFF diterapkan ke semua scene.")
+    }
+
+    fun updateSceneDuration(sceneNumber: Int, seconds: Int) {
+        val current = _storyboardState.value as? GenUiState.Success ?: return
+        val safe = seconds.coerceIn(1, 120)
+        _storyboardState.value = GenUiState.Success(
+            current.data.copy(
+                scenes = current.data.scenes.map { if (it.sceneNumber == sceneNumber) it.copy(durationSec = safe) else it }
+            )
+        )
+    }
+
+    fun updateSceneOptions(sceneNumber: Int, transform: (ScenePromptOptions) -> ScenePromptOptions) {
+        val current = _storyboardState.value as? GenUiState.Success ?: return
+        _storyboardState.value = GenUiState.Success(
+            current.data.copy(
+                scenes = current.data.scenes.map {
+                    if (it.sceneNumber == sceneNumber) it.copy(options = transform(it.options)) else it
+                }
+            )
+        )
+    }
+
+    fun updateSceneOverlayText(sceneNumber: Int, overlayText: String) {
+        val current = _storyboardState.value as? GenUiState.Success ?: return
+        _storyboardState.value = GenUiState.Success(
+            current.data.copy(
+                scenes = current.data.scenes.map {
+                    if (it.sceneNumber == sceneNumber) it.copy(overlayTextContent = overlayText) else it
+                }
+            )
+        )
+    }
+
     fun sendFullNarasiToVoiceOver(narration: String) {
         _voiceText.value = narration
         _voiceInputError.value = null
@@ -397,6 +463,8 @@ class StudioViewModel(
                     modestyMode = _modestyMode.value,
                     language = _selectedLanguage.value,
                     brandKit = brandKit.value,
+                    defaultSceneDurationSec = _defaultSceneDurationSec.value,
+                    defaultSceneOptions = _defaultSceneOptions.value,
                     onProgress = { msg -> _storyboardProgress.value = msg },
                     onLog = ::logEvent
                 )
@@ -891,6 +959,8 @@ class StudioViewModel(
                     brandKit = brandKit.value,
                     characterDna = _characterDnaList.value,
                     episodeNumber = episodeNumber,
+                    defaultSceneDurationSec = _defaultSceneDurationSec.value,
+                    defaultSceneOptions = _defaultSceneOptions.value,
                     onProgress = { msg -> _storyboardProgress.value = msg }
                 )
                 _storyboardState.value = GenUiState.Success(sb)

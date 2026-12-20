@@ -153,7 +153,9 @@ class DakwahAiService {
             "viralTitles" to Schema.array(items = Schema.string(), description = "3 alternatif judul viral YouTube"),
             "seoDescription" to Schema.string(description = "Deskripsi video SEO 1 paragraf dalam Bahasa Indonesia"),
             "hashtags" to Schema.array(items = Schema.string(), description = "6-10 hashtag populer"),
-            "thumbnailPromptEn" to Schema.string(description = "English clickbait-style YouTube thumbnail prompt honoring the modesty rule")
+            "thumbnailPromptEn" to Schema.string(description = "English clickbait-style YouTube thumbnail prompt honoring the modesty rule"),
+            "heroImagePromptEn" to Schema.string(description = "English cinematic Hero Banner / key visual prompt for the opening episode title, honoring the modesty rule"),
+            "voiceDirectionPrompt" to Schema.string(description = "Arahan singkat produksi voice over (pacing, emosi, intonasi, jeda) dalam Bahasa Indonesia")
         )
     )
 
@@ -216,6 +218,9 @@ class DakwahAiService {
                                 )
                             )
                         ),
+                        "location" to Schema.string(description = "Lokasi adegan, waktu & pencahayaan yang konsisten (Bahasa Inggris singkat)"),
+                        "wardrobeNote" to Schema.string(description = "Catatan konsistensi busana/wardrobe & properti tokoh pada scene ini"),
+                        "overlayTextContent" to Schema.string(description = "Teks overlay singkat 3-7 kata yang muncul di layar dalam Bahasa Indonesia"),
                         "imagePromptId" to Schema.string(description = "Ringkasan visual scene dalam Bahasa Indonesia yang mudah dibaca"),
                         "imagePromptEn" to Schema.string(),
                         "videoPromptEn" to Schema.string(),
@@ -501,7 +506,7 @@ class DakwahAiService {
             Gaya visual: ${visualStyle.name} (${visualStyle.promptSuffix})
             Rasio thumbnail: $aspectRatio
             Aturan visual WAJIB untuk thumbnailPromptEn: ${modestyMode.promptDirective}
-            Hasilkan 3 judul viral alternatif, 1 paragraf deskripsi SEO, 6-10 hashtag populer, dan thumbnailPromptEn berbahasa Inggris yang sangat mencolok dan mudah dibaca (clickbait elegan).
+            Hasilkan 3 judul viral alternatif, 1 paragraf deskripsi SEO, 6-10 hashtag populer, thumbnailPromptEn (bahasa Inggris, mencolok clickbait elegan), heroImagePromptEn (bahasa Inggris untuk gambar hero/key visual judul episode dengan ruang teks), dan voiceDirectionPrompt (arahan produksi voice over/pacing/emosi Bahasa Indonesia).
         """.trimIndent()
         val raw = streamJsonWithFallback(seoPrimary, seoFallback, prompt)
         if (raw.isBlank()) error("Respons SEO kosong.")
@@ -512,7 +517,9 @@ class DakwahAiService {
             viralTitles = titlesArr?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty(),
             seoDescription = root.optString("seoDescription", ""),
             hashtags = tagsArr?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty(),
-            thumbnailPromptEn = root.optString("thumbnailPromptEn", "")
+            thumbnailPromptEn = root.optString("thumbnailPromptEn", ""),
+            heroImagePromptEn = root.optString("heroImagePromptEn", ""),
+            voiceDirectionPrompt = root.optString("voiceDirectionPrompt", "")
         )
     }
 
@@ -584,6 +591,8 @@ class DakwahAiService {
         brandKit: BrandKit,
         characterDna: List<CharacterDnaProfile> = emptyList(),
         episodeNumber: Int? = null,
+        defaultSceneDurationSec: Int = 8,
+        defaultSceneOptions: ScenePromptOptions = ScenePromptOptions(),
         onProgress: (String) -> Unit = {}
     ): GeneratedStoryboard {
         val totalScenes = durationOption.sceneCount
@@ -630,6 +639,10 @@ class DakwahAiService {
                 $dnaText
                 Untuk SETIAP scene wajib hasilkan:
                 - sceneNumber berurutan ($startScene..$endScene)
+                - durationSec gunakan tepat ${defaultSceneDurationSec.coerceIn(1, 120)} detik per scene.
+                - location: lokasi adegan, waktu (pagi/siang/malam) & pencahayaan konsisten antar scene.
+                - wardrobeNote: catatan busana/wardrobe & properti yang dikunci konsisten antar scene.
+                - overlayTextContent: teks overlay singkat 3-7 kata yang kuat dalam Bahasa Indonesia.
                 - dialogueLines (1-3 giliran dialog/narasi)
                 - shots: tepat 4 visual shot (shot 1 Establishing Wide, shot 2 Medium/Action, shot 3 Shot-Reverse-Shot / Angle B, shot 4 Detail/Emotional Beat), masing-masing berisi imagePromptEn (masukkan gaya visual & DNA!) dan videoPromptEn (gerakan kamera, aksi karakter/lingkungan, pencahayaan standar film untuk Google Flow / Veo / Kling).
                 - imagePromptId (deskripsi prompt visual dalam Bahasa Indonesia yang jelas & mudah dipahami)
@@ -686,7 +699,7 @@ class DakwahAiService {
                 allScenes.add(
                     VideoScene(
                         sceneNumber = absNum,
-                        durationSec = s.optInt("durationSec", 6).coerceIn(4, 12),
+                        durationSec = defaultSceneDurationSec.coerceIn(1, 120),
                         speaker = s.optString("speaker", dialogueLines.firstOrNull()?.speaker ?: "Narator"),
                         dialogue = fallbackDialogue,
                         suggestedVoiceId = dialogueLines.firstOrNull()?.voiceId ?: safeVoice,
@@ -695,7 +708,11 @@ class DakwahAiService {
                         negativePrompt = s.optString("negativePrompt", modestyMode.defaultNegative),
                         shots = shots,
                         dialogueLines = dialogueLines,
-                        imagePromptId = s.optString("imagePromptId")
+                        imagePromptId = s.optString("imagePromptId"),
+                        location = s.optString("location"),
+                        wardrobeNote = s.optString("wardrobeNote"),
+                        overlayTextContent = s.optString("overlayTextContent"),
+                        options = defaultSceneOptions
                     )
                 )
             }
@@ -745,6 +762,8 @@ class DakwahAiService {
         modestyMode: ModestyMode,
         language: VoiceLanguage,
         brandKit: BrandKit,
+        defaultSceneDurationSec: Int = 8,
+        defaultSceneOptions: ScenePromptOptions = ScenePromptOptions(),
         onProgress: (String) -> Unit = {},
         onLog: (String) -> Unit = {}
     ): Pair<DracinConcept, GeneratedStoryboard> {
@@ -847,6 +866,8 @@ class DakwahAiService {
             language = language,
             brandKit = brandKit,
             characterDna = chars,
+            defaultSceneDurationSec = defaultSceneDurationSec,
+            defaultSceneOptions = defaultSceneOptions,
             onProgress = { msg -> onProgress("2/3 $msg") }
         ).copy(
             title = concept.title,

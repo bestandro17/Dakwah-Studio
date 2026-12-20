@@ -86,6 +86,7 @@ import com.example.data.GeneratedStoryboard
 import com.example.data.GeneratedVoiceOver
 import com.example.data.ImageEngineBackend
 import com.example.data.ModestyMode
+import com.example.data.ScenePromptOptions
 import com.example.data.SeriesBible
 import com.example.data.StudioCatalog
 import com.example.data.StudioMode
@@ -146,6 +147,8 @@ fun VideoStudioTab(
     dracinMood: String,
     promptLangMode: String,
     turnaroundImages: Map<String, GenUiState<Bitmap>>,
+    defaultSceneDurationSec: Int,
+    defaultSceneOptions: ScenePromptOptions,
     onWorkflowModeChange: (VideoWorkflowMode) -> Unit,
     onTitleChange: (String) -> Unit,
     onGenreSearchChange: (String) -> Unit,
@@ -175,6 +178,13 @@ fun VideoStudioTab(
     onUpdateStoryboardTitle: (String) -> Unit,
     onRenderTurnaroundSheet: (String, String) -> Unit,
     onSendFullNarasiToVoice: (String) -> Unit,
+    onSelectDefaultSceneDuration: (Int) -> Unit,
+    onApplyDefaultDurationAll: () -> Unit,
+    onUpdateDefaultSceneOptions: ((ScenePromptOptions) -> ScenePromptOptions) -> Unit,
+    onApplyDefaultOptionsAll: () -> Unit,
+    onUpdateSceneDuration: (Int, Int) -> Unit,
+    onUpdateSceneOptions: (Int, (ScenePromptOptions) -> ScenePromptOptions) -> Unit,
+    onUpdateSceneOverlayText: (Int, String) -> Unit,
     onGenerateStoryboard: (String?, Int?) -> Unit,
     onGenerateSceneImage: (VideoScene, String?) -> Unit,
     onGenerateSceneAudio: (VideoScene, File) -> Unit,
@@ -263,12 +273,12 @@ fun VideoStudioTab(
                             }
                         }
                         Text(
-                            text = "Studio Film AI &\nDrama Berseri",
+                            text = "Studio Prompt Produksi &\nGoogle Flow All-in-One",
                             style = MaterialTheme.typography.headlineLarge,
                             color = Color(0xFFFBF8F1)
                         )
                         Text(
-                            text = "16 niche + 19 genre drama, Auto-Dracin, Turnaround 4-sudut, 3 engine gambar & Full Narasi TTS.",
+                            text = "Hero, Thumbnail, Suara, Storyboard, Master Prompt Google Flow lengkap, Toggle ON/OFF & durasi 5/8/10/bebas.",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFFE7E2D5)
                         )
@@ -529,6 +539,17 @@ fun VideoStudioTab(
                         onOpenTurnaround = { turnaroundTarget = it }
                     )
 
+                    // v2.8.0 Global Production Prompt Controls (Before Production)
+                    GlobalProductionDefaultsCard(
+                        defaultDurationSec = defaultSceneDurationSec,
+                        defaultOptions = defaultSceneOptions,
+                        hasStoryboard = storyboardState is GenUiState.Success,
+                        onSelectDuration = onSelectDefaultSceneDuration,
+                        onApplyDurationAll = onApplyDefaultDurationAll,
+                        onUpdateOptions = onUpdateDefaultSceneOptions,
+                        onApplyOptionsAll = onApplyDefaultOptionsAll
+                    )
+
                     when (workflowMode) {
                         VideoWorkflowMode.SERIES -> {
                             PrimaryGenerateButton(
@@ -677,8 +698,12 @@ fun VideoStudioTab(
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(
                                     onClick = {
-                                        copyTextToClipboard(context, sb.title, sb.formatForCopy())
-                                        onShowMessage("Storyboard lengkap disalin.")
+                                        copyTextToClipboard(
+                                            context,
+                                            sb.title,
+                                            sb.formatForCopy(modestyMode, selectedVisualStyle.promptSuffix, characterDnaList)
+                                        )
+                                        onShowMessage("Paket prompt lengkap disalin.")
                                     },
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(10.dp),
@@ -712,6 +737,23 @@ fun VideoStudioTab(
                             onShowMessage = onShowMessage
                         )
                     }
+                }
+
+                // v2.8.0 Episode Production Prompt Pack (Hero + Thumbnail + Voice Direction + Master Copy All)
+                item {
+                    EpisodePromptPackCard(
+                        storyboard = sb,
+                        modestyMode = modestyMode,
+                        visualStyle = selectedVisualStyle,
+                        characterDna = characterDnaList,
+                        defaultVoiceOverOn = defaultSceneOptions.voiceOver,
+                        onCopy = { txt, msg ->
+                            copyTextToClipboard(context, sb.title, txt)
+                            onShowMessage(msg)
+                        },
+                        onOpenFlow = { prompt -> openPromptInGoogleFlow(context, "Flow ${sb.title}", prompt, onShowMessage) },
+                        onSendVoiceTab = onSendFullNarasiToVoice
+                    )
                 }
 
                 // Full Narasi (TTS Ready) Card
@@ -761,13 +803,20 @@ fun VideoStudioTab(
                 }
 
                 itemsIndexed(sb.scenes, key = { _, s -> s.sceneNumber }) { _, scene ->
+                    val flowMasterPrompt = remember(scene, sb, modestyMode, selectedVisualStyle, characterDnaList) {
+                        sb.buildFlowMasterPromptForScene(scene, modestyMode, selectedVisualStyle.promptSuffix, characterDnaList)
+                    }
                     VideoSceneCard(
                         scene = scene,
                         studioMode = studioMode,
                         imageEngine = imageEngine,
                         promptLangMode = promptLangMode,
+                        flowMasterPrompt = flowMasterPrompt,
                         imageState = sceneImages[scene.sceneNumber] ?: GenUiState.Idle,
                         audioState = sceneAudios[scene.sceneNumber] ?: GenUiState.Idle,
+                        onUpdateDuration = { sec -> onUpdateSceneDuration(scene.sceneNumber, sec) },
+                        onUpdateOptions = { fn -> onUpdateSceneOptions(scene.sceneNumber, fn) },
+                        onUpdateOverlayText = { txt -> onUpdateSceneOverlayText(scene.sceneNumber, txt) },
                         onGenerateImage = { promptOverride -> onGenerateSceneImage(scene, promptOverride) },
                         onGenerateAudio = { onGenerateSceneAudio(scene, voiceOutputDir) },
                         onUpdateDialogueVoice = { lineIdx, newVoice -> onUpdateDialogueVoice(scene.sceneNumber, lineIdx, newVoice) },
@@ -843,8 +892,12 @@ private fun VideoSceneCard(
     studioMode: StudioMode,
     imageEngine: ImageEngineBackend,
     promptLangMode: String,
+    flowMasterPrompt: String,
     imageState: GenUiState<Bitmap>,
     audioState: GenUiState<GeneratedVoiceOver>,
+    onUpdateDuration: (Int) -> Unit,
+    onUpdateOptions: ((ScenePromptOptions) -> ScenePromptOptions) -> Unit,
+    onUpdateOverlayText: (String) -> Unit,
     onGenerateImage: (String?) -> Unit,
     onGenerateAudio: () -> Unit,
     onUpdateDialogueVoice: (Int, String) -> Unit,
@@ -878,6 +931,37 @@ private fun VideoSceneCard(
                     text = if (scene.dialogueLines.size > 1) "${scene.dialogueLines.size} Suara Dialog" else "${scene.speaker} (${scene.suggestedVoiceId})",
                     isAccent = true
                 )
+            }
+
+            // v2.8.0 Per-Scene Duration (5/8/10/custom) & ON/OFF Toggle Chips
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SceneDurationSelectorRow(
+                        durationSec = scene.durationSec,
+                        onSelectDuration = onUpdateDuration,
+                        label = "Durasi Scene ${scene.sceneNumber}"
+                    )
+                    SceneToggleChipsGrid(
+                        options = scene.options,
+                        onUpdateOptions = onUpdateOptions
+                    )
+                    if (scene.options.overlayText) {
+                        OutlinedTextField(
+                            value = scene.overlayTextContent,
+                            onValueChange = onUpdateOverlayText,
+                            label = { Text("Teks Overlay Scene (opsional)") },
+                            placeholder = { Text("Kosong = otomatis dari dialog") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        )
+                    }
+                }
             }
 
             if (scene.dialogueLines.isNotEmpty()) {
@@ -1015,6 +1099,15 @@ private fun VideoSceneCard(
                 onOpenInFlow = onOpenFlow
             )
 
+            // v2.8.0 All-in-One Complete Google Flow Video Master Prompt
+            FlowMasterPromptCard(
+                sceneNumber = scene.sceneNumber,
+                durationSec = scene.durationSec,
+                masterPrompt = flowMasterPrompt,
+                onCopy = onCopyPrompt,
+                onOpenFlow = onOpenFlow
+            )
+
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = {
@@ -1068,7 +1161,7 @@ private fun VideoSceneCard(
 
                 if (imageEngine == ImageEngineBackend.GOOGLE_FLOW) {
                     OutlinedButton(
-                        onClick = { onOpenFlow(scene.videoPromptEn.ifBlank { scene.imagePromptEn }) },
+                        onClick = { onOpenFlow(flowMasterPrompt) },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
                     ) {

@@ -293,9 +293,9 @@ data class GeneratedVoiceOver(
     val durationSec: Float
 )
 
-// --- v2.6.0 Studio Modes, Modesty Toggle, Multi-Shot, 3 Image Engines, DNA, Series Bible, Auto-Dracin & Production UX ---
+// --- v2.8.0 Prompt Production Studio: Hero, Thumbnail, Voice Direction, Toggles, Custom Duration & All-in-One Google Flow Master Prompt ---
 
-const val APP_VERSION = "v2.7.0"
+const val APP_VERSION = "v2.8.0"
 
 data class VersionEntry(
     val version: String,
@@ -458,7 +458,18 @@ data class YoutubeSeoPack(
     val viralTitles: List<String>,
     val seoDescription: String,
     val hashtags: List<String>,
-    val thumbnailPromptEn: String
+    val thumbnailPromptEn: String,
+    val heroImagePromptEn: String = "",
+    val voiceDirectionPrompt: String = ""
+)
+
+data class ScenePromptOptions(
+    val voiceOver: Boolean = true,
+    val overlayText: Boolean = true,
+    val kineticTypography: Boolean = true,
+    val wardrobeLock: Boolean = true,
+    val ambienceSfx: Boolean = true,
+    val subtitleSafeZone: Boolean = false
 )
 
 data class DracinBlockSummary(
@@ -489,7 +500,11 @@ data class VideoScene(
     val negativePrompt: String,
     val shots: List<SceneShot> = emptyList(),
     val dialogueLines: List<DialogueLine> = emptyList(),
-    val imagePromptId: String = ""
+    val imagePromptId: String = "",
+    val location: String = "",
+    val wardrobeNote: String = "",
+    val overlayTextContent: String = "",
+    val options: ScenePromptOptions = ScenePromptOptions()
 )
 
 data class GeneratedStoryboard(
@@ -515,61 +530,238 @@ data class GeneratedStoryboard(
         }
     }.trim()
 
-    fun formatForCopy(): String = buildString {
+    fun buildHeroImagePrompt(modestyMode: ModestyMode, styleSuffix: String): String {
+        val existing = seoPack?.heroImagePromptEn?.trim().orEmpty()
+        if (existing.isNotBlank()) return existing
+        val dnaBlock = buildString {
+            if (characterDnaSummary.isNotBlank()) append(" Consistent subjects: $characterDnaSummary.")
+            dracinConcept?.wardrobeDna?.takeIf { it.isNotBlank() }?.let { append(" Wardrobe DNA: $it.") }
+        }
+        return "Hero banner key visual ($aspectRatio) for episode title \"$title\" ($genre). $synopsis.$dnaBlock $styleSuffix. ${modestyMode.promptDirective} Ultra-detailed cinematic hero composition, balanced negative space for episode title typography, dramatic rim lighting, refined color grading, no watermark."
+    }
+
+    fun buildThumbnailPrompt(modestyMode: ModestyMode, styleSuffix: String, includeOverlayCue: Boolean): String {
+        val base = seoPack?.thumbnailPromptEn?.trim().orEmpty().ifBlank {
+            "High-CTR cinematic YouTube thumbnail ($aspectRatio) for \"$title\" ($genre). Strong focal point, dramatic light contrast, vivid yet tasteful color grading, $styleSuffix. ${modestyMode.promptDirective}"
+        }
+        return if (includeOverlayCue) {
+            "$base Leave clean bold upper-third negative space for concise Indonesian headline overlay text: \"${title.take(36)}\"."
+        } else {
+            "$base Clean visual cover without any text, letters, logos, or watermarks."
+        }
+    }
+
+    fun buildVoiceDirectionPrompt(globalVoiceOverOn: Boolean = true): String = buildString {
+        appendLine("=== PROMPT ARAHAN SUARA / VOICE OVER ($title) ===")
+        appendLine("Format: $formatLabel | Total Scene: ${scenes.size} | Estimasi Durasi: ${scenes.sumOf { it.durationSec }} dtk")
+        val voices = scenes.flatMap { s ->
+            if (s.dialogueLines.isNotEmpty()) s.dialogueLines.map { "${it.speaker} -> ${it.voiceId}" }
+            else listOf("${s.speaker} -> ${s.suggestedVoiceId}")
+        }.distinct()
+        if (voices.isNotEmpty()) appendLine("Casting Suara: ${voices.joinToString(" | ")}")
+        appendLine("Arahan Umum: Baca natural berbahasa Indonesia, artikulasi jernih, jeda napas 350ms antar kalimat/tokoh, sesuaikan intonasi dengan emosi tiap scene.")
+        appendLine()
+        scenes.forEach { s ->
+            val voOn = globalVoiceOverOn && s.options.voiceOver
+            if (!voOn) {
+                appendLine("[Scene ${s.sceneNumber} • ${s.durationSec} dtk] (Voice Over: OFF — visual & ambience saja)")
+            } else if (s.dialogueLines.isNotEmpty()) {
+                appendLine("[Scene ${s.sceneNumber} • ${s.durationSec} dtk]")
+                s.dialogueLines.forEach { line ->
+                    appendLine("  - ${line.speaker} (Voice: ${line.voiceId}): \"${line.text}\"")
+                }
+            } else {
+                appendLine("[Scene ${s.sceneNumber} • ${s.durationSec} dtk] ${s.speaker} (Voice: ${s.suggestedVoiceId}): \"${s.dialogue}\"")
+            }
+        }
+    }.trim()
+
+    fun buildFlowMasterPromptForScene(
+        scene: VideoScene,
+        modestyMode: ModestyMode,
+        styleSuffix: String,
+        characterDnaProfiles: List<CharacterDnaProfile> = emptyList()
+    ): String = buildString {
+        val totalScenes = scenes.size
+        val dur = scene.durationSec.coerceIn(1, 120)
+        val prevScene = scenes.firstOrNull { it.sceneNumber == scene.sceneNumber - 1 }
+        val nextScene = scenes.firstOrNull { it.sceneNumber == scene.sceneNumber + 1 }
+        val opts = scene.options
+
+        appendLine("=== GOOGLE FLOW ALL-IN-ONE MASTER PROMPT — SCENE ${scene.sceneNumber}/$totalScenes (${dur}s) ===")
+        appendLine("Specs: Exact duration ${dur} seconds | Aspect ratio $aspectRatio | Style: $visualStyle ($styleSuffix) | 24fps cinematic motion, crisp focus, professional color grading.")
+        appendLine("Continuity Link: ${if (prevScene != null) "Continues seamlessly from Scene ${prevScene.sceneNumber} lighting/wardrobe/tone." else "Opening establishing scene for episode \"$title\"."} ${if (nextScene != null) "End frame transitions smoothly (match-cut/gentle pan) into Scene ${nextScene.sceneNumber}." else "Closing hold frame suitable for ending CTA."}")
+        appendLine("Modesty & Safety: ${modestyMode.promptDirective}")
+        appendLine()
+
+        if (opts.wardrobeLock) {
+            appendLine("[CHARACTER & WARDROBE LOCK]")
+            when {
+                characterDnaProfiles.isNotEmpty() -> {
+                    characterDnaProfiles.forEach { c ->
+                        appendLine("- ${c.name} (${c.role}): ${c.dnaDescription}. Maintain identical outfit, colors, accessories, and appearance/silhouette across all shots.")
+                    }
+                }
+                characterDnaSummary.isNotBlank() -> {
+                    appendLine("- Locked DNA: $characterDnaSummary. Keep wardrobe, fabric color, accessories, and proportions strictly identical across every scene.")
+                }
+                else -> {
+                    appendLine("- Primary subject: ${scene.speaker}. Maintain consistent outfit, colors, and props across the entire episode.")
+                }
+            }
+            dracinConcept?.wardrobeDna?.takeIf { it.isNotBlank() }?.let {
+                appendLine("- Wardrobe DNA: $it")
+            }
+            if (scene.wardrobeNote.isNotBlank()) {
+                appendLine("- Scene Wardrobe Note: ${scene.wardrobeNote}")
+            }
+            appendLine()
+        }
+
+        appendLine("[LOCATION, SET & LIGHTING]")
+        val locText = scene.location.ifBlank { "Consistent episode environment matching \"$title\" ($genre) atmosphere" }
+        appendLine("- Setting: $locText. Keep architectural details, props, time of day, weather, and lighting temperature consistent across shots.")
+        appendLine("- Master Still Reference: ${scene.imagePromptEn}")
+        appendLine()
+
+        appendLine("[VISUAL TIMELINE & CAMERA CHOREOGRAPHY (0s–${dur}s)]")
+        if (scene.shots.isNotEmpty()) {
+            val ranges = buildShotTimeRanges(dur, scene.shots.size)
+            scene.shots.forEachIndexed { idx, sh ->
+                val range = ranges.getOrElse(idx) { "0s–${dur}s" }
+                appendLine("- [$range] Shot ${sh.shotNumber} (${sh.shotType}): ${sh.imagePromptEn} | Camera & Motion: ${sh.videoPromptEn}")
+            }
+        } else {
+            appendLine("- [0s–${dur}s] Action & Camera: ${scene.videoPromptEn.ifBlank { scene.imagePromptEn }}")
+        }
+        appendLine()
+
+        if (opts.voiceOver) {
+            appendLine("[VOICE OVER / SPOKEN DIALOG — ON]")
+            if (scene.dialogueLines.isNotEmpty()) {
+                scene.dialogueLines.forEach { line ->
+                    appendLine("- ${line.speaker} (Voice ${line.voiceId}, natural Indonesian delivery, 350ms pause): \"${line.text}\"")
+                }
+            } else {
+                appendLine("- ${scene.speaker} (Voice ${scene.suggestedVoiceId}, natural Indonesian delivery): \"${scene.dialogue}\"")
+            }
+        } else {
+            appendLine("[VOICE OVER — OFF]")
+            appendLine("- NO spoken narration or dialogue in this clip. Tell the story visually.")
+        }
+        appendLine()
+
+        val resolvedOverlay = scene.overlayTextContent.ifBlank {
+            deriveDefaultOverlayText(scene.dialogue)
+        }
+        if (opts.overlayText) {
+            appendLine("[OVERLAY TEXT — ON]")
+            appendLine("- Display clean, high-contrast minimal Indonesian overlay text: \"$resolvedOverlay\" (positioned in upper/lower safe zone, crisp modern sans-serif, subtle fade-in/out).")
+        } else {
+            appendLine("[OVERLAY TEXT — OFF]")
+            appendLine("- NO on-screen overlay text, captions, titles, or callout badges.")
+        }
+
+        if (opts.kineticTypography) {
+            appendLine("[KINETIC TYPOGRAPHY — ON]")
+            appendLine("- Animate key emphasis words from \"$resolvedOverlay\" with smooth spring kinetic typography synced to audio rhythm, clean contrast, tasteful motion without clutter.")
+        } else {
+            appendLine("[KINETIC TYPOGRAPHY — OFF]")
+            appendLine("- NO kinetic typography or animated floating text.")
+        }
+
+        if (opts.subtitleSafeZone) {
+            appendLine("[SUBTITLE SAFE ZONE — ON]")
+            appendLine("- Reserve the bottom 20% of the $aspectRatio frame uncluttered with soft natural contrast for captions.")
+        }
+
+        if (opts.ambienceSfx) {
+            appendLine("[AUDIO, AMBIENCE & SFX — ON]")
+            appendLine("- Add natural room tone matching location, subtle realistic foley SFX synced to visual movement, and soft emotional background score under voice level (-18dB).")
+        } else {
+            appendLine("[AUDIO, AMBIENCE & SFX — OFF]")
+            appendLine("- NO background music or extra sound effects.")
+        }
+        appendLine()
+
+        val negParts = mutableListOf(scene.negativePrompt.ifBlank { modestyMode.defaultNegative })
+        if (!opts.overlayText && !opts.kineticTypography) {
+            negParts.add("text, subtitles, captions, typography, letters, words, logo")
+        }
+        negParts.add("flicker, morphing face, inconsistent wardrobe, deformed hands, watermark, low resolution, jittery camera")
+        append("[NEGATIVE / AVOID]: ${negParts.distinct().joinToString(", ")}")
+    }.trim()
+
+    fun formatForCopy(
+        modestyMode: ModestyMode = ModestyMode.STRICT_FACELESS,
+        styleSuffix: String = visualStyle,
+        characterDnaProfiles: List<CharacterDnaProfile> = emptyList()
+    ): String = buildString {
         if (episodeNumber != null) appendLine("EPISODE $episodeNumber")
         appendLine("$title ($genre • $formatLabel • $durationLabel • $aspectRatio)")
         appendLine("Gaya Visual: $visualStyle")
         if (characterDnaSummary.isNotBlank()) {
             appendLine("DNA Konsistensi: $characterDnaSummary")
         }
+        appendLine(synopsis)
+        appendLine()
+        appendLine("=== GAMBAR HERO EPISODE (PROMPT EN) ===")
+        appendLine(buildHeroImagePrompt(modestyMode, styleSuffix))
+        appendLine()
+        appendLine("=== THUMBNAIL EPISODE (PROMPT EN) ===")
+        appendLine(buildThumbnailPrompt(modestyMode, styleSuffix, includeOverlayCue = true))
+        appendLine()
+        appendLine(buildVoiceDirectionPrompt())
+        appendLine()
         dracinConcept?.let { dc ->
-            appendLine()
             appendLine("=== KONSEP AUTO-DRACIN ===")
             appendLine("Matriks Dramatik: ${dc.dramaticMatrix}")
             if (dc.tropes.isNotEmpty()) appendLine("Tropes: ${dc.tropes.joinToString(", ")}")
             if (dc.wardrobeDna.isNotBlank()) appendLine("Wardrobe DNA: ${dc.wardrobeDna}")
             dc.blocks.forEach { b -> appendLine("Blok ${b.blockCode} (${b.title}): ${b.summary}") }
             if (dc.posterPrompt916En.isNotBlank()) appendLine("Poster 9:16 (EN): ${dc.posterPrompt916En}")
+            appendLine()
         }
-        appendLine(synopsis)
-        appendLine()
         seoPack?.let { seo ->
-            appendLine("=== ASET SEO & THUMBNAIL ===")
+            appendLine("=== ASET SEO & JUDUL ===")
             if (seo.viralTitles.isNotEmpty()) {
                 appendLine("Judul Viral:")
                 seo.viralTitles.forEach { appendLine("- $it") }
             }
             appendLine("Deskripsi: ${seo.seoDescription}")
             appendLine("Hashtag: ${seo.hashtags.joinToString(" ")}")
-            appendLine("Prompt Thumbnail: ${seo.thumbnailPromptEn}")
             appendLine()
         }
         scenes.forEach { s ->
-            appendLine("[Scene ${s.sceneNumber} • ${s.durationSec} dtk] ${s.speaker} (${s.suggestedVoiceId})")
-            if (s.dialogueLines.isNotEmpty()) {
-                s.dialogueLines.forEach { line ->
-                    appendLine("  ${line.speaker} (${line.voiceId}): \"${line.text}\"")
-                }
-            } else {
-                appendLine("Dialog: \"${s.dialogue}\"")
-            }
-            if (s.imagePromptId.isNotBlank()) {
-                appendLine("Image Prompt (ID): ${s.imagePromptId}")
-            }
-            if (s.shots.isNotEmpty()) {
-                s.shots.forEach { sh ->
-                    appendLine("  Shot ${sh.shotNumber} [${sh.shotType}] IMG: ${sh.imagePromptEn}")
-                    appendLine("  Shot ${sh.shotNumber} [${sh.shotType}] VID: ${sh.videoPromptEn}")
-                }
-            } else {
-                appendLine("Image Prompt (EN): ${s.imagePromptEn}")
-                appendLine("Video Prompt (EN): ${s.videoPromptEn}")
-            }
-            appendLine("Negative: ${s.negativePrompt}")
+            appendLine(buildFlowMasterPromptForScene(s, modestyMode, styleSuffix, characterDnaProfiles))
+            appendLine()
+            appendLine("----------------------------------------")
             appendLine()
         }
         append("CTA: $cta")
     }.trim()
+}
+
+fun buildShotTimeRanges(durationSec: Int, shotCount: Int): List<String> {
+    if (shotCount <= 0) return emptyList()
+    val safeDur = durationSec.coerceIn(1, 120)
+    val base = safeDur / shotCount
+    val rem = safeDur % shotCount
+    var cursor = 0
+    return (0 until shotCount).map { idx ->
+        val seg = base + if (idx < rem) 1 else 0
+        val start = cursor
+        val end = (cursor + seg).coerceAtMost(safeDur)
+        cursor = end
+        "${start}s–${if (end <= start) start + 1 else end}s"
+    }
+}
+
+fun deriveDefaultOverlayText(dialogue: String): String {
+    val clean = dialogue.trim().replace("\"", "").replace(Regex("\\s+"), " ")
+    if (clean.isBlank()) return "Pesan Utama Episode"
+    val words = clean.split(" ").filter { it.isNotBlank() }
+    return words.take(7).joinToString(" ") + if (words.size > 7) "…" else ""
 }
 
 fun buildTurnaroundSheetPrompt(
@@ -676,8 +868,13 @@ object StudioV2Catalog {
 
     val changelog = listOf(
         VersionEntry(
-            version = "v2.7.0",
+            version = "v2.8.0",
             date = "Terbaru",
+            summary = "Fokus Prompt Produksi Lengkap (Suara, Gambar, Storyboard, Gambar Hero & Thumbnail per Judul Episode), Master Prompt Google Flow All-in-One per Scene (Character/Wardrobe Lock, Lokasi, Timeline Shot, VO, Overlay Text, Kinetic Typography & SFX), Toggle ON/OFF global + per scene, serta Durasi per Scene (5 / 8 / 10 dtk + ketik bebas)."
+        ),
+        VersionEntry(
+            version = "v2.7.0",
+            date = "Sebelumnya",
             summary = "Pool 10 Akun Cloudflare Workers AI (Account ID 32 hex + API Token): Android memanggil REST API langsung (anti blokir workers.dev, tanpa perlu bikin Worker!), Web dilengkapi UI 10 akun + panduan 7 langkah + opsi URL Worker/Proxy Custom."
         ),
         VersionEntry(

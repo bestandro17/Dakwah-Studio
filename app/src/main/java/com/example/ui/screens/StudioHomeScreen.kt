@@ -144,6 +144,8 @@ fun StudioHomeScreen(
     val dracinMood by viewModel.dracinMood.collectAsStateWithLifecycle()
     val promptLangMode by viewModel.promptLangMode.collectAsStateWithLifecycle()
     val turnaroundImages by viewModel.turnaroundImages.collectAsStateWithLifecycle()
+    val defaultSceneDurationSec by viewModel.defaultSceneDurationSec.collectAsStateWithLifecycle()
+    val defaultSceneOptions by viewModel.defaultSceneOptions.collectAsStateWithLifecycle()
 
     var showSettingsDialog by remember { mutableStateOf(false) }
 
@@ -427,6 +429,8 @@ fun StudioHomeScreen(
                                             dracinMood = dracinMood,
                                             promptLangMode = promptLangMode,
                                             turnaroundImages = turnaroundImages,
+                                            defaultSceneDurationSec = defaultSceneDurationSec,
+                                            defaultSceneOptions = defaultSceneOptions,
                                             onWorkflowModeChange = viewModel::selectWorkflowMode,
                                             onTitleChange = viewModel::updateVideoTitle,
                                             onGenreSearchChange = viewModel::updateGenreSearch,
@@ -456,6 +460,13 @@ fun StudioHomeScreen(
                                             onUpdateStoryboardTitle = viewModel::updateStoryboardTitle,
                                             onRenderTurnaroundSheet = viewModel::renderTurnaroundSheet,
                                             onSendFullNarasiToVoice = viewModel::sendFullNarasiToVoiceOver,
+                                            onSelectDefaultSceneDuration = viewModel::selectDefaultSceneDurationSec,
+                                            onApplyDefaultDurationAll = viewModel::applyDefaultDurationToAllScenes,
+                                            onUpdateDefaultSceneOptions = viewModel::updateDefaultSceneOptions,
+                                            onApplyDefaultOptionsAll = viewModel::applyDefaultOptionsToAllScenes,
+                                            onUpdateSceneDuration = viewModel::updateSceneDuration,
+                                            onUpdateSceneOptions = viewModel::updateSceneOptions,
+                                            onUpdateSceneOverlayText = viewModel::updateSceneOverlayText,
                                             onGenerateStoryboard = viewModel::generateVideoStoryboard,
                                             onGenerateSceneImage = viewModel::generateSceneImage,
                                             onGenerateSceneAudio = viewModel::generateSceneAudio,

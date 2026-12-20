@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.7.0 — Studio Film AI &amp; Auto-Dracin</title>
+  <title>Dakwah Studio v2.8.0 — Studio Prompt Produksi &amp; Google Flow</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -496,7 +496,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.7.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.8.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -618,9 +618,9 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.7.0 • Ketat Faceless • CF FLUX.1</span>
-            <h1>Studio Film AI &amp; Auto-Dracin</h1>
-            <p>16 niche, 19 genre Auto-Dracin (Blok A–F full auto), 11 bahasa dialog, Turnaround Sheet 4-sudut, durasi 1–30 menit (× 4 shot), 3 engine gambar, DNA konsisten &amp; Series Bible.</p>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.8.0 • Ketat Faceless • CF FLUX.1</span>
+            <h1>Studio Prompt Produksi &amp; Google Flow</h1>
+            <p>Fokus output prompt siap produksi: Hero, Thumbnail, Suara, Storyboard, Master Prompt Google Flow All-in-One, Toggle ON/OFF global &amp; per scene, serta durasi 5 / 8 / 10 dtk + ketik bebas.</p>
           </div>
 
           <!-- Collapsible Beginner Quick Guide -->
@@ -746,7 +746,10 @@
               </div>
             </div>
 
-            <button class="btn-primary" id="btnGenStoryboard" type="button">🎬 Generate Naskah + 4 Shot/Adegan</button>
+            <!-- v2.8.0 Global Production Prompt Controls (Before Production) -->
+            <div id="globalProdControlsBox" style="background:var(--surface-low);border:1px solid var(--primary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px"></div>
+
+            <button class="btn-primary" id="btnGenStoryboard" type="button">🎬 Generate Paket Prompt + 4 Shot/Adegan</button>
           </div>
 
           <div id="seriesBibleBox" class="result-box"></div>
@@ -1120,7 +1123,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.7.0";
+      const APP_VERSION = "v2.8.0";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1187,7 +1190,8 @@ function corsHeaders() {
       };
 
       const CHANGELOG = [
-        { version: "v2.7.0", date: "Terbaru", summary: "Pool 10 Akun Cloudflare Workers AI (Account ID 32 hex + API Token + opsi URL Worker/Proxy Custom): Android memanggil REST API langsung (anti blokir workers.dev, tanpa perlu bikin Worker!), Web dilengkapi kartu akun Tersimpan N/10, panduan lengkap, Tes Koneksi & Verifikasi." },
+        { version: "v2.8.0", date: "Terbaru", summary: "Fokus Prompt Produksi Lengkap (Suara, Gambar, Storyboard, Gambar Hero & Thumbnail per Judul Episode), Master Prompt Google Flow All-in-One per Scene (Character/Wardrobe Lock, Lokasi, Timeline Shot, VO, Overlay Text, Kinetic Typography & SFX), Toggle ON/OFF global + per scene, serta Durasi per Scene (5 / 8 / 10 dtk + ketik bebas)." },
+        { version: "v2.7.0", date: "Sebelumnya", summary: "Pool 10 Akun Cloudflare Workers AI (Account ID 32 hex + API Token + opsi URL Worker/Proxy Custom): Android memanggil REST API langsung (anti blokir workers.dev, tanpa perlu bikin Worker!), Web dilengkapi kartu akun Tersimpan N/10, panduan lengkap, Tes Koneksi & Verifikasi." },
         { version: "v2.6.1", date: "Sebelumnya", summary: "Perbaikan Cloudflare Worker FLUX.1: pakai parameter resmi `steps` (1–8, hapus `width`/`height` yang ditolak model), bungkus `try/catch` dengan header CORS di semua respons agar pesan error terbaca jelas (tidak tersembunyi sebagai `Failed to fetch`)." },
         { version: "v2.6.0", date: "Sebelumnya", summary: "Production UX & Turnaround Visual Sheet 4-sudut per DNA (adaptif Toggle Muslim), Toggle Bahasa Prompt ID/EN, Edit Judul Inline, Panel Full Narasi TTS-Ready (Salin & Kirim ke Tab Suara), Toolbar Gambar Scene (Zoom, Edit Prompt, Regenerate, Unduh), & Toggle Layout 1-Kolom/2-Kolom di Web." },
         { version: "v2.5.0", date: "Sebelumnya", summary: "Auto-Dracin Drama Engine: 1-Box Full Auto Pipeline (Blok A–F × 3–6 panel), 19 Genre Drama, Tema Budaya/Lokasi/Audiens/Mood, Kartu Konsep Drama (Dramatic Matrix, Tropes, Wardrobe DNA, Ringkasan Blok A–F & Poster 9:16), serta 11 Bahasa Dialog." },
@@ -1514,7 +1518,16 @@ function corsHeaders() {
         activeTurnaroundChar: null,
         activeEditScene: null,
         editingTitle: false,
-        zoomImgData: null
+        zoomImgData: null,
+        defaultSceneDurationSec: 8,
+        defaultSceneOptions: {
+          voiceOver: true,
+          overlayText: true,
+          kineticTypography: true,
+          wardrobeLock: true,
+          ambienceSfx: true,
+          subtitleSafeZone: false
+        }
       };
 
       function getModeObj() { return STUDIO_MODES.find(m => m.id === state.studioMode) || STUDIO_MODES[0]; }
@@ -2662,14 +2675,16 @@ function corsHeaders() {
       async function generateSeoPackForVideo(title, synopsis) {
         const mod = getModestyObj();
         return callGeminiJson(
-          `Buatkan paket SEO & Thumbnail YouTube siap pakai (Bahasa Indonesia + prompt thumbnail EN).\nJudul: ${title}\nSinopsis: ${synopsis}\nGenre: ${state.videoGenre.name}\nGaya Visual: ${state.videoVisualStyle.name} (${state.videoVisualStyle.suffix})\nRasio: ${state.videoRatio}\nAturan visual wajib: ${mod.directive}`,
+          `Buatkan paket produksi SEO, Thumbnail, Gambar Hero Episode & Arahan Suara (Bahasa Indonesia + prompt visual EN).\nJudul: ${title}\nSinopsis: ${synopsis}\nGenre: ${state.videoGenre.name}\nGaya Visual: ${state.videoVisualStyle.name} (${state.videoVisualStyle.suffix})\nRasio: ${state.videoRatio}\nAturan visual wajib: ${mod.directive}`,
           {
             type: "OBJECT",
             properties: {
               viralTitles: { type: "ARRAY", items: { type: "STRING" } },
               description: { type: "STRING" },
               hashtags: { type: "ARRAY", items: { type: "STRING" } },
-              thumbnailPromptEn: { type: "STRING" }
+              thumbnailPromptEn: { type: "STRING" },
+              heroImagePromptEn: { type: "STRING" },
+              voiceDirectionPrompt: { type: "STRING" }
             },
             required: ["viralTitles", "description", "hashtags", "thumbnailPromptEn"]
           }
@@ -2817,7 +2832,7 @@ function corsHeaders() {
                 required: ["scenes"]
               }
             );
-            (json.scenes || []).forEach(sc => allScenes.push(sc));
+            (json.scenes || []).forEach(sc => allScenes.push(ensureSceneMeta(sc)));
           }
 
           renderLoading(box, "Menyusun paket SEO & Prompt Thumbnail YouTube...");
@@ -2941,7 +2956,7 @@ function corsHeaders() {
               }
             );
             if (bIdx === 0) meta = { title: json.title || title, synopsis: json.synopsis || meta.synopsis, cta: json.cta || state.brand.defaultCta };
-            (json.scenes || []).forEach(sc => allScenes.push(sc));
+            (json.scenes || []).forEach(sc => allScenes.push(ensureSceneMeta(sc)));
           }
 
           renderLoading(box, "Menyusun paket SEO & Prompt Thumbnail YouTube...");
@@ -2977,7 +2992,288 @@ function corsHeaders() {
         } finally { btn.disabled = false; }
       }
 
+      function defaultSceneOpts() {
+        return {
+          voiceOver: true,
+          overlayText: true,
+          kineticTypography: true,
+          wardrobeLock: true,
+          ambienceSfx: true,
+          subtitleSafeZone: false
+        };
+      }
+      function ensureSceneMeta(s) {
+        if (!s) return s;
+        const dur = Math.min(120, Math.max(1, parseInt(s.durationSec, 10) || state.defaultSceneDurationSec || 8));
+        s.durationSec = dur;
+        if (!s.options || typeof s.options !== "object") {
+          s.options = { ...defaultSceneOpts(), ...(state.defaultSceneOptions || {}) };
+        } else {
+          s.options = { ...defaultSceneOpts(), ...s.options };
+        }
+        if (typeof s.overlayTextContent !== "string") s.overlayTextContent = "";
+        if (typeof s.location !== "string") s.location = "";
+        if (typeof s.wardrobeNote !== "string") s.wardrobeNote = "";
+        return s;
+      }
+      function buildShotTimeRanges(durationSec, shotCount) {
+        if (!shotCount || shotCount <= 0) return [];
+        const safeDur = Math.min(120, Math.max(1, parseInt(durationSec, 10) || 8));
+        const base = Math.floor(safeDur / shotCount);
+        const rem = safeDur % shotCount;
+        let cursor = 0;
+        const out = [];
+        for (let i = 0; i < shotCount; i++) {
+          const seg = base + (i < rem ? 1 : 0);
+          const start = cursor;
+          const end = Math.min(safeDur, cursor + seg);
+          cursor = end;
+          out.push(`${start}s–${end <= start ? start + 1 : end}s`);
+        }
+        return out;
+      }
+      function deriveDefaultOverlayText(dialogue) {
+        const clean = String(dialogue || "").trim().replace(/"/g, "").replace(/\s+/g, " ");
+        if (!clean) return "Pesan Utama Episode";
+        const words = clean.split(" ").filter(Boolean);
+        return words.slice(0, 7).join(" ") + (words.length > 7 ? "…" : "");
+      }
+      function getActiveStyleSuffix() {
+        return (state.videoVisualStyle && state.videoVisualStyle.suffix) || "photorealistic cinematic film still, 35mm lens, shallow depth of field";
+      }
+      function buildHeroImagePrompt(sb) {
+        const existing = sb?.seoPack?.heroImagePromptEn && String(sb.seoPack.heroImagePromptEn).trim();
+        if (existing) return existing;
+        const mod = getModestyObj();
+        const dnaList = Array.isArray(state.characterDna) ? state.characterDna : [];
+        const dnaText = dnaList.length ? ` Consistent subjects: ${dnaList.map(c => `${c.name} (${c.dna || c.dnaDescription || ""})`).join(", ")}.` : "";
+        const wardrobeText = sb?.dracinConcept?.wardrobeDna ? ` Wardrobe DNA: ${sb.dracinConcept.wardrobeDna}.` : "";
+        return `Hero banner key visual (${sb.ratio}) for episode title "${sb.title}" (${sb.genre}). ${sb.synopsis}.${dnaText}${wardrobeText} ${getActiveStyleSuffix()}. ${mod.directive} Ultra-detailed cinematic hero composition, balanced negative space for episode title typography, dramatic rim lighting, refined color grading, no watermark.`;
+      }
+      function buildThumbnailPrompt(sb, includeOverlayCue = true) {
+        const mod = getModestyObj();
+        const base = (sb?.seoPack?.thumbnailPromptEn && String(sb.seoPack.thumbnailPromptEn).trim())
+          || `High-CTR cinematic YouTube thumbnail (${sb.ratio}) for "${sb.title}" (${sb.genre}). Strong focal point, dramatic light contrast, vivid yet tasteful color grading, ${getActiveStyleSuffix()}. ${mod.directive}`;
+        return includeOverlayCue
+          ? `${base} Leave clean bold upper-third negative space for concise Indonesian headline overlay text: "${String(sb.title || "").slice(0, 36)}".`
+          : `${base} Clean visual cover without any text, letters, logos, or watermarks.`;
+      }
+      function buildVoiceDirectionPrompt(sb) {
+        const scenes = (sb.scenes || []).map(ensureSceneMeta);
+        const totalSec = scenes.reduce((acc, s) => acc + (s.durationSec || 8), 0);
+        const casting = [];
+        const seen = new Set();
+        scenes.forEach(s => {
+          const turns = Array.isArray(s.dialogueLines) && s.dialogueLines.length ? s.dialogueLines : [{ speaker: s.speaker, voiceId: s.suggestedVoiceId, line: s.dialogue }];
+          turns.forEach(t => {
+            const k = `${t.speaker} -> ${t.voiceId}`;
+            if (!seen.has(k)) { seen.add(k); casting.push(k); }
+          });
+        });
+        const lines = [
+          `=== PROMPT ARAHAN SUARA / VOICE OVER (${sb.title}) ===`,
+          `Format: ${sb.format || "DIALOGUE"} | Total Scene: ${scenes.length} | Estimasi Durasi: ${totalSec} dtk`,
+          casting.length ? `Casting Suara: ${casting.join(" | ")}` : "",
+          "Arahan Umum: Baca natural berbahasa Indonesia, artikulasi jernih, jeda napas 350ms antar kalimat/tokoh, sesuaikan intonasi dengan emosi tiap scene.",
+          ""
+        ].filter(x => x !== "");
+        if (sb?.seoPack?.voiceDirectionPrompt) {
+          lines.push(`Catatan Sutradara Suara: ${sb.seoPack.voiceDirectionPrompt}`, "");
+        }
+        scenes.forEach(s => {
+          if (!s.options.voiceOver) {
+            lines.push(`[Scene ${s.sceneNumber} • ${s.durationSec} dtk] (Voice Over: OFF — visual & ambience saja)`);
+          } else if (Array.isArray(s.dialogueLines) && s.dialogueLines.length) {
+            lines.push(`[Scene ${s.sceneNumber} • ${s.durationSec} dtk]`);
+            s.dialogueLines.forEach(dl => {
+              lines.push(`  - ${dl.speaker || s.speaker} (Voice: ${dl.voiceId || s.suggestedVoiceId}${dl.emotion ? `, ${dl.emotion}` : ""}): "${dl.line || ""}"`);
+            });
+          } else {
+            lines.push(`[Scene ${s.sceneNumber} • ${s.durationSec} dtk] ${s.speaker} (Voice: ${s.suggestedVoiceId}): "${s.dialogue}"`);
+          }
+        });
+        return lines.join("\n").trim();
+      }
+      function buildFlowMasterPromptForScene(sb, rawScene) {
+        const s = ensureSceneMeta(rawScene);
+        const mod = getModestyObj();
+        const scenes = sb.scenes || [];
+        const totalScenes = scenes.length;
+        const dur = s.durationSec;
+        const opts = s.options;
+        const prevScene = scenes.find(x => x.sceneNumber === s.sceneNumber - 1);
+        const nextScene = scenes.find(x => x.sceneNumber === s.sceneNumber + 1);
+        const dnaList = Array.isArray(state.characterDna) ? state.characterDna : [];
+
+        const out = [
+          `=== GOOGLE FLOW ALL-IN-ONE MASTER PROMPT — SCENE ${s.sceneNumber}/${totalScenes} (${dur}s) ===`,
+          `Specs: Exact duration ${dur} seconds | Aspect ratio ${sb.ratio} | Style: ${sb.visualStyleName || ""} (${getActiveStyleSuffix()}) | 24fps cinematic motion, crisp focus, professional color grading.`,
+          `Continuity Link: ${prevScene ? `Continues seamlessly from Scene ${prevScene.sceneNumber} lighting/wardrobe/tone.` : `Opening establishing scene for episode "${sb.title}".`} ${nextScene ? `End frame transitions smoothly (match-cut/gentle pan) into Scene ${nextScene.sceneNumber}.` : "Closing hold frame suitable for ending CTA."}`,
+          `Modesty & Safety: ${mod.directive}`,
+          ""
+        ];
+
+        if (opts.wardrobeLock) {
+          out.push("[CHARACTER & WARDROBE LOCK]");
+          if (dnaList.length) {
+            dnaList.forEach(c => {
+              out.push(`- ${c.name} (${c.role || "Karakter"}): ${c.dna || c.dnaDescription || ""}. Maintain identical outfit, colors, accessories, and appearance/silhouette across all shots.`);
+            });
+          } else {
+            out.push(`- Primary subject: ${s.speaker}. Maintain consistent outfit, colors, and props across the entire episode.`);
+          }
+          if (sb?.dracinConcept?.wardrobeDna) out.push(`- Wardrobe DNA: ${sb.dracinConcept.wardrobeDna}`);
+          if (s.wardrobeNote) out.push(`- Scene Wardrobe Note: ${s.wardrobeNote}`);
+          out.push("");
+        }
+
+        out.push("[LOCATION, SET & LIGHTING]");
+        out.push(`- Setting: ${s.location || `Consistent episode environment matching "${sb.title}" (${sb.genre}) atmosphere`}. Keep architectural details, props, time of day, weather, and lighting temperature consistent across shots.`);
+        out.push(`- Master Still Reference: ${s.imagePromptEn || ""}`);
+        out.push("");
+
+        out.push(`[VISUAL TIMELINE & CAMERA CHOREOGRAPHY (0s–${dur}s)]`);
+        if (Array.isArray(s.shots) && s.shots.length) {
+          const ranges = buildShotTimeRanges(dur, s.shots.length);
+          s.shots.forEach((sh, idx) => {
+            out.push(`- [${ranges[idx] || `0s–${dur}s`}] Shot ${sh.shotNumber} (${sh.framing || sh.shotType || `Shot ${idx + 1}`}): ${sh.imagePromptEn} | Camera & Motion: ${sh.videoPromptEn}`);
+          });
+        } else {
+          out.push(`- [0s–${dur}s] Action & Camera: ${s.videoPromptEn || s.imagePromptEn || ""}`);
+        }
+        out.push("");
+
+        if (opts.voiceOver) {
+          out.push("[VOICE OVER / SPOKEN DIALOG — ON]");
+          if (Array.isArray(s.dialogueLines) && s.dialogueLines.length) {
+            s.dialogueLines.forEach(dl => {
+              out.push(`- ${dl.speaker || s.speaker} (Voice ${dl.voiceId || s.suggestedVoiceId}${dl.emotion ? `, ${dl.emotion}` : ""}, natural Indonesian delivery, 350ms pause): "${dl.line || ""}"`);
+            });
+          } else {
+            out.push(`- ${s.speaker} (Voice ${s.suggestedVoiceId}, natural Indonesian delivery): "${s.dialogue}"`);
+          }
+        } else {
+          out.push("[VOICE OVER — OFF]");
+          out.push("- NO spoken narration or dialogue in this clip. Tell the story visually.");
+        }
+        out.push("");
+
+        const resolvedOverlay = (s.overlayTextContent && s.overlayTextContent.trim()) || deriveDefaultOverlayText(s.dialogue);
+        if (opts.overlayText) {
+          out.push("[OVERLAY TEXT — ON]");
+          out.push(`- Display clean, high-contrast minimal Indonesian overlay text: "${resolvedOverlay}" (positioned in upper/lower safe zone, crisp modern sans-serif, subtle fade-in/out).`);
+        } else {
+          out.push("[OVERLAY TEXT — OFF]");
+          out.push("- NO on-screen overlay text, captions, titles, or callout badges.");
+        }
+
+        if (opts.kineticTypography) {
+          out.push("[KINETIC TYPOGRAPHY — ON]");
+          out.push(`- Animate key emphasis words from "${resolvedOverlay}" with smooth spring kinetic typography synced to audio rhythm, clean contrast, tasteful motion without clutter.`);
+        } else {
+          out.push("[KINETIC TYPOGRAPHY — OFF]");
+          out.push("- NO kinetic typography or animated floating text.");
+        }
+
+        if (opts.subtitleSafeZone) {
+          out.push("[SUBTITLE SAFE ZONE — ON]");
+          out.push(`- Reserve the bottom 20% of the ${sb.ratio} frame uncluttered with soft natural contrast for captions.`);
+        }
+
+        if (opts.ambienceSfx) {
+          out.push("[AUDIO, AMBIENCE & SFX — ON]");
+          out.push("- Add natural room tone matching location, subtle realistic foley SFX synced to visual movement, and soft emotional background score under voice level (-18dB).");
+        } else {
+          out.push("[AUDIO, AMBIENCE & SFX — OFF]");
+          out.push("- NO background music or extra sound effects.");
+        }
+        out.push("");
+
+        const negParts = [s.negativePrompt || mod.negative || ""];
+        if (!opts.overlayText && !opts.kineticTypography) {
+          negParts.push("text, subtitles, captions, typography, letters, words, logo");
+        }
+        negParts.push("flicker, morphing face, inconsistent wardrobe, deformed hands, watermark, low resolution, jittery camera");
+        out.push(`[NEGATIVE / AVOID]: ${negParts.filter(Boolean).join(", ")}`);
+        return out.join("\n").trim();
+      }
+
+      function renderGlobalProdControls() {
+        const box = document.getElementById("globalProdControlsBox");
+        if (!box) return;
+        const presets = [5, 8, 10];
+        const curDur = state.defaultSceneDurationSec || 8;
+        const customInput = el("input", {
+          type: "number",
+          min: "1",
+          max: "120",
+          placeholder: "15",
+          value: presets.includes(curDur) ? "" : String(curDur),
+          style: "width:78px;min-height:32px;padding:4px 8px;font-size:12.5px",
+          onInput: (e) => {
+            const v = parseInt(e.target.value, 10);
+            if (Number.isFinite(v) && v >= 1 && v <= 120) state.defaultSceneDurationSec = v;
+          }
+        });
+        const toggleDefs = [
+          ["voiceOver", "Voice Over"],
+          ["overlayText", "Overlay Text"],
+          ["kineticTypography", "Kinetic Typo"],
+          ["wardrobeLock", "Wardrobe Lock"],
+          ["ambienceSfx", "SFX / BGM"],
+          ["subtitleSafeZone", "Safe Subtitle"]
+        ];
+        const hasSb = !!(state.currentStoryboard && state.currentStoryboard.scenes && state.currentStoryboard.scenes.length);
+        box.replaceChildren(
+          el("div", { className: "section-title", style: "font-size:13.5px;color:var(--primary)", text: "🎛 Kontrol Prompt Produksi (Default Awal)" }),
+          el("div", { className: "section-sub", text: "Atur durasi & ON/OFF sebelum produksi. Setiap scene juga punya kontrol sendiri yang langsung memperbarui Master Prompt Google Flow." }),
+          el("div", { className: "row", style: "align-items:center;gap:6px;flex-wrap:wrap" },
+            el("span", { style: "font-size:12px;font-weight:700", text: "Durasi/Scene:" }),
+            ...presets.map(sec => el("button", {
+              className: `chip ${curDur === sec ? "active" : ""}`, type: "button", text: `${sec} dtk`,
+              onClick: () => { state.defaultSceneDurationSec = sec; renderGlobalProdControls(); }
+            })),
+            customInput,
+            el("span", { className: "section-sub", text: "dtk (ketik bebas)" })
+          ),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            ...toggleDefs.map(([key, label]) => {
+              const active = !!state.defaultSceneOptions[key];
+              return el("button", {
+                className: `chip ${active ? "accent active" : ""}`, type: "button",
+                text: `${active ? "ON" : "OFF"} • ${label}`,
+                onClick: () => {
+                  state.defaultSceneOptions[key] = !active;
+                  renderGlobalProdControls();
+                }
+              });
+            })
+          ),
+          hasSb ? el("div", { className: "row", style: "gap:8px;flex-wrap:wrap" },
+            el("button", {
+              className: "btn-outline", type: "button", style: "flex:1;min-height:32px;font-size:12px",
+              text: `Terapkan ${state.defaultSceneDurationSec} dtk ke Semua Scene`,
+              onClick: () => {
+                state.currentStoryboard.scenes.forEach(s => { ensureSceneMeta(s).durationSec = state.defaultSceneDurationSec; });
+                renderStoryboardUI();
+                showToast(`Semua scene diatur ${state.defaultSceneDurationSec} dtk!`);
+              }
+            }),
+            el("button", {
+              className: "btn-outline", type: "button", style: "flex:1;min-height:32px;font-size:12px",
+              text: "Terapkan ON/OFF ke Semua Scene",
+              onClick: () => {
+                state.currentStoryboard.scenes.forEach(s => { ensureSceneMeta(s).options = { ...state.defaultSceneOptions }; });
+                renderStoryboardUI();
+                showToast("Pengaturan ON/OFF diterapkan ke semua scene!");
+              }
+            })
+          ) : null
+        );
+      }
+
       function formatStoryboardText(sb) {
+        const scenes = (sb.scenes || []).map(ensureSceneMeta);
         const dc = sb.dracinConcept ? [
           "=== KONSEP AUTO-DRACIN ===",
           `Matrix Dramatis: ${sb.dracinConcept.dramaticMatrix}`,
@@ -2990,23 +3286,19 @@ function corsHeaders() {
           "=== PAKET SEO YOUTUBE ===",
           "Alternatif Judul:", ...(sb.seoPack.viralTitles || []).map(t => `- ${t}`),
           `Deskripsi: ${sb.seoPack.description}`,
-          `Hashtags: ${(sb.seoPack.hashtags || []).join(" ")}`,
-          `Thumbnail Prompt (EN): ${sb.seoPack.thumbnailPromptEn}`, ""
+          `Hashtags: ${(sb.seoPack.hashtags || []).join(" ")}`, ""
         ] : [];
         return [
-          `${sb.title} (${sb.genre} • ${sb.durationLabel || ""} • ${sb.visualStyleName || ""} • ${sb.ratio})`, sb.synopsis, "",
+          `${sb.title} (${sb.genre} • ${sb.durationLabel || ""} • ${sb.visualStyleName || ""} • ${sb.ratio})`,
+          sb.synopsis, "",
+          "=== GAMBAR HERO EPISODE (PROMPT EN) ===",
+          buildHeroImagePrompt(sb), "",
+          "=== THUMBNAIL EPISODE (PROMPT EN) ===",
+          buildThumbnailPrompt(sb, true), "",
+          buildVoiceDirectionPrompt(sb), "",
           ...dc,
           ...seo,
-          ...sb.scenes.flatMap(s => [
-            `[Scene ${s.sceneNumber} • ${s.durationSec} dtk] ${s.speaker} (${s.suggestedVoiceId})`,
-            `Dialog: "${s.dialogue}"`,
-            ...((s.dialogueLines || []).map(dl => `  > ${dl.speaker} (${dl.voiceId}, ${dl.emotion}): "${dl.line}"`)),
-            `Image (EN): ${s.imagePromptEn}`,
-            s.imagePromptId ? `Image (ID): ${s.imagePromptId}` : null,
-            `Video Motion (EN): ${s.videoPromptEn}`,
-            ...((s.shots || []).map(sh => `  Shot ${sh.shotNumber} [${sh.framing}]: ${sh.imagePromptEn} | Motion: ${sh.videoPromptEn}`)),
-            `Negative: ${s.negativePrompt}`, ""
-          ].filter(Boolean)),
+          ...scenes.flatMap(s => [buildFlowMasterPromptForScene(sb, s), "", "----------------------------------------", ""]),
           `CTA: ${sb.cta}`
         ].join("\n").trim();
       }
@@ -3158,6 +3450,57 @@ function corsHeaders() {
             )
           )
         ];
+
+        // Refresh global production controls so "Terapkan ke Semua" appears
+        renderGlobalProdControls();
+
+        // v2.8.0 Episode Production Prompt Pack Card (Hero + Thumbnail + Voice Direction)
+        const heroPrompt = buildHeroImagePrompt(sb);
+        const thumbPrompt = buildThumbnailPrompt(sb, true);
+        const voiceDirPrompt = buildVoiceDirectionPrompt(sb);
+        const totalDurSec = (sb.scenes || []).map(ensureSceneMeta).reduce((a, sc) => a + sc.durationSec, 0);
+        nodes.push(el("div", { className: "card", style: "border-color:var(--secondary)" },
+          el("div", { className: "idea-head" },
+            el("span", { className: "badge accent", text: "📦 Paket Prompt Produksi Episode" }),
+            el("span", { className: "section-sub", text: `${sb.scenes.length} scene • ${totalDurSec} dtk` })
+          ),
+          el("div", {},
+            el("div", { className: "idea-head" },
+              el("span", { className: "quote-label", text: `1. GAMBAR HERO JUDUL EPISODE (${sb.ratio})` }),
+              el("div", { className: "row", style: "gap:4px" },
+                el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Salin", onClick: () => copyText(heroPrompt, "Prompt Gambar Hero disalin!") }),
+                el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "↗ Flow", onClick: () => openInGoogleFlow(heroPrompt) })
+              )
+            ),
+            el("div", { className: "mono-box", text: heroPrompt })
+          ),
+          el("div", {},
+            el("div", { className: "idea-head" },
+              el("span", { className: "quote-label", style: "color:var(--tertiary)", text: "2. THUMBNAIL EPISODE (HIGH-CTR)" }),
+              el("div", { className: "row", style: "gap:4px" },
+                el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Salin", onClick: () => copyText(thumbPrompt, "Prompt Thumbnail disalin!") }),
+                el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "↗ Flow", onClick: () => openInGoogleFlow(thumbPrompt) })
+              )
+            ),
+            el("div", { className: "mono-box", text: thumbPrompt })
+          ),
+          el("div", {},
+            el("div", { className: "idea-head" },
+              el("span", { className: "quote-label", text: "3. PROMPT ARAHAN SUARA (VOICE OVER)" }),
+              el("div", { className: "row", style: "gap:4px" },
+                el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Salin", onClick: () => copyText(voiceDirPrompt, "Prompt Arahan Suara disalin!") }),
+                el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "🎙 Tab Suara", onClick: () => {
+                  const vt = document.getElementById("voiceText");
+                  if (vt) vt.value = buildFullNarrationText(sb);
+                  switchTab("voice");
+                  showToast("Narasi dikirim ke Tab Suara!");
+                }})
+              )
+            ),
+            el("div", { className: "mono-box", style: "max-height:140px;overflow:auto;white-space:pre-wrap", text: voiceDirPrompt })
+          ),
+          el("button", { className: "btn-primary", type: "button", text: "📋 Salin Semua Prompt Produksi Episode", onClick: () => copyText(formatStoryboardText(sb), "Seluruh paket prompt episode disalin!") })
+        ));
 
         // Auto-Dracin Concept Card (v2.5.0)
         if (sb.dracinConcept) {
@@ -3455,11 +3798,84 @@ function corsHeaders() {
             )
           ) : null;
 
+          const metaScene = ensureSceneMeta(s);
+          const flowMasterText = buildFlowMasterPromptForScene(sb, metaScene);
+          const flowPreEl = el("div", { className: "mono-box", style: "max-height:220px;overflow:auto;white-space:pre-wrap;font-size:11.5px;border-color:var(--primary)", text: flowMasterText });
+          const durBadgeEl = el("span", { className: "badge", text: `SCENE ${metaScene.sceneNumber} • ${metaScene.durationSec} dtk` });
+          const refreshFlowLive = () => {
+            const updated = buildFlowMasterPromptForScene(sb, metaScene);
+            flowPreEl.textContent = updated;
+            durBadgeEl.textContent = `SCENE ${metaScene.sceneNumber} • ${metaScene.durationSec} dtk`;
+          };
+          const scenePresets = [5, 8, 10];
+          const customDurEl = el("input", {
+            type: "number", min: "1", max: "120", placeholder: "15",
+            value: scenePresets.includes(metaScene.durationSec) ? "" : String(metaScene.durationSec),
+            style: "width:68px;min-height:28px;padding:2px 6px;font-size:12px",
+            onInput: (ev) => {
+              const v = parseInt(ev.target.value, 10);
+              if (Number.isFinite(v) && v >= 1 && v <= 120) {
+                metaScene.durationSec = v;
+                refreshFlowLive();
+              }
+            }
+          });
+          const toggleKeys = [
+            ["voiceOver", "Voice Over"],
+            ["overlayText", "Overlay Text"],
+            ["kineticTypography", "Kinetic Typo"],
+            ["wardrobeLock", "Wardrobe Lock"],
+            ["ambienceSfx", "SFX / BGM"],
+            ["subtitleSafeZone", "Safe Subtitle"]
+          ];
+          const sceneControlsBox = el("div", { style: "background:var(--surface-low);border:1px solid var(--outline-var);border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:7px" },
+            el("div", { className: "row", style: "gap:5px;align-items:center;flex-wrap:wrap" },
+              el("span", { style: "font-size:11.5px;font-weight:700;color:var(--muted)", text: "Durasi:" }),
+              ...scenePresets.map(sec => el("button", {
+                className: `chip ${metaScene.durationSec === sec ? "active" : ""}`, type: "button",
+                style: "min-height:26px;padding:2px 8px;font-size:11.5px", text: `${sec} dtk`,
+                onClick: () => { metaScene.durationSec = sec; renderStoryboardUI(); }
+              })),
+              customDurEl,
+              el("span", { className: "section-sub", style: "font-size:11px", text: "dtk" })
+            ),
+            el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
+              ...toggleKeys.map(([k, lbl]) => {
+                const on = !!metaScene.options[k];
+                return el("button", {
+                  className: `chip ${on ? "accent active" : ""}`, type: "button",
+                  style: "min-height:26px;padding:2px 8px;font-size:11px",
+                  text: `${on ? "ON" : "OFF"} • ${lbl}`,
+                  onClick: () => { metaScene.options[k] = !on; renderStoryboardUI(); }
+                });
+              })
+            ),
+            metaScene.options.overlayText ? el("input", {
+              type: "text",
+              value: metaScene.overlayTextContent || "",
+              placeholder: "Teks Overlay scene ini (kosong = otomatis dari dialog)",
+              style: "min-height:30px;padding:4px 8px;font-size:12px",
+              onInput: (ev) => { metaScene.overlayTextContent = ev.target.value; refreshFlowLive(); }
+            }) : null
+          );
+
+          const flowMasterCard = el("div", { style: "background:var(--surface-low);border:1.5px solid var(--primary);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px" },
+            el("div", { className: "idea-head" },
+              el("span", { className: "quote-label", style: "color:var(--primary)", text: `🎬 MASTER PROMPT GOOGLE FLOW (${metaScene.durationSec} dtk • ALL-IN-ONE)` })
+            ),
+            flowPreEl,
+            el("div", { className: "row", style: "gap:6px" },
+              el("button", { className: "btn-primary", type: "button", style: "flex:1;min-height:34px;font-size:12px", text: "📋 Salin Lengkap", onClick: () => copyText(buildFlowMasterPromptForScene(sb, metaScene), `Master Prompt Flow Scene ${metaScene.sceneNumber} disalin!`) }),
+              el("button", { className: "btn-outline", type: "button", style: "flex:1;min-height:34px;font-size:12px", text: "↗ Google Flow", onClick: () => openInGoogleFlow(buildFlowMasterPromptForScene(sb, metaScene)) })
+            )
+          );
+
           sceneNodes.push(el("div", { className: "card" },
             el("div", { className: "idea-head" },
-              el("div", { className: "row" }, el("span", { className: "badge", text: `SCENE ${s.sceneNumber} • ${s.durationSec} dtk` }), el("span", { className: "badge accent", text: s.speaker })),
+              el("div", { className: "row" }, durBadgeEl, el("span", { className: "badge accent", text: s.speaker })),
               voiceSel
             ),
+            sceneControlsBox,
             el("div", { style: "font-size:15px;font-weight:500;line-height:1.5", text: `"${s.dialogue}"` }),
             dialogueTurns,
             imageBlock,
@@ -3482,10 +3898,11 @@ function corsHeaders() {
               el("div", { className: "mono-box neg", text: s.videoPromptEn })
             ),
             shotStrip,
+            flowMasterCard,
             el("div", { className: "row" },
               audioBtn,
               imgGenBtn,
-              state.imageEngine !== "GOOGLE_FLOW" ? el("button", { className: "btn-outline", type: "button", text: "↗ Flow", onClick: () => openInGoogleFlow(`${s.imagePromptEn}\n\nMOTION: ${s.videoPromptEn}`) }) : null,
+              state.imageEngine !== "GOOGLE_FLOW" ? el("button", { className: "btn-outline", type: "button", text: "↗ Flow", onClick: () => openInGoogleFlow(buildFlowMasterPromptForScene(sb, metaScene)) }) : null,
               fileInput,
               el("button", { className: "btn-outline", type: "button", text: "⬆ Upload Gambar", onClick: () => fileInput.click() })
             )
@@ -4248,6 +4665,7 @@ function corsHeaders() {
         });
 
         renderBrandUI();
+        renderGlobalProdControls();
         updateApiStatusUI();
         updateModeBadgesUI();
         renderLibrary();
