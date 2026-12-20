@@ -1,8 +1,8 @@
-# Dakwah Studio — Versi Web Statis & Android (`v2.6.0`)
+# Dakwah Studio — Versi Web Statis & Android (`v2.6.1`)
 
 **Dakwah Studio** adalah studio produksi konten dakwah, edukasi, & film/drama AI (*single-file static web app* di `web/index.html` + aplikasi native **Android Kotlin/Jetpack Compose**).
 
-## Fitur Utama (`v2.6.0`)
+## Fitur Utama (`v2.6.1`)
 - **Production UX & Turnaround Visual Sheet 4-Sudut (`v2.6.0`)**: lembar referensi 4-sudut (**Depan / Samping / Belakang / Detail Wardrobe**) per karakter DNA (adaptif Toggle Muslim: *Faceless / Moderat / Bebas*), **Toggle Bahasa Prompt `EN / ID`**, **Edit Judul Inline**, panel **Full Narasi (TTS Ready)** + **1-klik Kirim ke Tab Suara**, toolbar gambar (**Zoom Lightbox, Edit Prompt, Regenerate, Simpan Galeri / Unduh**), & **Toggle Layout `1-Kolom / 2-Kolom` (Web)**.
 - **Auto-Dracin Drama Engine (`v2.5.0`)**: **1-Box Full Auto Pipeline** (`Blok A–F` × `3–6 panel`), **19 Genre Drama** (atau Otomatis AI), input opsional **Tema Budaya/Agama, Lokasi, Target Audiens, Mood/Vibe**, **Kartu Konsep Drama** (Dramatic Matrix, Tropes, Wardrobe & Budaya DNA, Ringkasan Blok A–F, & Poster 9:16), serta **11 Bahasa Dialog**.
 - **Smart Retry, Per-Model Cooldown & Auto-Fallback**: retry otomatis (`2s → 5s → 10s`) saat jalur AI sibuk (`503`/`500`), fallback model teks (`gemini-3.5-flash-lite` → `gemini-3.8-flash` → `gemini-4-hydrogen`), dan jeda kuota `60 dtk` terpisah per kategori (Teks / Gambar / TTS) agar key tidak terkunci `"LIMIT"` permanen.
@@ -25,6 +25,7 @@
 - **Pool 10 Gemini API Key (Web)**, **Mode Opsi A/B/C**, **Render `.webm` (Web)**, **Brand Kit White-Label**, **Backup JSON**, & **Info Update**.
 
 ## Riwayat Versi
+- **`v2.6.1`**: Perbaikan Cloudflare Worker FLUX.1 — gunakan parameter resmi `steps` (1–8, hapus `width`/`height` yang ditolak model) & `try/catch` dengan header CORS agar error asli terbaca jelas.
 - **`v2.6.0`**: Production UX & Turnaround Visual Sheet 4-sudut per DNA (adaptif Toggle Muslim), Toggle Prompt `EN/ID`, Edit Judul Inline, Panel Full Narasi (TTS Ready) + Kirim ke Tab Suara, Toolbar Gambar (Zoom, Edit Prompt, Ulang, Simpan/Unduh), & Layout `1-Kolom / 2-Kolom` (Web).
 - **`v2.5.0`**: Auto-Dracin Drama Engine (1-Box Full Auto `Blok A–F` × `3–6` panel, 19 Genre Drama, Konsep Drama + Wardrobe DNA + Poster 9:16, & 11 Bahasa Dialog).
 - **`v2.4.0`**: Smart Retry (`2s→5s→10s`) & fallback model teks, jeda kuota `60 dtk` per kategori (teks/gambar/TTS), Multi-Voice Dialogue Stitcher (`1 .wav` jeda `350 ms` + pilih suara per baris), validator URL Cloudflare Worker & format key (`AQ.`/`AIza`), tombol `Uji Worker`, & System Log & Diagnostic live.

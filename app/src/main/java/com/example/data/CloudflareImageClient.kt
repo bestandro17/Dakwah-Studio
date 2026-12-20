@@ -130,10 +130,7 @@ object CloudflareImageClient {
         try {
             val payload = JSONObject().apply {
                 put("prompt", if (negativePrompt.isNotBlank()) "$prompt. Avoid: $negativePrompt" else prompt)
-                put("negative_prompt", negativePrompt)
-                put("width", width)
-                put("height", height)
-                put("num_steps", 4)
+                put("steps", 4)
             }.toString()
 
             OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { writer ->

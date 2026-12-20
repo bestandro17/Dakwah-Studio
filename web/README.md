@@ -1,8 +1,8 @@
-# Dakwah Studio — Versi Web Statis (`v2.6.0`)
+# Dakwah Studio — Versi Web Statis (`v2.6.1`)
 
 File `index.html` ini tetap **single-file** (tanpa proses build maupun server backend) dan dilengkapi `manifest.json` + `sw.js` agar bisa dipasang sebagai aplikasi (**PWA / Install App**).
 
-## Fitur Utama (`v2.6.0`)
+## Fitur Utama (`v2.6.1`)
 - **Production UX & Turnaround Visual Sheet 4-Sudut (`v2.6.0`)**: buat lembar referensi **Depan / Samping / Belakang / Detail Wardrobe** per karakter DNA (adaptif Toggle Muslim: *Faceless / Moderat / Bebas*), **Toggle Bahasa Prompt `EN / ID`**, **Edit Judul Inline**, panel **Full Narasi (TTS Ready)** + **Kirim ke Tab Suara**, toolbar gambar (**Zoom Lightbox, Edit Prompt, Regenerate, Unduh**), & **Toggle Layout `1-Kolom / 2-Kolom`**.
 - **Auto-Dracin Drama Engine (`v2.5.0`)**: **1-Box Full Auto Pipeline** (`Blok A–F` × `3–6 panel`), **19 Genre Drama** (atau Otomatis AI), input opsional **Tema Budaya/Agama, Lokasi, Target Audiens, Mood/Vibe**, **Kartu Konsep Drama** (Dramatic Matrix, Tropes, Wardrobe DNA, Ringkasan Blok A–F, & Poster 9:16), serta **11 Bahasa Dialog**.
 - **Smart Retry, Per-Model Cooldown & Auto-Fallback**: retry (`2s → 5s → 10s`) pada `503`/`500`, fallback model teks otomatis, dan jeda kuota `60 dtk` per kategori (Teks / Gambar / TTS).
@@ -19,6 +19,7 @@ File `index.html` ini tetap **single-file** (tanpa proses build maupun server ba
 - **Paket SEO & Thumbnail YouTube**, **Dialog Turn-Taking**, **Shot-Reverse-Shot**, **Panduan Pemula**, **Render Video `.webm` (Opsi C)**, **Simpan/Muat Proyek Video**, **Pool 10 API Key**, & **Brand Kit White-Label**.
 
 ## Riwayat Versi
+- **`v2.6.1`**: Perbaikan Cloudflare Worker FLUX.1 — gunakan parameter resmi `steps` (1–8) & `try/catch` dengan header CORS agar error asli terbaca jelas.
 - **`v2.6.0`**: Turnaround Visual Sheet 4-sudut per DNA (adaptif Toggle Muslim), Toggle Prompt `EN/ID`, Edit Judul Inline, Panel Full Narasi (TTS Ready) + Kirim ke Tab Suara, Toolbar Gambar (Zoom, Edit Prompt, Ulang, Unduh), & Layout `1-Kolom / 2-Kolom`.
 - **`v2.5.0`**: Auto-Dracin Drama Engine (1-Box Full Auto `Blok A–F` × `3–6` panel, 19 Genre Drama, Konsep Drama + Wardrobe DNA + Poster 9:16, & 11 Bahasa Dialog).
 - **`v2.4.0`**: Smart Retry (`2s→5s→10s`), fallback model teks, cooldown `60 dtk` per kategori, Multi-Voice Dialogue Stitcher (`1 .wav` jeda `350 ms`), validator CF Worker & format key (`AQ.`/`AIza`), tombol `Uji Worker`, & System Log & Diagnostic live.

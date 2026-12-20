@@ -295,7 +295,7 @@ data class GeneratedVoiceOver(
 
 // --- v2.6.0 Studio Modes, Modesty Toggle, Multi-Shot, 3 Image Engines, DNA, Series Bible, Auto-Dracin & Production UX ---
 
-const val APP_VERSION = "v2.6.0"
+const val APP_VERSION = "v2.6.1"
 
 data class VersionEntry(
     val version: String,
@@ -676,8 +676,13 @@ object StudioV2Catalog {
 
     val changelog = listOf(
         VersionEntry(
-            version = "v2.6.0",
+            version = "v2.6.1",
             date = "Terbaru",
+            summary = "Perbaikan Cloudflare Worker FLUX.1: gunakan parameter resmi `steps` (1–8, hapus `width`/`height` yang ditolak model) & error handling CORS agar pesan error terbaca jelas."
+        ),
+        VersionEntry(
+            version = "v2.6.0",
+            date = "Sebelumnya",
             summary = "Turnaround Visual Sheet 4-Sudut (adaptif Toggle Muslim), Toggle Bahasa Prompt ID/EN, Edit Judul Inline, Panel Full Narasi (TTS Ready + 1 klik kirim ke tab Suara), Toolbar Gambar (Zoom, Edit Prompt, Regenerate, Simpan ke Galeri)."
         ),
         VersionEntry(

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.6.0 — Studio Film AI &amp; Auto-Dracin</title>
+  <title>Dakwah Studio v2.6.1 — Studio Film AI &amp; Auto-Dracin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -496,7 +496,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.6.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.6.1</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -618,7 +618,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.6.0 • Ketat Faceless • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.6.1 • Ketat Faceless • CF FLUX.1</span>
             <h1>Studio Film AI &amp; Auto-Dracin</h1>
             <p>16 niche, 19 genre Auto-Dracin (Blok A–F full auto), 11 bahasa dialog, Turnaround Sheet 4-sudut, durasi 1–30 menit (× 4 shot), 3 engine gambar, DNA konsisten &amp; Series Bible.</p>
           </div>
@@ -1104,35 +1104,53 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.6.0";
+      const APP_VERSION = "v2.6.1";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
       const TTS_MODEL = "gemini-3.1-flash-tts-preview";
       const IMAGE_MODEL = "gemini-nano-banana-2.1";
-      const CF_WORKER_TEMPLATE = `// Deploy gratis di Cloudflare Workers (binding AI = Workers AI)
+      const CF_WORKER_TEMPLATE = `// Deploy gratis di Cloudflare Workers (binding Workers AI = AI)
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
-      return new Response(null, { headers: corsHeaders() });
+      return new Response(null, { status: 204, headers: corsHeaders() });
     }
-    if (request.method !== "POST") return new Response("POST only", { status: 405, headers: corsHeaders() });
-    // Opsional: aktifkan token rahasia dengan env.AUTH_TOKEN
-    if (env.AUTH_TOKEN && request.headers.get("Authorization") !== "Bearer " + env.AUTH_TOKEN) {
-      return new Response("Unauthorized", { status: 401, headers: corsHeaders() });
+    if (request.method !== "POST") {
+      return new Response("POST only", { status: 405, headers: corsHeaders() });
     }
-    const { prompt, num_steps = 4, width = 1024, height = 576 } = await request.json();
-    const res = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, num_steps, width, height });
-    return new Response(JSON.stringify({ image: res.image }), {
-      headers: { ...corsHeaders(), "Content-Type": "application/json" }
-    });
+    try {
+      if (env.AUTH_TOKEN && request.headers.get("Authorization") !== "Bearer " + env.AUTH_TOKEN) {
+        return jsonResp({ error: "Unauthorized" }, 401);
+      }
+      if (!env.AI || typeof env.AI.run !== "function") {
+        return jsonResp({ error: "Binding Workers AI bernama 'AI' belum terpasang di Settings > Bindings." }, 500);
+      }
+      const body = await request.json().catch(() => ({}));
+      const prompt = String(body.prompt || "").trim();
+      if (!prompt) return jsonResp({ error: "Field 'prompt' kosong." }, 400);
+      const rawSteps = Number(body.steps ?? body.num_steps ?? 4);
+      const steps = Math.min(8, Math.max(1, Number.isFinite(rawSteps) ? Math.round(rawSteps) : 4));
+      const res = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps });
+      if (!res || !res.image) return jsonResp({ error: "Workers AI tidak mengembalikan field image." }, 502);
+      return jsonResp({ image: res.image }, 200);
+    } catch (err) {
+      return jsonResp({ error: err && err.message ? String(err.message) : "Internal Worker Error" }, 500);
+    }
   }
 };
+function jsonResp(obj, status) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { ...corsHeaders(), "Content-Type": "application/json" }
+  });
+}
 function corsHeaders() {
   return {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization"
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Max-Age": "86400"
   };
 }`;
 
@@ -1153,7 +1171,8 @@ function corsHeaders() {
       };
 
       const CHANGELOG = [
-        { version: "v2.6.0", date: "Terbaru", summary: "Production UX & Turnaround Visual Sheet 4-sudut per DNA (adaptif Toggle Muslim), Toggle Bahasa Prompt ID/EN, Edit Judul Inline, Panel Full Narasi TTS-Ready (Salin & Kirim ke Tab Suara), Toolbar Gambar Scene (Zoom, Edit Prompt, Regenerate, Unduh), & Toggle Layout 1-Kolom/2-Kolom di Web." },
+        { version: "v2.6.1", date: "Terbaru", summary: "Perbaikan Cloudflare Worker FLUX.1: pakai parameter resmi `steps` (1–8, hapus `width`/`height` yang ditolak model), bungkus `try/catch` dengan header CORS di semua respons agar pesan error terbaca jelas (tidak tersembunyi sebagai `Failed to fetch`)." },
+        { version: "v2.6.0", date: "Sebelumnya", summary: "Production UX & Turnaround Visual Sheet 4-sudut per DNA (adaptif Toggle Muslim), Toggle Bahasa Prompt ID/EN, Edit Judul Inline, Panel Full Narasi TTS-Ready (Salin & Kirim ke Tab Suara), Toolbar Gambar Scene (Zoom, Edit Prompt, Regenerate, Unduh), & Toggle Layout 1-Kolom/2-Kolom di Web." },
         { version: "v2.5.0", date: "Sebelumnya", summary: "Auto-Dracin Drama Engine: 1-Box Full Auto Pipeline (Blok A–F × 3–6 panel), 19 Genre Drama, Tema Budaya/Lokasi/Audiens/Mood, Kartu Konsep Drama (Dramatic Matrix, Tropes, Wardrobe DNA, Ringkasan Blok A–F & Poster 9:16), serta 11 Bahasa Dialog." },
         { version: "v2.4.0", date: "Sebelumnya", summary: "Smart Retry (2s→5s→10s) & auto-fallback model teks saat jalur sibuk (503), jeda kuota 60 dtk per kategori (teks/gambar/TTS) tanpa mematikan key permanen, Multi-Voice Dialogue Stitcher (dropdown suara per dialog + gabung 1 file .wav jeda 350 ms), validator URL Cloudflare Worker & format API Key (AQ./AIza), tombol Uji Worker, & System Log & Diagnostic live." },
         { version: "v2.3.0", date: "Sebelumnya", summary: "Mode Film / Drama Berseri (Series Bible + pemeran tetap + alur Episode 1..N + cliffhanger), Dialogue Turn-Taking, Prompt Shot-Reverse-Shot untuk Google Flow/Veo/Kling, & PWA Install App." },
@@ -1964,28 +1983,32 @@ function corsHeaders() {
         if (!check.ok) throw new Error(check.warning);
         const workers = parseCfWorkers();
         if (!workers.length) throw new Error("Belum ada URL Cloudflare Worker valid. Klik tombol Key di kanan atas untuk menambah URL Worker FLUX.1 (contoh: https://...workers.dev).");
-        const dims = aspectRatio === "16:9" ? [1024, 576] : aspectRatio === "9:16" ? [576, 1024] : aspectRatio === "4:5" ? [768, 960] : [1024, 1024];
         const fullPrompt = negativePrompt ? `${englishPrompt}. Avoid: ${negativePrompt}` : englishPrompt;
         let lastErr = null;
         for (let off = 0; off < workers.length; off++) {
           const idx = (state.cfPoolIdx + off) % workers.length;
           const w = workers[idx];
           try {
-            logDiag(`CF Worker #${idx + 1} merender (${dims[0]}×${dims[1]})...`);
+            logDiag(`CF Worker #${idx + 1} merender FLUX.1...`);
             const headers = { "Content-Type": "application/json" };
             if (w.token) headers["Authorization"] = `Bearer ${w.token}`;
             const resp = await fetch(w.url, {
               method: "POST", headers,
-              body: JSON.stringify({ prompt: fullPrompt, negative_prompt: negativePrompt, width: dims[0], height: dims[1], num_steps: 4 })
+              body: JSON.stringify({ prompt: fullPrompt, steps: 4 })
             });
-            if (!resp.ok) throw new Error(`CF Worker #${idx + 1} HTTP ${resp.status}`);
+            if (!resp.ok) {
+              const errTxt = await resp.text().catch(() => "");
+              let msg = `HTTP ${resp.status}`;
+              try { const ej = JSON.parse(errTxt); if (ej.error) msg += `: ${ej.error}`; } catch { if (errTxt) msg += `: ${errTxt.slice(0, 120)}`; }
+              throw new Error(`CF Worker #${idx + 1} ${msg}`);
+            }
             const ct = (resp.headers.get("content-type") || "").toLowerCase();
             let url = "";
             if (ct.includes("application/json")) {
               const j = await resp.json();
               const b64 = j.image || j.result;
               if (!b64) throw new Error("Respons Worker JSON tidak berisi 'image'.");
-              url = b64.startsWith("data:") ? b64 : `data:image/png;base64,${b64}`;
+              url = b64.startsWith("data:") ? b64 : `data:image/jpeg;base64,${b64}`;
             } else {
               const blob = await resp.blob();
               url = URL.createObjectURL(blob);
@@ -1995,8 +2018,12 @@ function corsHeaders() {
             logDiag(`CF Worker #${idx + 1} berhasil render gambar.`, "ok");
             return { url, imgEl };
           } catch (err) {
-            lastErr = err;
-            logDiag(`CF Worker #${idx + 1} gagal: ${err.message}`, "warn");
+            const rawMsg = err && err.message ? err.message : String(err);
+            const hint = rawMsg.includes("Failed to fetch")
+              ? "Failed to fetch (biasanya kode Worker lama error 500 tanpa CORS — perbarui worker.js dari tombol Salin Kode Worker FLUX.1 Gratis & Deploy)"
+              : rawMsg;
+            lastErr = new Error(hint);
+            logDiag(`CF Worker #${idx + 1} gagal: ${hint}`, "warn");
           }
         }
         throw lastErr || new Error("Semua Cloudflare Worker gagal merespons.");
@@ -2016,9 +2043,14 @@ function corsHeaders() {
             if (w.token) headers["Authorization"] = `Bearer ${w.token}`;
             const resp = await fetch(w.url, {
               method: "POST", headers,
-              body: JSON.stringify({ prompt: "minimalist lantern warm light", num_steps: 2, width: 512, height: 512 })
+              body: JSON.stringify({ prompt: "minimalist lantern warm light", steps: 2 })
             });
-            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            if (!resp.ok) {
+              const errTxt = await resp.text().catch(() => "");
+              let msg = `HTTP ${resp.status}`;
+              try { const ej = JSON.parse(errTxt); if (ej.error) msg += `: ${ej.error}`; } catch { if (errTxt) msg += `: ${errTxt.slice(0, 120)}`; }
+              throw new Error(msg);
+            }
             const ct = (resp.headers.get("content-type") || "").toLowerCase();
             if (ct.includes("application/json")) {
               const j = await resp.json();
@@ -2029,8 +2061,12 @@ function corsHeaders() {
             results.push(`#${i + 1} OK`);
             logDiag(`Uji Worker #${i + 1} SUKSES!`, "ok");
           } catch (err) {
-            results.push(`#${i + 1} Gagal (${err.message})`);
-            logDiag(`Uji Worker #${i + 1} GAGAL: ${err.message}`, "error");
+            const rawMsg = err && err.message ? err.message : String(err);
+            const hint = rawMsg.includes("Failed to fetch")
+              ? "Failed to fetch — tempel ulang Kode Worker terbaru (v2.6.1) ke worker.js, Deploy, & pastikan binding AI aktif"
+              : rawMsg;
+            results.push(`#${i + 1} Gagal (${hint})`);
+            logDiag(`Uji Worker #${i + 1} GAGAL: ${hint}`, "error");
           }
         }
         const okAny = results.some(r => r.includes(" OK"));
