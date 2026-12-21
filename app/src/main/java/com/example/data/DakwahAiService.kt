@@ -625,11 +625,24 @@ class DakwahAiService {
         brandKit: BrandKit,
         characterDna: List<CharacterDnaProfile> = emptyList(),
         episodeNumber: Int? = null,
-        defaultSceneDurationSec: Int = 8,
+        defaultSceneDurationSec: Int = 10,
         defaultSceneOptions: ScenePromptOptions = ScenePromptOptions(),
+        customEpisodeDurationSec: Int? = null,
         onProgress: (String) -> Unit = {}
     ): GeneratedStoryboard {
-        val totalScenes = durationOption.sceneCount
+        val safeSceneDur = defaultSceneDurationSec.coerceIn(1, 120)
+        val totalScenes = if (customEpisodeDurationSec != null && customEpisodeDurationSec > 0) {
+            ((customEpisodeDurationSec + safeSceneDur - 1) / safeSceneDur).coerceIn(1, 48)
+        } else {
+            durationOption.sceneCount
+        }
+        val wordsPerSceneMin = (safeSceneDur * 1.8).toInt().coerceAtLeast(8)
+        val wordsPerSceneMax = (safeSceneDur * 2.5).toInt().coerceAtLeast(wordsPerSceneMin + 4)
+        val targetDurationLabel = if (customEpisodeDurationSec != null && customEpisodeDurationSec > 0) {
+            "$customEpisodeDurationSec dtk (${totalScenes} scene × $safeSceneDur dtk)"
+        } else {
+            "${durationOption.label} ($totalScenes scene × $safeSceneDur dtk)"
+        }
         val chunkSize = 4
         val validVoices = StudioCatalog.voicePersonas.map { it.id }.toSet()
         val dnaText = if (characterDna.isNotEmpty()) {
@@ -665,7 +678,7 @@ class DakwahAiService {
                 Buatkan bagian storyboard video (${if (episodeNumber != null) "EPISODE $episodeNumber" else "Video Tunggal"}) dalam bahasa ${language.label}.
                 Judul/Premis: $titleOrBrief
                 Genre/Niche: ${genre.name} (${genre.description})
-                Target Total Durasi: ${durationOption.label} ($totalScenes adegan total)
+                Target Total Durasi: $targetDurationLabel
                 Bagian Saat Ini: Scene $startScene sampai Scene $endScene (tepat $countInChunk adegan).
                 ${if (prevTail.isNotBlank()) "Kontinuitas dari adegan sebelumnya: $prevTail" else "Ini adalah adegan pembuka — mulai dengan hook kuat."}
                 Format: ${format.label} — $formatRule
@@ -676,7 +689,8 @@ class DakwahAiService {
                 $dnaText
                 Untuk SETIAP scene wajib hasilkan:
                 - sceneNumber berurutan ($startScene..$endScene)
-                - durationSec gunakan tepat ${defaultSceneDurationSec.coerceIn(1, 120)} detik per scene.
+                - durationSec WAJIB tepat $safeSceneDur detik per scene (DILARANG mengubah ke 20 atau angka lain).
+                - panjang dialogue/narasi seimbang $wordsPerSceneMin–$wordsPerSceneMax kata agar pas dibacakan dalam $safeSceneDur detik.
                 - location: lokasi adegan, waktu (pagi/siang/malam) & pencahayaan konsisten antar scene.
                 - wardrobeNote: catatan busana/wardrobe & properti yang dikunci konsisten antar scene.
                 - overlayTextContent: teks overlay singkat 3-7 kata yang kuat dalam Bahasa Indonesia.
@@ -799,7 +813,7 @@ class DakwahAiService {
         modestyMode: ModestyMode,
         language: VoiceLanguage,
         brandKit: BrandKit,
-        defaultSceneDurationSec: Int = 8,
+        defaultSceneDurationSec: Int = 10,
         defaultSceneOptions: ScenePromptOptions = ScenePromptOptions(),
         onProgress: (String) -> Unit = {},
         onLog: (String) -> Unit = {}

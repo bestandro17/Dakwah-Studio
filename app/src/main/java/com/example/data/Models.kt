@@ -295,7 +295,7 @@ data class GeneratedVoiceOver(
 
 // --- v2.11.0 43 Genre (+8 Wisata/Relaksasi/Gaya), Poster Hollywood + Upload, Gaya Visual Deskriptif, Audit ON/OFF, Default 10 dtk, Dashboard Produksi ---
 
-const val APP_VERSION = "v2.11.0"
+const val APP_VERSION = "v2.12.0"
 
 data class VersionEntry(
     val version: String,
@@ -454,6 +454,29 @@ enum class ProjectStatus(val label: String, val icon: String) {
     }
 }
 
+data class ProjectChecklistItem(
+    val id: String,
+    val label: String,
+    val done: Boolean = false,
+    val dueDate: String = ""
+)
+
+fun defaultProjectChecklist(): List<ProjectChecklistItem> = listOf(
+    ProjectChecklistItem("idea", "Ide & Konsep"),
+    ProjectChecklistItem("script", "Naskah / Dialog"),
+    ProjectChecklistItem("storyboard", "Storyboard & Prompt"),
+    ProjectChecklistItem("visual", "Gambar / Visual"),
+    ProjectChecklistItem("voice", "Voice Over / Audio"),
+    ProjectChecklistItem("edit", "Editing / Render"),
+    ProjectChecklistItem("publish", "Upload / Publish")
+)
+
+data class DriveProjectFile(
+    val id: String,
+    val name: String,
+    val modifiedTime: String = ""
+)
+
 data class ProductionProject(
     val id: String = java.util.UUID.randomUUID().toString(),
     val title: String,
@@ -464,13 +487,23 @@ data class ProductionProject(
     val completedEpisodes: List<Int> = emptyList(),
     val status: ProjectStatus = ProjectStatus.IN_PROGRESS,
     val updatedAt: String = "",
-    val notes: String = ""
+    val notes: String = "",
+    val parentProjectId: String? = null,
+    val isMainProject: Boolean = true,
+    val targetDate: String = "",
+    val checklist: List<ProjectChecklistItem> = defaultProjectChecklist()
 ) {
     val nextMissingEpisode: Int?
         get() = (1..totalEpisodes.coerceAtLeast(1)).firstOrNull { it !in completedEpisodes }
 
     val progressPercent: Int
         get() = if (totalEpisodes <= 0) 0 else ((completedEpisodes.distinct().size.toFloat() / totalEpisodes) * 100f).toInt().coerceIn(0, 100)
+
+    val checklistPercent: Int
+        get() = if (checklist.isEmpty()) 0 else ((checklist.count { it.done }.toFloat() / checklist.size) * 100f).toInt().coerceIn(0, 100)
+
+    val actualProgressPercent: Int
+        get() = if (checklist.isEmpty()) progressPercent else ((progressPercent + checklistPercent) / 2).coerceIn(0, 100)
 }
 
 data class VideoAngleIdea(
@@ -988,8 +1021,13 @@ object StudioV2Catalog {
 
     val changelog = listOf(
         VersionEntry(
-            version = "v2.11.0",
+            version = "v2.12.0",
             date = "Terbaru",
+            summary = "Fix kunci durasi 10 dtk/scene (anti-20 dtk), kolom bebas Durasi per Episode + Ide AI (otomatis hitung scene), UI Lipat/Buka Episode & Scene (hanya yang aktif terbuka + Pintasan & tab Shot 1–4), Folder otomatis 'Dakwah Studio AI' di Google Drive + Muat & Edit Ulang Proyek JSON lengkap, serta Dashboard Pro v2 (Projek Utama & Sub-Project, Checklist & % Aktual, Grafik Donut/Bar, & Kalender Proyek)."
+        ),
+        VersionEntry(
+            version = "v2.11.0",
+            date = "Sebelumnya",
             summary = "43 Genre (+8 Niche: Relaxation & Meditation, Natural Exploration, Vlog Travelers, Food Travelers, ASMR Sleep, Arsitektur, DIY & Tech), Poster Film Standar Hollywood + Upload Gambar Referensi User, Gaya Visual berikon & deskripsi, Audit Status ON/OFF jelas di semua menu, Default durasi 10 dtk/scene, & Dashboard Produksi + Monitoring Proyek."
         ),
         VersionEntry(

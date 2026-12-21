@@ -73,6 +73,7 @@ import com.example.data.BrandKit
 import com.example.data.ContentTone
 import com.example.data.DakwahDraft
 import com.example.data.DraftType
+import com.example.data.DriveProjectFile
 import com.example.data.ProductionProject
 import com.example.data.ProjectStatus
 import com.example.ui.LibraryUiState
@@ -99,6 +100,7 @@ fun LibraryTab(
     userEmail: String?,
     activityLog: List<ActivityLogEntry>,
     productionProjects: List<ProductionProject>,
+    driveProjectFiles: List<DriveProjectFile> = emptyList(),
     driveSyncBusy: Boolean,
     driveSyncStatus: String?,
     onSaveBrandKit: (String, String, String, ContentTone, String) -> Unit,
@@ -107,11 +109,14 @@ fun LibraryTab(
     onContinueProject: (ProductionProject) -> Unit,
     onMarkProjectEpisodeDone: (String, Int) -> Unit,
     onUpdateProjectStatus: (String, ProjectStatus) -> Unit,
-    onAddManualProject: (String, String, Int, String) -> Unit,
+    onToggleProjectChecklistItem: (String, String) -> Unit = { _, _ -> },
+    onAddManualProject: (String, String, Int, String, String, String?) -> Unit,
     onDeleteProject: (String) -> Unit,
     onNewIdeaShortcut: () -> Unit,
     onBackupToDrive: (List<DakwahDraft>) -> Unit,
     onRestoreFromDrive: (List<DakwahDraft>) -> Unit,
+    onListDriveProjects: () -> Unit = {},
+    onLoadDriveProject: (String) -> Unit = {},
     onExportBackup: (List<DakwahDraft>) -> Unit,
     onSignOut: () -> Unit,
     onShowMessage: (String) -> Unit,
@@ -292,12 +297,12 @@ fun LibraryTab(
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Google Drive Cloud Backup",
+                                text = "Google Drive: Folder 'Dakwah Studio AI'",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "Simpan & pulihkan ide, draf, Brand Kit, Character DNA, & riwayat ke dakwah-studio-backup.json.",
+                                text = "Lokasi: My Drive / Dakwah Studio AI (dakwah-studio-backup.json & file projek_*.json penuh siap dimuat & diedit ulang).",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -356,11 +361,63 @@ fun LibraryTab(
                             Text("Pulihkan", maxLines = 1)
                         }
                     }
+                    OutlinedButton(
+                        onClick = onListDriveProjects,
+                        enabled = !driveSyncBusy,
+                        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("drive_list_projects_button"),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Outlined.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Muat & Edit Proyek dari Drive (${driveProjectFiles.size})", maxLines = 1)
+                    }
+                    if (driveProjectFiles.isNotEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            driveProjectFiles.forEach { file ->
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable(enabled = !driveSyncBusy) { onLoadDriveProject(file.id) }
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(10.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = file.name.removePrefix("projek_").removeSuffix(".json").replace('_', ' '),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            if (file.modifiedTime.isNotBlank()) {
+                                                Text(
+                                                    text = "Diubah: ${file.modifiedTime}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                        Text(
+                                            text = "Edit →",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
 
-        // v2.11.0 Dashboard Produksi & Monitoring Proyek
+        // v2.12.0 Dashboard Produksi Pro (Main/Sub, Checklist %, Grafik, Kalender)
         item {
             ProductionDashboardCard(
                 projects = productionProjects,
@@ -368,6 +425,7 @@ fun LibraryTab(
                 onContinueProject = onContinueProject,
                 onMarkEpisodeDone = onMarkProjectEpisodeDone,
                 onUpdateStatus = onUpdateProjectStatus,
+                onToggleChecklistItem = onToggleProjectChecklistItem,
                 onAddManualProject = onAddManualProject,
                 onDeleteProject = onDeleteProject,
                 onNewIdeaShortcut = onNewIdeaShortcut

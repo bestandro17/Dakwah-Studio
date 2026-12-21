@@ -6,6 +6,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -295,6 +296,10 @@ fun SeriesBibleCard(
     bible: SeriesBible,
     onGenerateEpisode: (String, Int) -> Unit
 ) {
+    var activeEpNum by remember(bible) { mutableStateOf(bible.episodes.firstOrNull()?.episodeNumber ?: 1) }
+    var expandAll by remember(bible) { mutableStateOf(false) }
+    var jumpOpen by remember { mutableStateOf(false) }
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surface,
@@ -311,25 +316,147 @@ fun SeriesBibleCard(
                     Text("• ${c.name} (${c.role}, suara ${c.voiceId}): ${c.dnaDescription}", style = MaterialTheme.typography.bodySmall)
                 }
             }
-            Spacer(Modifier.height(2.dp))
-            bible.episodes.forEach { ep ->
+
+            // Pintasan Episode Bar (Lipat / Buka / Lompat Langsung)
+            if (bible.episodes.isNotEmpty()) {
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Episode ${ep.episodeNumber}: ${ep.title}", style = MaterialTheme.typography.titleSmall)
-                        Text(ep.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("Cliffhanger: ${ep.cliffhanger}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
-                        OutlinedButton(
-                            onClick = { onGenerateEpisode("${bible.seriesTitle} — Ep ${ep.episodeNumber}: ${ep.title}. ${ep.summary}", ep.episodeNumber) },
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.fillMaxWidth()
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = "Pintasan Episode (${bible.episodes.size} Total) — Aktif: Ep $activeEpNum",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Outlined.Movie, null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Buat Storyboard Episode ${ep.episodeNumber}")
+                            Box(modifier = Modifier.weight(1f)) {
+                                OutlinedButton(
+                                    onClick = { jumpOpen = true },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text("Lompat: Ep $activeEpNum ▾", maxLines = 1, style = MaterialTheme.typography.labelSmall)
+                                }
+                                androidx.compose.material3.DropdownMenu(
+                                    expanded = jumpOpen,
+                                    onDismissRequest = { jumpOpen = false }
+                                ) {
+                                    bible.episodes.forEach { ep ->
+                                        androidx.compose.material3.DropdownMenuItem(
+                                            text = { Text("Ep ${ep.episodeNumber}: ${ep.title}", maxLines = 1) },
+                                            onClick = {
+                                                activeEpNum = ep.episodeNumber
+                                                expandAll = false
+                                                jumpOpen = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                            OutlinedButton(
+                                onClick = { expandAll = false },
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text("Lipat", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            }
+                            OutlinedButton(
+                                onClick = { expandAll = true },
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text("Buka Semua", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            }
+
+            bible.episodes.forEachIndexed { idx, ep ->
+                val isOpen = expandAll || activeEpNum == ep.episodeNumber
+                val prevEp = bible.episodes.getOrNull(idx - 1)
+                val nextEp = bible.episodes.getOrNull(idx + 1)
+                Surface(
+                    color = if (isOpen) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainerLowest,
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(
+                        if (isOpen) 1.2.dp else 0.8.dp,
+                        if (isOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    expandAll = false
+                                    activeEpNum = if (activeEpNum == ep.episodeNumber) -1 else ep.episodeNumber
+                                },
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Episode ${ep.episodeNumber}: ${ep.title}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = if (isOpen) 2 else 1
+                                )
+                            }
+                            Surface(
+                                color = if (isOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text(
+                                    text = if (isOpen) "▲ Tutup" else "▼ Buka",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isOpen) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                        if (isOpen) {
+                            Text(ep.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Cliffhanger: ${ep.cliffhanger}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
+                            OutlinedButton(
+                                onClick = { onGenerateEpisode("${bible.seriesTitle} — Ep ${ep.episodeNumber}: ${ep.title}. ${ep.summary}", ep.episodeNumber) },
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Outlined.Movie, null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Buat Storyboard Episode ${ep.episodeNumber}")
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                if (prevEp != null) {
+                                    OutlinedButton(
+                                        onClick = { expandAll = false; activeEpNum = prevEp.episodeNumber },
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) {
+                                        Text("⏮ Ep ${prevEp.episodeNumber}", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                    }
+                                }
+                                if (nextEp != null) {
+                                    OutlinedButton(
+                                        onClick = { expandAll = false; activeEpNum = nextEp.episodeNumber },
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) {
+                                        Text("Ep ${nextEp.episodeNumber} ⏭", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                    }
+                                }
+                            }
                         }
                     }
                 }

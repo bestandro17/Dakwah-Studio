@@ -1,8 +1,12 @@
-# Dakwah Studio — Versi Web Statis (`v2.11.0`)
+# Dakwah Studio — Versi Web Statis (`v2.12.0`)
 
 File `index.html` ini tetap **single-file** (tanpa proses build maupun server backend) dan dilengkapi `manifest.json` + `sw.js` agar bisa dipasang sebagai aplikasi (**PWA / Install App**).
 
-## Fitur Utama (`v2.11.0`)
+## Fitur Utama (`v2.12.0`)
+- **Kunci Durasi `10 dtk/scene` (Perbaikan Bug `20 dtk`) & Input Durasi Episode Bebas + Ide AI**: durasi per scene terkunci langsung pada prompt AI & hasil scene (`ensureSceneMeta`), lengkap dengan input bebas **Durasi per Episode (detik)** + tombol **`Ide AI`** penghitung jumlah scene otomatis.
+- **Episode & Scene Lipat/Buka Aktif**: ringkas halaman panjang dengan mode aktif-saja, **`Pintasan` dropdown**, **`Lipat / Buka Semua`**, navigasi **`Sebelumnya / Berikutnya`**, & tab **`Semua Shot / Shot 1–4`**.
+- **Ekspor & Impor JSON Proyek Penuh**: simpan seluruh storyboard (`projek_*.json`) lalu muat ulang langsung ke editor Studio untuk lanjut mengedit.
+- **Dashboard Produksi Pro v2**: hierarki **Projek Utama & Sub-Project** (`+ Sub`), **Checklist 7 langkah + % aktual**, tab **Grafik** (Donut & Bar progres), serta **Kalender Planner bulanan** interaktif berbasis target tanggal.
 - **43 Genre Lengkap (`16 Umum` + `19 Drama & Film` + `8 Wisata, Relaksasi & Gaya Hidup`)**: termasuk **Relaxation & Meditation, Natural Exploration, Vlog Travelers, Food Travelers, ASMR & Sleep Stories, Architecture & Luxury Tour, DIY/Craft/Restoration, & Tech & Future Innovation**.
 - **Poster Film Standar Hollywood + Upload Foto Referensi**: rasio `2:3 / 4:5 / 9:16 / 16:9`, Tagline, Judul Utama, Billing Block Kredit, Label Rilis, & preview upload foto sendiri.
 - **16 Gaya Visual Berikon & Deskripsi**: kartu bergambar ikon gradien + penjelasan singkat isi tiap gaya.
@@ -31,6 +35,7 @@ File `index.html` ini tetap **single-file** (tanpa proses build maupun server ba
 - **Paket SEO & Thumbnail YouTube**, **Dialog Turn-Taking**, **Shot-Reverse-Shot**, **Panduan Pemula**, **Render Video `.webm` (Opsi C)**, **Simpan/Muat Proyek Video**, **Pool 10 API Key**, & **Brand Kit White-Label**.
 
 ## Riwayat Versi
+- **`v2.12.0`**: **Kunci Durasi `10 dtk/scene` (fix bug `20 dtk`) + Input Durasi Episode Bebas & Ide AI**, **Episode & Scene Lipat/Buka Aktif** (*Pintasan dropdown, Lipat/Buka Semua, Prev/Next, tab Shot 1–4*), **Ekspor & Impor JSON Proyek Penuh**, serta **Dashboard Produksi Pro v2** (*Projek Utama & Sub-Project, Checklist 7-langkah, Grafik Donut/Bar, & Kalender Planner bulanan*).
 - **`v2.11.0`**: **43 Genre (+8 Niche)**, **Poster Film Standar Hollywood + Upload Foto Referensi**, **16 Gaya Visual berikon & deskripsi**, **Audit Status ON/OFF jelas**, **Default 10 dtk/scene**, & **Dashboard Produksi + Monitoring Proyek**.
 - **`v2.10.0`**: **35 Genre Lengkap** (16 Umum + 19 Drama & Film), **Thumbnail Ikon Berwarna** di setiap menu, & **Menu Cepat Floating Auto-Hide** (Mobile & Desktop).
 - **`v2.9.0`**: Mode Movie Maker **Film Storytelling** (video bergerak + 1 narator), **Drama Berseri `6 / 10 / 20 / 30` / bebas `1–100 Ep`** (*chunked* per 10 ep), & **Riwayat Aktivitas Produksi** otomatis yang ikut Ekspor/Impor JSON.

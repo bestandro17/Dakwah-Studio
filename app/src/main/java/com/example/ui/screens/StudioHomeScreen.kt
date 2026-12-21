@@ -157,6 +157,8 @@ fun StudioHomeScreen(
     val turnaroundImages by viewModel.turnaroundImages.collectAsStateWithLifecycle()
     val defaultSceneDurationSec by viewModel.defaultSceneDurationSec.collectAsStateWithLifecycle()
     val defaultSceneOptions by viewModel.defaultSceneOptions.collectAsStateWithLifecycle()
+    val customEpisodeDurationSec by viewModel.customEpisodeDurationSec.collectAsStateWithLifecycle()
+    val driveProjectFiles by viewModel.driveProjectFiles.collectAsStateWithLifecycle()
     val activityLog by viewModel.activityLog.collectAsStateWithLifecycle()
     val productionProjects by viewModel.productionProjects.collectAsStateWithLifecycle()
     val driveSyncBusy by viewModel.driveSyncBusy.collectAsStateWithLifecycle()
@@ -165,6 +167,7 @@ fun StudioHomeScreen(
 
     var showSettingsDialog by remember { mutableStateOf(false) }
     var pendingDriveAction by remember { mutableStateOf<String?>(null) }
+    var pendingDriveFileId by remember { mutableStateOf<String?>(null) }
     var pendingDriveDrafts by remember { mutableStateOf<List<DakwahDraft>>(emptyList()) }
 
     val driveAuthLauncher = rememberLauncherForActivityResult(
@@ -177,6 +180,9 @@ fun StudioHomeScreen(
                     when (pendingDriveAction) {
                         "backup" -> viewModel.backupToGoogleDrive(token, pendingDriveDrafts)
                         "restore" -> viewModel.restoreFromGoogleDrive(token, pendingDriveDrafts)
+                        "save_project" -> viewModel.saveActiveStoryboardToDrive(token)
+                        "list_projects" -> viewModel.listDriveProjects(token)
+                        "load_project" -> pendingDriveFileId?.let { viewModel.loadProjectFromDrive(token, it) }
                     }
                 }
                 .onFailure { err ->
@@ -186,9 +192,10 @@ fun StudioHomeScreen(
             viewModel.setDriveSyncError("Izin Google Drive dibatalkan.")
         }
         pendingDriveAction = null
+        pendingDriveFileId = null
     }
 
-    val startDriveFlow: (String, List<DakwahDraft>) -> Unit = { action, drafts ->
+    val startDriveFlow: (String, List<DakwahDraft>, String?) -> Unit = { action, drafts, fileId ->
         val activity = context.findActivity()
         if (activity == null) {
             viewModel.setDriveSyncError("Tidak dapat membuka izin Google Drive tanpa Activity.")
@@ -196,12 +203,18 @@ fun StudioHomeScreen(
             scope.launch {
                 when (val authRes = GoogleDriveBackupClient.authorizeDrive(activity)) {
                     is DriveAuthResult.Authorized -> {
-                        if (action == "backup") viewModel.backupToGoogleDrive(authRes.accessToken, drafts)
-                        else viewModel.restoreFromGoogleDrive(authRes.accessToken, drafts)
+                        when (action) {
+                            "backup" -> viewModel.backupToGoogleDrive(authRes.accessToken, drafts)
+                            "restore" -> viewModel.restoreFromGoogleDrive(authRes.accessToken, drafts)
+                            "save_project" -> viewModel.saveActiveStoryboardToDrive(authRes.accessToken)
+                            "list_projects" -> viewModel.listDriveProjects(authRes.accessToken)
+                            "load_project" -> fileId?.let { viewModel.loadProjectFromDrive(authRes.accessToken, it) }
+                        }
                     }
                     is DriveAuthResult.NeedsResolution -> {
                         pendingDriveAction = action
                         pendingDriveDrafts = drafts
+                        pendingDriveFileId = fileId
                         driveAuthLauncher.launch(IntentSenderRequest.Builder(authRes.intentSender).build())
                     }
                     is DriveAuthResult.Error -> {
@@ -495,6 +508,9 @@ fun StudioHomeScreen(
                                             defaultSceneDurationSec = defaultSceneDurationSec,
                                             defaultSceneOptions = defaultSceneOptions,
                                             brandDirectorName = brandKit.studioName,
+                                            customEpisodeDurationSec = customEpisodeDurationSec,
+                                            onCustomEpisodeDurationChange = viewModel::updateCustomEpisodeDurationSec,
+                                            onSaveProjectToDrive = { startDriveFlow("save_project", emptyList(), null) },
                                             onWorkflowModeChange = viewModel::selectWorkflowMode,
                                             onTitleChange = viewModel::updateVideoTitle,
                                             onGenreSearchChange = viewModel::updateGenreSearch,
@@ -573,6 +589,7 @@ fun StudioHomeScreen(
                                     userEmail = currentUserEmail,
                                     activityLog = activityLog,
                                     productionProjects = productionProjects,
+                                    driveProjectFiles = driveProjectFiles,
                                     driveSyncBusy = driveSyncBusy,
                                     driveSyncStatus = driveSyncStatus,
                                     onSaveBrandKit = viewModel::saveBrandKit,
@@ -584,11 +601,14 @@ fun StudioHomeScreen(
                                     },
                                     onMarkProjectEpisodeDone = viewModel::markProjectEpisodeDone,
                                     onUpdateProjectStatus = viewModel::updateProjectStatus,
+                                    onToggleProjectChecklistItem = viewModel::toggleProjectChecklistItem,
                                     onAddManualProject = viewModel::addManualProject,
                                     onDeleteProject = viewModel::deleteProductionProject,
                                     onNewIdeaShortcut = { viewModel.selectTab(StudioTab.IDEA) },
-                                    onBackupToDrive = { drafts -> startDriveFlow("backup", drafts) },
-                                    onRestoreFromDrive = { drafts -> startDriveFlow("restore", drafts) },
+                                    onBackupToDrive = { drafts -> startDriveFlow("backup", drafts, null) },
+                                    onRestoreFromDrive = { drafts -> startDriveFlow("restore", drafts, null) },
+                                    onListDriveProjects = { startDriveFlow("list_projects", emptyList(), null) },
+                                    onLoadDriveProject = { fileId -> startDriveFlow("load_project", emptyList(), fileId) },
                                     onExportBackup = { drafts ->
                                         val json = viewModel.buildBackupJson(drafts)
                                         shareText(context, "Dakwah Studio Backup $APP_VERSION", json)

@@ -1,8 +1,12 @@
-# Dakwah Studio — Versi Web Statis & Android (`v2.11.0`)
+# Dakwah Studio — Versi Web Statis & Android (`v2.12.0`)
 
 **Dakwah Studio** adalah studio produksi konten dakwah, edukasi, wisata, & film/drama AI (*single-file static web app* di `web/index.html` + aplikasi native **Android Kotlin/Jetpack Compose**).
 
-## Fitur Utama (`v2.11.0`)
+## Fitur Utama (`v2.12.0`)
+- **Kunci Durasi `10 dtk/scene` (Perbaikan Bug `20 dtk`) & Input Durasi Episode Bebas + Ide AI (`v2.12.0`)**: pilihan durasi scene kini benar-benar terkunci di prompt AI maupun hasil scene (default `10 dtk`, tidak lagi melompat ke `20 dtk`), dilengkapi kolom **Durasi per Episode (detik)** bebas ketik + tombol **`Ide AI`** yang otomatis menghitung jumlah scene dan kepadatan kata dialog.
+- **Episode & Scene Lipat/Buka Aktif (`v2.12.0`)**: tampilan panjang kini diringkas hanya menampilkan **episode / scene yang sedang aktif**, lengkap dengan **`Pintasan` dropdown**, tombol **`Lipat / Buka Semua`**, navigasi **`Sebelumnya / Berikutnya`**, serta tab **`Semua Shot / Shot 1–4`**.
+- **Folder Khusus `My Drive / Dakwah Studio AI` & Muat Ulang Proyek (`v2.12.0`)**: seluruh backup & file proyek penuh (`projek_*.json`) disimpan rapi di folder khusus Google Drive (Android), bisa dipilih dan **dimuat kembali langsung ke editor Studio**; Web mendukung **Ekspor & Impor JSON Proyek Penuh**.
+- **Dashboard Produksi Pro v2 (`v2.12.0`)**: hierarki **Projek Utama & Sub-Project** (`+ Sub`), **Checklist 7 langkah + % aktual pencapaian**, tab **Grafik** (Donut status & Bar progres per Projek Utama), serta tab **Kalender / Planner bulanan** interaktif yang terhubung ke target tanggal proyek.
 - **43 Genre Lengkap (`16 Umum` + `19 Drama & Film` + `8 Wisata, Relaksasi & Gaya Hidup`)**: termasuk **Relaxation & Meditation, Natural Exploration, Vlog Travelers, Food Travelers, ASMR & Sleep Stories, Architecture & Luxury Tour, DIY/Craft/Restoration, & Tech & Future Innovation**.
 - **Poster Film Standar Hollywood + Upload Gambar Referensi User (`v2.11.0`)**: lengkapi **Tagline, Judul Utama, Billing Block Kredit, Label Rilis, & Pilihan Rasio (`2:3 / 4:5 / 9:16 / 16:9`)** + unggah foto sendiri (Android zero-permission Photo Picker / Web file preview).
 - **Gaya Visual Berikon & Deskripsi (`v2.11.0`)**: 16 gaya visual kini tampil sebagai kartu bergambar ikon gradien lengkap dengan penjelasan singkat isi tiap gaya.
@@ -39,6 +43,7 @@
 - **Pool 10 Gemini API Key (Web)**, **Mode Opsi A/B/C**, **Render `.webm` (Web)**, **Brand Kit White-Label**, **Backup JSON**, & **Info Update**.
 
 ## Riwayat Versi
+- **`v2.12.0`**: **Kunci Durasi `10 dtk/scene` (fix bug `20 dtk`) + Input Durasi Episode Bebas & Ide AI**, **Episode & Scene Lipat/Buka Aktif** (*Pintasan dropdown, Lipat/Buka Semua, Prev/Next, tab Shot 1–4*), **Folder `My Drive / Dakwah Studio AI` + Muat Ulang Proyek JSON** (Android Drive & Web Ekspor/Impor), serta **Dashboard Produksi Pro v2** (*Projek Utama & Sub-Project, Checklist 7-langkah, Grafik Donut/Bar, & Kalender Planner bulanan*).
 - **`v2.11.0`**: **43 Genre (+8 Niche)** (*Relaxation & Meditation, Natural Exploration, Vlog Travelers, Food Travelers, ASMR Sleep, Arsitektur, DIY & Tech*), **Poster Film Standar Hollywood + Upload Gambar Referensi**, **16 Gaya Visual berikon & deskripsi**, **Audit Status ON/OFF jelas**, **Default 10 dtk/scene**, & **Dashboard Produksi + Monitoring Proyek**.
 - **`v2.10.0`**: **35 Niche & Genre Lengkap** (16 Umum + 19 Drama & Film dari list Auto Dracin V5.0) dengan filter kategori, **Thumbnail Ikon Berwarna** di semua menu, **Google Drive Cloud Backup & Restore (Android)**, & **Menu Cepat Floating Auto-Hide (Web)**.
 - **`v2.9.0`**: Mode Movie Maker **Film Storytelling** (video bergerak + 1 narator), **Drama Berseri `6 / 10 / 20 / 30` / bebas `1–100 Ep`** (*chunked* per 10 ep), **Riwayat Aktivitas Produksi** otomatis, badge akun **Google Sign-In**, & **Backup JSON / Drive** di Android & Web.

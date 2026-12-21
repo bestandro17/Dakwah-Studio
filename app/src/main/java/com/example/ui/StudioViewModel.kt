@@ -16,6 +16,7 @@ import com.example.data.DakwahAiService
 import com.example.data.DakwahDraft
 import com.example.data.DialogueLine
 import com.example.data.DraftType
+import com.example.data.DriveProjectFile
 import com.example.data.GeneratedIdea
 import com.example.data.GeneratedScript
 import com.example.data.GeneratedStoryboard
@@ -25,13 +26,16 @@ import com.example.data.GoogleDriveBackupClient
 import com.example.data.ImageEngineBackend
 import com.example.data.ModestyMode
 import com.example.data.ProductionProject
+import com.example.data.ProjectChecklistItem
 import com.example.data.ProjectStatus
 import com.example.data.ScenePromptOptions
 import com.example.data.SeriesBible
+import com.example.data.StoryboardJsonCodec
 import com.example.data.StudioCatalog
 import com.example.data.StudioMode
 import com.example.data.StudioRepository
 import com.example.data.StudioV2Catalog
+import com.example.data.defaultProjectChecklist
 import com.example.data.VideoAngleIdea
 import com.example.data.VideoDurationOption
 import com.example.data.VideoFormat
@@ -333,6 +337,14 @@ class StudioViewModel(
     private val _defaultSceneOptions = MutableStateFlow(ScenePromptOptions())
     val defaultSceneOptions: StateFlow<ScenePromptOptions> = _defaultSceneOptions.asStateFlow()
 
+    // --- v2.12.0 Custom Episode Duration (e.g. 50s, 100s) ---
+    private val _customEpisodeDurationSec = MutableStateFlow<Int?>(null)
+    val customEpisodeDurationSec: StateFlow<Int?> = _customEpisodeDurationSec.asStateFlow()
+
+    // --- v2.12.0 Google Drive Project Files Picker ---
+    private val _driveProjectFiles = MutableStateFlow<List<DriveProjectFile>>(emptyList())
+    val driveProjectFiles: StateFlow<List<DriveProjectFile>> = _driveProjectFiles.asStateFlow()
+
     // --- v2.11.0 Production & Monitoring Dashboard ---
     private val _productionProjects = MutableStateFlow<List<ProductionProject>>(emptyList())
     val productionProjects: StateFlow<List<ProductionProject>> = _productionProjects.asStateFlow()
@@ -403,6 +415,19 @@ class StudioViewModel(
                     put("status", p.status.name)
                     put("updatedAt", p.updatedAt)
                     put("notes", p.notes)
+                    put("parentProjectId", p.parentProjectId ?: JSONObject.NULL)
+                    put("isMainProject", p.isMainProject)
+                    put("targetDate", p.targetDate)
+                    put("checklist", JSONArray().apply {
+                        p.checklist.forEach { item ->
+                            put(JSONObject().apply {
+                                put("id", item.id)
+                                put("label", item.label)
+                                put("done", item.done)
+                                put("dueDate", item.dueDate)
+                            })
+                        }
+                    })
                 })
             }
         })
@@ -446,6 +471,95 @@ class StudioViewModel(
                     _driveSyncStatus.value = errMsg
                     _events.tryEmit(errMsg)
                 }
+            } finally {
+                _driveSyncBusy.value = false
+            }
+        }
+    }
+
+    fun saveActiveStoryboardToDrive(accessToken: String) {
+        val sb = (_storyboardState.value as? GenUiState.Success)?.data
+        if (sb == null) {
+            _events.tryEmit("Buat atau buka Storyboard terlebih dahulu sebelum simpan ke Drive.")
+            return
+        }
+        if (_driveSyncBusy.value) return
+        viewModelScope.launch {
+            _driveSyncBusy.value = true
+            _driveSyncStatus.value = "Menyimpan proyek '${sb.title}' ke folder Dakwah Studio AI..."
+            try {
+                val stamp = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).format(java.util.Date())
+                val payload = StoryboardJsonCodec.toProjectPayload(sb, stamp)
+                GoogleDriveBackupClient.saveProjectFile(accessToken, sb.title, payload)
+                    .onSuccess { msg ->
+                        _driveSyncStatus.value = msg
+                        recordActivity("SIMPAN PROYEK DRIVE", sb.title, "${sb.scenes.size} scene tersimpan penuh")
+                        _events.tryEmit(msg)
+                    }.onFailure { err ->
+                        val msg = err.localizedMessage ?: "Gagal menyimpan proyek ke Drive."
+                        _driveSyncStatus.value = msg
+                        _events.tryEmit(msg)
+                    }
+            } finally {
+                _driveSyncBusy.value = false
+            }
+        }
+    }
+
+    fun listDriveProjects(accessToken: String) {
+        if (_driveSyncBusy.value) return
+        viewModelScope.launch {
+            _driveSyncBusy.value = true
+            _driveSyncStatus.value = "Membaca daftar proyek di folder Dakwah Studio AI..."
+            try {
+                GoogleDriveBackupClient.listProjectFiles(accessToken)
+                    .onSuccess { files ->
+                        _driveProjectFiles.value = files
+                        _driveSyncStatus.value = if (files.isEmpty()) {
+                            "Belum ada proyek penuh di Drive. Gunakan 'Simpan Proyek Penuh' di Studio."
+                        } else {
+                            "Ditemukan ${files.size} proyek di Google Drive. Pilih untuk dimuat & diedit."
+                        }
+                    }.onFailure { err ->
+                        val msg = err.localizedMessage ?: "Gagal memuat daftar proyek Drive."
+                        _driveSyncStatus.value = msg
+                        _events.tryEmit(msg)
+                    }
+            } finally {
+                _driveSyncBusy.value = false
+            }
+        }
+    }
+
+    fun loadProjectFromDrive(accessToken: String, fileId: String) {
+        if (_driveSyncBusy.value) return
+        viewModelScope.launch {
+            _driveSyncBusy.value = true
+            _driveSyncStatus.value = "Memuat proyek lengkap dari Google Drive ke Studio..."
+            try {
+                val res = GoogleDriveBackupClient.downloadProjectFile(accessToken, fileId)
+                res.onFailure { err ->
+                    val msg = err.localizedMessage ?: "Gagal mengunduh file proyek."
+                    _driveSyncStatus.value = msg
+                    _events.tryEmit(msg)
+                    return@onFailure
+                }
+                val raw = res.getOrNull() ?: return@launch
+                StoryboardJsonCodec.fromAnyJson(raw)
+                    .onSuccess { sb ->
+                        _sceneImages.value = emptyMap()
+                        _sceneAudios.value = emptyMap()
+                        _storyboardState.value = GenUiState.Success(sb)
+                        _videoTitle.value = sb.title
+                        _selectedTab.value = StudioTab.VISUAL
+                        recordActivity("MUAT PROYEK DRIVE", sb.title, "${sb.scenes.size} scene siap diedit")
+                        _driveSyncStatus.value = "Proyek '${sb.title}' (${sb.scenes.size} scene) dimuat & siap diedit!"
+                        _events.tryEmit("Proyek '${sb.title}' dimuat ke Studio!")
+                    }.onFailure { err ->
+                        val msg = "Format file proyek tidak cocok: ${err.localizedMessage}"
+                        _driveSyncStatus.value = msg
+                        _events.tryEmit(msg)
+                    }
             } finally {
                 _driveSyncBusy.value = false
             }
@@ -538,6 +652,22 @@ class StudioViewModel(
                                     }
                                 }
                             }.filter { it > 0 }.distinct().sorted()
+                            val chkArr = o.optJSONArray("checklist")
+                            val checklist = if (chkArr != null && chkArr.length() > 0) {
+                                buildList {
+                                    for (k in 0 until chkArr.length()) {
+                                        val co = chkArr.optJSONObject(k) ?: continue
+                                        add(
+                                            ProjectChecklistItem(
+                                                id = co.optString("id", "step_$k"),
+                                                label = co.optString("label", "Tahap ${k + 1}"),
+                                                done = co.optBoolean("done", false),
+                                                dueDate = co.optString("dueDate", "")
+                                            )
+                                        )
+                                    }
+                                }
+                            } else defaultProjectChecklist()
                             add(
                                 ProductionProject(
                                     id = o.optString("id").ifBlank { "proj_${i}_${System.currentTimeMillis()}" },
@@ -549,7 +679,11 @@ class StudioViewModel(
                                     completedEpisodes = doneEps,
                                     status = ProjectStatus.fromRaw(o.optString("status", ProjectStatus.IN_PROGRESS.name)),
                                     updatedAt = o.optString("updatedAt", ""),
-                                    notes = o.optString("notes", "")
+                                    notes = o.optString("notes", ""),
+                                    parentProjectId = o.optString("parentProjectId").takeIf { it.isNotBlank() && it != "null" },
+                                    isMainProject = o.optBoolean("isMainProject", true),
+                                    targetDate = o.optString("targetDate", ""),
+                                    checklist = checklist
                                 )
                             )
                         }
@@ -773,21 +907,61 @@ class StudioViewModel(
     }
 
     fun deleteProductionProject(projectId: String) {
-        _productionProjects.value = _productionProjects.value.filterNot { it.id == projectId }
+        _productionProjects.value = _productionProjects.value.filterNot { it.id == projectId || it.parentProjectId == projectId }
     }
 
-    fun addManualProject(title: String, genre: String, totalEpisodes: Int, notes: String) {
+    fun toggleProjectChecklistItem(projectId: String, itemId: String) {
+        _productionProjects.value = _productionProjects.value.map { p ->
+            if (p.id == projectId) {
+                val updated = p.checklist.map { if (it.id == itemId) it.copy(done = !it.done) else it }
+                val allDone = updated.isNotEmpty() && updated.all { it.done }
+                p.copy(
+                    checklist = updated,
+                    status = if (allDone) ProjectStatus.COMPLETED else p.status,
+                    updatedAt = nowStamp()
+                )
+            } else p
+        }
+    }
+
+    fun updateProjectTargetDate(projectId: String, targetDate: String) {
+        _productionProjects.value = _productionProjects.value.map { p ->
+            if (p.id == projectId) p.copy(targetDate = targetDate.trim(), updatedAt = nowStamp()) else p
+        }
+    }
+
+    fun addManualProject(
+        title: String,
+        genre: String,
+        totalEpisodes: Int,
+        notes: String,
+        targetDate: String = "",
+        parentProjectId: String? = null
+    ) {
         val g = StudioV2Catalog.videoGenres.firstOrNull { it.name.equals(genre, true) || it.id.equals(genre, true) }
-        registerOrUpdateProject(
-            title = title,
+        val cleanTitle = title.trim().ifBlank { return }
+        val proj = ProductionProject(
+            title = cleanTitle,
             genre = g?.name ?: genre.ifBlank { "Umum" },
             genreIcon = g?.icon ?: "🎬",
             formatLabel = _selectedFormat.value.label,
             totalEpisodes = totalEpisodes.coerceIn(1, 100),
-            notes = notes
+            status = ProjectStatus.IN_PROGRESS,
+            updatedAt = nowStamp(),
+            notes = notes,
+            parentProjectId = parentProjectId,
+            isMainProject = parentProjectId == null,
+            targetDate = targetDate.trim(),
+            checklist = defaultProjectChecklist()
         )
-        recordActivity("PROYEK BARU", title, "$totalEpisodes episode ditambahkan ke Dashboard")
-        _events.tryEmit("Proyek \"$title\" ditambahkan ke Dashboard!")
+        _productionProjects.value = (listOf(proj) + _productionProjects.value).take(80)
+        val kind = if (parentProjectId == null) "PROYEK UTAMA" else "SUB-PROYEK"
+        recordActivity(kind, cleanTitle, "$totalEpisodes episode ditambahkan ke Dashboard")
+        _events.tryEmit("$kind \"$cleanTitle\" ditambahkan ke Dashboard!")
+    }
+
+    fun updateCustomEpisodeDurationSec(seconds: Int?) {
+        _customEpisodeDurationSec.value = seconds?.coerceIn(10, 600)
     }
 
     fun prepareContinueProject(project: ProductionProject) {
@@ -1346,6 +1520,7 @@ class StudioViewModel(
                     episodeNumber = episodeNumber,
                     defaultSceneDurationSec = _defaultSceneDurationSec.value,
                     defaultSceneOptions = _defaultSceneOptions.value,
+                    customEpisodeDurationSec = _customEpisodeDurationSec.value,
                     onProgress = { msg -> _storyboardProgress.value = msg }
                 )
                 _storyboardState.value = GenUiState.Success(sb)

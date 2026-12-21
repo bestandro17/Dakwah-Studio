@@ -157,6 +157,9 @@ fun VideoStudioTab(
     defaultSceneDurationSec: Int,
     defaultSceneOptions: ScenePromptOptions,
     brandDirectorName: String = "STUDIO CREATOR",
+    customEpisodeDurationSec: Int? = null,
+    onCustomEpisodeDurationChange: (Int?) -> Unit = {},
+    onSaveProjectToDrive: () -> Unit = {},
     onWorkflowModeChange: (VideoWorkflowMode) -> Unit,
     onTitleChange: (String) -> Unit,
     onGenreSearchChange: (String) -> Unit,
@@ -214,6 +217,9 @@ fun VideoStudioTab(
     var editPromptTarget by remember { mutableStateOf<VideoScene?>(null) }
     var editingTitle by remember { mutableStateOf(false) }
     var genreGroupFilter by remember { mutableStateOf("ALL") } // "ALL", "CORE", "DRAMA"
+    var activeSceneNum by remember { mutableIntStateOf(1) }
+    var expandAllScenes by remember { mutableStateOf(false) }
+    var sceneJumpMenuOpen by remember { mutableStateOf(false) }
 
     val filteredGenres = remember(genreSearchQuery, genreGroupFilter) {
         val q = genreSearchQuery.trim()
@@ -683,6 +689,79 @@ fun VideoStudioTab(
                         }
                     }
 
+                    // v2.12.0 Custom Free-Input Episode Duration + Ide AI (auto scene calculation from 10s default)
+                    val safeSceneDur = defaultSceneDurationSec.coerceIn(1, 120)
+                    val calcScenes = customEpisodeDurationSec?.let { ((it + safeSceneDur - 1) / safeSceneDur).coerceIn(1, 48) }
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Durasi Bebas per Episode (detik)",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                FilterChip(
+                                    selected = customEpisodeDurationSec == null,
+                                    onClick = { onCustomEpisodeDurationChange(null) },
+                                    label = { Text("Pakai Preset", style = MaterialTheme.typography.labelSmall) }
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                OutlinedTextField(
+                                    value = customEpisodeDurationSec?.toString().orEmpty(),
+                                    onValueChange = { raw ->
+                                        val digits = raw.filter { it.isDigit() }.take(3)
+                                        onCustomEpisodeDurationChange(digits.toIntOrNull()?.coerceIn(10, 600))
+                                    },
+                                    placeholder = { Text("Contoh: 50 atau 100") },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    modifier = Modifier.weight(1f).testTag("custom_episode_duration_input"),
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+                                OutlinedButton(
+                                    onClick = {
+                                        val smartSec = when (selectedFormat) {
+                                            VideoFormat.CAROUSEL_MOTION -> 50
+                                            VideoFormat.MOVIE_STORYTELLING -> 100
+                                            VideoFormat.DIALOGUE -> 60
+                                        }
+                                        onCustomEpisodeDurationChange(smartSec)
+                                        onShowMessage("Ide AI: $smartSec dtk (${((smartSec + safeSceneDur - 1) / safeSceneDur)} scene × $safeSceneDur dtk)!")
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.height(52.dp)
+                                ) {
+                                    Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Ide AI", maxLines = 1)
+                                }
+                            }
+                            Text(
+                                text = if (calcScenes != null) {
+                                    "✓ Terkunci: $customEpisodeDurationSec dtk ÷ $safeSceneDur dtk/scene = $calcScenes scene otomatis (dialog disesuaikan)."
+                                } else {
+                                    "Opsional: ketik angka bebas (mis. 50 atau 100 dtk). Default scene tetap dikunci $safeSceneDur dtk."
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (calcScenes != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
                     // 16 Visual Styles with Icon Thumbnails, Descriptions & ON Status
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1006,6 +1085,16 @@ fun VideoStudioTab(
                                     Text("Simpan", color = MaterialTheme.colorScheme.secondaryContainer)
                                 }
                             }
+                            OutlinedButton(
+                                onClick = onSaveProjectToDrive,
+                                modifier = Modifier.fillMaxWidth().testTag("save_full_project_drive_button"),
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f))
+                            ) {
+                                Icon(Icons.Outlined.Download, null, tint = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Simpan Proyek Penuh ke Google Drive (Bisa Diedit Lagi)", color = MaterialTheme.colorScheme.secondaryContainer, maxLines = 1)
+                            }
                         }
                     }
                 }
@@ -1099,12 +1188,81 @@ fun VideoStudioTab(
                     }
                 }
 
-                itemsIndexed(sb.scenes, key = { _, s -> s.sceneNumber }) { _, scene ->
+                // v2.12.0 Pintasan Adegan Bar (Collapse / Expand All / Jump Dropdown)
+                item {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
+                    ) {
+                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = "Pintasan Adegan (${sb.scenes.size} Total) • Aktif: Scene $activeSceneNum",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(modifier = Modifier.weight(1f)) {
+                                    OutlinedButton(
+                                        onClick = { sceneJumpMenuOpen = true },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(10.dp)
+                                    ) {
+                                        Text("Lompat: Scene $activeSceneNum ▾", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                    }
+                                    DropdownMenu(
+                                        expanded = sceneJumpMenuOpen,
+                                        onDismissRequest = { sceneJumpMenuOpen = false }
+                                    ) {
+                                        sb.scenes.forEach { s ->
+                                            DropdownMenuItem(
+                                                text = { Text("Scene ${s.sceneNumber} (${s.durationSec} dtk): ${s.speaker}", maxLines = 1) },
+                                                onClick = {
+                                                    activeSceneNum = s.sceneNumber
+                                                    expandAllScenes = false
+                                                    sceneJumpMenuOpen = false
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                                OutlinedButton(onClick = { expandAllScenes = false }, shape = RoundedCornerShape(10.dp)) {
+                                    Text("Lipat", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                }
+                                OutlinedButton(onClick = { expandAllScenes = true }, shape = RoundedCornerShape(10.dp)) {
+                                    Text("Buka Semua", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                itemsIndexed(sb.scenes, key = { _, s -> s.sceneNumber }) { sIdx, scene ->
                     val flowMasterPrompt = remember(scene, sb, modestyMode, selectedVisualStyle, characterDnaList) {
                         sb.buildFlowMasterPromptForScene(scene, modestyMode, selectedVisualStyle.promptSuffix, characterDnaList)
                     }
+                    val isExpanded = expandAllScenes || activeSceneNum == scene.sceneNumber
+                    val prevSceneNum = sb.scenes.getOrNull(sIdx - 1)?.sceneNumber
+                    val nextSceneNum = sb.scenes.getOrNull(sIdx + 1)?.sceneNumber
                     VideoSceneCard(
                         scene = scene,
+                        isExpanded = isExpanded,
+                        onToggleExpand = {
+                            expandAllScenes = false
+                            activeSceneNum = if (activeSceneNum == scene.sceneNumber) -1 else scene.sceneNumber
+                        },
+                        prevSceneNum = prevSceneNum,
+                        nextSceneNum = nextSceneNum,
+                        onJumpScene = { target ->
+                            expandAllScenes = false
+                            activeSceneNum = target
+                        },
                         studioMode = studioMode,
                         imageEngine = imageEngine,
                         promptLangMode = promptLangMode,
@@ -1186,6 +1344,11 @@ fun VideoStudioTab(
 @Composable
 private fun VideoSceneCard(
     scene: VideoScene,
+    isExpanded: Boolean,
+    onToggleExpand: () -> Unit,
+    prevSceneNum: Int?,
+    nextSceneNum: Int?,
+    onJumpScene: (Int) -> Unit,
     studioMode: StudioMode,
     imageEngine: ImageEngineBackend,
     promptLangMode: String,
@@ -1206,29 +1369,71 @@ private fun VideoSceneCard(
 ) {
     var isPlayingAudio by remember { mutableStateOf(false) }
     var activePlayer by remember { mutableStateOf<MediaPlayer?>(null) }
+    var selectedShotTab by remember { mutableIntStateOf(0) } // 0 = All, 1..4 = specific shot
 
     DisposableEffect(Unit) {
         onDispose { runCatching { activePlayer?.release() } }
     }
 
+    val audioStatusBadge = if (audioState is GenUiState.Success) "VO ✓" else "VO -"
+    val imgStatusBadge = if (imageState is GenUiState.Success) "IMG ✓" else "IMG -"
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface,
+        color = if (isExpanded) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(
+            if (isExpanded) 1.4.dp else 0.9.dp,
+            if (isExpanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+        )
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().clickable { onToggleExpand() },
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                StudioPillBadge(text = "SCENE ${scene.sceneNumber} • ${scene.durationSec} dtk")
-                StudioPillBadge(
-                    text = if (scene.dialogueLines.size > 1) "${scene.dialogueLines.size} Suara Dialog" else "${scene.speaker} (${scene.suggestedVoiceId})",
-                    isAccent = true
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    StudioPillBadge(text = "SC ${scene.sceneNumber} • ${scene.durationSec} dtk")
+                    Text(
+                        text = "$imgStatusBadge | $audioStatusBadge",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
+                Surface(
+                    color = if (isExpanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = if (isExpanded) "▲ Tutup" else "▼ Buka",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isExpanded) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
             }
+
+            if (!isExpanded) {
+                Text(
+                    text = "${scene.speaker}: ${scene.dialogue}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clickable { onToggleExpand() }
+                )
+            } else {
+            StudioPillBadge(
+                text = if (scene.dialogueLines.size > 1) "${scene.dialogueLines.size} Suara Dialog" else "${scene.speaker} (${scene.suggestedVoiceId})",
+                isAccent = true
+            )
 
             // v2.8.0 Per-Scene Duration (5/8/10/custom) & ON/OFF Toggle Chips
             Surface(
@@ -1387,10 +1592,29 @@ private fun VideoSceneCard(
                 }
             }
 
-            // 4 Visual Shots strip
+            // 4 Visual Shots with Semua Shot / Shot 1–4 tabs
+            if (scene.shots.isNotEmpty()) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    item {
+                        FilterChip(
+                            selected = selectedShotTab == 0,
+                            onClick = { selectedShotTab = 0 },
+                            label = { Text("Semua (${scene.shots.size})", style = MaterialTheme.typography.labelSmall) }
+                        )
+                    }
+                    items(scene.shots, key = { it.shotNumber }) { sh ->
+                        FilterChip(
+                            selected = selectedShotTab == sh.shotNumber,
+                            onClick = { selectedShotTab = sh.shotNumber },
+                            label = { Text("Shot ${sh.shotNumber}", style = MaterialTheme.typography.labelSmall) }
+                        )
+                    }
+                }
+            }
+            val visibleShots = if (selectedShotTab == 0) scene.shots else scene.shots.filter { it.shotNumber == selectedShotTab }
             SceneShotStrip(
                 sceneNumber = scene.sceneNumber,
-                shots = scene.shots,
+                shots = visibleShots,
                 onCopyPrompt = onCopyPrompt,
                 onGenerateFromShot = { p -> onGenerateImage(p) },
                 onOpenInFlow = onOpenFlow
@@ -1482,6 +1706,22 @@ private fun VideoSceneCard(
             if (audioState is GenUiState.Error) {
                 Text(audioState.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
+            // Prev / Next Scene Quick Jump Buttons
+            if (prevSceneNum != null || nextSceneNum != null) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (prevSceneNum != null) {
+                        OutlinedButton(onClick = { onJumpScene(prevSceneNum) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp)) {
+                            Text("⏮ Scene $prevSceneNum", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        }
+                    }
+                    if (nextSceneNum != null) {
+                        OutlinedButton(onClick = { onJumpScene(nextSceneNum) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp)) {
+                            Text("Scene $nextSceneNum ⏭", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        }
+                    }
+                }
+            }
+            } // end isExpanded
         }
     }
 }
