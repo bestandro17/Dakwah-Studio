@@ -1,8 +1,11 @@
-# Dakwah Studio — Versi Web Statis & Android (`v2.8.0`)
+# Dakwah Studio — Versi Web Statis & Android (`v2.9.0`)
 
 **Dakwah Studio** adalah studio produksi konten dakwah, edukasi, & film/drama AI (*single-file static web app* di `web/index.html` + aplikasi native **Android Kotlin/Jetpack Compose**).
 
-## Fitur Utama (`v2.8.0`)
+## Fitur Utama (`v2.9.0`)
+- **Mode Movie Maker `Film Storytelling` (`v2.9.0`)**: pilihan format multi-fungsi baru selain *Video Berdialog* — **1 narator sinematik** + video film bergerak dinamis (*tracking shot, dolly in, aerial establishing*) tanpa dialog ping-pong 2 orang, lengkap dengan label `Format Mode` di **Master Prompt Google Flow**.
+- **Drama / Film Berseri Fleksibel `1–100 Episode` (`v2.9.0`)**: pilih cepat **`6 / 10 / 20 / 30 Episode`** atau **ketik jumlah bebas (1–100)**; AI memproses **bertahap per 10 episode** (*chunked continuity*) agar alur cerita, karakter DNA, & *cliffhanger* tidak terpotong.
+- **Riwayat Aktivitas Produksi & Backup Drive/JSON (`v2.9.0`)**: setiap *Storyboard, Series Bible, Auto-Dracin,* dan draf yang disimpan tercatat otomatis; Android menampilkan akun **Google Sign-In** aktif + tombol **`Backup / Drive`**, dan Web menyertakan `activityLog` ke file **Ekspor JSON**.
 - **Fokus Prompt Produksi Episode Lengkap (`v2.8.0`)**: buat seluruh paket prompt siap pakai per judul episode — **Gambar Hero Episode**, **Thumbnail High-CTR**, **Arahan Suara (Voice Over Direction)**, **Prompt Gambar**, **Storyboard 4-Shot**, & **Master Prompt Google Flow All-in-One** per scene (Character & Wardrobe Lock, Lokasi & Pencahayaan, Timeline `0s–Xs`, Voice Over, Overlay Text, Kinetic Typography, Safe Subtitle, SFX/BGM, Continuity Link & Negative Guardrails).
 - **Toggle ON/OFF Global + Per Scene & Durasi Scene Fleksibel (`v2.8.0`)**: atur **ON/OFF** (*Voice Over, Overlay Text, Kinetic Typography, Wardrobe Lock, SFX/BGM, Safe Subtitle*) baik **sebelum produksi** (default global + tombol *Terapkan ke Semua Scene*) maupun **per scene**, plus pilihan **durasi `5 dtk` / `8 dtk` / `10 dtk` / ketik bebas** (mis. `15 dtk`) yang otomatis menghitung ulang timeline shot secara *live*.
 - **Pool 10 Akun Cloudflare Workers AI (`Account ID + API Token`)**: Android memanggil langsung `api.cloudflare.com/client/v4/accounts/{id}/ai/run/@cf/black-forest-labs/flux-1-schnell` (**tanpa perlu deploy Worker & anti blokir `*.workers.dev`**). Web dilengkapi form 10 akun, panduan ambil Account ID & Token, tombol `Tes Koneksi` / `+ Verifikasi & Simpan Akun`, serta opsi **URL Worker/Proxy Custom** (karena browser statis dibatasi CORS oleh Cloudflare REST API).
@@ -28,6 +31,7 @@
 - **Pool 10 Gemini API Key (Web)**, **Mode Opsi A/B/C**, **Render `.webm` (Web)**, **Brand Kit White-Label**, **Backup JSON**, & **Info Update**.
 
 ## Riwayat Versi
+- **`v2.9.0`**: Mode Movie Maker **Film Storytelling** (video bergerak + 1 narator), **Drama Berseri `6 / 10 / 20 / 30` / bebas `1–100 Ep`** (*chunked* per 10 ep), **Riwayat Aktivitas Produksi** otomatis, badge akun **Google Sign-In**, & **Backup JSON / Drive** di Android & Web.
 - **`v2.8.0`**: Fokus Prompt Produksi Lengkap (**Gambar Hero, Thumbnail, Arahan Suara, Storyboard**), **Master Prompt Google Flow All-in-One** per scene (Wardrobe Lock, Lokasi, Timeline Shot, VO, Overlay Text, Kinetic Typography, SFX/BGM), **Toggle ON/OFF global + per scene**, dan **Durasi `5 / 8 / 10 dtk` + ketik bebas** di Android & Web.
 - **`v2.7.0`**: Pool 10 Akun Cloudflare Workers AI (`Account ID 32 hex + API Token` langsung di Android anti blokir `workers.dev`, plus UI 10 akun + panduan + opsi URL Worker/Proxy Custom di Web).
 - **`v2.6.1`**: Perbaikan Cloudflare Worker FLUX.1 — gunakan parameter resmi `steps` (1–8, hapus `width`/`height` yang ditolak model) & `try/catch` dengan header CORS agar error asli terbaca jelas.

@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.APP_VERSION
+import com.example.data.ActivityLogEntry
 import com.example.data.BatchFilterMode
 import com.example.data.BrandKit
 import com.example.data.CharacterDnaProfile
@@ -19,6 +21,7 @@ import com.example.data.GeneratedScript
 import com.example.data.GeneratedStoryboard
 import com.example.data.GeneratedVisualPrompt
 import com.example.data.GeneratedVoiceOver
+import com.example.data.GoogleDriveBackupClient
 import com.example.data.ImageEngineBackend
 import com.example.data.ModestyMode
 import com.example.data.ScenePromptOptions
@@ -37,6 +40,8 @@ import com.example.data.VisualStylePreset
 import com.example.data.VoiceLanguage
 import com.example.data.VoicePersona
 import java.io.File
+import org.json.JSONArray
+import org.json.JSONObject
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -278,6 +283,15 @@ class StudioViewModel(
     private val _diagnosticLogs = MutableStateFlow<List<String>>(emptyList())
     val diagnosticLogs: StateFlow<List<String>> = _diagnosticLogs.asStateFlow()
 
+    private val _activityLog = MutableStateFlow<List<ActivityLogEntry>>(emptyList())
+    val activityLog: StateFlow<List<ActivityLogEntry>> = _activityLog.asStateFlow()
+
+    private val _driveSyncBusy = MutableStateFlow(false)
+    val driveSyncBusy: StateFlow<Boolean> = _driveSyncBusy.asStateFlow()
+
+    private val _driveSyncStatus = MutableStateFlow<String?>(null)
+    val driveSyncStatus: StateFlow<String?> = _driveSyncStatus.asStateFlow()
+
     private val _cfTestStatus = MutableStateFlow<String?>(null)
     val cfTestStatus: StateFlow<String?> = _cfTestStatus.asStateFlow()
 
@@ -323,6 +337,211 @@ class StudioViewModel(
         val stamp = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault())
             .format(java.util.Date())
         _diagnosticLogs.value = (listOf("[$stamp] $message") + _diagnosticLogs.value).take(60)
+    }
+
+    private fun recordActivity(category: String, title: String, detail: String) {
+        val stamp = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+            .format(java.util.Date())
+        val entry = ActivityLogEntry(
+            timestamp = stamp,
+            category = category,
+            title = title.take(80),
+            detail = detail.take(140)
+        )
+        _activityLog.value = (listOf(entry) + _activityLog.value).take(100)
+    }
+
+    fun buildBackupJson(drafts: List<DakwahDraft>): String {
+        val root = JSONObject()
+        root.put("version", APP_VERSION)
+        root.put("exportedAt", java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).format(java.util.Date()))
+        val bk = brandKit.value
+        root.put("brandKit", JSONObject().apply {
+            put("studioName", bk.studioName)
+            put("accountHandle", bk.accountHandle)
+            put("tagline", bk.tagline)
+            put("defaultTone", bk.defaultTone)
+            put("defaultCta", bk.defaultCta)
+        })
+        root.put("characterDna", JSONArray().apply {
+            _characterDnaList.value.forEach { ch ->
+                put(JSONObject().apply {
+                    put("id", ch.id)
+                    put("name", ch.name)
+                    put("role", ch.role)
+                    put("voiceId", ch.voiceId)
+                    put("dnaDescription", ch.dnaDescription)
+                })
+            }
+        })
+        root.put("activityLog", JSONArray().apply {
+            _activityLog.value.forEach { log ->
+                put(JSONObject().apply {
+                    put("timestamp", log.timestamp)
+                    put("category", log.category)
+                    put("title", log.title)
+                    put("detail", log.detail)
+                })
+            }
+        })
+        root.put("drafts", JSONArray().apply {
+            drafts.forEach { d ->
+                put(JSONObject().apply {
+                    put("id", d.id)
+                    put("draftType", d.draftType)
+                    put("title", d.title)
+                    put("category", d.category)
+                    put("framework", d.framework)
+                    put("content", d.content)
+                    put("promptSummary", d.promptSummary)
+                    put("favorite", d.favorite)
+                })
+            }
+        })
+        return root.toString(2)
+    }
+
+    fun setDriveSyncError(message: String) {
+        _driveSyncBusy.value = false
+        _driveSyncStatus.value = message
+        _events.tryEmit(message)
+    }
+
+    fun backupToGoogleDrive(accessToken: String, drafts: List<DakwahDraft>) {
+        if (_driveSyncBusy.value) return
+        viewModelScope.launch {
+            _driveSyncBusy.value = true
+            _driveSyncStatus.value = "Mengunggah backup ke Google Drive..."
+            try {
+                val json = buildBackupJson(drafts)
+                val res = GoogleDriveBackupClient.uploadBackup(accessToken, json)
+                res.onSuccess { msg ->
+                    _driveSyncStatus.value = msg
+                    recordActivity("BACKUP DRIVE", "Google Drive", "${drafts.size} draf • ${_activityLog.value.size} aktivitas dicadangkan")
+                    _events.tryEmit(msg)
+                }.onFailure { err ->
+                    val errMsg = err.localizedMessage ?: "Gagal mengunggah ke Google Drive."
+                    _driveSyncStatus.value = errMsg
+                    _events.tryEmit(errMsg)
+                }
+            } finally {
+                _driveSyncBusy.value = false
+            }
+        }
+    }
+
+    fun restoreFromGoogleDrive(accessToken: String, existingDrafts: List<DakwahDraft>) {
+        if (_driveSyncBusy.value) return
+        viewModelScope.launch {
+            _driveSyncBusy.value = true
+            _driveSyncStatus.value = "Mengunduh backup terbaru dari Google Drive..."
+            try {
+                val res = GoogleDriveBackupClient.downloadLatestBackup(accessToken)
+                res.onFailure { err ->
+                    val errMsg = err.localizedMessage ?: "Gagal memulihkan dari Google Drive."
+                    _driveSyncStatus.value = errMsg
+                    _events.tryEmit(errMsg)
+                    return@onFailure
+                }
+                val rawJson = res.getOrNull() ?: return@launch
+                val root = JSONObject(rawJson)
+
+                root.optJSONObject("brandKit")?.let { bk ->
+                    val studioName = bk.optString("studioName").trim()
+                    if (studioName.isNotEmpty()) {
+                        repository.saveBrandKit(
+                            studioName = studioName,
+                            accountHandle = bk.optString("accountHandle", brandKit.value.accountHandle),
+                            tagline = bk.optString("tagline", brandKit.value.tagline),
+                            defaultTone = ContentTone.fromRaw(bk.optString("defaultTone", brandKit.value.defaultTone)),
+                            defaultCta = bk.optString("defaultCta", brandKit.value.defaultCta)
+                        )
+                    }
+                }
+
+                root.optJSONArray("characterDna")?.let { arr ->
+                    val restoredChars = buildList {
+                        for (i in 0 until arr.length()) {
+                            val o = arr.optJSONObject(i) ?: continue
+                            val name = o.optString("name").trim()
+                            val desc = o.optString("dnaDescription").trim()
+                            if (name.isNotEmpty() && desc.isNotEmpty()) {
+                                add(
+                                    CharacterDnaProfile(
+                                        id = o.optString("id").ifBlank { "dna_${i}_${System.currentTimeMillis()}" },
+                                        name = name,
+                                        role = o.optString("role", "Tokoh"),
+                                        voiceId = o.optString("voiceId", "Sulafat"),
+                                        dnaDescription = desc
+                                    )
+                                )
+                            }
+                        }
+                    }
+                    if (restoredChars.isNotEmpty()) {
+                        _characterDnaList.value = restoredChars
+                    }
+                }
+
+                root.optJSONArray("activityLog")?.let { arr ->
+                    val restoredLogs = buildList {
+                        for (i in 0 until arr.length()) {
+                            val o = arr.optJSONObject(i) ?: continue
+                            add(
+                                ActivityLogEntry(
+                                    timestamp = o.optString("timestamp", "--:--"),
+                                    category = o.optString("category", "AKTIVITAS"),
+                                    title = o.optString("title", ""),
+                                    detail = o.optString("detail", "")
+                                )
+                            )
+                        }
+                    }.take(100)
+                    if (restoredLogs.isNotEmpty()) {
+                        _activityLog.value = restoredLogs
+                    }
+                }
+
+                var restoredDraftCount = 0
+                val existingKeys = existingDrafts.map { "${it.draftType}|${it.title.trim().lowercase()}" }.toMutableSet()
+                root.optJSONArray("drafts")?.let { arr ->
+                    for (i in 0 until arr.length()) {
+                        val o = arr.optJSONObject(i) ?: continue
+                        val title = o.optString("title").trim()
+                        val content = o.optString("content").trim().take(12000)
+                        if (title.isEmpty() || content.isEmpty()) continue
+                        val type = DraftType.fromRaw(o.optString("draftType", DraftType.IDEA.name))
+                        val key = "${type.name}|${title.lowercase()}"
+                        if (key in existingKeys) continue
+                        val saveRes = repository.saveDraft(
+                            draftType = type,
+                            title = title,
+                            category = o.optString("category", "Backup Drive"),
+                            framework = o.optString("framework", ""),
+                            content = content,
+                            promptSummary = o.optString("promptSummary", "").take(400)
+                        )
+                        if (saveRes.isSuccess) {
+                            existingKeys.add(key)
+                            restoredDraftCount++
+                        }
+                    }
+                }
+
+                val summary = "Restore Google Drive selesai ($restoredDraftCount draf baru ditambahkan)."
+                _driveSyncStatus.value = summary
+                recordActivity("RESTORE DRIVE", "Google Drive", summary)
+                _events.tryEmit(summary)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val errMsg = e.localizedMessage ?: "File backup Google Drive tidak valid."
+                _driveSyncStatus.value = errMsg
+                _events.tryEmit(errMsg)
+            } finally {
+                _driveSyncBusy.value = false
+            }
+        }
     }
 
     fun clearDiagnosticLogs() {
@@ -473,6 +692,7 @@ class StudioViewModel(
                 }
                 _storyboardState.value = GenUiState.Success(sb)
                 _storyboardProgress.value = ""
+                recordActivity("AUTO-DRACIN", concept.title, "${sb.scenes.size} panel • ${_dracinBlockCount.value} blok")
                 _events.tryEmit("Auto-Dracin '${concept.title}' siap (${sb.scenes.size} panel)!")
             } catch (e: CancellationException) {
                 throw e
@@ -584,7 +804,7 @@ class StudioViewModel(
     }
 
     fun selectSeriesEpisodeCount(count: Int) {
-        _seriesEpisodeCount.value = count.coerceIn(2, 12)
+        _seriesEpisodeCount.value = count.coerceIn(1, 100)
     }
 
     fun addCharacterDna(name: String, role: String, voiceId: String, description: String) {
@@ -911,22 +1131,27 @@ class StudioViewModel(
         _videoInputError.value = null
         viewModelScope.launch {
             _seriesBibleState.value = GenUiState.Loading
+            _storyboardProgress.value = "Merancang Series Bible (${_seriesEpisodeCount.value} episode)..."
             try {
                 val bible = aiService.generateSeriesBible(
                     premise = premise,
                     genre = _selectedGenre.value,
                     episodeCount = _seriesEpisodeCount.value,
-                    modestyMode = _modestyMode.value
+                    modestyMode = _modestyMode.value,
+                    onProgress = { msg -> _storyboardProgress.value = msg }
                 )
                 _seriesBibleState.value = GenUiState.Success(bible)
+                _storyboardProgress.value = ""
                 if (bible.characters.isNotEmpty()) {
                     _characterDnaList.value = bible.characters
                 }
-                _events.tryEmit("Series Bible & DNA Karakter berhasil dibuat!")
+                recordActivity("SERIES BIBLE", bible.seriesTitle, "${bible.episodes.size} episode • ${bible.characters.size} karakter")
+                _events.tryEmit("Series Bible (${bible.episodes.size} Ep) & DNA Karakter siap!")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Series Bible failed", e)
+                _storyboardProgress.value = ""
                 _seriesBibleState.value = GenUiState.Error(e.localizedMessage ?: "Gagal membuat Series Bible.")
             }
         }
@@ -965,6 +1190,7 @@ class StudioViewModel(
                 )
                 _storyboardState.value = GenUiState.Success(sb)
                 _storyboardProgress.value = ""
+                recordActivity("STORYBOARD", sb.title, "${sb.scenes.size} adegan • ${_selectedFormat.value.label}")
             } catch (e: TimeoutCancellationException) {
                 Log.e(TAG, "Storyboard timed out", e)
                 _storyboardProgress.value = ""
@@ -1130,15 +1356,21 @@ class StudioViewModel(
 
     fun saveStoryboardDraft(sb: GeneratedStoryboard) {
         viewModelScope.launch {
+            val formatted = sb.formatForCopy(
+                modestyMode = _modestyMode.value,
+                styleSuffix = _selectedVisualStyle.value.promptSuffix,
+                characterDnaProfiles = _characterDnaList.value
+            ).take(12000)
             val result = repository.saveDraft(
                 draftType = DraftType.VISUAL_PROMPT,
                 title = if (sb.episodeNumber != null) "EP${sb.episodeNumber}: ${sb.title}" else sb.title,
                 category = "PROYEK • ${sb.genre}",
                 framework = "${sb.durationLabel} • ${sb.formatLabel}",
-                content = sb.formatForCopy(),
-                promptSummary = sb.synopsis
+                content = formatted,
+                promptSummary = sb.synopsis.take(400)
             )
             result.onSuccess {
+                recordActivity("SIMPAN PROYEK", sb.title, "${sb.scenes.size} adegan disimpan ke Pustaka Cloud")
                 _events.tryEmit("Proyek video tersimpan ke Pustaka.")
             }.onFailure { err ->
                 _events.tryEmit(err.localizedMessage ?: "Gagal menyimpan proyek.")
@@ -1167,6 +1399,7 @@ class StudioViewModel(
                 promptSummary = _ideaTopic.value.trim()
             )
             result.onSuccess {
+                recordActivity("SIMPAN IDE", idea.title, idea.angle)
                 _events.tryEmit("Ide tersimpan ke Pustaka.")
             }.onFailure { err ->
                 _events.tryEmit(err.localizedMessage ?: "Gagal menyimpan ide.")
@@ -1181,10 +1414,11 @@ class StudioViewModel(
                 title = script.headline,
                 category = _selectedTone.value.label,
                 framework = script.framework,
-                content = script.formatForCopy(brandKit.value.accountHandle),
-                promptSummary = _scriptTopic.value.trim()
+                content = script.formatForCopy(brandKit.value.accountHandle).take(12000),
+                promptSummary = _scriptTopic.value.trim().take(400)
             )
             result.onSuccess {
+                recordActivity("SIMPAN NARASI", script.headline, "${script.slides.size} slide • ${script.framework}")
                 _events.tryEmit("Naskah carousel tersimpan ke Pustaka.")
             }.onFailure { err ->
                 _events.tryEmit(err.localizedMessage ?: "Gagal menyimpan naskah.")
@@ -1199,10 +1433,11 @@ class StudioViewModel(
                 title = prompt.title,
                 category = _visualStyle.value,
                 framework = prompt.aspectRatio,
-                content = prompt.formatForCopy(),
-                promptSummary = _visualConcept.value.trim()
+                content = prompt.formatForCopy().take(12000),
+                promptSummary = _visualConcept.value.trim().take(400)
             )
             result.onSuccess {
+                recordActivity("SIMPAN VISUAL", prompt.title, "${_visualStyle.value} • ${prompt.aspectRatio}")
                 _events.tryEmit("Prompt visual tersimpan ke Pustaka.")
             }.onFailure { err ->
                 _events.tryEmit(err.localizedMessage ?: "Gagal menyimpan prompt.")

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.8.0 — Studio Prompt Produksi &amp; Google Flow</title>
+  <title>Dakwah Studio v2.9.0 — Movie Maker, Drama Berseri &amp; Google Flow</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -496,7 +496,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.8.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.9.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -618,7 +618,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.8.0 • Ketat Faceless • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.9.0 • Ketat Faceless • CF FLUX.1</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Fokus output prompt siap produksi: Hero, Thumbnail, Suara, Storyboard, Master Prompt Google Flow All-in-One, Toggle ON/OFF global &amp; per scene, serta durasi 5 / 8 / 10 dtk + ketik bebas.</p>
           </div>
@@ -660,8 +660,9 @@
             </div>
 
             <div id="seriesOptWrap" style="display:none;align-items:center;gap:8px;flex-wrap:wrap">
-              <span class="section-title" style="font-size:13.5px">Jumlah Episode Serial:</span>
+              <span class="section-title" style="font-size:13.5px">Jumlah Episode Serial (bertahap per 10 ep, maks 100):</span>
               <div class="row" id="seriesEpisodeChips"></div>
+              <input type="number" id="seriesEpisodeCustom" min="1" max="100" value="10" placeholder="Bebas" style="width:86px;padding:6px 10px;border-radius:10px" />
             </div>
 
             <div id="dracinOptWrap" class="dracin-box">
@@ -871,6 +872,22 @@
             <button class="btn-outline" id="btnExportBackup" type="button" style="background:rgba(255,255,255,0.10);border-color:rgba(255,255,255,0.22);color:#FBF8F1">⬇ Ekspor JSON</button>
             <button class="btn-outline" id="btnImportBackup" type="button" style="background:rgba(255,255,255,0.10);border-color:rgba(255,255,255,0.22);color:#FBF8F1">⬆ Impor JSON</button>
             <input type="file" id="importFileInput" accept="application/json" hidden />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head" style="cursor:pointer" id="btnToggleActivityLog">
+            <div>
+              <div class="section-title">Riwayat Aktivitas Produksi (<span id="activityLogCount">0</span>)</div>
+              <div class="section-sub">Setiap Storyboard, Series Bible, Auto-Dracin, dan draf yang disimpan tercatat otomatis di perangkat ini &amp; ikut masuk Ekspor JSON.</div>
+            </div>
+            <div class="row">
+              <button class="btn-outline" id="btnClearActivityLog" type="button" style="min-height:32px;padding:4px 10px;font-size:12px">Bersihkan</button>
+              <span id="activityLogArrow" class="section-sub">▼</span>
+            </div>
+          </div>
+          <div id="activityLogBody" style="display:none;margin-top:8px">
+            <div id="activityLogList" style="display:flex;flex-direction:column;gap:6px"></div>
           </div>
         </div>
 
@@ -1123,7 +1140,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.8.0";
+      const APP_VERSION = "v2.9.0";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1186,11 +1203,13 @@ function corsHeaders() {
         MODESTY: "dakwah_studio_modesty",
         IMAGE_ENGINE: "dakwah_studio_image_engine",
         CF_WORKERS: "dakwah_studio_cf_workers",
-        DNA_LIST: "dakwah_studio_dna_list"
+        DNA_LIST: "dakwah_studio_dna_list",
+        ACTIVITY_LOG: "dakwah_studio_activity_log"
       };
 
       const CHANGELOG = [
-        { version: "v2.8.0", date: "Terbaru", summary: "Fokus Prompt Produksi Lengkap (Suara, Gambar, Storyboard, Gambar Hero & Thumbnail per Judul Episode), Master Prompt Google Flow All-in-One per Scene (Character/Wardrobe Lock, Lokasi, Timeline Shot, VO, Overlay Text, Kinetic Typography & SFX), Toggle ON/OFF global + per scene, serta Durasi per Scene (5 / 8 / 10 dtk + ketik bebas)." },
+        { version: "v2.9.0", date: "Terbaru", summary: "Mode Movie Maker 'Film Storytelling' (video bergerak + narator sinematik tanpa dialog 2 orang), Drama/Film Berseri fleksibel 6/10/20/30 atau ketik bebas s/d 100 episode (chunked per 10 ep), Riwayat Aktivitas Produksi otomatis (tersimpan lokal & ikut Ekspor JSON Backup), serta Master Prompt Google Flow berlabel Format Mode." },
+        { version: "v2.8.0", date: "Sebelumnya", summary: "Fokus Prompt Produksi Lengkap (Suara, Gambar, Storyboard, Gambar Hero & Thumbnail per Judul Episode), Master Prompt Google Flow All-in-One per Scene (Character/Wardrobe Lock, Lokasi, Timeline Shot, VO, Overlay Text, Kinetic Typography & SFX), Toggle ON/OFF global + per scene, serta Durasi per Scene (5 / 8 / 10 dtk + ketik bebas)." },
         { version: "v2.7.0", date: "Sebelumnya", summary: "Pool 10 Akun Cloudflare Workers AI (Account ID 32 hex + API Token + opsi URL Worker/Proxy Custom): Android memanggil REST API langsung (anti blokir workers.dev, tanpa perlu bikin Worker!), Web dilengkapi kartu akun Tersimpan N/10, panduan lengkap, Tes Koneksi & Verifikasi." },
         { version: "v2.6.1", date: "Sebelumnya", summary: "Perbaikan Cloudflare Worker FLUX.1: pakai parameter resmi `steps` (1–8, hapus `width`/`height` yang ditolak model), bungkus `try/catch` dengan header CORS di semua respons agar pesan error terbaca jelas (tidak tersembunyi sebagai `Failed to fetch`)." },
         { version: "v2.6.0", date: "Sebelumnya", summary: "Production UX & Turnaround Visual Sheet 4-sudut per DNA (adaptif Toggle Muslim), Toggle Bahasa Prompt ID/EN, Edit Judul Inline, Panel Full Narasi TTS-Ready (Salin & Kirim ke Tab Suara), Toolbar Gambar Scene (Zoom, Edit Prompt, Regenerate, Unduh), & Toggle Layout 1-Kolom/2-Kolom di Web." },
@@ -1311,6 +1330,7 @@ function corsHeaders() {
       ];
 
       const VIDEO_FORMATS = [
+        { id: "MOVIE_STORYTELLING", label: "Film Storytelling", desc: "Video bergerak + narator sinematik (bukan dialog 2 orang)" },
         { id: "DIALOGUE", label: "Video Berdialog", desc: "Multi-karakter & ganti suara otomatis" },
         { id: "CAROUSEL_MOTION", label: "Video Carousel", desc: "Narasi slide-by-slide bergerak" }
       ];
@@ -1477,13 +1497,13 @@ function corsHeaders() {
         visualRatio: "4:5",
         visualLighting: LIGHTING_MOODS[0],
         workflowMode: "SINGLE",
-        videoFormat: "DIALOGUE",
+        videoFormat: "MOVIE_STORYTELLING",
         videoGenre: VIDEO_GENRES.find(g => g.id === "islamic") || VIDEO_GENRES[0],
         genreSearch: "",
         videoDuration: DURATION_OPTIONS[0],
         videoVisualStyle: VISUAL_STYLES_16[0],
         videoRatio: "9:16",
-        seriesEpisodeCount: 4,
+        seriesEpisodeCount: 10,
         seriesBible: null,
         characterDna: loadJson(STORAGE_KEYS.DNA_LIST, []),
         currentStoryboard: null,
@@ -1502,6 +1522,8 @@ function corsHeaders() {
         libraryFilter: "ALL",
         brand: loadJson(STORAGE_KEYS.BRAND, DEFAULT_BRAND),
         drafts: loadJson(STORAGE_KEYS.DRAFTS, []),
+        activityLog: loadJson(STORAGE_KEYS.ACTIVITY_LOG, []),
+        activityLogOpen: false,
         activeDraft: null,
         diagnosticLogs: [],
         diagOpen: false,
@@ -2283,6 +2305,39 @@ function corsHeaders() {
           onRetry ? el("button", { className: "btn-outline", type: "button", text: "Coba Lagi", onClick: onRetry }) : null
         ));
       }
+      function recordActivity(category, title, detail = "") {
+        const now = new Date();
+        const pad = n => String(n).padStart(2, "0");
+        const entry = {
+          timestamp: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+          category: String(category || "AKTIVITAS").slice(0, 24),
+          title: String(title || "").slice(0, 80),
+          detail: String(detail || "").slice(0, 140)
+        };
+        state.activityLog = [entry, ...(Array.isArray(state.activityLog) ? state.activityLog : [])].slice(0, 150);
+        saveJson(STORAGE_KEYS.ACTIVITY_LOG, state.activityLog);
+        renderActivityLog();
+      }
+      function renderActivityLog() {
+        const countEl = document.getElementById("activityLogCount");
+        const listEl = document.getElementById("activityLogList");
+        const logs = Array.isArray(state.activityLog) ? state.activityLog : [];
+        if (countEl) countEl.textContent = String(logs.length);
+        if (!listEl) return;
+        if (!logs.length) {
+          listEl.replaceChildren(el("div", { className: "section-sub", text: "Belum ada aktivitas tercatat. Setiap pembuatan Storyboard, Series Bible, Auto-Dracin, dan draf yang disimpan akan muncul di sini." }));
+          return;
+        }
+        listEl.replaceChildren(...logs.slice(0, 30).map(item =>
+          el("div", { className: "key-row", style: "align-items:flex-start;gap:10px" },
+            el("span", { className: "badge", style: "flex-shrink:0", text: item.timestamp || "--:--" }),
+            el("div", { style: "flex:1;min-width:0" },
+              el("div", { style: "font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap", text: `${item.category} • ${item.title}` }),
+              item.detail ? el("div", { className: "section-sub", text: item.detail }) : null
+            )
+          )
+        ));
+      }
       function saveDraft(draftType, title, category, framework, content, promptSummary = "") {
         state.drafts.unshift({
           id: `d_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -2291,6 +2346,7 @@ function corsHeaders() {
           promptSummary: String(promptSummary).slice(0, 400), favorite: false, createdAt: Date.now()
         });
         saveJson(STORAGE_KEYS.DRAFTS, state.drafts);
+        recordActivity(`SIMPAN ${draftType}`, title, `${category} • ${framework}`);
         showToast("Tersimpan ke Pustaka.");
       }
 
@@ -2585,50 +2641,75 @@ function corsHeaders() {
         errEl.classList.remove("show");
         const box = document.getElementById("seriesBibleBox");
         const btn = document.getElementById("btnGenStoryboard");
+        const safeCount = Math.max(1, Math.min(100, Number(state.seriesEpisodeCount) || 10));
+        state.seriesEpisodeCount = safeCount;
+        const CHUNK_SIZE = 10;
+        const totalChunks = Math.ceil(safeCount / CHUNK_SIZE);
         btn.disabled = true;
-        renderLoading(box, `Menyusun Series Bible ${state.seriesEpisodeCount} episode (${state.videoGenre.name})...`);
         try {
           const mod = getModestyObj();
           const voiceListStr = VOICE_PERSONAS.map(v => `${v.id} (${v.genderLabel})`).join(", ");
-          const json = await callGeminiJson(
-            `Buatkan Series Bible lengkap untuk Film / Drama Berseri Bahasa Indonesia.\nPremis Serial: ${premise}\nGenre: ${state.videoGenre.name}\nJumlah Episode tepat: ${state.seriesEpisodeCount}\nGaya Visual: ${state.videoVisualStyle.name}\nAturan visual wajib: ${mod.directive}\n${buildDnaBlockText()}\nTentukan 2-4 pemeran/elemen tetap dengan voiceId dari daftar resmi: ${voiceListStr}. Tiap episode wajib punya cliffhanger kuat.`,
-            {
-              type: "OBJECT",
-              properties: {
-                seriesTitle: { type: "STRING" },
-                logline: { type: "STRING" },
-                worldSetting: { type: "STRING" },
-                characters: {
-                  type: "ARRAY",
-                  items: {
-                    type: "OBJECT",
-                    properties: { name: { type: "STRING" }, role: { type: "STRING" }, voiceId: { type: "STRING" }, dnaDescription: { type: "STRING" } },
-                    required: ["name", "role", "voiceId", "dnaDescription"]
+          let meta = { seriesTitle: premise.slice(0, 60), logline: premise, worldSetting: state.videoGenre.name, characters: [] };
+          const allEpisodes = [];
+          for (let c = 0; c < totalChunks; c++) {
+            const startEp = c * CHUNK_SIZE + 1;
+            const endEp = Math.min(safeCount, startEp + CHUNK_SIZE - 1);
+            renderLoading(box, `Menyusun Series Bible batch ${c + 1}/${totalChunks} (Episode ${startEp}–${endEp} dari ${safeCount})...`);
+            const continuity = allEpisodes.length
+              ? `Lanjutkan alur cerita secara konsisten dari Episode ${allEpisodes[allEpisodes.length - 1].episodeNumber}: "${allEpisodes[allEpisodes.length - 1].title}" (Cliffhanger: ${allEpisodes[allEpisodes.length - 1].cliffhanger}).`
+              : "Ini adalah batch pembuka serial: bangun pengenalan tokoh, konflik awal, dan hook kuat.";
+            const charBlock = meta.characters.length
+              ? `Gunakan pemeran/DNA yang sama:\n${meta.characters.map(ch => `- ${ch.name} (${ch.role}, suara:${ch.voiceId}): ${ch.dnaDescription}`).join("\n")}`
+              : `Tentukan 2-4 pemeran/elemen tetap dengan voiceId dari daftar resmi: ${voiceListStr}.`;
+            const json = await callGeminiJson(
+              `Buatkan Series Bible Film / Drama Berseri Bahasa Indonesia.\nPremis Serial: ${premise}\nGenre: ${state.videoGenre.name}\nTotal Rencana Serial: ${safeCount} episode.\nGaya Visual: ${state.videoVisualStyle.name}\nAturan visual wajib: ${mod.directive}\n${buildDnaBlockText()}\n${charBlock}\n${continuity}\nBuatkan HANYA episodeNumber ${startEp} sampai ${endEp}. Tiap episode wajib punya cliffhanger kuat.`,
+              {
+                type: "OBJECT",
+                properties: {
+                  seriesTitle: { type: "STRING" },
+                  logline: { type: "STRING" },
+                  worldSetting: { type: "STRING" },
+                  characters: {
+                    type: "ARRAY",
+                    items: {
+                      type: "OBJECT",
+                      properties: { name: { type: "STRING" }, role: { type: "STRING" }, voiceId: { type: "STRING" }, dnaDescription: { type: "STRING" } },
+                      required: ["name", "role", "voiceId", "dnaDescription"]
+                    }
+                  },
+                  episodes: {
+                    type: "ARRAY",
+                    items: {
+                      type: "OBJECT",
+                      properties: { episodeNumber: { type: "INTEGER" }, title: { type: "STRING" }, synopsis: { type: "STRING" }, cliffhanger: { type: "STRING" } },
+                      required: ["episodeNumber", "title", "synopsis", "cliffhanger"]
+                    }
                   }
                 },
-                episodes: {
-                  type: "ARRAY",
-                  items: {
-                    type: "OBJECT",
-                    properties: { episodeNumber: { type: "INTEGER" }, title: { type: "STRING" }, synopsis: { type: "STRING" }, cliffhanger: { type: "STRING" } },
-                    required: ["episodeNumber", "title", "synopsis", "cliffhanger"]
-                  }
-                }
-              },
-              required: ["seriesTitle", "logline", "worldSetting", "characters", "episodes"]
+                required: ["seriesTitle", "logline", "worldSetting", "characters", "episodes"]
+              }
+            );
+            if (c === 0) {
+              meta = {
+                seriesTitle: json.seriesTitle || meta.seriesTitle,
+                logline: json.logline || meta.logline,
+                worldSetting: json.worldSetting || meta.worldSetting,
+                characters: Array.isArray(json.characters) ? json.characters : []
+              };
             }
-          );
-          state.seriesBible = { ...json, genre: state.videoGenre.name };
-          // Auto-sync characters to DNA studio
-          if (Array.isArray(json.characters) && json.characters.length) {
-            state.characterDna = json.characters.slice(0, 6).map((c, i) => ({
+            (json.episodes || []).forEach(ep => allEpisodes.push(ep));
+          }
+          state.seriesBible = { ...meta, episodes: allEpisodes, genre: state.videoGenre.name };
+          if (meta.characters.length) {
+            state.characterDna = meta.characters.slice(0, 6).map((c, i) => ({
               id: `series_${Date.now()}_${i}`, name: c.name, role: c.role, voiceId: c.voiceId, desc: c.dnaDescription
             }));
             saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
             renderDnaList();
           }
+          recordActivity("SERIES BIBLE", meta.seriesTitle, `${allEpisodes.length} episode • ${meta.characters.length} karakter`);
           renderSeriesBibleUI();
-          showToast(`Series Bible "${json.seriesTitle}" siap! DNA karakter dikunci otomatis.`);
+          showToast(`Series Bible "${meta.seriesTitle}" (${allEpisodes.length} Ep) siap! DNA karakter dikunci otomatis.`);
         } catch (err) { renderError(box, err.message, handleGenerateSeriesBible); } finally { btn.disabled = false; }
       }
 
@@ -2856,6 +2937,7 @@ function corsHeaders() {
           state.editingTitle = false;
           renderStoryboardUI();
           logDiag(`Auto-Dracin selesai: "${concept.title}" (${allScenes.length} panel)`, "ok");
+          recordActivity("AUTO-DRACIN", concept.title, `${allScenes.length} panel • ${blockCount} blok`);
           showToast(`Auto-Dracin selesai! ${allScenes.length} panel × 4 shot siap.`);
         } catch (err) {
           logDiag(`Auto-Dracin error: ${err.message}`, "error");
@@ -2901,9 +2983,11 @@ function corsHeaders() {
         const styleSpec = state.videoVisualStyle;
         const langLabel = state.selectedLanguage.label;
         const voiceNames = VOICE_PERSONAS.map(v => `${v.id}(${v.genderLabel})`).join(", ");
-        const fmtRule = state.videoFormat === "DIALOGUE"
-          ? `Format DIALOG TURN-TAKING ala drama/film: tiap scene wajib punya minimal 2 baris dialogueLines bergantian speaker & voiceId berbeda dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder pada videoPromptEn.`
-          : `Format VIDEO CAROUSEL NARASI padat: 1 narator konsisten + 4 visual shot dinamis per scene.`;
+        const fmtRule = state.videoFormat === "MOVIE_STORYTELLING"
+          ? `Format FILM STORYTELLING (Movie Maker): BUKAN dialog 2 orang! Gunakan 1 narator sinematik yang bercerita mendalam (dialogueLines cukup 1 baris narator konsisten per scene dari ${voiceNames}) sementara visualnya adalah video film bergerak dinamis (tracking shot, dolly in, aerial/wide establishing, close-up atmosferik) pada imagePromptEn & videoPromptEn.`
+          : state.videoFormat === "DIALOGUE"
+            ? `Format DIALOG TURN-TAKING ala drama/film: tiap scene wajib punya minimal 2 baris dialogueLines bergantian speaker & voiceId berbeda dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder pada videoPromptEn.`
+            : `Format VIDEO CAROUSEL NARASI padat: 1 narator konsisten + 4 visual shot dinamis per scene.`;
         const allScenes = [];
         let meta = { title, synopsis: hookContext || `Video ${state.videoDuration.label} bergenre ${state.videoGenre.name}.`, cta: state.brand.defaultCta };
 
@@ -2976,6 +3060,7 @@ function corsHeaders() {
             createdAt: Date.now()
           };
           state.editingTitle = false;
+          recordActivity("STORYBOARD", meta.title, `${allScenes.length} adegan • ${state.videoFormat}`);
           renderStoryboardUI();
           showToast(`Storyboard ${allScenes.length} adegan × 4 shot selesai!`);
         } catch (err) {
@@ -3105,8 +3190,14 @@ function corsHeaders() {
         const nextScene = scenes.find(x => x.sceneNumber === s.sceneNumber + 1);
         const dnaList = Array.isArray(state.characterDna) ? state.characterDna : [];
 
+        const fmtLabel = sb.format === "MOVIE_STORYTELLING"
+          ? "CINEMATIC MOTION STORYTELLING (Narrator-Led Movie Mode — NO 2-person ping-pong dialogue)"
+          : sb.format === "DIALOGUE"
+            ? "MULTI-CHARACTER DIALOGUE (Shot-Reverse-Shot)"
+            : "CAROUSEL MOTION (Narrated Slides)";
         const out = [
           `=== GOOGLE FLOW ALL-IN-ONE MASTER PROMPT — SCENE ${s.sceneNumber}/${totalScenes} (${dur}s) ===`,
+          `Format Mode: ${fmtLabel}`,
           `Specs: Exact duration ${dur} seconds | Aspect ratio ${sb.ratio} | Style: ${sb.visualStyleName || ""} (${getActiveStyleSuffix()}) | 24fps cinematic motion, crisp focus, professional color grading.`,
           `Continuity Link: ${prevScene ? `Continues seamlessly from Scene ${prevScene.sceneNumber} lighting/wardrobe/tone.` : `Opening establishing scene for episode "${sb.title}".`} ${nextScene ? `End frame transitions smoothly (match-cut/gentle pan) into Scene ${nextScene.sceneNumber}.` : "Closing hold frame suitable for ending CTA."}`,
           `Modesty & Safety: ${mod.directive}`,
@@ -3317,6 +3408,7 @@ function corsHeaders() {
           createdAt: Date.now()
         });
         saveJson(STORAGE_KEYS.DRAFTS, state.drafts);
+        recordActivity("SIMPAN PROYEK", sb.title, `${(sb.scenes || []).length} adegan disimpan ke Pustaka`);
         showToast("Proyek Video tersimpan! Bisa dimuat ulang dari tab Pustaka.");
       }
 
@@ -4312,7 +4404,27 @@ function corsHeaders() {
           finally { b.disabled = false; b.textContent = "💾 Simpan & Render"; }
         });
 
-        const refSeriesEp = () => renderChips("seriesEpisodeChips", [3, 4, 6, 8], x => `${x} Ep`, x => x === state.seriesEpisodeCount, x => { state.seriesEpisodeCount = x; refSeriesEp(); syncWorkflowUI(); }, "chip accent");
+        const refSeriesEp = () => {
+          renderChips("seriesEpisodeChips", [6, 10, 20, 30], x => `${x} Ep`, x => x === state.seriesEpisodeCount, x => {
+            state.seriesEpisodeCount = x;
+            const cEl = document.getElementById("seriesEpisodeCustom");
+            if (cEl) cEl.value = String(x);
+            refSeriesEp();
+            syncWorkflowUI();
+          }, "chip accent");
+        };
+        const seriesCustomEl = document.getElementById("seriesEpisodeCustom");
+        if (seriesCustomEl) {
+          seriesCustomEl.value = String(state.seriesEpisodeCount);
+          seriesCustomEl.addEventListener("input", () => {
+            const v = parseInt(seriesCustomEl.value, 10);
+            if (!Number.isNaN(v) && v >= 1 && v <= 100) {
+              state.seriesEpisodeCount = v;
+              refSeriesEp();
+              syncWorkflowUI();
+            }
+          });
+        }
         refSeriesEp();
 
         // Collapsible Beginner Quick Guide
@@ -4613,9 +4725,10 @@ function corsHeaders() {
           saveJson(STORAGE_KEYS.DRAFTS, state.drafts); closeModal("draftModal"); renderLibrary(); showToast("Draf dihapus.");
         });
         document.getElementById("btnExportBackup").addEventListener("click", () => {
-          const blob = new Blob([JSON.stringify({ version: APP_VERSION, brand: state.brand, drafts: state.drafts, dna: state.characterDna }, null, 2)], { type: "application/json" });
+          const blob = new Blob([JSON.stringify({ version: APP_VERSION, brand: state.brand, drafts: state.drafts, dna: state.characterDna, activityLog: state.activityLog }, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = el("a", { href: url, download: `dakwah-studio-${APP_VERSION}-backup.json` }); a.click(); URL.revokeObjectURL(url);
+          recordActivity("BACKUP JSON", `Ekspor ${APP_VERSION}`, `${state.drafts.length} draf • ${state.activityLog.length} aktivitas`);
         });
         document.getElementById("btnImportBackup").addEventListener("click", () => document.getElementById("importFileInput").click());
         document.getElementById("importFileInput").addEventListener("change", (e) => {
@@ -4627,6 +4740,7 @@ function corsHeaders() {
               if (p.brand?.studioName) { state.brand = { ...DEFAULT_BRAND, ...p.brand }; saveJson(STORAGE_KEYS.BRAND, state.brand); renderBrandUI(); }
               if (Array.isArray(p.drafts)) { state.drafts = p.drafts; saveJson(STORAGE_KEYS.DRAFTS, state.drafts); renderLibrary(); }
               if (Array.isArray(p.dna)) { state.characterDna = p.dna; saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna); renderDnaList(); }
+              if (Array.isArray(p.activityLog)) { state.activityLog = p.activityLog; saveJson(STORAGE_KEYS.ACTIVITY_LOG, state.activityLog); renderActivityLog(); }
               showToast("Backup berhasil diimpor.");
             } catch { showToast("JSON tidak valid."); }
           };
@@ -4664,11 +4778,34 @@ function corsHeaders() {
           localStorage.setItem(STORAGE_KEYS.THEME, next);
         });
 
+        const btnToggleAct = document.getElementById("btnToggleActivityLog");
+        if (btnToggleAct) {
+          btnToggleAct.addEventListener("click", (e) => {
+            if (e.target && e.target.id === "btnClearActivityLog") return;
+            state.activityLogOpen = !state.activityLogOpen;
+            const bEl = document.getElementById("activityLogBody");
+            const aEl = document.getElementById("activityLogArrow");
+            if (bEl) bEl.style.display = state.activityLogOpen ? "block" : "none";
+            if (aEl) aEl.textContent = state.activityLogOpen ? "▲" : "▼";
+          });
+        }
+        const btnClearAct = document.getElementById("btnClearActivityLog");
+        if (btnClearAct) {
+          btnClearAct.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.activityLog = [];
+            saveJson(STORAGE_KEYS.ACTIVITY_LOG, state.activityLog);
+            renderActivityLog();
+            showToast("Riwayat aktivitas dibersihkan.");
+          });
+        }
+
         renderBrandUI();
         renderGlobalProdControls();
         updateApiStatusUI();
         updateModeBadgesUI();
         renderLibrary();
+        renderActivityLog();
         logDiag(`Dakwah Studio ${APP_VERSION} siap.`);
       }
 

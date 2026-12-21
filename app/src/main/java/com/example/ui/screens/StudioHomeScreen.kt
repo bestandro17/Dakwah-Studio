@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import android.app.Activity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -59,9 +63,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.example.data.APP_VERSION
+import com.example.data.DakwahDraft
+import com.example.data.DriveAuthResult
+import com.example.data.GoogleDriveBackupClient
+import com.example.data.findActivity
 import com.example.data.signOutUser
 import com.example.ui.StudioTab
 import com.example.ui.StudioViewModel
+import com.example.ui.components.shareText
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import kotlinx.coroutines.launch
 
 @Composable
@@ -146,8 +157,59 @@ fun StudioHomeScreen(
     val turnaroundImages by viewModel.turnaroundImages.collectAsStateWithLifecycle()
     val defaultSceneDurationSec by viewModel.defaultSceneDurationSec.collectAsStateWithLifecycle()
     val defaultSceneOptions by viewModel.defaultSceneOptions.collectAsStateWithLifecycle()
+    val activityLog by viewModel.activityLog.collectAsStateWithLifecycle()
+    val driveSyncBusy by viewModel.driveSyncBusy.collectAsStateWithLifecycle()
+    val driveSyncStatus by viewModel.driveSyncStatus.collectAsStateWithLifecycle()
+    val currentUserEmail = remember { Firebase.auth.currentUser?.email }
 
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var pendingDriveAction by remember { mutableStateOf<String?>(null) }
+    var pendingDriveDrafts by remember { mutableStateOf<List<DakwahDraft>>(emptyList()) }
+
+    val driveAuthLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        val activity = context.findActivity()
+        if (result.resultCode == Activity.RESULT_OK && activity != null) {
+            GoogleDriveBackupClient.extractTokenFromIntent(activity, result.data)
+                .onSuccess { token ->
+                    when (pendingDriveAction) {
+                        "backup" -> viewModel.backupToGoogleDrive(token, pendingDriveDrafts)
+                        "restore" -> viewModel.restoreFromGoogleDrive(token, pendingDriveDrafts)
+                    }
+                }
+                .onFailure { err ->
+                    viewModel.setDriveSyncError(err.localizedMessage ?: "Izin Google Drive gagal.")
+                }
+        } else {
+            viewModel.setDriveSyncError("Izin Google Drive dibatalkan.")
+        }
+        pendingDriveAction = null
+    }
+
+    val startDriveFlow: (String, List<DakwahDraft>) -> Unit = { action, drafts ->
+        val activity = context.findActivity()
+        if (activity == null) {
+            viewModel.setDriveSyncError("Tidak dapat membuka izin Google Drive tanpa Activity.")
+        } else {
+            scope.launch {
+                when (val authRes = GoogleDriveBackupClient.authorizeDrive(activity)) {
+                    is DriveAuthResult.Authorized -> {
+                        if (action == "backup") viewModel.backupToGoogleDrive(authRes.accessToken, drafts)
+                        else viewModel.restoreFromGoogleDrive(authRes.accessToken, drafts)
+                    }
+                    is DriveAuthResult.NeedsResolution -> {
+                        pendingDriveAction = action
+                        pendingDriveDrafts = drafts
+                        driveAuthLauncher.launch(IntentSenderRequest.Builder(authRes.intentSender).build())
+                    }
+                    is DriveAuthResult.Error -> {
+                        viewModel.setDriveSyncError(authRes.message)
+                    }
+                }
+            }
+        }
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { message ->
@@ -506,9 +568,20 @@ fun StudioHomeScreen(
                                 StudioTab.LIBRARY -> LibraryTab(
                                     brandKit = brandKit,
                                     libraryState = libraryState,
+                                    userEmail = currentUserEmail,
+                                    activityLog = activityLog,
+                                    driveSyncBusy = driveSyncBusy,
+                                    driveSyncStatus = driveSyncStatus,
                                     onSaveBrandKit = viewModel::saveBrandKit,
                                     onToggleFavorite = viewModel::toggleDraftFavorite,
                                     onDeleteDraft = viewModel::deleteDraft,
+                                    onBackupToDrive = { drafts -> startDriveFlow("backup", drafts) },
+                                    onRestoreFromDrive = { drafts -> startDriveFlow("restore", drafts) },
+                                    onExportBackup = { drafts ->
+                                        val json = viewModel.buildBackupJson(drafts)
+                                        shareText(context, "Dakwah Studio Backup $APP_VERSION", json)
+                                        showMessage("File JSON siap dibagikan / disimpan!")
+                                    },
                                     onSignOut = {
                                         signOutUser(
                                             credentialManager = credentialManager,

@@ -293,9 +293,9 @@ data class GeneratedVoiceOver(
     val durationSec: Float
 )
 
-// --- v2.8.0 Prompt Production Studio: Hero, Thumbnail, Voice Direction, Toggles, Custom Duration & All-in-One Google Flow Master Prompt ---
+// --- v2.9.0 Movie Maker Storytelling Format, 10/20/30/Custom Series Bible (Chunked), Activity Log & Backup ---
 
-const val APP_VERSION = "v2.8.0"
+const val APP_VERSION = "v2.9.0"
 
 data class VersionEntry(
     val version: String,
@@ -390,9 +390,17 @@ enum class ImageEngineBackend(
 }
 
 enum class VideoFormat(val label: String, val shortDesc: String) {
+    MOVIE_STORYTELLING("Film Storytelling", "Video bergerak + narator sinematik"),
     DIALOGUE("Video Berdialog", "Multi-karakter & ganti suara"),
     CAROUSEL_MOTION("Video Carousel", "Narasi slide-by-slide bergerak")
 }
+
+data class ActivityLogEntry(
+    val timestamp: String,
+    val category: String,
+    val title: String,
+    val detail: String
+)
 
 enum class VideoWorkflowMode(val label: String) {
     SINGLE("Video Tunggal"),
@@ -588,7 +596,13 @@ data class GeneratedStoryboard(
         val nextScene = scenes.firstOrNull { it.sceneNumber == scene.sceneNumber + 1 }
         val opts = scene.options
 
+        val modeHint = if (formatLabel.contains("Storytelling", ignoreCase = true)) {
+            "CINEMATIC MOTION STORYTELLING (Narrator-Led Movie Mode — visual bergerak penuh emosi, tanpa ping-pong dialog 2 orang)"
+        } else {
+            formatLabel
+        }
         appendLine("=== GOOGLE FLOW ALL-IN-ONE MASTER PROMPT — SCENE ${scene.sceneNumber}/$totalScenes (${dur}s) ===")
+        appendLine("Format Mode: $modeHint")
         appendLine("Specs: Exact duration ${dur} seconds | Aspect ratio $aspectRatio | Style: $visualStyle ($styleSuffix) | 24fps cinematic motion, crisp focus, professional color grading.")
         appendLine("Continuity Link: ${if (prevScene != null) "Continues seamlessly from Scene ${prevScene.sceneNumber} lighting/wardrobe/tone." else "Opening establishing scene for episode \"$title\"."} ${if (nextScene != null) "End frame transitions smoothly (match-cut/gentle pan) into Scene ${nextScene.sceneNumber}." else "Closing hold frame suitable for ending CTA."}")
         appendLine("Modesty & Safety: ${modestyMode.promptDirective}")
@@ -868,8 +882,13 @@ object StudioV2Catalog {
 
     val changelog = listOf(
         VersionEntry(
-            version = "v2.8.0",
+            version = "v2.9.0",
             date = "Terbaru",
+            summary = "Mode Movie Maker 'Film Storytelling' (video bergerak + 1 narator sinematik, bukan dialog 2 orang), Drama/Film Berseri 10 / 20 / 30 / ketik bebas s/d 100 episode (chunked per 10 ep anti-terpotong), Riwayat Aktivitas Produksi otomatis, & Ekspor Backup JSON/Share."
+        ),
+        VersionEntry(
+            version = "v2.8.0",
+            date = "Sebelumnya",
             summary = "Fokus Prompt Produksi Lengkap (Suara, Gambar, Storyboard, Gambar Hero & Thumbnail per Judul Episode), Master Prompt Google Flow All-in-One per Scene (Character/Wardrobe Lock, Lokasi, Timeline Shot, VO, Overlay Text, Kinetic Typography & SFX), Toggle ON/OFF global + per scene, serta Durasi per Scene (5 / 8 / 10 dtk + ketik bebas)."
         ),
         VersionEntry(

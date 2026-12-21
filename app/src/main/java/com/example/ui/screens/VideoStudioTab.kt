@@ -75,8 +75,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.APP_VERSION
@@ -273,12 +275,12 @@ fun VideoStudioTab(
                             }
                         }
                         Text(
-                            text = "Studio Prompt Produksi &\nGoogle Flow All-in-One",
+                            text = "Movie Maker & Prompt\nProduksi All-in-One",
                             style = MaterialTheme.typography.headlineLarge,
                             color = Color(0xFFFBF8F1)
                         )
                         Text(
-                            text = "Hero, Thumbnail, Suara, Storyboard, Master Prompt Google Flow lengkap, Toggle ON/OFF & durasi 5/8/10/bebas.",
+                            text = "Film Storytelling, Drama Berseri 1–100 Ep, Master Prompt Google Flow, Hero, Thumbnail, Toggle ON/OFF & durasi bebas.",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFFE7E2D5)
                         )
@@ -384,14 +386,42 @@ fun VideoStudioTab(
                             }
                         }
                         VideoWorkflowMode.SERIES -> {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Episode:", style = MaterialTheme.typography.labelMedium)
-                                listOf(3, 4, 6, 8).forEach { epCount ->
-                                    FilterChip(
-                                        selected = seriesEpisodeCount == epCount,
-                                        onClick = { onSelectSeriesEpisodes(epCount) },
-                                        label = { Text("$epCount Ep") }
-                                    )
+                            var customEpText by remember(seriesEpisodeCount) {
+                                mutableStateOf(seriesEpisodeCount.toString())
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    "Jumlah Episode (otomatis bertahap per 10 ep, maks 100):",
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    items(listOf(6, 10, 20, 30)) { epCount ->
+                                        FilterChip(
+                                            selected = seriesEpisodeCount == epCount,
+                                            onClick = { onSelectSeriesEpisodes(epCount) },
+                                            label = { Text("$epCount Ep") }
+                                        )
+                                    }
+                                    item {
+                                        OutlinedTextField(
+                                            value = customEpText,
+                                            onValueChange = { raw ->
+                                                val digits = raw.filter { it.isDigit() }.take(3)
+                                                customEpText = digits
+                                                digits.toIntOrNull()?.takeIf { it in 1..100 }?.let(onSelectSeriesEpisodes)
+                                            },
+                                            label = { Text("Bebas") },
+                                            singleLine = true,
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                            modifier = Modifier
+                                                .width(92.dp)
+                                                .testTag("custom_series_episode_input"),
+                                            shape = RoundedCornerShape(12.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -447,12 +477,16 @@ fun VideoStudioTab(
                         }
                     }
 
-                    // Format Video
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        VideoFormat.entries.forEach { fmt ->
+                    // Format Video (Scrollable so Film Storytelling, Dialog & Carousel stay roomy)
+                    StudioSectionHeader(title = "Mode Format Video (Multi-Fungsi)")
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(VideoFormat.entries) { fmt ->
                             val selected = fmt == selectedFormat
                             Surface(
-                                modifier = Modifier.weight(1f).clickable { onSelectFormat(fmt) },
+                                modifier = Modifier
+                                    .width(172.dp)
+                                    .clickable { onSelectFormat(fmt) }
+                                    .testTag("video_format_${fmt.name.lowercase()}"),
                                 color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                                 shape = RoundedCornerShape(14.dp),
                                 border = BorderStroke(
@@ -460,9 +494,9 @@ fun VideoStudioTab(
                                     if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
                                 )
                             ) {
-                                Column(modifier = Modifier.padding(10.dp)) {
-                                    Text(fmt.label, style = MaterialTheme.typography.titleSmall)
-                                    Text(fmt.shortDesc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Column(modifier = Modifier.padding(12.dp)) {
+                                    Text(fmt.label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(fmt.shortDesc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                         }
@@ -586,7 +620,13 @@ fun VideoStudioTab(
         // Series Bible output
         if (workflowMode == VideoWorkflowMode.SERIES) {
             when (seriesBibleState) {
-                GenUiState.Loading -> item { StudioLoadingCard("Merancang Series Bible, karakter tetap & alur episode...") }
+                GenUiState.Loading -> item {
+                    StudioLoadingCard(
+                        storyboardProgress.ifBlank {
+                            "Merancang Series Bible, karakter tetap & alur $seriesEpisodeCount episode..."
+                        }
+                    )
+                }
                 is GenUiState.Error -> item { StudioErrorCard(seriesBibleState.message, onGenerateSeriesBible) }
                 is GenUiState.Success -> item {
                     SeriesBibleCard(

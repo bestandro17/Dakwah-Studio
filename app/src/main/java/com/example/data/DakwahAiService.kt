@@ -527,55 +527,89 @@ class DakwahAiService {
         premise: String,
         genre: VideoGenre,
         episodeCount: Int,
-        modestyMode: ModestyMode
+        modestyMode: ModestyMode,
+        onProgress: (String) -> Unit = {}
     ): SeriesBible {
+        val safeCount = episodeCount.coerceIn(1, 100)
+        val chunkSize = 10
+        val totalChunks = (safeCount + chunkSize - 1) / chunkSize
         val allowedVoices = StudioCatalog.voicePersonas.joinToString(", ") { "${it.id}(${it.gender.label})" }
-        val prompt = """
-            Rancang Series Bible untuk film / drama berseri dalam Bahasa Indonesia.
-            Premis serial: $premise
-            Genre: ${genre.name} (${genre.description})
-            Jumlah episode tepat: $episodeCount episode
-            ATURAN VISUAL WAJIB UNTUK DNA KARAKTER: ${modestyMode.promptDirective}
-            Panduan DNA: ${modestyMode.dnaGuidance}
-            Pilih voiceId untuk tiap karakter HANYA dari daftar resmi ini: $allowedVoices.
-            Buat 2-4 karakter tetap yang memiliki peran jelas dan alur Episode 1 sampai Episode $episodeCount lengkap dengan ringkasan konflik serta cliffhanger akhir episode.
-        """.trimIndent()
-        val raw = streamJsonWithFallback(seriesPrimary, seriesFallback, prompt)
-        if (raw.isBlank()) error("Respons Series Bible kosong.")
-        val root = JSONObject(raw)
         val validVoices = StudioCatalog.voicePersonas.map { it.id }.toSet()
-        val charsArr = root.optJSONArray("characters")
-        val chars = charsArr?.let { a ->
-            (0 until a.length()).map { idx ->
-                val c = a.getJSONObject(idx)
-                val v = c.optString("voiceId", "Charon")
-                CharacterDnaProfile(
-                    name = c.optString("name", "Tokoh ${idx + 1}"),
-                    role = c.optString("role", "Pemeran"),
-                    voiceId = if (v in validVoices) v else StudioCatalog.voicePersonas[idx % 2].id,
-                    dnaDescription = c.optString("dnaDescription", "")
-                )
+
+        var seriesTitle = premise.take(60)
+        var logline = premise
+        var chars = emptyList<CharacterDnaProfile>()
+        val allEpisodes = mutableListOf<SeriesEpisodeOutline>()
+
+        for (chunkIdx in 0 until totalChunks) {
+            val startEp = chunkIdx * chunkSize + 1
+            val endEp = (startEp + chunkSize - 1).coerceAtMost(safeCount)
+            onProgress("Menyusun Episode $startEp–$endEp dari $safeCount (bagian ${chunkIdx + 1}/$totalChunks)...")
+
+            val prevTail = allEpisodes.takeLast(3).joinToString(" | ") {
+                "Ep ${it.episodeNumber} '${it.title}': ${it.summary.take(90)} (Cliffhanger: ${it.cliffhanger.take(60)})"
             }
-        }.orEmpty()
-        val epsArr = root.optJSONArray("episodes")
-        val eps = epsArr?.let { a ->
-            (0 until a.length()).map { idx ->
-                val e = a.getJSONObject(idx)
-                SeriesEpisodeOutline(
-                    episodeNumber = e.optInt("episodeNumber", idx + 1),
-                    title = e.optString("title", "Episode ${idx + 1}"),
-                    summary = e.optString("summary", ""),
-                    cliffhanger = e.optString("cliffhanger", "")
-                )
+            val charBlock = if (chars.isNotEmpty()) {
+                chars.joinToString("\n") { "- ${it.name} (${it.role}, voice=${it.voiceId}): ${it.dnaDescription}" }
+            } else {
+                "Buat 2-4 karakter tetap yang memiliki peran jelas."
             }
-        }.orEmpty()
+            val prompt = """
+                Rancang Series Bible untuk film / drama berseri dalam Bahasa Indonesia.
+                Premis serial: $premise
+                Genre: ${genre.name} (${genre.description})
+                Total episode serial: $safeCount episode
+                Bagian saat ini: Episode $startEp sampai Episode $endEp (tepat ${endEp - startEp + 1} episode).
+                ${if (prevTail.isNotBlank()) "Kontinuitas dari episode sebelumnya: $prevTail" else "Ini adalah awal serial — bangun hook dan konflik utama yang kuat."}
+                ATURAN VISUAL WAJIB UNTUK DNA KARAKTER: ${modestyMode.promptDirective}
+                Panduan DNA: ${modestyMode.dnaGuidance}
+                Pilih voiceId untuk tiap karakter HANYA dari daftar resmi ini: $allowedVoices.
+                Karakter tetap:
+                $charBlock
+                Hasilkan ringkasan konflik & cliffhanger akhir untuk SETIAP episode $startEp sampai $endEp.
+            """.trimIndent()
+            val raw = streamJsonWithFallback(seriesPrimary, seriesFallback, prompt)
+            if (raw.isBlank()) error("Respons Series Bible kosong pada bagian ${chunkIdx + 1}.")
+            val root = JSONObject(raw)
+            if (chunkIdx == 0) {
+                seriesTitle = root.optString("seriesTitle", seriesTitle)
+                logline = root.optString("logline", logline)
+                val charsArr = root.optJSONArray("characters")
+                chars = charsArr?.let { a ->
+                    (0 until a.length()).map { idx ->
+                        val c = a.getJSONObject(idx)
+                        val v = c.optString("voiceId", "Charon")
+                        CharacterDnaProfile(
+                            name = c.optString("name", "Tokoh ${idx + 1}"),
+                            role = c.optString("role", "Pemeran"),
+                            voiceId = if (v in validVoices) v else StudioCatalog.voicePersonas[idx % 2].id,
+                            dnaDescription = c.optString("dnaDescription", "")
+                        )
+                    }
+                }.orEmpty()
+            }
+            val epsArr = root.optJSONArray("episodes")
+            epsArr?.let { a ->
+                for (idx in 0 until a.length()) {
+                    val e = a.getJSONObject(idx)
+                    allEpisodes.add(
+                        SeriesEpisodeOutline(
+                            episodeNumber = startEp + idx,
+                            title = e.optString("title", "Episode ${startEp + idx}"),
+                            summary = e.optString("summary", ""),
+                            cliffhanger = e.optString("cliffhanger", "")
+                        )
+                    )
+                }
+            }
+        }
         return SeriesBible(
-            seriesTitle = root.optString("seriesTitle", premise.take(60)),
+            seriesTitle = seriesTitle,
             genre = genre.name,
-            logline = root.optString("logline", premise),
-            totalEpisodes = episodeCount,
+            logline = logline,
+            totalEpisodes = safeCount,
             characters = chars,
-            episodes = eps
+            episodes = allEpisodes
         )
     }
 
@@ -603,10 +637,13 @@ class DakwahAiService {
         } else {
             "Gunakan konsistensi visual seragam sesuai panduan: ${modestyMode.dnaGuidance}"
         }
-        val formatRule = if (format == VideoFormat.DIALOGUE) {
-            "Gunakan DIALOG TURN-TAKING bergantian minimal 2 karakter (isi dialogueLines dengan speaker, voiceId berbeda, dan teks dialog natural bergantian). Gunakan sinematografi Shot-Reverse-Shot untuk Google Flow/Veo/Kling."
-        } else {
-            "Gunakan NARASI CAROUSEL slide-by-slide yang padat, emosional, dengan 1 suara Narator konsisten."
+        val formatRule = when (format) {
+            VideoFormat.MOVIE_STORYTELLING ->
+                "Gunakan FORMAT FILM STORYTELLING (MOVIE MAKER): BUKAN dialog 2 orang! Gunakan 1 suara Narator utama yang puitis/dramatis/mengalir mengiringi adegan VIDEO BERGERAK sinematik (establishing shot, slow push-in, tracking shot, B-roll atmosferik, transisi match-cut mulus antar adegan). Isi dialogueLines dengan 1 baris narasi Narator yang menyentuh per scene."
+            VideoFormat.DIALOGUE ->
+                "Gunakan DIALOG TURN-TAKING bergantian minimal 2 karakter (isi dialogueLines dengan speaker, voiceId berbeda, dan teks dialog natural bergantian). Gunakan sinematografi Shot-Reverse-Shot untuk Google Flow/Veo/Kling."
+            VideoFormat.CAROUSEL_MOTION ->
+                "Gunakan NARASI CAROUSEL slide-by-slide yang padat, emosional, dengan 1 suara Narator konsisten."
         }
 
         val allScenes = mutableListOf<VideoScene>()

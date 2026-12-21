@@ -1,8 +1,11 @@
-# Dakwah Studio — Versi Web Statis (`v2.8.0`)
+# Dakwah Studio — Versi Web Statis (`v2.9.0`)
 
 File `index.html` ini tetap **single-file** (tanpa proses build maupun server backend) dan dilengkapi `manifest.json` + `sw.js` agar bisa dipasang sebagai aplikasi (**PWA / Install App**).
 
-## Fitur Utama (`v2.8.0`)
+## Fitur Utama (`v2.9.0`)
+- **Mode Movie Maker `Film Storytelling` (`v2.9.0`)**: format video bergerak + 1 narator sinematik (tanpa dialog 2 orang) lengkap dengan label `Format Mode` di **Master Prompt Google Flow**.
+- **Drama / Film Berseri Fleksibel `1–100 Episode` (`v2.9.0`)**: pilihan **`6 / 10 / 20 / 30 Ep`** atau **ketik bebas (`1–100`)** dengan *chunked generation* per 10 episode.
+- **Riwayat Aktivitas Produksi (`v2.9.0`)**: tercatat otomatis di `localStorage` pada tab Pustaka dan ikut diekspor/diimpor bersama file **Backup JSON**.
 - **Fokus Prompt Produksi Episode Lengkap (`v2.8.0`)**: paket **Gambar Hero Episode**, **Thumbnail High-CTR**, **Arahan Suara (Voice Over Direction)**, **Storyboard 4-Shot**, & **Master Prompt Google Flow All-in-One** per scene (Character/Wardrobe Lock, Lokasi & Pencahayaan, Timeline `0s–Xs`, Voice Over, Overlay Text, Kinetic Typography, Safe Subtitle, SFX/BGM, Continuity Link & Negative Guardrails).
 - **Toggle ON/OFF Global + Per Scene & Durasi Fleksibel (`v2.8.0`)**: kontrol **ON/OFF** (*Voice Over, Overlay Text, Kinetic Typography, Wardrobe Lock, SFX/BGM, Safe Subtitle*) sebelum produksi & per scene, serta pilihan **durasi `5 dtk` / `8 dtk` / `10 dtk` / ketik bebas** (mis. `15 dtk`) yang otomatis memperbarui timeline shot secara *live*.
 - **Pool 10 Akun Cloudflare Workers AI (`Account ID + API Token`)**: UI 10 akun lengkap dengan panduan ambil **Account ID (32 hex)** & **API Token**, tombol `Tes Koneksi`, `+ Verifikasi & Simpan Akun`, per-akun `Tes` / `Hapus`, serta kolom opsional **URL Worker/Proxy Custom** *(catatan: browser statis tanpa backend dibatasi CORS `405` oleh `api.cloudflare.com`, sedangkan APK Android memanggil langsung tanpa Worker & anti blokir `workers.dev`)*.
@@ -22,6 +25,7 @@ File `index.html` ini tetap **single-file** (tanpa proses build maupun server ba
 - **Paket SEO & Thumbnail YouTube**, **Dialog Turn-Taking**, **Shot-Reverse-Shot**, **Panduan Pemula**, **Render Video `.webm` (Opsi C)**, **Simpan/Muat Proyek Video**, **Pool 10 API Key**, & **Brand Kit White-Label**.
 
 ## Riwayat Versi
+- **`v2.9.0`**: Mode Movie Maker **Film Storytelling** (video bergerak + 1 narator), **Drama Berseri `6 / 10 / 20 / 30` / bebas `1–100 Ep`** (*chunked* per 10 ep), & **Riwayat Aktivitas Produksi** otomatis yang ikut Ekspor/Impor JSON.
 - **`v2.8.0`**: Fokus Prompt Produksi Lengkap (**Gambar Hero, Thumbnail, Arahan Suara, Storyboard**), **Master Prompt Google Flow All-in-One** per scene, **Toggle ON/OFF global + per scene**, dan **Durasi `5 / 8 / 10 dtk` + ketik bebas**.
 - **`v2.7.0`**: Pool 10 Akun Cloudflare Workers AI (`Account ID + API Token` + panduan + opsi URL Worker/Proxy Custom).
 - **`v2.6.1`**: Perbaikan Cloudflare Worker FLUX.1 — gunakan parameter resmi `steps` (1–8) & `try/catch` dengan header CORS agar error asli terbaca jelas.
