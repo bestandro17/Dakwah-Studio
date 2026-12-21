@@ -2150,6 +2150,7 @@ function corsHeaders() {
 
       // Smart Retry (2s -> 5s -> 10s), Per-Bucket Cooldown (60s), Auto-Fallback & Key Rotation (v2.4.0)
       function isTransientServerError(status, msg) {
+        if (status === 401 || status === 403 || status === 429) return false;
         return status === 503 || status === 500 || status === 504 || /overloaded|high demand|unavailable|internal error|try again later/i.test(msg || "");
       }
       function isQuotaError(status, msg) {
