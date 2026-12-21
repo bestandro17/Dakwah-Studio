@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.13.0 — Kunci 10 dtk Akurat, Genre Dracin Ikon &amp; Google Drive</title>
+  <title>Dakwah Studio v2.14.0 — Login Google Persisten &amp; Hollywood Multi-Genre Director</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -110,6 +110,54 @@
     .status-strip {
       max-width: 1040px; margin: 10px auto 0; padding: 0 16px; width: 100%;
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    }
+    .g-account-bar { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .g-acct-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--surface); border: 1px solid var(--outline-var);
+      border-radius: 999px; padding: 3px 10px 3px 4px;
+      font-size: 11.5px; font-weight: 700; color: var(--on-surface);
+      min-height: 34px; max-width: 240px;
+    }
+    .g-acct-chip.active { border-color: var(--primary); background: var(--primary-container); color: var(--on-primary-container); }
+    .g-avatar {
+      width: 24px; height: 24px; border-radius: 999px; object-fit: cover;
+      flex-shrink: 0; border: 1px solid rgba(255,255,255,0.65);
+    }
+    .g-avatar-fallback {
+      width: 24px; height: 24px; border-radius: 999px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--primary); color: var(--on-primary); font-size: 11px; font-weight: 800;
+    }
+    .g-acct-email {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px;
+    }
+    .director-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px;
+    }
+    .director-card {
+      text-align: left; border: 1.2px solid var(--outline-var); background: var(--surface);
+      color: var(--on-surface); border-radius: 12px; padding: 9px 10px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 5px; transition: all 0.15s ease;
+    }
+    .director-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .director-card.active {
+      border-color: var(--primary); border-width: 1.8px;
+      background: var(--primary-container); color: var(--on-primary-container);
+      box-shadow: 0 3px 10px rgba(11,66,50,0.12);
+    }
+    .director-icon {
+      width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 15px; color: #fff;
+    }
+    .cine-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+    .cine-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 600; line-height: 1.3;
+      padding: 3px 8px; border-radius: 8px;
+      background: var(--surface-low); border: 1px solid var(--outline-var);
+      color: var(--on-surface);
     }
 
     .desktop-tabs {
@@ -561,7 +609,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.13.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.14.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -577,7 +625,10 @@
         <span class="badge accent" id="activeModestyBadge">🛡 Ketat Faceless</span>
         <span class="badge" id="activeEngineBadge">⚡ CF FLUX.1</span>
       </div>
-      <button class="btn-outline" id="btnOpenModeModal" type="button" style="min-height:34px;padding:5px 12px">⚙ Mode, Engine &amp; Wajah</button>
+      <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap">
+        <div class="g-account-bar" id="topGoogleAccountBar"></div>
+        <button class="btn-outline" id="btnOpenModeModal" type="button" style="min-height:34px;padding:5px 12px">⚙ Mode, Engine &amp; Wajah</button>
+      </div>
     </div>
 
     <nav class="desktop-tabs" aria-label="Navigasi Studio">
@@ -683,9 +734,9 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.13.0 • Ketat Faceless • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.14.0 • Ketat Faceless • CF FLUX.1</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
-            <p>Fokus output prompt siap produksi: Hero, Thumbnail, Suara, Storyboard, Master Prompt Google Flow All-in-One, Toggle ON/OFF global &amp; per scene, serta durasi 5 / 8 / 10 dtk + ketik bebas.</p>
+            <p>Sutradara Multi-Genre ala Hollywood, Login Google Persisten (tanpa pop-up berulang), Storyboard 4-Shot, Master Prompt Google Flow All-in-One, serta kunci durasi 5 / 8 / 10 dtk + bebas.</p>
           </div>
 
           <!-- Collapsible Beginner Quick Guide -->
@@ -778,6 +829,9 @@
               <input type="text" id="genreSearchInput" placeholder="🔎 Cari 43 genre (Relaxation, Natural, Travel, Food, CEO, Islami...)" style="margin-bottom:10px" />
               <div class="genre-grid" id="videoGenreGrid"></div>
             </div>
+
+            <!-- v2.14.0 Profil Sutradara Hollywood Multi-Genre -->
+            <div id="directorProfileBox" style="background:var(--surface-low);border:1.5px solid var(--secondary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
 
             <!-- v2.13.0 Standar Kunci Durasi & Toggle ON/OFF diletakkan SEBELUM Target Durasi & Generate -->
             <div id="globalProdControlsBox" style="background:var(--surface-low);border:1.5px solid var(--primary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px"></div>
@@ -1241,7 +1295,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.13.0";
+      const APP_VERSION = "v2.14.0";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1307,11 +1361,62 @@ function corsHeaders() {
         DNA_LIST: "dakwah_studio_dna_list",
         ACTIVITY_LOG: "dakwah_studio_activity_log",
         PROJECTS: "dakwah_studio_projects",
-        GDRIVE_CLIENT_ID: "dakwah_studio_gdrive_client_id"
+        GDRIVE_CLIENT_ID: "dakwah_studio_gdrive_client_id",
+        GDRIVE_SESSION: "dakwah_studio_gdrive_session",
+        DIRECTOR_PROFILE: "dakwah_studio_director_profile"
       };
 
+      const DIRECTOR_PROFILES = [
+        {
+          id: "AUTO",
+          icon: "🎬",
+          grad: "linear-gradient(135deg,#0B4232,#1F7A5D)",
+          label: "Otomatis Genre",
+          badge: "Adaptif 43 Genre",
+          desc: "Menyesuaikan lensa, tata cahaya, ritme cut & nuansa secara otomatis sesuai genre aktif.",
+          instruction: "Automatically adapt cinematography grammar, focal length, pacing, lighting, and sound design to match the active genre's highest theatrical benchmark."
+        },
+        {
+          id: "HOLLYWOOD",
+          icon: "🏆",
+          grad: "linear-gradient(135deg,#8C5A12,#D49B35)",
+          label: "Hollywood Blockbuster",
+          badge: "IMAX / 35mm",
+          desc: "Skala layar lebar epik, establishing dramatis, rim light kontras tinggi, teal-amber grade & match-cut mulus.",
+          instruction: "Direct like a major Hollywood theatrical director (IMAX/35mm aesthetic): sweeping establishing shots, motivated chiaroscuro & rim lighting, anamorphic depth-of-field, heroic camera choreography (dolly/crane/steadicam), rich teal-and-warm-amber color grading, crisp 180-degree continuity, dramatic J-cut/L-cut & match-cut transitions, layered theatrical SFX."
+        },
+        {
+          id: "INTIMATE",
+          icon: "🎞",
+          grad: "linear-gradient(135deg,#5B3A66,#9E679F)",
+          label: "Intimate Cinema",
+          badge: "Festival / A24",
+          desc: "Nuansa puitis & emosional: cahaya jendela alami, depth-of-field dangkal, akting mikro & subtext mendalam.",
+          instruction: "Direct like an award-winning A24/festival auteur: poetic negative space, soft motivated natural window lighting, shallow 50mm/85mm depth-of-field, tactile textures, quiet emotional subtext & micro-expressions, lingering deliberate camera breath, organic filmic color palette, intimate foley ambience."
+        },
+        {
+          id: "DOCU",
+          icon: "🎥",
+          grad: "linear-gradient(135deg,#1E4E68,#3A88A8)",
+          label: "Docu-Realism",
+          badge: "Autentik / Real",
+          desc: "Gaya dokumenter jujur: gimbal/handheld halus, cahaya realistis lokasi & detail ambience hidup.",
+          instruction: "Direct like a prestige National Geographic / Netflix documentary filmmaker: authentic handheld/gimbal observational framing, realistic on-location practical lighting, natural candid textures, grounded true-to-life color grade, rich diegetic environmental soundscapes, clear visual storytelling."
+        },
+        {
+          id: "VIRAL",
+          icon: "⚡",
+          grad: "linear-gradient(135deg,#A62B2B,#E0633D)",
+          label: "Viral High-Retention",
+          badge: "Shorts / Reels",
+          desc: "Hook visual kuat 0–2 dtk, pergantian sudut cepat, kontras tajam & payoff emosional tinggi.",
+          instruction: "Direct for peak short-form retention (Reels/Shorts/TikTok cinema): explosive visual hook in the first 0-2 seconds, dynamic framing variety every 2-3 seconds, punchy foreground-background parallax, bold contrast and crisp readability, kinetic editorial cuts, tactile riser/whoosh SFX cues synced to story beats."
+        }
+      ];
+
       const CHANGELOG = [
-        { version: "v2.13.0", date: "Terbaru", summary: "Fix akurasi Target Durasi sesuai standar 10 dtk/scene (1 Menit = 6 Sc, 3 Menit = 18 Sc, dst. & ikut berubah jika pilih 5/8/10/custom), pindah Kontrol Kunci Durasi ke atas sebelum Generate, Kartu Genre Auto-Dracin lengkap ikon & deskripsi singkat, fix bug .map(ensureSceneMeta) penyebab durasi kacau, serta Google Drive Folder Sync 'My Drive / Dakwah Studio AI' langsung di Web." },
+        { version: "v2.14.0", date: "Terbaru", summary: "Login / Logout Google persisten (sesi tersimpan di browser + perbarui token halus prompt:\"\" + login_hint + auto-retry 401 agar tidak muncul pop-up berulang) dengan bar Akun di topbar & kartu Drive, serta upgrade AI menjadi Multi-Genre Storyboard Director & AI Video Production Specialist (5 profil sutradara ala Hollywood + Cinematography Sheet di JSON, Master Prompt Flow & badge di tiap Scene Card), plus fix tombol '+ Ide Baru' Dashboard." },
+        { version: "v2.13.0", date: "Sebelumnya", summary: "Fix akurasi Target Durasi sesuai standar 10 dtk/scene (1 Menit = 6 Sc, 3 Menit = 18 Sc, dst. & ikut berubah jika pilih 5/8/10/custom), pindah Kontrol Kunci Durasi ke atas sebelum Generate, Kartu Genre Auto-Dracin lengkap ikon & deskripsi singkat, fix bug .map(ensureSceneMeta) penyebab durasi kacau, serta Google Drive Folder Sync 'My Drive / Dakwah Studio AI' langsung di Web." },
         { version: "v2.12.0", date: "Sebelumnya", summary: "Fix kunci durasi 10 dtk/scene (anti-20 dtk), kolom bebas Durasi per Episode + Ide AI (otomatis hitung scene), UI Lipat/Buka Episode & Scene (hanya yang aktif terbuka + Pintasan & tab Shot 1–4), Simpan/Muat Proyek Penuh JSON (bisa diedit ulang), & Dashboard Pro v2 (Projek Utama & Sub-Project, Checklist & % Aktual, Grafik Donut/Bar, & Kalender Proyek)." },
         { version: "v2.11.0", date: "Sebelumnya", summary: "43 Genre (+8 Niche: Relaxation & Meditation, Natural Exploration, Vlog Travelers, Food Travelers, ASMR Sleep, Arsitektur, DIY & Tech), Poster Film Standar Hollywood + Upload Gambar Referensi User, Gaya Visual berikon & deskripsi, Audit Status ON/OFF jelas di semua menu, Default durasi 10 dtk/scene, & Dashboard Produksi + Monitoring Proyek." },
         { version: "v2.10.0", date: "Sebelumnya", summary: "35 Niche & Genre Lengkap (16 Umum + 19 Drama & Film dari list Auto Dracin V5.0) dengan filter kategori, Thumbnail Ikon Berwarna di setiap menu/kartu, serta Menu Cepat Floating Auto-Hide di bagian bawah Web App (Mobile & Desktop) dengan tombol Ke Atas & Pin/Hide." },
@@ -1706,8 +1811,11 @@ function corsHeaders() {
         expandAllScenes: false,
         gdriveClientId: localStorage.getItem(STORAGE_KEYS.GDRIVE_CLIENT_ID) || "",
         gdriveAccessToken: "",
-        gdriveStatus: "Belum terhubung ke Google Drive. Isi Client ID OAuth Web lalu klik Hubungkan.",
+        gdriveTokenExpiresAt: 0,
+        gdriveUser: null,
+        gdriveStatus: "Belum terhubung ke Google Drive. Isi Client ID OAuth Web lalu klik Masuk Google.",
         gdriveFiles: [],
+        directorProfile: localStorage.getItem(STORAGE_KEYS.DIRECTOR_PROFILE) || "AUTO",
         sceneShotTabMap: {},
         dashboardTab: "LIST",
         calYear: new Date().getFullYear(),
@@ -2175,11 +2283,35 @@ function corsHeaders() {
         throw lastErr || new Error("Semua API Key & model gagal diproses.");
       }
 
-      async function callGeminiJson(prompt, responseSchema) {
+      function getDirectorProfileObj() {
+        return DIRECTOR_PROFILES.find(d => d.id === state.directorProfile) || DIRECTOR_PROFILES[0];
+      }
+
+      function buildDirectorSystemInstruction(activeGenreName = "") {
         const mod = getModestyObj();
+        const dir = getDirectorProfileObj();
+        const genreLabel = String(activeGenreName || state.videoGenre?.name || "Islami & Edukasi").trim();
+        return [
+          "Anda adalah MULTI-GENRE STORYBOARD DIRECTOR, CINEMATOGRAPHER (DoP), & AI VIDEO PRODUCTION SPECIALIST berstandar produksi film Hollywood sekaligus pengarah kreatif dakwah/edukasi Indonesia yang beradab, hangat, dan empatik.",
+          "ETIKA & AKURASI: Jangan pernah mengarang nomor ayat Al-Qur'an, nomor hadits, atau kutipan sejarah fiktif.",
+          `ATURAN VISUAL WAJIB (SYARIAT/MODESTY): ${mod.directive}`,
+          `GENRE AKTIF: ${genreLabel}. Terapkan playbook visual, pacing dramatik, dan bahasa audio terbaik untuk genre tersebut.`,
+          `PROFIL SUTRADARA AKTIF — ${dir.label} (${dir.badge}): ${dir.instruction}`,
+          "STANDAR TEKNIS HOLLYWOOD WAJIB DI SETIAP SCENE/SHOT:",
+          "- Spesifikasikan focal length lensa (24mm/35mm/50mm/85mm/macro) & depth-of-field.",
+          "- Tentukan camera rig & movement yang bermakna emosional (dolly-in, tracking gimbal, jib reveal, handheld breath, static lock-off, rack focus).",
+          "- Gunakan pencahayaan termotivasi (key/fill/rim, arah & temperatur warna) serta palet color grading/LUT yang konsisten antar scene.",
+          "- Jaga kontinuitas 180-degree rule, eye-line match, wardrobe DNA, dan arah gerak antar shot/scene.",
+          "- Tambahkan transisi sinematik (match-cut, J-cut, L-cut, whip-pan/dissolve halus), acting subtext/micro-expression yang natural (tetap patuh aturan modesty), serta foley/SFX diegetik & ambience berlapis.",
+          "- Tulis prompt gambar/video dalam bahasa visual konkret yang siap dijalankan di Google Flow / Veo / Kling / FLUX (hindari kata abstrak kosong seperti 'very nice' atau 'amazing')."
+        ].join("\n");
+      }
+
+      async function callGeminiJson(prompt, responseSchema, options = {}) {
+        const sysText = buildDirectorSystemInstruction(options.genreName || "");
         const data = await fetchGeminiWithRotation(getModel(), {
           system_instruction: {
-            parts: [{ text: `Anda direktur kreatif konten dakwah & edukasi profesional Indonesia. Beradab, hangat, empatik, jangan mengarang nomor ayat/hadits. Aturan visual wajib: ${mod.directive}` }]
+            parts: [{ text: sysText }]
           },
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           generationConfig: { responseMimeType: "application/json", responseSchema }
@@ -3117,8 +3249,9 @@ function corsHeaders() {
               : `Buka dengan hook emosional kuat pada Panel 1.`;
 
             const lockedDur = Math.min(120, Math.max(1, parseInt(state.defaultSceneDurationSec, 10) || 10));
+            const dirProf = getDirectorProfileObj();
             const json = await callGeminiJson(
-              `Tulis panel storyboard Auto-Dracin siap produksi dalam BAHASA DIALOG: ${langLabel}.\nJUDUL: ${concept.title}\nGENRE: ${concept.genre}\nWARDROBE & BUDAYA DNA: ${concept.wardrobeDna}\nPEMERAN TETAP:\n${charPlan}\nALUR BLOK:\n${blockPlan}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan di imagePromptEn): ${styleSpec.name} — ${styleSpec.suffix}\nATURAN WAJAH/SYARIAT: ${mod.directive}\nSUARA RESMI: ${voiceNames}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum} (total ${totalScenes} panel). Tiap panel wajib berisi:\n- durationSec: WAJIB tepat ${lockedDur} detik per panel (DILARANG mengubah ke 20 atau angka lain).\n- panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata).\n- dialogueLines (minimal 2 giliran bicara berbeda karakter bila memungkinkan, bahasa ${langLabel})\n- imagePromptEn (EN) & imagePromptId (Bahasa Indonesia deskriptif)\n- videoPromptEn (gerakan kamera, shot-reverse-shot, ekspresi/aksi)\n- tepat 4 shots (shotNumber 1..4).`,
+              `Tulis panel storyboard Auto-Dracin siap produksi dalam BAHASA DIALOG: ${langLabel}.\nJUDUL: ${concept.title}\nGENRE: ${concept.genre}\nPROFIL SUTRADARA: ${dirProf.label} (${dirProf.badge})\nWARDROBE & BUDAYA DNA: ${concept.wardrobeDna}\nPEMERAN TETAP:\n${charPlan}\nALUR BLOK:\n${blockPlan}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan di imagePromptEn): ${styleSpec.name} — ${styleSpec.suffix}\nATURAN WAJAH/SYARIAT: ${mod.directive}\nSUARA RESMI: ${voiceNames}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum} (total ${totalScenes} panel). Tiap panel wajib berisi:\n- durationSec: WAJIB tepat ${lockedDur} detik per panel (DILARANG mengubah ke 20 atau angka lain).\n- panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata).\n- dialogueLines (minimal 2 giliran bicara berbeda karakter bila memungkinkan, bahasa ${langLabel})\n- imagePromptEn (EN) & imagePromptId (Bahasa Indonesia deskriptif)\n- videoPromptEn (gerakan kamera, shot-reverse-shot, ekspresi/aksi)\n- Spesifikasi Sinematografi Hollywood singkat (EN): cameraRig (lensa mm + rig/gerakan), lightingMood (key/fill/rim + temp warna), colorGrade (LUT/palet), sfxCue (foley/ambience spesifik), actingSubtext (beat emosi/micro-expression), matchCutTransition (match-cut/J-cut/L-cut ke panel berikut).\n- tepat 4 shots (shotNumber 1..4).`,
               {
                 type: "OBJECT",
                 properties: {
@@ -3131,6 +3264,8 @@ function corsHeaders() {
                         speaker: { type: "STRING" }, dialogue: { type: "STRING" }, suggestedVoiceId: { type: "STRING" },
                         imagePromptEn: { type: "STRING" }, imagePromptId: { type: "STRING" },
                         videoPromptEn: { type: "STRING" }, negativePrompt: { type: "STRING" },
+                        cameraRig: { type: "STRING" }, lightingMood: { type: "STRING" }, colorGrade: { type: "STRING" },
+                        sfxCue: { type: "STRING" }, actingSubtext: { type: "STRING" }, matchCutTransition: { type: "STRING" },
                         dialogueLines: {
                           type: "ARRAY",
                           items: {
@@ -3148,12 +3283,13 @@ function corsHeaders() {
                           }
                         }
                       },
-                      required: ["sceneNumber", "durationSec", "speaker", "dialogue", "suggestedVoiceId", "imagePromptEn", "imagePromptId", "videoPromptEn", "negativePrompt", "shots", "dialogueLines"]
+                      required: ["sceneNumber", "durationSec", "speaker", "dialogue", "suggestedVoiceId", "imagePromptEn", "imagePromptId", "videoPromptEn", "negativePrompt", "cameraRig", "lightingMood", "colorGrade", "sfxCue", "actingSubtext", "matchCutTransition", "shots", "dialogueLines"]
                     }
                   }
                 },
                 required: ["scenes"]
-              }
+              },
+              { genreName: concept.genre }
             );
             (json.scenes || []).forEach(sc => allScenes.push(ensureSceneMeta(sc, lockedDur)));
           }
@@ -3172,6 +3308,7 @@ function corsHeaders() {
             ratio: state.videoRatio,
             durationLabel: `${blockCount} Blok × ${panelsPerBlock} Panel`,
             visualStyleName: styleSpec.name,
+            directorProfile: getDirectorProfileObj().id,
             dracinConcept: concept,
             seoPack,
             createdAt: Date.now()
@@ -3246,8 +3383,9 @@ function corsHeaders() {
             const continuity = allScenes.length
               ? `Adegan sebelumnya berakhir pada: "${allScenes[allScenes.length - 1].dialogue.slice(0, 140)}". Lanjutkan cerita secara mulus.`
               : (hookContext ? `Buka dengan hook/konteks berikut: "${hookContext}".` : `Buka dengan hook ${lockedDur} detik pertama yang kuat.`);
+            const dirProf = getDirectorProfileObj();
             const json = await callGeminiJson(
-              `Buatkan storyboard film/video AI.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\nBahasa Dialog Wajib: ${langLabel}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan ke semua prompt EN): ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\nATURAN VISUAL WAJIB (SYARIAT/WAJAH): ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene WAJIB memiliki:\n- durationSec: WAJIB tepat ${lockedDur} detik per scene (DILARANG mengubah ke 20 atau angka lain).\n- panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata).\n- imagePromptEn (bahasa Inggris) dan imagePromptId (bahasa Indonesia deskriptif)\n- tepat 4 shots (shotNumber 1..4) dengan imagePromptEn & videoPromptEn (camera movement, framing, lip-sync/action hint).\n- dialogueLines (array speaker, voiceId, line dalam ${langLabel}, emotion).`,
+              `Buatkan storyboard film/video AI.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\nProfil Sutradara: ${dirProf.label} (${dirProf.badge})\nBahasa Dialog Wajib: ${langLabel}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan ke semua prompt EN): ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\nATURAN VISUAL WAJIB (SYARIAT/WAJAH): ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene WAJIB memiliki:\n- durationSec: WAJIB tepat ${lockedDur} detik per scene (DILARANG mengubah ke 20 atau angka lain).\n- panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata).\n- imagePromptEn (bahasa Inggris) dan imagePromptId (bahasa Indonesia deskriptif)\n- Spesifikasi Sinematografi Hollywood singkat (EN): cameraRig (lensa mm + rig/gerakan), lightingMood (key/fill/rim + temp warna), colorGrade (LUT/palet), sfxCue (foley/ambience spesifik), actingSubtext (beat emosi/micro-expression), matchCutTransition (match-cut/J-cut/L-cut ke scene berikut).\n- tepat 4 shots (shotNumber 1..4) dengan imagePromptEn & videoPromptEn (camera movement, framing, lip-sync/action hint).\n- dialogueLines (array speaker, voiceId, line dalam ${langLabel}, emotion).`,
               {
                 type: "OBJECT",
                 properties: {
@@ -3261,6 +3399,8 @@ function corsHeaders() {
                         speaker: { type: "STRING" }, dialogue: { type: "STRING" }, suggestedVoiceId: { type: "STRING" },
                         imagePromptEn: { type: "STRING" }, imagePromptId: { type: "STRING" },
                         videoPromptEn: { type: "STRING" }, negativePrompt: { type: "STRING" },
+                        cameraRig: { type: "STRING" }, lightingMood: { type: "STRING" }, colorGrade: { type: "STRING" },
+                        sfxCue: { type: "STRING" }, actingSubtext: { type: "STRING" }, matchCutTransition: { type: "STRING" },
                         dialogueLines: {
                           type: "ARRAY",
                           items: {
@@ -3278,12 +3418,13 @@ function corsHeaders() {
                           }
                         }
                       },
-                      required: ["sceneNumber", "durationSec", "speaker", "dialogue", "suggestedVoiceId", "imagePromptEn", "imagePromptId", "videoPromptEn", "negativePrompt", "shots", "dialogueLines"]
+                      required: ["sceneNumber", "durationSec", "speaker", "dialogue", "suggestedVoiceId", "imagePromptEn", "imagePromptId", "videoPromptEn", "negativePrompt", "cameraRig", "lightingMood", "colorGrade", "sfxCue", "actingSubtext", "matchCutTransition", "shots", "dialogueLines"]
                     }
                   }
                 },
                 required: ["title", "synopsis", "cta", "scenes"]
-              }
+              },
+              { genreName: state.videoGenre.name }
             );
             if (bIdx === 0) meta = { title: json.title || title, synopsis: json.synopsis || meta.synopsis, cta: json.cta || state.brand.defaultCta };
             (json.scenes || []).forEach(sc => allScenes.push(ensureSceneMeta(sc, lockedDur)));
@@ -3301,6 +3442,7 @@ function corsHeaders() {
             ratio: state.videoRatio,
             durationLabel: targetDurLabel,
             visualStyleName: styleSpec.name,
+            directorProfile: getDirectorProfileObj().id,
             episodeNumber: episodeNum,
             seoPack,
             createdAt: Date.now()
@@ -3360,6 +3502,12 @@ function corsHeaders() {
         if (typeof s.overlayTextContent !== "string") s.overlayTextContent = "";
         if (typeof s.location !== "string") s.location = "";
         if (typeof s.wardrobeNote !== "string") s.wardrobeNote = "";
+        if (typeof s.cameraRig !== "string") s.cameraRig = "";
+        if (typeof s.lightingMood !== "string") s.lightingMood = "";
+        if (typeof s.colorGrade !== "string") s.colorGrade = "";
+        if (typeof s.sfxCue !== "string") s.sfxCue = "";
+        if (typeof s.actingSubtext !== "string") s.actingSubtext = "";
+        if (typeof s.matchCutTransition !== "string") s.matchCutTransition = "";
         return s;
       }
       function buildShotTimeRanges(durationSec, shotCount) {
@@ -3482,6 +3630,19 @@ function corsHeaders() {
         out.push("[LOCATION, SET & LIGHTING]");
         out.push(`- Setting: ${s.location || `Consistent episode environment matching "${sb.title}" (${sb.genre}) atmosphere`}. Keep architectural details, props, time of day, weather, and lighting temperature consistent across shots.`);
         out.push(`- Master Still Reference: ${s.imagePromptEn || ""}`);
+        out.push("");
+
+        const dirObj = DIRECTOR_PROFILES.find(d => d.id === (sb.directorProfile || state.directorProfile)) || getDirectorProfileObj();
+        const hasCineSheet = s.cameraRig || s.lightingMood || s.colorGrade || s.actingSubtext || s.matchCutTransition || s.sfxCue;
+        out.push(`[DIRECTOR CINEMATOGRAPHY & CONTINUITY SHEET — ${dirObj.label.toUpperCase()} (${dirObj.badge})]`);
+        if (s.cameraRig) out.push(`- Lens & Camera Rig: ${s.cameraRig}`);
+        if (s.lightingMood) out.push(`- Lighting Design: ${s.lightingMood}`);
+        if (s.colorGrade) out.push(`- Color Grade / LUT: ${s.colorGrade}`);
+        if (s.actingSubtext) out.push(`- Acting Beat / Subtext: ${s.actingSubtext}`);
+        if (s.matchCutTransition) out.push(`- Transition Out: ${s.matchCutTransition}`);
+        if (s.sfxCue && opts.ambienceSfx) out.push(`- Specific Foley / SFX Cue: ${s.sfxCue}`);
+        if (!hasCineSheet) out.push(`- Direction: ${dirObj.instruction}`);
+        out.push("- Continuity Guard: Respect 180-degree rule, eye-line match, directional motion continuity, and consistent wardrobe across cuts.");
         out.push("");
 
         out.push(`[VISUAL TIMELINE & CAMERA CHOREOGRAPHY (0s–${dur}s)]`);
@@ -3900,7 +4061,7 @@ function corsHeaders() {
             ),
             el("div", { className: "row", style: "gap:6px" },
               el("button", { className: "btn-primary", type: "button", style: "min-height:36px;padding:6px 12px;font-size:12.5px", text: "+ Proyek Utama", onClick: () => { addParentSel.value = ""; addForm.style.display = addForm.style.display === "flex" ? "none" : "flex"; } }),
-              el("button", { className: "btn-outline", type: "button", style: "min-height:36px;padding:6px 12px;font-size:12.5px", text: "+ Ide Baru", onClick: () => switchTab("ideas") })
+              el("button", { className: "btn-outline", type: "button", style: "min-height:36px;padding:6px 12px;font-size:12.5px", text: "+ Ide Baru", onClick: () => switchTab("idea") })
             )
           ),
           addForm,
@@ -3959,6 +4120,47 @@ function corsHeaders() {
           `- Release Badge (crisp centered footer line): "${rel.toUpperCase()}"`,
           `QUALITY & NEGATIVE: Award-winning A24 / IMAX theatrical poster finish, balanced negative space, crisp print-ready layout, zero watermarks, zero misspelled text, no cluttered borders.`
         ].filter(Boolean).join("\n");
+      }
+
+      function renderDirectorProfiles() {
+        const box = document.getElementById("directorProfileBox");
+        if (!box) return;
+        const active = getDirectorProfileObj();
+        const genreLabel = (state.videoGenre && state.videoGenre.name) || "Otomatis";
+        box.replaceChildren(
+          el("div", { className: "section-head" },
+            el("div", {},
+              el("div", { className: "section-title", style: "font-size:13.5px;color:var(--secondary)", text: "🎬 Profil Sutradara Hollywood (Multi-Genre Director AI)" }),
+              el("div", { className: "section-sub", text: active.id === "AUTO" ? `Mode Adaptif aktif — mengarahkan lensa, cahaya, ritme cut & SFX sesuai genre "${genreLabel}".` : `${active.desc}` })
+            ),
+            el("span", { className: "status-pill-on", text: `✓ ${active.icon} ${active.label}` })
+          ),
+          el("div", { className: "director-grid" },
+            ...DIRECTOR_PROFILES.map(d => {
+              const isAct = d.id === active.id;
+              return el("button", {
+                className: `director-card ${isAct ? "active" : ""}`,
+                type: "button",
+                onClick: () => {
+                  state.directorProfile = d.id;
+                  localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, d.id);
+                  renderDirectorProfiles();
+                  if (state.currentStoryboard) renderStoryboardUI();
+                  showToast(`Profil sutradara aktif: ${d.label}`);
+                }
+              },
+                el("div", { className: "row", style: "align-items:center;gap:7px" },
+                  el("span", { className: "director-icon", style: `background:${d.grad}`, text: d.icon }),
+                  el("div", { style: "min-width:0;flex:1" },
+                    el("div", { style: "font-size:12px;font-weight:800;line-height:1.2", text: `${isAct ? "✓ " : ""}${d.label}` }),
+                    el("div", { style: "font-size:10px;opacity:0.78;font-weight:600", text: d.badge })
+                  )
+                ),
+                el("div", { style: "font-size:10.5px;line-height:1.32;opacity:0.85", text: d.desc })
+              );
+            })
+          )
+        );
       }
 
       function renderGlobalProdControls() {
@@ -4805,6 +5007,16 @@ function corsHeaders() {
               ? el("div", { className: "section-sub", style: "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer", text: `"${s.dialogue}"`, onClick: () => { state.expandAllScenes = false; state.activeSceneNum = s.sceneNumber; renderStoryboardUI(); } })
               : el("div", { style: "display:flex;flex-direction:column;gap:10px;margin-top:4px" },
                   el("div", { className: "idea-head" }, el("span", { className: "quote-label", text: `Pengisi Suara Scene ${s.sceneNumber}` }), voiceSel),
+                  (metaScene.cameraRig || metaScene.lightingMood || metaScene.colorGrade || metaScene.sfxCue || metaScene.matchCutTransition || metaScene.actingSubtext)
+                    ? el("div", { className: "cine-badges" },
+                        metaScene.cameraRig ? el("span", { className: "cine-pill", text: `🎥 ${metaScene.cameraRig}` }) : null,
+                        metaScene.lightingMood ? el("span", { className: "cine-pill", text: `💡 ${metaScene.lightingMood}` }) : null,
+                        metaScene.colorGrade ? el("span", { className: "cine-pill", text: `🎨 ${metaScene.colorGrade}` }) : null,
+                        metaScene.actingSubtext ? el("span", { className: "cine-pill", text: `🎭 ${metaScene.actingSubtext}` }) : null,
+                        metaScene.matchCutTransition ? el("span", { className: "cine-pill", text: `✂ ${metaScene.matchCutTransition}` }) : null,
+                        metaScene.sfxCue ? el("span", { className: "cine-pill", text: `🔊 ${metaScene.sfxCue}` }) : null
+                      )
+                    : null,
                   sceneControlsBox,
                   el("div", { style: "font-size:15px;font-weight:500;line-height:1.5", text: `"${s.dialogue}"` }),
                   dialogueTurns,
@@ -5345,7 +5557,7 @@ function corsHeaders() {
           if (agEl) agEl.textContent = `✓ ${state.videoGenre.icon || "🎬"} ${state.videoGenre.name}`;
           document.getElementById("videoGenreGrid").replaceChildren(...list.map(g => {
             const active = g.id === state.videoGenre.id;
-            return el("button", { className: `fw-card ${active ? "active" : ""}`, type: "button", onClick: () => { state.videoGenre = g; refGenres(); } },
+            return el("button", { className: `fw-card ${active ? "active" : ""}`, type: "button", onClick: () => { state.videoGenre = g; refGenres(); renderDirectorProfiles(); } },
               el("div", { className: "genre-card-head" },
                 el("span", { className: "menu-thumb", style: `background:${g.bg || "linear-gradient(135deg,#0B4232,#1F6E54)"}`, text: g.icon || "🎬" }),
                 el("div", { style: "min-width:0;text-align:left;flex:1" },
@@ -5845,12 +6057,15 @@ function corsHeaders() {
           });
         }
 
+        loadGdriveSession();
         renderBrandUI();
+        renderDirectorProfiles();
         renderGlobalProdControls();
         updateApiStatusUI();
         updateModeBadgesUI();
         renderLibrary();
         renderActivityLog();
+        renderTopGoogleAccountBar();
         renderWebDriveSyncCard();
         renderProductionDashboard();
         logDiag(`Dakwah Studio ${APP_VERSION} siap.`);
@@ -5874,8 +6089,79 @@ function corsHeaders() {
         });
       }
 
-      async function ensureGdriveToken() {
-        if (state.gdriveAccessToken) return state.gdriveAccessToken;
+      const GDRIVE_SCOPES = "https://www.googleapis.com/auth/drive.file openid email profile";
+
+      function isGdriveTokenFresh() {
+        return !!(state.gdriveAccessToken && state.gdriveTokenExpiresAt && Date.now() < (state.gdriveTokenExpiresAt - 60000));
+      }
+
+      function saveGdriveSession(token, expiresInSec = 3600, user = state.gdriveUser) {
+        const expMs = Date.now() + Math.max(60, Number(expiresInSec) || 3600) * 1000;
+        state.gdriveAccessToken = token || "";
+        state.gdriveTokenExpiresAt = token ? expMs : 0;
+        state.gdriveUser = user || null;
+        try {
+          localStorage.setItem(STORAGE_KEYS.GDRIVE_SESSION, JSON.stringify({
+            token: state.gdriveAccessToken,
+            expiresAt: state.gdriveTokenExpiresAt,
+            user: state.gdriveUser
+          }));
+        } catch {}
+      }
+
+      function loadGdriveSession() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.GDRIVE_SESSION);
+          if (!raw) return;
+          const s = JSON.parse(raw);
+          if (!s || typeof s !== "object") return;
+          state.gdriveUser = s.user && typeof s.user === "object" ? s.user : null;
+          if (s.token && Number(s.expiresAt) > Date.now() + 30000) {
+            state.gdriveAccessToken = s.token;
+            state.gdriveTokenExpiresAt = Number(s.expiresAt);
+            const who = state.gdriveUser?.email || "Akun Google";
+            state.gdriveStatus = `✓ Sesi aktif sebagai ${who} (tersimpan — backup tanpa pop-up).`;
+          } else {
+            state.gdriveAccessToken = "";
+            state.gdriveTokenExpiresAt = 0;
+            if (state.gdriveUser?.email) {
+              state.gdriveStatus = `Sesi token 1 jam berakhir untuk ${state.gdriveUser.email}. Klik Backup/Masuk untuk perbarui otomatis.`;
+            }
+          }
+        } catch {}
+      }
+
+      function clearGdriveSession() {
+        state.gdriveAccessToken = "";
+        state.gdriveTokenExpiresAt = 0;
+        state.gdriveUser = null;
+        state.gdriveFiles = [];
+        try { localStorage.removeItem(STORAGE_KEYS.GDRIVE_SESSION); } catch {}
+      }
+
+      async function fetchGdriveUserProfile(token) {
+        try {
+          const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+            headers: { Authorization: "Bearer " + token }
+          });
+          if (!res.ok) return null;
+          const p = await res.json();
+          if (p && (p.email || p.name)) {
+            return {
+              email: p.email || "",
+              name: p.name || p.given_name || p.email || "Akun Google",
+              picture: p.picture || ""
+            };
+          }
+        } catch {}
+        return null;
+      }
+
+      async function ensureGdriveToken(opts = {}) {
+        const { forceRefresh = false, switchAccount = false } = opts;
+        if (!forceRefresh && !switchAccount && isGdriveTokenFresh()) {
+          return state.gdriveAccessToken;
+        }
         const cid = String(state.gdriveClientId || "").trim();
         if (!cid || !cid.includes(".apps.googleusercontent.com")) {
           switchTab("library");
@@ -5883,39 +6169,142 @@ function corsHeaders() {
           throw new Error("Client ID Google OAuth Web belum diisi.");
         }
         await loadGisScript();
+        const hintEmail = (!switchAccount && state.gdriveUser && state.gdriveUser.email) ? state.gdriveUser.email : "";
         return new Promise((resolve, reject) => {
           try {
-            const client = window.google.accounts.oauth2.initTokenClient({
+            const clientCfg = {
               client_id: cid,
-              scope: "https://www.googleapis.com/auth/drive.file",
-              callback: (resp) => {
+              scope: GDRIVE_SCOPES,
+              callback: async (resp) => {
                 if (resp && resp.access_token) {
-                  state.gdriveAccessToken = resp.access_token;
-                  state.gdriveStatus = "✓ Terhubung ke Google Drive (My Drive / " + GDRIVE_FOLDER_NAME + ").";
+                  const expSec = Number(resp.expires_in) || 3600;
+                  let user = switchAccount ? null : state.gdriveUser;
+                  const fetched = await fetchGdriveUserProfile(resp.access_token);
+                  if (fetched) user = fetched;
+                  saveGdriveSession(resp.access_token, expSec, user);
+                  const who = user?.email || user?.name || "Akun Google";
+                  const mins = Math.max(1, Math.round(expSec / 60));
+                  state.gdriveStatus = `✓ Masuk sebagai ${who} • Sesi aktif ±${mins} mnt (tanpa pop-up berulang).`;
+                  renderTopGoogleAccountBar();
                   renderWebDriveSyncCard();
                   resolve(resp.access_token);
                 } else {
                   reject(new Error(resp && resp.error ? String(resp.error) : "Login Google Drive dibatalkan."));
                 }
+              },
+              error_callback: (err) => {
+                reject(new Error((err && (err.message || err.type)) ? `OAuth Google: ${err.message || err.type}` : "Jendela login Google ditutup."));
               }
-            });
-            client.requestAccessToken({ prompt: "consent" });
+            };
+            if (hintEmail) clientCfg.hint = hintEmail;
+            const client = window.google.accounts.oauth2.initTokenClient(clientCfg);
+            client.requestAccessToken({ prompt: switchAccount ? "select_account" : "" });
           } catch (err) {
             reject(err);
           }
         });
       }
 
-      async function gdriveEnsureFolder(token) {
+      async function gdriveFetch(url, options = {}, retried = false) {
+        const token = await ensureGdriveToken({ forceRefresh: retried });
+        const headers = { ...(options.headers || {}), Authorization: "Bearer " + token };
+        const res = await fetch(url, { ...options, headers });
+        if (res.status === 401 && !retried) {
+          state.gdriveAccessToken = "";
+          state.gdriveTokenExpiresAt = 0;
+          return gdriveFetch(url, options, true);
+        }
+        return res;
+      }
+
+      async function gdriveLogin(switchAccount = false) {
+        try {
+          state.gdriveStatus = switchAccount ? "Membuka pilihan akun Google..." : "Menghubungkan akun Google...";
+          renderWebDriveSyncCard();
+          await ensureGdriveToken({ forceRefresh: true, switchAccount });
+          recordActivity("LOGIN GOOGLE", state.gdriveUser?.email || "Akun Google", "Sesi Drive aktif");
+          showToast(`Masuk sebagai ${state.gdriveUser?.name || state.gdriveUser?.email || "Akun Google"}`);
+        } catch (err) {
+          state.gdriveStatus = "⚠ " + (err.message || String(err));
+          showToast(err.message || "Gagal masuk akun Google.");
+        }
+        renderTopGoogleAccountBar();
+        renderWebDriveSyncCard();
+      }
+
+      async function gdriveLogout() {
+        const oldEmail = state.gdriveUser?.email || "";
+        const oldToken = state.gdriveAccessToken;
+        try {
+          if (oldToken && window.google && window.google.accounts && window.google.accounts.oauth2 && typeof window.google.accounts.oauth2.revoke === "function") {
+            await new Promise(res => window.google.accounts.oauth2.revoke(oldToken, () => res()));
+          }
+        } catch {}
+        clearGdriveSession();
+        state.gdriveStatus = oldEmail ? `Anda telah keluar dari ${oldEmail}. Klik Masuk Google untuk menghubungkan lagi.` : "Belum terhubung ke Google Drive. Klik Masuk Google untuk mulai.";
+        renderTopGoogleAccountBar();
+        renderWebDriveSyncCard();
+        showToast("Berhasil keluar dari akun Google.");
+      }
+
+      function makeGdriveAvatarNode(user) {
+        if (user && user.picture) {
+          const img = el("img", { className: "g-avatar", src: user.picture, alt: user.name || "Akun Google", referrerpolicy: "no-referrer" });
+          img.addEventListener("error", () => {
+            const fb = el("span", { className: "g-avatar-fallback", text: (user.name || user.email || "G").trim().charAt(0).toUpperCase() });
+            img.replaceWith(fb);
+          });
+          return img;
+        }
+        const ch = (user && (user.name || user.email) ? String(user.name || user.email) : "G").trim().charAt(0).toUpperCase();
+        return el("span", { className: "g-avatar-fallback", text: ch });
+      }
+
+      function renderTopGoogleAccountBar() {
+        const bar = document.getElementById("topGoogleAccountBar");
+        if (!bar) return;
+        const fresh = isGdriveTokenFresh();
+        const user = state.gdriveUser;
+        if (!user && !fresh) {
+          bar.replaceChildren(
+            el("button", {
+              className: "btn-outline", type: "button",
+              style: "min-height:34px;padding:5px 11px;font-size:12px",
+              text: "🔑 Masuk Google",
+              onClick: () => gdriveLogin(false)
+            })
+          );
+          return;
+        }
+        const label = user?.email || user?.name || "Akun Google";
+        bar.replaceChildren(
+          el("div", { className: `g-acct-chip ${fresh ? "active" : ""}`, title: fresh ? `Sesi Google aktif: ${label}` : `Token perlu diperbarui: ${label}` },
+            makeGdriveAvatarNode(user),
+            el("span", { className: "g-acct-email", text: label })
+          ),
+          !fresh ? el("button", {
+            className: "btn-outline", type: "button",
+            style: "min-height:32px;padding:4px 9px;font-size:11.5px",
+            text: "↻ Perbarui",
+            onClick: () => gdriveLogin(false)
+          }) : null,
+          el("button", {
+            className: "btn-ghost", type: "button",
+            style: "min-height:32px;padding:4px 8px;font-size:11.5px;color:var(--error)",
+            text: "Keluar",
+            onClick: gdriveLogout
+          })
+        );
+      }
+
+      async function gdriveEnsureFolder() {
         const q = encodeURIComponent(`name = '${GDRIVE_FOLDER_NAME}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`);
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name)&pageSize=1`, {
-          headers: { Authorization: "Bearer " + token }
-        });
+        const res = await gdriveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name)&pageSize=1`);
         const data = await res.json().catch(() => ({}));
         if (data.files && data.files.length) return data.files[0].id;
-        const cr = await fetch("https://www.googleapis.com/drive/v3/files?fields=id", {
+        const cr = await gdriveFetch("https://www.googleapis.com/drive/v3/files?fields=id", {
           method: "POST",
-          headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name: GDRIVE_FOLDER_NAME, mimeType: "application/vnd.google-apps.folder" })
         });
         if (!cr.ok) throw new Error("Gagal membuat folder Dakwah Studio AI (HTTP " + cr.status + ").");
@@ -5923,13 +6312,11 @@ function corsHeaders() {
         return created.id;
       }
 
-      async function gdriveUploadJson(token, fileName, jsonString) {
-        const folderId = await gdriveEnsureFolder(token);
+      async function gdriveUploadJson(fileName, jsonString) {
+        const folderId = await gdriveEnsureFolder();
         const safeName = fileName.replace(/'/g, "\\'");
         const q = encodeURIComponent(`name = '${safeName}' and trashed = false and '${folderId}' in parents`);
-        const findRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id)&pageSize=1`, {
-          headers: { Authorization: "Bearer " + token }
-        });
+        const findRes = await gdriveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id)&pageSize=1`);
         const found = await findRes.json().catch(() => ({}));
         const existingId = found.files && found.files.length ? found.files[0].id : null;
         const meta = { name: fileName, mimeType: "application/json" };
@@ -5939,9 +6326,9 @@ function corsHeaders() {
         const url = existingId
           ? `https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=multipart&fields=id,name`
           : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name`;
-        const upRes = await fetch(url, {
+        const upRes = await gdriveFetch(url, {
           method: existingId ? "PATCH" : "POST",
-          headers: { Authorization: "Bearer " + token, "Content-Type": `multipart/related; boundary=${boundary}` },
+          headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
           body
         });
         if (!upRes.ok) throw new Error("Upload ke Drive gagal (HTTP " + upRes.status + ").");
@@ -5952,9 +6339,8 @@ function corsHeaders() {
         try {
           state.gdriveStatus = "Mengunggah backup ke My Drive / " + GDRIVE_FOLDER_NAME + "...";
           renderWebDriveSyncCard();
-          const token = await ensureGdriveToken();
           const payload = JSON.stringify({ version: APP_VERSION, brand: state.brand, drafts: state.drafts, dna: state.characterDna, activityLog: state.activityLog, productionProjects: state.productionProjects }, null, 2);
-          const act = await gdriveUploadJson(token, GDRIVE_BACKUP_FILE, payload);
+          const act = await gdriveUploadJson(GDRIVE_BACKUP_FILE, payload);
           state.gdriveStatus = `✓ Backup '${GDRIVE_BACKUP_FILE}' berhasil ${act} di My Drive / ${GDRIVE_FOLDER_NAME}.`;
           recordActivity("BACKUP DRIVE", GDRIVE_BACKUP_FILE, `My Drive / ${GDRIVE_FOLDER_NAME}`);
           showToast("Backup terkirim ke Google Drive!");
@@ -5962,6 +6348,7 @@ function corsHeaders() {
           state.gdriveStatus = "⚠ " + (err.message || String(err));
           showToast(err.message || "Gagal backup ke Drive.");
         }
+        renderTopGoogleAccountBar();
         renderWebDriveSyncCard();
       }
 
@@ -5970,11 +6357,10 @@ function corsHeaders() {
         try {
           state.gdriveStatus = `Menyimpan '${sb.title}' ke My Drive / ${GDRIVE_FOLDER_NAME}...`;
           renderWebDriveSyncCard();
-          const token = await ensureGdriveToken();
           const slug = String(sb.title || "proyek").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "storyboard";
           const fileName = `projek_${slug}.json`;
           const payload = JSON.stringify({ kind: "dakwah_studio_full_project", version: APP_VERSION, exportedAt: new Date().toISOString(), storyboard: sb, seriesBible: state.seriesBible || null }, null, 2);
-          const act = await gdriveUploadJson(token, fileName, payload);
+          const act = await gdriveUploadJson(fileName, payload);
           state.gdriveStatus = `✓ Proyek '${fileName}' berhasil ${act} di My Drive / ${GDRIVE_FOLDER_NAME}.`;
           recordActivity("SIMPAN DRIVE", sb.title, `${fileName} (${sb.scenes?.length || 0} scene)`);
           showToast(`Tersimpan di Google Drive: ${GDRIVE_FOLDER_NAME}/${fileName}`);
@@ -5982,6 +6368,7 @@ function corsHeaders() {
           state.gdriveStatus = "⚠ " + (err.message || String(err));
           showToast(err.message || "Gagal simpan proyek ke Drive.");
         }
+        renderTopGoogleAccountBar();
         renderWebDriveSyncCard();
       }
 
@@ -5999,21 +6386,16 @@ function corsHeaders() {
         try {
           state.gdriveStatus = "Memulihkan backup dari My Drive / " + GDRIVE_FOLDER_NAME + "...";
           renderWebDriveSyncCard();
-          const token = await ensureGdriveToken();
           let targetId = fileId;
           if (!targetId) {
             const safeName = GDRIVE_BACKUP_FILE.replace(/'/g, "\\'");
             const q = encodeURIComponent(`name = '${safeName}' and trashed = false`);
-            const findRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&pageSize=1`, {
-              headers: { Authorization: "Bearer " + token }
-            });
+            const findRes = await gdriveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&pageSize=1`);
             const found = await findRes.json().catch(() => ({}));
             targetId = found.files && found.files.length ? found.files[0].id : null;
           }
           if (!targetId) throw new Error(`File '${GDRIVE_BACKUP_FILE}' belum ditemukan di Google Drive Anda.`);
-          const dl = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(targetId)}?alt=media`, {
-            headers: { Authorization: "Bearer " + token }
-          });
+          const dl = await gdriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(targetId)}?alt=media`);
           if (!dl.ok) throw new Error("Gagal mengunduh backup (HTTP " + dl.status + ").");
           const parsed = await dl.json();
           const sections = applyBackupPayload(parsed);
@@ -6025,6 +6407,7 @@ function corsHeaders() {
           state.gdriveStatus = "⚠ " + (err.message || String(err));
           showToast(err.message || "Gagal memulihkan backup.");
         }
+        renderTopGoogleAccountBar();
         renderWebDriveSyncCard();
       }
 
@@ -6032,11 +6415,8 @@ function corsHeaders() {
         try {
           state.gdriveStatus = "Membaca semua file di My Drive / " + GDRIVE_FOLDER_NAME + "...";
           renderWebDriveSyncCard();
-          const token = await ensureGdriveToken();
           const q = encodeURIComponent(`mimeType = 'application/json' and trashed = false and (name = '${GDRIVE_BACKUP_FILE}' or name contains 'projek_')`);
-          const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&pageSize=30`, {
-            headers: { Authorization: "Bearer " + token }
-          });
+          const res = await gdriveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&pageSize=30`);
           if (!res.ok) throw new Error("Gagal membaca Drive (HTTP " + res.status + ").");
           const data = await res.json();
           const files = (data.files || []).map(f => ({
@@ -6054,6 +6434,7 @@ function corsHeaders() {
         } catch (err) {
           state.gdriveStatus = "⚠ " + (err.message || String(err));
         }
+        renderTopGoogleAccountBar();
         renderWebDriveSyncCard();
       }
 
@@ -6062,10 +6443,7 @@ function corsHeaders() {
           return gdriveRestoreBackup(fileId);
         }
         try {
-          const token = await ensureGdriveToken();
-          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
-            headers: { Authorization: "Bearer " + token }
-          });
+          const res = await gdriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`);
           if (!res.ok) throw new Error("Unduh gagal (HTTP " + res.status + ").");
           const p = await res.json();
           if (p.drafts && !p.storyboard && !Array.isArray(p.scenes)) {
@@ -6092,20 +6470,42 @@ function corsHeaders() {
         const box = document.getElementById("webDriveSyncCard");
         if (!box) return;
         const originUrl = /^https?:/.test(location.origin) ? location.origin : "https://bestandro17.github.io";
-        const hasToken = !!state.gdriveAccessToken;
+        const hasFreshToken = isGdriveTokenFresh();
+        const minsLeft = hasFreshToken ? Math.max(1, Math.round((state.gdriveTokenExpiresAt - Date.now()) / 60000)) : 0;
+        const user = state.gdriveUser;
         const rawCid = String(state.gdriveClientId || "").trim();
         const looksLikeUrl = /^https?:\/\//i.test(rawCid);
         const validCid = rawCid.includes(".apps.googleusercontent.com");
         const backupFiles = (state.gdriveFiles || []).filter(f => f.kind === "BACKUP" || f.name === GDRIVE_BACKUP_FILE);
         const projectFiles = (state.gdriveFiles || []).filter(f => f.kind !== "BACKUP" && f.name !== GDRIVE_BACKUP_FILE);
+        const accountRow = (user || hasFreshToken)
+          ? el("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:8px 10px" },
+              el("div", { className: "row", style: "align-items:center;gap:8px;min-width:0;flex:1" },
+                makeGdriveAvatarNode(user),
+                el("div", { style: "min-width:0" },
+                  el("div", { style: "font-size:12.5px;font-weight:800", text: user?.name || "Akun Google" }),
+                  el("div", { className: "section-sub", style: "font-size:11px;word-break:break-all", text: `${user?.email || "Sesi Drive aktif"} • ${hasFreshToken ? `Aktif ±${minsLeft} mnt (tanpa pop-up)` : "Perlu perbarui sesi"}` })
+                )
+              ),
+              el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
+                el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px", text: "⇄ Ganti Akun", onClick: () => gdriveLogin(true) }),
+                el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px;color:var(--error);border-color:var(--error)", text: "Keluar / Logout", onClick: gdriveLogout })
+              )
+            )
+          : el("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--surface-low);border:1px dashed var(--outline-var);border-radius:12px;padding:8px 10px" },
+              el("div", { className: "section-sub", style: "font-size:12px", text: "Belum login akun Google. Login 1× untuk mengaktifkan sesi persisten (bebas pop-up berulang selama sesi aktif)." }),
+              el("button", { className: "btn-primary", type: "button", style: "min-height:34px;padding:5px 12px;font-size:12px", text: "🔑 Masuk Google", onClick: () => gdriveLogin(false) })
+            );
+
         const children = [
           el("div", { className: "section-head" },
             el("div", {},
               el("div", { className: "section-title", text: `☁ Google Drive: Folder '${GDRIVE_FOLDER_NAME}'` }),
               el("div", { className: "section-sub", text: `Backup Penuh (${GDRIVE_BACKUP_FILE}) & Proyek Studio (projek_*.json).` })
             ),
-            el("span", { className: hasToken ? "status-pill-on" : "status-pill-accent", text: hasToken ? "✓ Terhubung" : (validCid ? "Siap Login" : "○ Setup 1×") })
+            el("span", { className: hasFreshToken ? "status-pill-on" : "status-pill-accent", text: hasFreshToken ? `✓ Aktif (${minsLeft}m)` : (validCid ? "Siap Login" : "○ Setup 1×") })
           ),
+          accountRow,
           el("div", { className: "row", style: "gap:8px;align-items:center;flex-wrap:wrap" },
             el("input", {
               type: "text",
@@ -6159,7 +6559,7 @@ function corsHeaders() {
             )
           );
         }
-        box.replaceChildren(...children);
+        box.replaceChildren(...children.filter(Boolean));
       }
 
       init();

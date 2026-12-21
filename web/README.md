@@ -1,8 +1,11 @@
-# Dakwah Studio — Versi Web Statis (`v2.13.0`)
+# Dakwah Studio — Versi Web Statis (`v2.14.0`)
 
 File `index.html` ini tetap **single-file** (tanpa proses build maupun server backend) dan dilengkapi `manifest.json` + `sw.js` agar bisa dipasang sebagai aplikasi (**PWA / Install App**).
 
-## Fitur Utama (`v2.13.0`)
+## Fitur Utama (`v2.14.0`)
+- **Login / Logout Google Persisten & Anti Pop-Up Berulang**: sesi Google Drive (token, masa aktif, email, nama, avatar) tersimpan aman di `localStorage`, perbaruan token halus (`prompt: ""` + `login_hint` + auto-retry `401`), plus bar Akun (`Masuk Google` / `Ganti Akun` / `Keluar / Logout`) di topbar dan kartu Google Drive.
+- **Multi-Genre Storyboard Director & AI Video Production Specialist (Hollywood Grade)**: 5 profil sutradara (**Otomatis Genre, Hollywood Blockbuster, Intimate Cinema, Docu-Realism, Viral High-Retention**), instruksi sutradara adaptif 43 genre, **Cinematography Sheet** (`cameraRig`, `lightingMood`, `colorGrade`, `actingSubtext`, `matchCutTransition`, `sfxCue`) di JSON, Master Prompt Google Flow, & badge ringkas di tiap Scene Card.
+- **Perbaikan Tombol `+ Ide Baru` Dashboard**: diarahkan tepat ke tab Ide (`switchTab("idea")`).
 - **Akurasi Target Durasi (`10 dtk/scene` Standar) & Kontrol Kunci Durasi di Atas**: `1 Menit = 6 Sc`, `3 Menit = 18 Sc`, `5 Menit = 30 Sc`, dst. (otomatis berubah sesuai pilihan `5 / 8 / 10 dtk` atau custom) dan diletakkan **sebelum Target Durasi & Generate**.
 - **Kartu Genre Auto-Dracin Berikon & Deskripsi**: 19 genre drama + `Otomatis AI` tampil dengan ikon gradien berwarna dan penjelasan singkat.
 - **Google Drive Folder Sync (`My Drive / Dakwah Studio AI`) di Web**: backup & kirim/muat proyek penuh (`projek_*.json`) langsung ke Drive lewat Google Identity Services (dengan panduan Origin 1 klik).
@@ -39,6 +42,7 @@ File `index.html` ini tetap **single-file** (tanpa proses build maupun server ba
 - **Paket SEO & Thumbnail YouTube**, **Dialog Turn-Taking**, **Shot-Reverse-Shot**, **Panduan Pemula**, **Render Video `.webm` (Opsi C)**, **Simpan/Muat Proyek Video**, **Pool 10 API Key**, & **Brand Kit White-Label**.
 
 ## Riwayat Versi
+- **`v2.14.0`**: **Login / Logout Google Persisten & Anti Pop-Up Berulang** (bar Akun di topbar & kartu Drive, cache sesi lokal, `prompt: ""` + `login_hint` + auto-retry `401`), **Multi-Genre Storyboard Director & AI Video Production Specialist** (5 profil sutradara Hollywood + Cinematography Sheet di JSON, Master Prompt Flow & Scene Card), serta fix tombol `+ Ide Baru` Dashboard.
 - **`v2.13.0`**: **Fix akurasi Target Durasi (`1 Menit = 6 Sc`, `3 Menit = 18 Sc`, dst.)**, **Kontrol Kunci Durasi dipindah sebelum Generate**, **Kartu Genre Auto-Dracin berikon & deskripsi**, **fix bug `.map(ensureSceneMeta)`**, serta **Google Drive Folder Sync (`My Drive / Dakwah Studio AI`) langsung di Web**.
 - **`v2.12.0`**: **Kunci Durasi `10 dtk/scene` (fix bug `20 dtk`) + Input Durasi Episode Bebas & Ide AI**, **Episode & Scene Lipat/Buka Aktif** (*Pintasan dropdown, Lipat/Buka Semua, Prev/Next, tab Shot 1–4*), **Ekspor & Impor JSON Proyek Penuh**, serta **Dashboard Produksi Pro v2** (*Projek Utama & Sub-Project, Checklist 7-langkah, Grafik Donut/Bar, & Kalender Planner bulanan*).
 - **`v2.11.0`**: **43 Genre (+8 Niche)**, **Poster Film Standar Hollywood + Upload Foto Referensi**, **16 Gaya Visual berikon & deskripsi**, **Audit Status ON/OFF jelas**, **Default 10 dtk/scene**, & **Dashboard Produksi + Monitoring Proyek**.
