@@ -1,8 +1,8 @@
-# Dakwah Studio — Versi Web Statis (`v2.15.1`)
+# Dakwah Studio — Versi Web Statis (`v2.15.2`)
 
 File `index.html` ini tetap **single-file** (tanpa proses build maupun server backend) dan dilengkapi `manifest.json` + `sw.js` agar bisa dipasang sebagai aplikasi (**PWA / Install App**).
 
-## Fitur Utama (`v2.15.1`)
+## Fitur Utama (`v2.15.2`)
 - **AI Teks Cadangan 3-Lapis Anti-503 (`OpenRouter` + `Custom OpenAI-Compatible / Groq Proxy`)**:
   - **Tahap 1 — OpenRouter Auto-Fallback**: 1 API key (`sk-or-v1-...`) langsung dari browser (mendukung CORS tanpa proxy), preset cepat (`openrouter/free`, `gpt-4o-mini`, `deepseek-chat`), daftar model cadangan otomatis, tombol **`Tes OpenRouter`**, dan sakelar ON/OFF.
   - **Tahap 2 — Custom OpenAI-Compatible (Groq / Proxy)**: hubungkan endpoint `chat/completions` custom (mis. **Groq** lewat Cloudflare Worker Proxy), lengkap dengan tombol 1-klik **`Salin Kode Proxy Groq`** & **`Tes Custom Endpoint`**.
@@ -48,6 +48,7 @@ File `index.html` ini tetap **single-file** (tanpa proses build maupun server ba
 - **Paket SEO & Thumbnail YouTube**, **Dialog Turn-Taking**, **Shot-Reverse-Shot**, **Panduan Pemula**, **Render Video `.webm` (Opsi C)**, **Simpan/Muat Proyek Video**, **Pool 10 API Key**, & **Brand Kit White-Label**.
 
 ## Riwayat Versi
+- **`v2.15.2`**: **Anti-Macet/Gantung OpenRouter & Gemini**: tambah batas waktu otomatis (`AbortController` timeout **45 dtk** OpenRouter/Custom, **40 dtk** Gemini teks, **20 dtk** tes koneksi) dan opsi `reasoning: { effort: "low", exclude: true }` pada `openrouter/free` agar model reasoning gratis tidak menggantung ber menit-menit.
 - **`v2.15.1`**: **Fix Failover Cepat Gemini → OpenRouter / Custom AI**: saat model Gemini terakhir (`gemini-3.8-flash`) ikut sibuk `503` di 2 key, langsung beralih ke **OpenRouter / Custom AI** (tidak lagi membuang waktu ke Key #1–#10 ~50 dtk), serta otomatis melewati Gemini pada batch berikutnya selama masa jeda `45 dtk`.
 - **`v2.15.0`**: **AI Teks Cadangan 3-Lapis Anti-503** — **Tahap 1: OpenRouter Auto-Fallback** (direct CORS, `openrouter/free` / `gpt-4o-mini` / `deepseek-chat`, multi-model fallback, tombol `Tes OpenRouter`), **Tahap 2: Custom OpenAI-Compatible Endpoint** (dukungan Groq via tombol `Salin Kode Proxy Groq` & `Tes Custom Endpoint`), sakelar **`Utamakan Cadangan dulu`**, konversi skema JSON otomatis, **Snapshot Proyek Penuh** + deteksi cerdas file lama (`v2.14.1`), perbaikan teks `"null"` pada bar akun, serta **Failover Model `503` Cerdas** & pemisahan log error `401/403` (`v2.14.2`).
 - **`v2.14.0`**: **Login / Logout Google Persisten & Anti Pop-Up Berulang** (bar Akun di topbar & kartu Drive, cache sesi lokal, `prompt: ""` + `login_hint` + auto-retry `401`), **Multi-Genre Storyboard Director & AI Video Production Specialist** (5 profil sutradara Hollywood + Cinematography Sheet di JSON, Master Prompt Flow & Scene Card), serta fix tombol `+ Ide Baru` Dashboard.

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.15.1 — OpenRouter &amp; Fast Failover Anti-503</title>
+  <title>Dakwah Studio v2.15.2 — OpenRouter Timeout &amp; Fast Failover</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -609,7 +609,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.15.1</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.15.2</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -734,7 +734,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.15.1 • Ketat Faceless • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.15.2 • Ketat Faceless • CF FLUX.1</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Sutradara Multi-Genre ala Hollywood, Login Google Persisten (tanpa pop-up berulang), Storyboard 4-Shot, Master Prompt Google Flow All-in-One, serta kunci durasi 5 / 8 / 10 dtk + bebas.</p>
           </div>
@@ -1360,7 +1360,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.15.1";
+      const APP_VERSION = "v2.15.2";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1535,7 +1535,8 @@ function corsHeaders() {
       ];
 
       const CHANGELOG = [
-        { version: "v2.15.1", date: "Terbaru", summary: "Fix Failover Cepat Gemini → OpenRouter/Custom AI saat semua model Gemini 503: berhenti setelah 2× 503 di model Gemini terakhir (tidak lagi menghabiskan Key #1–#10 ~50 dtk), jeda 45 dtk per model penuh (otomatis dilewati di batch berikutnya agar langsung ke OpenRouter dalam 0 dtk), serta retry lebih ringkas (1,2 dtk) saat cadangan aktif." },
+        { version: "v2.15.2", date: "Terbaru", summary: "Anti-macet/gantung selamanya di OpenRouter & Gemini: tambah batas waktu otomatis (Timeout 45 dtk teks OpenRouter/Custom, 40 dtk Gemini teks, 20 dtk tes koneksi), serta kirim opsi reasoning {effort:'low', exclude:true} pada openrouter/free agar model reasoning gratis tidak berpikir ber menit-menit sebelum membalas JSON." },
+        { version: "v2.15.1", date: "Sebelumnya", summary: "Fix Failover Cepat Gemini → OpenRouter/Custom AI saat semua model Gemini 503: berhenti setelah 2× 503 di model Gemini terakhir (tidak lagi menghabiskan Key #1–#10 ~50 dtk), jeda 45 dtk per model penuh (otomatis dilewati di batch berikutnya agar langsung ke OpenRouter dalam 0 dtk), serta retry lebih ringkas (1,2 dtk) saat cadangan aktif." },
         { version: "v2.15.0", date: "Sebelumnya", summary: "Auto-Fallback AI Teks 3-Lapis anti-503: Tahap 1 integrasi OpenRouter bebas CORS (1 API key, openrouter/free atau model kustom seperti gpt-4o-mini/deepseek-chat + daftar fallback koma) & Tahap 2 Custom OpenAI-Compatible Endpoint (Groq via Cloudflare Worker Proxy + template kode Worker 1-klik), konverter JSON Schema Gemini → OpenAI otomatis, mode Utamakan Cadangan saat jam sibuk, serta tombol Tes Koneksi." },
         { version: "v2.14.0", date: "Sebelumnya", summary: "Login / Logout Google persisten (sesi tersimpan di browser + perbarui token halus prompt:\"\" + login_hint + auto-retry 401 agar tidak muncul pop-up berulang) dengan bar Akun di topbar & kartu Drive, serta upgrade AI menjadi Multi-Genre Storyboard Director & AI Video Production Specialist (5 profil sutradara ala Hollywood + Cinematography Sheet di JSON, Master Prompt Flow & badge di tiap Scene Card), Full Project Snapshot, fast-failover 503 antar model Gemini, plus fix tombol '+ Ide Baru' Dashboard & teks 'null'." },
         { version: "v2.13.0", date: "Sebelumnya", summary: "Fix akurasi Target Durasi sesuai standar 10 dtk/scene (1 Menit = 6 Sc, 3 Menit = 18 Sc, dst. & ikut berubah jika pilih 5/8/10/custom), pindah Kontrol Kunci Durasi ke atas sebelum Generate, Kartu Genre Auto-Dracin lengkap ikon & deskripsi singkat, fix bug .map(ensureSceneMeta) penyebab durasi kacau, serta Google Drive Folder Sync 'My Drive / Dakwah Studio AI' langsung di Web." },
@@ -2304,6 +2305,21 @@ function corsHeaders() {
       const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
       const modelBusyUntil = {};
 
+      async function fetchWithTimeout(url, init, timeoutMs = 45000) {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+        try {
+          return await fetch(url, ctrl ? { ...init, signal: ctrl.signal } : init);
+        } catch (err) {
+          if (err?.name === "AbortError") {
+            throw new Error(`Timeout (>${Math.round(timeoutMs / 1000)}d)`);
+          }
+          throw err;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
       async function fetchGeminiWithRotation(model, payload, options = {}) {
         const hasExternalFallback = !!options.hasExternalFallback;
         if (!state.apiKeys.length) {
@@ -2347,11 +2363,11 @@ function corsHeaders() {
             for (let r = 0; r <= retryDelays.length; r++) {
               try {
                 if (r === 0) logDiag(`Call ${curModel} [${bucketLabel(bucket)}] via Key #${idx + 1}...`);
-                const res = await fetch(url, {
+                const res = await fetchWithTimeout(url, {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify(payload)
-                });
+                }, bucket === "text" ? 40000 : 60000);
                 const data = await res.json().catch(() => ({}));
                 if (res.ok) {
                   modelBusyUntil[curModel] = 0;
@@ -2523,13 +2539,13 @@ function corsHeaders() {
         throw new Error("Respons AI bukan JSON valid.");
       }
 
-      async function callOpenAiCompatibleChat({ endpoint, headers, model, modelsArray, sysText, userPrompt, responseSchema, providerLabel }) {
+      async function callOpenAiCompatibleChat({ endpoint, headers, model, modelsArray, sysText, userPrompt, responseSchema, providerLabel, timeoutMs = 45000, reasoningConfig = null }) {
         const stdSchema = responseSchema ? convertGeminiSchemaToJsonSchema(responseSchema) : null;
         const sysFull = stdSchema
           ? `${sysText || "Anda asisten kreatif profesional."}\n\nWAJIB balas HANYA dalam format JSON valid (tanpa teks pengantar, tanpa markdown fence) mengikuti schema ini:\n${JSON.stringify(stdSchema)}`
           : (sysText || "Anda asisten kreatif profesional Indonesia.");
 
-        const makeBody = (useJsonMode) => {
+        const makeBody = (useJsonMode, useReasoning) => {
           const b = {
             model,
             messages: [
@@ -2539,18 +2555,22 @@ function corsHeaders() {
           };
           if (Array.isArray(modelsArray) && modelsArray.length > 1) b.models = modelsArray;
           if (stdSchema && useJsonMode) b.response_format = { type: "json_object" };
+          if (useReasoning && reasoningConfig) b.reasoning = reasoningConfig;
           return b;
         };
 
-        const doReq = async (useJsonMode) => {
+        const doReq = async (useJsonMode, useReasoning) => {
           let res;
           try {
-            res = await fetch(endpoint, {
+            res = await fetchWithTimeout(endpoint, {
               method: "POST",
               headers: { "Content-Type": "application/json", ...(headers || {}) },
-              body: JSON.stringify(makeBody(useJsonMode))
-            });
+              body: JSON.stringify(makeBody(useJsonMode, useReasoning))
+            }, timeoutMs);
           } catch (netErr) {
+            if (/timeout/i.test(netErr?.message || "")) {
+              throw new Error(`${providerLabel} timeout (>${Math.round(timeoutMs / 1000)}d) — model sibuk atau terlalu lama berpikir. Coba ulang atau ganti model yang lebih cepat.`);
+            }
             const isLikelyCors = /api\.groq\.com|api\.cerebras\.ai|api\.mistral\.ai|api\.openai\.com|api\.deepseek\.com/i.test(endpoint);
             if (isLikelyCors) {
               throw new Error(`${providerLabel} terblokir CORS browser — gunakan Cloudflare Worker Proxy (tombol Salin Kode Proxy Groq) atau aktifkan OpenRouter yang bebas CORS.`);
@@ -2562,10 +2582,10 @@ function corsHeaders() {
         };
 
         logDiag(`Call ${providerLabel} (${model})...`);
-        let { res, data } = await doReq(true);
-        if (!res.ok && stdSchema && res.status === 400) {
-          logDiag(`${providerLabel} menolak response_format, ulang tanpa json_object...`, "warn");
-          ({ res, data } = await doReq(false));
+        let { res, data } = await doReq(true, !!reasoningConfig);
+        if (!res.ok && (res.status === 400 || res.status === 422) && (stdSchema || reasoningConfig)) {
+          logDiag(`${providerLabel} menolak opsi tambahan (${res.status}), ulang mode standar...`, "warn");
+          ({ res, data } = await doReq(false, false));
         }
         if (!res.ok) {
           const msg = data?.error?.message || data?.message || `HTTP ${res.status}`;
@@ -2581,7 +2601,7 @@ function corsHeaders() {
         return { text, usedModel, provider: providerLabel };
       }
 
-      async function callOpenRouterChat({ sysText, userPrompt, responseSchema }) {
+      async function callOpenRouterChat({ sysText, userPrompt, responseSchema, timeoutMs = 45000 }) {
         const or = state.textFallback.openRouter || {};
         const key = String(or.apiKey || "").trim();
         if (!key) throw new Error("OpenRouter API Key belum diisi.");
@@ -2589,6 +2609,7 @@ function corsHeaders() {
         const extras = String(or.fallbackModels || "")
           .split(",").map(s => s.trim()).filter(Boolean).filter(m => m !== primary);
         const modelsArray = extras.length ? [primary, ...extras] : undefined;
+        const isReasoningRisk = primary === "openrouter/free" || /:free$|reasoning|deepseek-r1|nemotron/i.test(primary);
         return callOpenAiCompatibleChat({
           endpoint: "https://openrouter.ai/api/v1/chat/completions",
           headers: {
@@ -2601,7 +2622,9 @@ function corsHeaders() {
           sysText,
           userPrompt,
           responseSchema,
-          providerLabel: "OpenRouter"
+          providerLabel: "OpenRouter",
+          timeoutMs,
+          reasoningConfig: isReasoningRisk ? { effort: "low", exclude: true } : null
         });
       }
 
@@ -2612,7 +2635,7 @@ function corsHeaders() {
         return `${clean}/chat/completions`;
       }
 
-      async function callCustomOpenAiChat({ sysText, userPrompt, responseSchema }) {
+      async function callCustomOpenAiChat({ sysText, userPrompt, responseSchema, timeoutMs = 45000 }) {
         const cu = state.textFallback.customOpenAi || {};
         const endpoint = normalizeChatEndpoint(cu.baseUrl);
         if (!endpoint) throw new Error("Base URL Custom OpenAI-Compatible belum diisi.");
@@ -2627,7 +2650,8 @@ function corsHeaders() {
           sysText,
           userPrompt,
           responseSchema,
-          providerLabel: "Custom AI"
+          providerLabel: "Custom AI",
+          timeoutMs
         });
       }
 
@@ -6351,7 +6375,7 @@ function corsHeaders() {
           w.classList.remove("show"); ok.classList.remove("show");
           const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Menguji...";
           try {
-            const r = await callOpenRouterChat({ sysText: "Balas singkat dalam 3 kata.", userPrompt: "Halo, tes koneksi." });
+            const r = await callOpenRouterChat({ sysText: "Balas singkat dalam 3 kata.", userPrompt: "Halo, tes koneksi.", timeoutMs: 20000 });
             ok.textContent = `✓ Terhubung ke OpenRouter (${r.usedModel}): "${r.text.trim().slice(0, 60)}"`;
             ok.classList.add("show");
           } catch (err) {
@@ -6366,7 +6390,7 @@ function corsHeaders() {
           w.classList.remove("show"); ok.classList.remove("show");
           const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Menguji...";
           try {
-            const r = await callCustomOpenAiChat({ sysText: "Balas singkat dalam 3 kata.", userPrompt: "Halo, tes koneksi." });
+            const r = await callCustomOpenAiChat({ sysText: "Balas singkat dalam 3 kata.", userPrompt: "Halo, tes koneksi.", timeoutMs: 20000 });
             ok.textContent = `✓ Terhubung ke Custom AI (${r.usedModel}): "${r.text.trim().slice(0, 60)}"`;
             ok.classList.add("show");
           } catch (err) {

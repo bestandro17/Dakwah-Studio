@@ -1,4 +1,4 @@
-const CACHE_NAME = "dakwah-studio-v2-15-1";
+const CACHE_NAME = "dakwah-studio-v2-15-2";
 const APP_SHELL = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
