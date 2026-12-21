@@ -1,8 +1,8 @@
-# Dakwah Studio — Versi Web Statis (`v2.15.2`) & Android (`v2.13.0`)
+# Dakwah Studio — Versi Web Statis (`v2.16.0`) & Android (`v2.13.0`)
 
 **Dakwah Studio** adalah studio produksi konten dakwah, edukasi, wisata, & film/drama AI (*single-file static web app* di `web/index.html` + aplikasi native **Android Kotlin/Jetpack Compose**).
 
-## Fitur Utama (`v2.15.2` Web)
+## Fitur Utama (`v2.16.0` Web)
 - **AI Teks Cadangan 3-Lapis Anti-503 (Web `v2.15.0`)**: fallback otomatis **Gemini → OpenRouter (`openrouter/free` / `gpt-4o-mini` / `deepseek-chat`, direct CORS) → Custom OpenAI-Compatible (mis. Groq via Cloudflare Worker Proxy)**, lengkap dengan tombol **`Tes OpenRouter`**, **`Tes Custom Endpoint`**, **`Salin Kode Proxy Groq`**, & sakelar **`Utamakan Cadangan dulu`**.
 - **Snapshot Proyek Penuh & Failover `503` Cerdas (Web `v2.14.x`)**: `projek_*.json` menyimpan & memulihkan seluruh pengaturan studio (Genre, Kategori, Profil Sutradara, Durasi, Toggle, DNA), perbaikan teks `"null"` bar akun, pemisahan error `401/403` vs `503`, serta failover model Gemini otomatis setelah 2× `503`.
 - **Login / Logout Google Persisten & Anti Pop-Up Berulang (Web `v2.14.0`)**: sesi Google tersimpan di browser (`localStorage`), perbaruan token halus (`prompt: ""` + `login_hint` + auto-retry `401`), serta bar Akun (`Masuk Google` / `Ganti Akun` / `Keluar / Logout`) di topbar dan kartu Google Drive.
@@ -52,6 +52,7 @@
 - **Pool 10 Gemini API Key (Web)**, **Mode Opsi A/B/C**, **Render `.webm` (Web)**, **Brand Kit White-Label**, **Backup JSON**, & **Info Update**.
 
 ## Riwayat Versi
+- **`v2.16.0` (Web)**: **Perbaikan Kritis Anti-Macet (Ide 1)** — timeout penuh melindungi pembacaan body JSON (`fetch` + `res.text()` + `JSON.parse()`), tombol **`Batal Proses` + timer detik berjalan**, batch storyboard diperkecil (`BATCH_SIZE = 2`), rotasi cepat saat `Timeout`/`503`, deteksi & tombol **`Hapus Duplikat` API Key**, tombol **`Tes` per slot key**, dan panduan *“Create API key in new project”*.
 - **`v2.15.2` (Web)**: **Anti-Macet/Gantung OpenRouter & Gemini** — batas waktu otomatis (`AbortController` timeout **45 dtk** OpenRouter/Custom, **40 dtk** Gemini teks, **20 dtk** tes koneksi) serta `reasoning: { effort: "low", exclude: true }` pada `openrouter/free` agar model reasoning gratis tidak menggantung.
 - **`v2.15.1` (Web)**: **Fix Failover Cepat Gemini → OpenRouter / Custom AI** — saat model Gemini terakhir (`gemini-3.8-flash`) ikut sibuk `503` di 2 key, langsung lompat ke **OpenRouter / Custom AI** tanpa menunggu Key #1–#10 habis, plus melewati Gemini selama jeda `45 dtk` pada batch berikutnya.
 - **`v2.15.0` (Web)**: **AI Teks Cadangan 3-Lapis Anti-503** — **OpenRouter Auto-Fallback** (direct CORS, 1 key `sk-or-v1-...`, preset `openrouter/free` / `gpt-4o-mini` / `deepseek-chat`, multi-model fallback, `Tes OpenRouter`), **Custom OpenAI-Compatible** (dukungan Groq via `Salin Kode Proxy Groq` & `Tes Custom Endpoint`), sakelar **`Utamakan Cadangan dulu`**, konversi skema JSON otomatis, **Snapshot Proyek Penuh** + deteksi cerdas file lama (`v2.14.1`), perbaikan teks `"null"` bar akun, serta **Failover Model `503` Cerdas** & pemisahan log `401/403` (`v2.14.2`).

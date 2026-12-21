@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.15.2 — OpenRouter Timeout &amp; Fast Failover</title>
+  <title>Dakwah Studio v2.16.0 — Anti-Macet, Tes Key &amp; Fast Failover</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -609,7 +609,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.15.2</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.16.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -734,7 +734,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.15.2 • Ketat Faceless • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.16.0 • Ketat Faceless • CF FLUX.1</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Sutradara Multi-Genre ala Hollywood, Login Google Persisten (tanpa pop-up berulang), Storyboard 4-Shot, Master Prompt Google Flow All-in-One, serta kunci durasi 5 / 8 / 10 dtk + bebas.</p>
           </div>
@@ -1076,7 +1076,8 @@
         <button class="icon-btn" type="button" data-close="apiModal">✕</button>
       </div>
       <p class="helper">
-        Simpan hingga <strong>10 Gemini API Key</strong> milik Anda/keluarga di browser ini (<code>localStorage</code>). Format resmi Google AI Studio: berawalan <code>AQ.</code> (baru) atau <code>AIza</code> (lama). Saat terkena batas kuota (<code>429</code>), key masuk jeda per-kategori (teks/gambar/TTS) &amp; otomatis rotasi ke key berikutnya! Ambil key di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.
+        Simpan hingga <strong>10 Gemini API Key</strong> di browser ini (<code>localStorage</code>). Format resmi: berawalan <code>AQ.</code> (baru) atau <code>AIza</code> (lama).<br/>
+        <strong>Penting (Anti Limit):</strong> Kuota gratis Google dihitung <strong>per Project</strong>, bukan per Key — saat membuat key baru di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>, pilih <strong>“Create API key in new project”</strong> (atau akun Gmail berbeda). Hindari memasukkan key yang sama dua kali.
       </p>
       <div class="row" style="align-items:flex-end">
         <div style="flex:1;min-width:130px">
@@ -1360,7 +1361,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.15.2";
+      const APP_VERSION = "v2.16.0";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1535,7 +1536,8 @@ function corsHeaders() {
       ];
 
       const CHANGELOG = [
-        { version: "v2.15.2", date: "Terbaru", summary: "Anti-macet/gantung selamanya di OpenRouter & Gemini: tambah batas waktu otomatis (Timeout 45 dtk teks OpenRouter/Custom, 40 dtk Gemini teks, 20 dtk tes koneksi), serta kirim opsi reasoning {effort:'low', exclude:true} pada openrouter/free agar model reasoning gratis tidak berpikir ber menit-menit sebelum membalas JSON." },
+        { version: "v2.16.0", date: "Terbaru", summary: "Perbaikan Kritis Anti-Macet (Ide 1): timeout penuh melindungi pembacaan body JSON (res.text() + JSON.parse()) agar mustahil menggantung >1 jam, tombol Batal Proses + timer detik berjalan di kartu loading, BATCH_SIZE storyboard diperkecil (4→2) agar 2× lebih cepat & anti-timeout, rotasi cepat pada Timeout/503, deteksi & tombol Hapus Duplikat API Key, tombol ⚡ Tes per slot key, serta panduan 'Create API key in new project'." },
+        { version: "v2.15.2", date: "Sebelumnya", summary: "Anti-macet/gantung selamanya di OpenRouter & Gemini: tambah batas waktu otomatis (Timeout 45 dtk teks OpenRouter/Custom, 40 dtk Gemini teks, 20 dtk tes koneksi), serta kirim opsi reasoning {effort:'low', exclude:true} pada openrouter/free agar model reasoning gratis tidak berpikir ber menit-menit sebelum membalas JSON." },
         { version: "v2.15.1", date: "Sebelumnya", summary: "Fix Failover Cepat Gemini → OpenRouter/Custom AI saat semua model Gemini 503: berhenti setelah 2× 503 di model Gemini terakhir (tidak lagi menghabiskan Key #1–#10 ~50 dtk), jeda 45 dtk per model penuh (otomatis dilewati di batch berikutnya agar langsung ke OpenRouter dalam 0 dtk), serta retry lebih ringkas (1,2 dtk) saat cadangan aktif." },
         { version: "v2.15.0", date: "Sebelumnya", summary: "Auto-Fallback AI Teks 3-Lapis anti-503: Tahap 1 integrasi OpenRouter bebas CORS (1 API key, openrouter/free atau model kustom seperti gpt-4o-mini/deepseek-chat + daftar fallback koma) & Tahap 2 Custom OpenAI-Compatible Endpoint (Groq via Cloudflare Worker Proxy + template kode Worker 1-klik), konverter JSON Schema Gemini → OpenAI otomatis, mode Utamakan Cadangan saat jam sibuk, serta tombol Tes Koneksi." },
         { version: "v2.14.0", date: "Sebelumnya", summary: "Login / Logout Google persisten (sesi tersimpan di browser + perbarui token halus prompt:\"\" + login_hint + auto-retry 401 agar tidak muncul pop-up berulang) dengan bar Akun di topbar & kartu Drive, serta upgrade AI menjadi Multi-Genre Storyboard Director & AI Video Production Specialist (5 profil sutradara ala Hollywood + Cinematography Sheet di JSON, Master Prompt Flow & badge di tiap Scene Card), Full Project Snapshot, fast-failover 503 antar model Gemini, plus fix tombol '+ Ide Baru' Dashboard & teks 'null'." },
@@ -2235,6 +2237,50 @@ function corsHeaders() {
         return parts.join(" • ");
       }
 
+      async function testSingleGeminiKey(entry, idx, btnEl) {
+        if (btnEl) { btnEl.disabled = true; btnEl.textContent = "⏳"; }
+        const curModel = getModel();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(curModel)}:generateContent?key=${encodeURIComponent(entry.key)}`;
+        try {
+          const { res, data } = await fetchJsonWithTimeout(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Balas 1 kata: OK" }] }], generationConfig: { maxOutputTokens: 16 } })
+          }, 15000);
+          if (res.ok) {
+            entry.authError = false;
+            entry.cooldowns.text = 0;
+            entry.lastTest = { ok: true, label: "Teruji OK", detail: `${curModel}` };
+            logDiag(`Tes Key #${idx + 1} OK (${curModel}).`, "ok");
+            showToast(`Key #${idx + 1} sehat & siap dipakai!`);
+          } else {
+            const msg = data?.error?.message || `HTTP ${res.status}`;
+            if (isAuthError(res.status, msg)) {
+              entry.authError = true;
+              entry.lastTest = { ok: false, label: `Ditolak ${res.status}`, detail: msg.slice(0, 60) };
+            } else if (isQuotaError(res.status, msg)) {
+              entry.cooldowns.text = Date.now() + 60000;
+              entry.lastTest = { ok: false, label: "Limit 429", detail: msg.slice(0, 60) };
+            } else if (isTransientServerError(res.status, msg)) {
+              entry.lastTest = { ok: false, label: `Sibuk ${res.status}`, detail: msg.slice(0, 60) };
+            } else {
+              entry.lastTest = { ok: false, label: `Err ${res.status}`, detail: msg.slice(0, 60) };
+            }
+            logDiag(`Tes Key #${idx + 1} gagal (${res.status}): ${msg.slice(0, 90)}`, "warn");
+            showToast(`Key #${idx + 1}: ${entry.lastTest.label}`);
+          }
+        } catch (err) {
+          const isTo = /timeout/i.test(err?.message || "");
+          entry.lastTest = { ok: false, label: isTo ? "Timeout" : "Gagal Jaringan", detail: String(err?.message || err).slice(0, 60) };
+          logDiag(`Tes Key #${idx + 1} ${entry.lastTest.label}: ${err?.message || err}`, "error");
+          showToast(`Key #${idx + 1}: ${entry.lastTest.label}`);
+        } finally {
+          saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Tes"; }
+          renderApiKeyPool();
+        }
+      }
+
       function renderApiKeyPool() {
         const box = document.getElementById("apiKeyList");
         if (!state.apiKeys.length) {
@@ -2242,29 +2288,77 @@ function corsHeaders() {
           return;
         }
         if (state.activeKeyIdx >= state.apiKeys.length) state.activeKeyIdx = 0;
-        const headerHint = state.autoRotate && state.apiKeys.length > 1
-          ? el("div", { className: "section-sub", style: "color:var(--primary);font-weight:700;margin-bottom:4px", text: `↻ Round-Robin Aktif • Giliran berikutnya: Key #${state.activeKeyIdx + 1}` })
-          : null;
+        const firstIdxByKey = new Map();
+        let dupCount = 0;
+        const dupOf = state.apiKeys.map((item, idx) => {
+          const k = String(item?.key || "").trim();
+          if (firstIdxByKey.has(k)) { dupCount++; return firstIdxByKey.get(k); }
+          firstIdxByKey.set(k, idx);
+          return -1;
+        });
+        const topNodes = [];
+        if (state.autoRotate && state.apiKeys.length > 1) {
+          topNodes.push(el("div", { className: "section-sub", style: "color:var(--primary);font-weight:700;margin-bottom:2px", text: `↻ Round-Robin Aktif • Giliran berikutnya: Key #${state.activeKeyIdx + 1} (${state.apiKeys.length - dupCount} unik)` }));
+        }
+        if (dupCount > 0) {
+          topNodes.push(el("div", { className: "row", style: "justify-content:space-between;align-items:center;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:7px 10px;font-size:12px;color:#991B1B;gap:8px;flex-wrap:wrap" },
+            el("span", { text: `⚠ Ditemukan ${dupCount} API Key duplikat — slot duplikat tidak menambah kuota.` }),
+            el("button", {
+              className: "btn-danger", type: "button", style: "min-height:28px;padding:3px 9px;font-size:11.5px",
+              text: "Hapus Duplikat",
+              onClick: () => {
+                const seen = new Set();
+                state.apiKeys = state.apiKeys.filter(it => {
+                  const k = String(it?.key || "").trim();
+                  if (seen.has(k)) return false;
+                  seen.add(k);
+                  return true;
+                });
+                state.activeKeyIdx = 0;
+                saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
+                localStorage.setItem(STORAGE_KEYS.ACTIVE_KEY_IDX, "0");
+                updateApiStatusUI();
+                renderApiKeyPool();
+                showToast(`${dupCount} key duplikat dihapus!`);
+                logDiag(`Hapus ${dupCount} key duplikat. Sisa ${state.apiKeys.length} key unik.`, "ok");
+              }
+            })
+          ));
+        }
         const rows = state.apiKeys.map((item, idx) => {
           ensureKeyMeta(item);
           const isActive = idx === state.activeKeyIdx;
           const badFmt = !isValidGeminiKeyFormat(item.key);
           const cdTxt = getActiveCooldownSummary(item);
+          const isDup = dupOf[idx] !== -1;
           let badgeCls = isActive ? "badge" : "badge accent";
           let badgeTxt = isActive ? (state.autoRotate && state.apiKeys.length > 1 ? "Selanjutnya" : "Aktif") : "Siap";
-          if (badFmt) { badgeCls = "badge ter"; badgeTxt = "Cek Format"; }
+          if (isDup) { badgeCls = "badge ter"; badgeTxt = `Duplikat #${dupOf[idx] + 1}`; }
+          else if (badFmt) { badgeCls = "badge ter"; badgeTxt = "Cek Format"; }
           else if (item.authError) { badgeCls = "badge ter"; badgeTxt = "Ditolak"; }
           else if (cdTxt) { badgeCls = "badge warn"; badgeTxt = cdTxt; }
+          else if (item.lastTest?.label) {
+            badgeCls = item.lastTest.ok ? "badge" : "badge warn";
+            badgeTxt = item.lastTest.label;
+          }
+          const subText = isDup
+            ? `${maskKey(item.key)} (sama dengan #${dupOf[idx] + 1})`
+            : (badFmt ? `${maskKey(item.key)} (bukan AQ./AIza)` : maskKey(item.key));
           const rowChildren = [
             el("div", { className: "key-row-info" },
               el("strong", { text: `#${idx + 1} ${item.label || "API Key"}` }),
-              el("span", { text: badFmt ? `${maskKey(item.key)} (bukan AQ./AIza)` : maskKey(item.key) })
+              el("span", { text: subText })
             ),
-            el("span", { className: badgeCls, text: badgeTxt })
+            el("span", { className: badgeCls, text: badgeTxt }),
+            el("button", {
+              className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 9px;font-size:12px",
+              text: "Tes",
+              onClick: (e) => testSingleGeminiKey(item, idx, e.currentTarget)
+            })
           ];
           if (!isActive) {
             rowChildren.push(el("button", {
-              className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 9px",
+              className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 9px;font-size:12px",
               text: "Pakai",
               onClick: () => {
                 state.activeKeyIdx = idx;
@@ -2288,7 +2382,7 @@ function corsHeaders() {
           }));
           return el("div", { className: `key-row ${isActive ? "active" : ""}` }, ...rowChildren);
         });
-        box.replaceChildren(...(headerHint ? [headerHint, ...rows] : rows));
+        box.replaceChildren(...topNodes, ...rows);
       }
 
       // Smart Retry (2s -> 5s -> 10s), Per-Bucket Cooldown (60s), Auto-Fallback & Key Rotation (v2.4.0)
@@ -2304,24 +2398,62 @@ function corsHeaders() {
       }
       const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
       const modelBusyUntil = {};
+      let activeAiAbortCtrl = null;
+      let activeLoadingTimer = null;
 
-      async function fetchWithTimeout(url, init, timeoutMs = 45000) {
+      function isUserCancelError(err) {
+        return err?.name === "UserCancelError" || /dibatalkan oleh pengguna/i.test(err?.message || "");
+      }
+      function cancelActiveAiRun() {
+        if (activeAiAbortCtrl && !activeAiAbortCtrl.signal.aborted) {
+          activeAiAbortCtrl.abort();
+          logDiag("Proses AI dibatalkan oleh pengguna.", "warn");
+          showToast("Proses dibatalkan.");
+        }
+      }
+
+      // Full-body timeout: AbortController stays active through BOTH fetch() headers AND res.text()/JSON.parse()
+      async function fetchJsonWithTimeout(url, init, timeoutMs = 45000, externalSignal = null) {
         const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+        let timedOut = false;
+        let userCancelled = false;
+        const onExtAbort = () => { userCancelled = true; if (ctrl) ctrl.abort(); };
+        if (externalSignal) {
+          if (externalSignal.aborted) {
+            const e = new Error("Proses dibatalkan oleh pengguna.");
+            e.name = "UserCancelError";
+            throw e;
+          }
+          externalSignal.addEventListener("abort", onExtAbort, { once: true });
+        }
+        const timer = ctrl ? setTimeout(() => { timedOut = true; ctrl.abort(); }, timeoutMs) : null;
         try {
-          return await fetch(url, ctrl ? { ...init, signal: ctrl.signal } : init);
+          const res = await fetch(url, ctrl ? { ...init, signal: ctrl.signal } : init);
+          const rawText = await res.text();
+          let data = {};
+          if (rawText) {
+            try { data = JSON.parse(rawText); } catch { data = { _rawText: rawText }; }
+          }
+          return { res, data };
         } catch (err) {
-          if (err?.name === "AbortError") {
+          if (userCancelled || err?.name === "UserCancelError") {
+            const e = new Error("Proses dibatalkan oleh pengguna.");
+            e.name = "UserCancelError";
+            throw e;
+          }
+          if (timedOut || err?.name === "AbortError") {
             throw new Error(`Timeout (>${Math.round(timeoutMs / 1000)}d)`);
           }
           throw err;
         } finally {
           if (timer) clearTimeout(timer);
+          if (externalSignal) externalSignal.removeEventListener("abort", onExtAbort);
         }
       }
 
       async function fetchGeminiWithRotation(model, payload, options = {}) {
         const hasExternalFallback = !!options.hasExternalFallback;
+        const extSignal = options.signal || (activeAiAbortCtrl ? activeAiAbortCtrl.signal : null);
         if (!state.apiKeys.length) {
           openModal("apiModal");
           throw new Error("Tambahkan minimal 1 Gemini API Key (AQ. atau AIza) di menu Pool Key terlebih dahulu.");
@@ -2345,11 +2477,21 @@ function corsHeaders() {
           const hasFallbackModel = mIdx + 1 < modelCandidates.length;
           if (mIdx > 0) logDiag(`Fallback model teks → ${curModel}`, "warn");
           let modelBusyCount = 0;
+          const seenKeysThisModel = new Set();
 
           for (let attempt = 0; attempt < maxKeyTries; attempt++) {
+            if (extSignal?.aborted) {
+              const ce = new Error("Proses dibatalkan oleh pengguna."); ce.name = "UserCancelError"; throw ce;
+            }
             const idx = (startKeyIdx + attempt) % total;
             const entry = ensureKeyMeta(state.apiKeys[idx]);
+            const rawKeyTrim = String(entry.key || "").trim();
             const hasMoreKeys = attempt + 1 < maxKeyTries;
+            if (seenKeysThisModel.has(rawKeyTrim) && hasMoreKeys) {
+              logDiag(`Key #${idx + 1} duplikat — otomatis dilewati.`, "warn");
+              continue;
+            }
+            seenKeysThisModel.add(rawKeyTrim);
             const cdLeft = getKeyCooldownLeft(entry, bucket);
             if (cdLeft > 0 && hasMoreKeys) {
               logDiag(`Key #${idx + 1} jeda ${bucketLabel(bucket)} (${cdLeft}d), lewati ke Key #${((idx + 1) % total) + 1}.`, "warn");
@@ -2363,12 +2505,11 @@ function corsHeaders() {
             for (let r = 0; r <= retryDelays.length; r++) {
               try {
                 if (r === 0) logDiag(`Call ${curModel} [${bucketLabel(bucket)}] via Key #${idx + 1}...`);
-                const res = await fetchWithTimeout(url, {
+                const { res, data } = await fetchJsonWithTimeout(url, {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify(payload)
-                }, bucket === "text" ? 40000 : 60000);
-                const data = await res.json().catch(() => ({}));
+                }, bucket === "text" ? 35000 : 60000, extSignal);
                 if (res.ok) {
                   modelBusyUntil[curModel] = 0;
                   entry.authError = false;
@@ -2443,19 +2584,38 @@ function corsHeaders() {
                 logDiag(`Error ${curModel} (${res.status}): ${msg.slice(0, 120)}`, "error");
                 throw lastErr;
               } catch (netErr) {
+                if (isUserCancelError(netErr)) throw netErr;
                 lastErr = netErr;
+                const isTo = /timeout/i.test(netErr?.message || "");
                 if (netErr?.message && !/fetch|network|timeout/i.test(netErr.message)) throw netErr;
-                if (r < retryDelays.length) {
+                if (!isTo && r < retryDelays.length) {
                   const d = retryDelays[r];
                   logDiag(`Gangguan jaringan di Key #${idx + 1}, retry ${r + 1}/${retryDelays.length} dalam ${d / 1000}d...`, "warn");
                   await sleepMs(d);
                   continue;
                 }
+                if (isTo) {
+                  modelBusyCount++;
+                  logDiag(`Timeout di Key #${idx + 1} (${curModel}) — ${netErr.message}.`, "warn");
+                  if (modelBusyCount >= 2 && (hasFallbackModel || hasExternalFallback)) {
+                    modelBusyUntil[curModel] = Date.now() + 45000;
+                    if (hasFallbackModel) {
+                      logDiag(`Model ${curModel} lambat/timeout di 2 key → jeda 45d & pindah ke ${modelCandidates[mIdx + 1]}!`, "warn");
+                      moveNextKey = false;
+                      attempt = maxKeyTries;
+                      break;
+                    }
+                    logDiag(`Model terakhir ${curModel} timeout di 2 key → langsung pindah ke cadangan!`, "warn");
+                    renderApiKeyPool();
+                    throw new Error(`Semua model Gemini terlalu lambat/timeout (${curModel}).`);
+                  }
+                }
                 if (hasMoreKeys) {
                   const nextIdx = (idx + 1) % total;
-                  logDiag(`Jaringan Key #${idx + 1} gagal → coba Key #${nextIdx + 1}...`, "warn");
+                  logDiag(`${isTo ? "Timeout" : "Jaringan"} Key #${idx + 1} → coba Key #${nextIdx + 1}...`, "warn");
                   moveNextKey = true;
                 } else {
+                  if (isTo) modelBusyUntil[curModel] = Date.now() + 45000;
                   logDiag(`Koneksi gagal: ${netErr.message}`, "error");
                 }
                 break;
@@ -2560,14 +2720,15 @@ function corsHeaders() {
         };
 
         const doReq = async (useJsonMode, useReasoning) => {
-          let res;
+          const extSignal = activeAiAbortCtrl ? activeAiAbortCtrl.signal : null;
           try {
-            res = await fetchWithTimeout(endpoint, {
+            return await fetchJsonWithTimeout(endpoint, {
               method: "POST",
               headers: { "Content-Type": "application/json", ...(headers || {}) },
               body: JSON.stringify(makeBody(useJsonMode, useReasoning))
-            }, timeoutMs);
+            }, timeoutMs, extSignal);
           } catch (netErr) {
+            if (isUserCancelError(netErr)) throw netErr;
             if (/timeout/i.test(netErr?.message || "")) {
               throw new Error(`${providerLabel} timeout (>${Math.round(timeoutMs / 1000)}d) — model sibuk atau terlalu lama berpikir. Coba ulang atau ganti model yang lebih cepat.`);
             }
@@ -2577,8 +2738,6 @@ function corsHeaders() {
             }
             throw new Error(`${providerLabel} gagal dihubungi: ${netErr?.message || netErr}`);
           }
-          const data = await res.json().catch(() => ({}));
-          return { res, data };
         };
 
         logDiag(`Call ${providerLabel} (${model})...`);
@@ -2695,6 +2854,7 @@ function corsHeaders() {
               return await callCustomOpenAiChat({ sysText, userPrompt, responseSchema });
             }
           } catch (err) {
+            if (isUserCancelError(err)) throw err;
             lastErr = err;
             if (hasNext) {
               const nextProv = chain[i + 1];
@@ -2712,6 +2872,7 @@ function corsHeaders() {
         try {
           return extractJsonObject(res.text);
         } catch (parseErr) {
+          if (isUserCancelError(parseErr)) throw parseErr;
           logDiag(`JSON ${res.provider} kurang rapi, ulang 1×: ${parseErr.message}`, "warn");
           const retryRes = await callTextAiUnified({
             sysText: sysText + "\nPENTING: Kembalikan HANYA JSON murni yang valid tanpa teks apa pun di luar tanda kurung kurawal.",
@@ -3014,11 +3175,37 @@ function corsHeaders() {
         });
       }
 
+      function clearActiveLoadingTimer() {
+        if (activeLoadingTimer) { clearInterval(activeLoadingTimer); activeLoadingTimer = null; }
+      }
       function renderLoading(container, msg) {
-        container.replaceChildren(el("div", { className: "loading-card" }, el("div", { className: "spinner" }), el("div", { className: "section-sub", text: msg })));
+        clearActiveLoadingTimer();
+        const startedAt = Date.now();
+        const timerEl = el("div", { className: "badge accent", style: "font-variant-numeric:tabular-nums", text: "⏱ 00:00" });
+        const children = [
+          el("div", { className: "spinner" }),
+          el("div", { className: "section-sub", style: "text-align:center", text: msg }),
+          el("div", { className: "row", style: "gap:8px;justify-content:center;align-items:center;margin-top:4px;flex-wrap:wrap" },
+            timerEl,
+            activeAiAbortCtrl ? el("button", {
+              className: "btn-danger", type: "button", style: "min-height:32px;padding:4px 12px;font-size:12px",
+              text: "✕ Batal Proses",
+              onClick: cancelActiveAiRun
+            }) : null
+          )
+        ];
+        container.replaceChildren(el("div", { className: "loading-card" }, ...children));
+        activeLoadingTimer = setInterval(() => {
+          if (!document.body.contains(timerEl)) { clearActiveLoadingTimer(); return; }
+          const sec = Math.floor((Date.now() - startedAt) / 1000);
+          const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+          const ss = String(sec % 60).padStart(2, "0");
+          timerEl.textContent = `⏱ ${mm}:${ss}`;
+        }, 1000);
         container.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
       function renderError(container, msg, onRetry) {
+        clearActiveLoadingTimer();
         container.replaceChildren(el("div", { className: "error-card" },
           el("strong", { text: "Gagal memproses permintaan" }),
           el("div", { style: "font-size:13px", text: msg }),
@@ -3761,7 +3948,8 @@ function corsHeaders() {
         const rawTotalScenes = customEpSec ? Math.ceil(customEpSec / lockedDur) : Math.ceil((state.videoDuration.minutes * 60) / lockedDur);
         const totalScenes = Math.min(48, Math.max(1, rawTotalScenes));
         const targetDurLabel = customEpSec ? `${customEpSec} dtk (${totalScenes} scene × ${lockedDur} dtk)` : `${state.videoDuration.label} (${totalScenes} scene × ${lockedDur} dtk${rawTotalScenes > 48 ? ", maks 48 scene/run" : ""})`;
-        const BATCH_SIZE = 4;
+        const BATCH_SIZE = 2; // Compact 2-scene batches cut output tokens in half to prevent Gemini/OpenRouter timeouts
+        activeAiAbortCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
         const mod = getModestyObj();
         const dnaBlock = buildDnaBlockText();
         const styleSpec = state.videoVisualStyle;
@@ -3864,17 +4052,23 @@ function corsHeaders() {
           renderStoryboardUI();
           showToast(`Storyboard ${allScenes.length} adegan × 4 shot selesai!`);
         } catch (err) {
+          clearActiveLoadingTimer();
           if (allScenes.length) {
             state.currentStoryboard = {
               ...meta, scenes: allScenes, genre: state.videoGenre.name, format: state.videoFormat,
-              ratio: state.videoRatio, durationLabel: state.videoDuration.label, visualStyleName: styleSpec.name, episodeNumber: episodeNum, seoPack: null, createdAt: Date.now()
+              ratio: state.videoRatio, durationLabel: targetDurLabel, visualStyleName: styleSpec.name,
+              directorProfile: getDirectorProfileObj().id, episodeNumber: episodeNum, seoPack: null, createdAt: Date.now()
             };
             renderStoryboardUI();
             showToast(`Terhenti sebagian (${allScenes.length}/${totalScenes} adegan): ${err.message}`);
           } else {
             renderError(box, err.message, () => handleGenerateStoryboard(overrideTitle, episodeNum, hookContext));
           }
-        } finally { btn.disabled = false; }
+        } finally {
+          clearActiveLoadingTimer();
+          activeAiAbortCtrl = null;
+          btn.disabled = false;
+        }
       }
 
       function defaultSceneOpts() {
@@ -6497,6 +6691,15 @@ function corsHeaders() {
           const label = document.getElementById("newKeyLabel").value.trim() || `Akun #${state.apiKeys.length + 1}`;
           const warnEl = document.getElementById("keyFormatWarn");
           if (!rawKey) return showToast("Tempel API Key terlebih dahulu.");
+          const dupIdx = state.apiKeys.findIndex(k => String(k?.key || "").trim() === rawKey);
+          if (dupIdx !== -1) {
+            const dupName = state.apiKeys[dupIdx].label || `Slot #${dupIdx + 1}`;
+            warnEl.textContent = `Ditolak: API Key ini sudah tersimpan di slot #${dupIdx + 1} (${dupName}). Buat key di Project Google AI Studio BARU (“Create API key in new project”) agar kuota terpisah!`;
+            warnEl.classList.add("show");
+            showToast(`Duplikat dengan slot #${dupIdx + 1}!`);
+            logDiag(`Batal tambah key duplikat (sama dengan #${dupIdx + 1}).`, "warn");
+            return;
+          }
           const validFmt = isValidGeminiKeyFormat(rawKey);
           if (!validFmt) {
             warnEl.textContent = "Peringatan: Format key ini tidak berawalan 'AQ.' (format baru Google AI Studio) atau 'AIza' (format lama). Pastikan ini bukan token Cloudflare/hex biasa.";
