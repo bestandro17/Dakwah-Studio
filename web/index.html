@@ -1991,23 +1991,28 @@ function corsHeaders() {
           return;
         }
         if (state.activeKeyIdx >= state.apiKeys.length) state.activeKeyIdx = 0;
-        box.replaceChildren(...state.apiKeys.map((item, idx) => {
+        const headerHint = state.autoRotate && state.apiKeys.length > 1
+          ? el("div", { className: "section-sub", style: "color:var(--primary);font-weight:700;margin-bottom:4px", text: `↻ Round-Robin Aktif • Giliran berikutnya: Key #${state.activeKeyIdx + 1}` })
+          : null;
+        const rows = state.apiKeys.map((item, idx) => {
           ensureKeyMeta(item);
           const isActive = idx === state.activeKeyIdx;
           const badFmt = !isValidGeminiKeyFormat(item.key);
           const cdTxt = getActiveCooldownSummary(item);
           let badgeCls = isActive ? "badge" : "badge accent";
-          let badgeTxt = isActive ? "Aktif" : "Siap";
+          let badgeTxt = isActive ? (state.autoRotate && state.apiKeys.length > 1 ? "Selanjutnya" : "Aktif") : "Siap";
           if (badFmt) { badgeCls = "badge ter"; badgeTxt = "Cek Format"; }
           else if (item.authError) { badgeCls = "badge ter"; badgeTxt = "Ditolak"; }
           else if (cdTxt) { badgeCls = "badge warn"; badgeTxt = cdTxt; }
-          return el("div", { className: `key-row ${isActive ? "active" : ""}` },
+          const rowChildren = [
             el("div", { className: "key-row-info" },
               el("strong", { text: `#${idx + 1} ${item.label || "API Key"}` }),
               el("span", { text: badFmt ? `${maskKey(item.key)} (bukan AQ./AIza)` : maskKey(item.key) })
             ),
-            el("span", { className: badgeCls, text: badgeTxt }),
-            !isActive ? el("button", {
+            el("span", { className: badgeCls, text: badgeTxt })
+          ];
+          if (!isActive) {
+            rowChildren.push(el("button", {
               className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 9px",
               text: "Pakai",
               onClick: () => {
@@ -2015,22 +2020,24 @@ function corsHeaders() {
                 localStorage.setItem(STORAGE_KEYS.ACTIVE_KEY_IDX, String(idx));
                 renderApiKeyPool();
               }
-            }) : null,
-            el("button", {
-              className: "btn-danger", type: "button", style: "min-height:32px;padding:4px 9px",
-              text: "✕",
-              onClick: () => {
-                state.apiKeys.splice(idx, 1);
-                saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
-                if (state.activeKeyIdx >= state.apiKeys.length) state.activeKeyIdx = 0;
-                localStorage.setItem(STORAGE_KEYS.ACTIVE_KEY_IDX, String(state.activeKeyIdx));
-                updateApiStatusUI();
-                renderApiKeyPool();
-                logDiag(`API Key #${idx + 1} dihapus.`, "info");
-              }
-            })
-          );
-        }));
+            }));
+          }
+          rowChildren.push(el("button", {
+            className: "btn-danger", type: "button", style: "min-height:32px;padding:4px 9px",
+            text: "✕",
+            onClick: () => {
+              state.apiKeys.splice(idx, 1);
+              saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
+              if (state.activeKeyIdx >= state.apiKeys.length) state.activeKeyIdx = 0;
+              localStorage.setItem(STORAGE_KEYS.ACTIVE_KEY_IDX, String(state.activeKeyIdx));
+              updateApiStatusUI();
+              renderApiKeyPool();
+              logDiag(`API Key #${idx + 1} dihapus.`, "info");
+            }
+          }));
+          return el("div", { className: `key-row ${isActive ? "active" : ""}` }, ...rowChildren);
+        });
+        box.replaceChildren(...(headerHint ? [headerHint, ...rows] : rows));
       }
 
       // Smart Retry (2s -> 5s -> 10s), Per-Bucket Cooldown (60s), Auto-Fallback & Key Rotation (v2.4.0)
@@ -2056,7 +2063,7 @@ function corsHeaders() {
           : [model];
         const total = state.apiKeys.length;
         const maxKeyTries = state.autoRotate ? total : 1;
-        const retryDelays = [2000, 5000, 10000];
+        const startKeyIdx = state.activeKeyIdx % total;
         let lastErr = null;
 
         for (let mIdx = 0; mIdx < modelCandidates.length; mIdx++) {
@@ -2064,13 +2071,16 @@ function corsHeaders() {
           if (mIdx > 0) logDiag(`Fallback model teks → ${curModel}`, "warn");
 
           for (let attempt = 0; attempt < maxKeyTries; attempt++) {
-            const idx = (state.activeKeyIdx + attempt) % total;
+            const idx = (startKeyIdx + attempt) % total;
             const entry = ensureKeyMeta(state.apiKeys[idx]);
+            const hasMoreKeys = attempt + 1 < maxKeyTries;
             const cdLeft = getKeyCooldownLeft(entry, bucket);
-            if (cdLeft > 0 && attempt + 1 < maxKeyTries) {
-              logDiag(`Key #${idx + 1} jeda ${bucketLabel(bucket)} (${cdLeft}d), lewati ke berikutnya.`, "warn");
+            if (cdLeft > 0 && hasMoreKeys) {
+              logDiag(`Key #${idx + 1} jeda ${bucketLabel(bucket)} (${cdLeft}d), lewati ke Key #${((idx + 1) % total) + 1}.`, "warn");
               continue;
             }
+            // Fast failover: 1x short retry per key when backup keys exist; deeper backoff on last/only key
+            const retryDelays = hasMoreKeys ? [2000] : [2000, 5000, 10000];
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(curModel)}:generateContent?key=${encodeURIComponent(entry.key)}`;
             let moveNextKey = false;
 
@@ -2087,10 +2097,12 @@ function corsHeaders() {
                   entry.authError = false;
                   entry.status = "READY";
                   entry.cooldowns[bucket] = 0;
-                  state.activeKeyIdx = idx;
+                  // Round-robin: advance to next key after success when auto-rotate is enabled
+                  state.activeKeyIdx = (state.autoRotate && total > 1) ? ((idx + 1) % total) : idx;
                   saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
-                  localStorage.setItem(STORAGE_KEYS.ACTIVE_KEY_IDX, String(idx));
-                  logDiag(`OK ${curModel} via Key #${idx + 1}.`, "ok");
+                  localStorage.setItem(STORAGE_KEYS.ACTIVE_KEY_IDX, String(state.activeKeyIdx));
+                  const nextNote = (state.autoRotate && total > 1) ? ` (berikutnya: Key #${state.activeKeyIdx + 1})` : "";
+                  logDiag(`OK ${curModel} via Key #${idx + 1}.${nextNote}`, "ok");
                   return data;
                 }
                 const msg = data?.error?.message || `HTTP ${res.status}`;
@@ -2099,18 +2111,25 @@ function corsHeaders() {
                 if (isTransientServerError(res.status, msg)) {
                   if (r < retryDelays.length) {
                     const d = retryDelays[r];
-                    logDiag(`Server sibuk (${res.status}) di ${curModel}, retry ${r + 1}/${retryDelays.length} dalam ${d / 1000}d...`, "warn");
+                    logDiag(`Server sibuk (${res.status}) di Key #${idx + 1} (${curModel}), retry ${r + 1}/${retryDelays.length} dalam ${d / 1000}d...`, "warn");
                     await sleepMs(d);
                     continue;
                   }
-                  logDiag(`Jalur ${curModel} tetap sibuk setelah ${retryDelays.length} retry.`, "error");
+                  if (hasMoreKeys) {
+                    const nextIdx = (idx + 1) % total;
+                    logDiag(`Key #${idx + 1} sibuk (${res.status}) → pindah ke Key #${nextIdx + 1}...`, "warn");
+                    showToast(`Key #${idx + 1} sibuk (${res.status}), pindah ke Key #${nextIdx + 1}...`);
+                    moveNextKey = true;
+                  } else {
+                    logDiag(`Semua key sibuk (${res.status}) pada ${curModel}.`, "error");
+                  }
                   break;
                 }
                 if (isQuotaError(res.status, msg)) {
                   entry.cooldowns[bucket] = Date.now() + 60000;
                   saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
                   logDiag(`Key #${idx + 1} limit ${bucketLabel(bucket)} (jeda 60d): ${msg.slice(0, 90)}`, "warn");
-                  if (attempt + 1 < maxKeyTries) {
+                  if (hasMoreKeys) {
                     const nextIdx = (idx + 1) % total;
                     showToast(`Key #${idx + 1} limit ${bucketLabel(bucket)} (60d), pindah ke Key #${nextIdx + 1}...`);
                     moveNextKey = true;
@@ -2121,7 +2140,7 @@ function corsHeaders() {
                   entry.authError = true;
                   saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
                   logDiag(`Key #${idx + 1} ditolak (${res.status}): ${msg.slice(0, 90)}`, "error");
-                  if (attempt + 1 < maxKeyTries) {
+                  if (hasMoreKeys) {
                     const nextIdx = (idx + 1) % total;
                     showToast(`Key #${idx + 1} ditolak, pindah ke Key #${nextIdx + 1}...`);
                     moveNextKey = true;
@@ -2135,16 +2154,21 @@ function corsHeaders() {
                 if (netErr?.message && !/fetch|network|timeout/i.test(netErr.message)) throw netErr;
                 if (r < retryDelays.length) {
                   const d = retryDelays[r];
-                  logDiag(`Gangguan jaringan, retry ${r + 1}/${retryDelays.length} dalam ${d / 1000}d...`, "warn");
+                  logDiag(`Gangguan jaringan di Key #${idx + 1}, retry ${r + 1}/${retryDelays.length} dalam ${d / 1000}d...`, "warn");
                   await sleepMs(d);
                   continue;
                 }
-                logDiag(`Koneksi gagal: ${netErr.message}`, "error");
+                if (hasMoreKeys) {
+                  const nextIdx = (idx + 1) % total;
+                  logDiag(`Jaringan Key #${idx + 1} gagal → coba Key #${nextIdx + 1}...`, "warn");
+                  moveNextKey = true;
+                } else {
+                  logDiag(`Koneksi gagal: ${netErr.message}`, "error");
+                }
                 break;
               }
             }
             if (moveNextKey) continue;
-            if (lastErr && isTransientServerError(0, lastErr.message) && mIdx + 1 < modelCandidates.length) break;
           }
         }
         renderApiKeyPool();
