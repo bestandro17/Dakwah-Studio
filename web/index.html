@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.15.0 — OpenRouter &amp; Custom AI Auto-Fallback</title>
+  <title>Dakwah Studio v2.15.1 — OpenRouter &amp; Fast Failover Anti-503</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -609,7 +609,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.15.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.15.1</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -734,7 +734,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.15.0 • Ketat Faceless • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.15.1 • Ketat Faceless • CF FLUX.1</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Sutradara Multi-Genre ala Hollywood, Login Google Persisten (tanpa pop-up berulang), Storyboard 4-Shot, Master Prompt Google Flow All-in-One, serta kunci durasi 5 / 8 / 10 dtk + bebas.</p>
           </div>
@@ -1360,7 +1360,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.15.0";
+      const APP_VERSION = "v2.15.1";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1535,7 +1535,8 @@ function corsHeaders() {
       ];
 
       const CHANGELOG = [
-        { version: "v2.15.0", date: "Terbaru", summary: "Auto-Fallback AI Teks 3-Lapis anti-503: Tahap 1 integrasi OpenRouter bebas CORS (1 API key, openrouter/free atau model kustom seperti gpt-4o-mini/deepseek-chat + daftar fallback koma) & Tahap 2 Custom OpenAI-Compatible Endpoint (Groq via Cloudflare Worker Proxy + template kode Worker 1-klik), konverter JSON Schema Gemini → OpenAI otomatis, mode Utamakan Cadangan saat jam sibuk, serta tombol Tes Koneksi." },
+        { version: "v2.15.1", date: "Terbaru", summary: "Fix Failover Cepat Gemini → OpenRouter/Custom AI saat semua model Gemini 503: berhenti setelah 2× 503 di model Gemini terakhir (tidak lagi menghabiskan Key #1–#10 ~50 dtk), jeda 45 dtk per model penuh (otomatis dilewati di batch berikutnya agar langsung ke OpenRouter dalam 0 dtk), serta retry lebih ringkas (1,2 dtk) saat cadangan aktif." },
+        { version: "v2.15.0", date: "Sebelumnya", summary: "Auto-Fallback AI Teks 3-Lapis anti-503: Tahap 1 integrasi OpenRouter bebas CORS (1 API key, openrouter/free atau model kustom seperti gpt-4o-mini/deepseek-chat + daftar fallback koma) & Tahap 2 Custom OpenAI-Compatible Endpoint (Groq via Cloudflare Worker Proxy + template kode Worker 1-klik), konverter JSON Schema Gemini → OpenAI otomatis, mode Utamakan Cadangan saat jam sibuk, serta tombol Tes Koneksi." },
         { version: "v2.14.0", date: "Sebelumnya", summary: "Login / Logout Google persisten (sesi tersimpan di browser + perbarui token halus prompt:\"\" + login_hint + auto-retry 401 agar tidak muncul pop-up berulang) dengan bar Akun di topbar & kartu Drive, serta upgrade AI menjadi Multi-Genre Storyboard Director & AI Video Production Specialist (5 profil sutradara ala Hollywood + Cinematography Sheet di JSON, Master Prompt Flow & badge di tiap Scene Card), Full Project Snapshot, fast-failover 503 antar model Gemini, plus fix tombol '+ Ide Baru' Dashboard & teks 'null'." },
         { version: "v2.13.0", date: "Sebelumnya", summary: "Fix akurasi Target Durasi sesuai standar 10 dtk/scene (1 Menit = 6 Sc, 3 Menit = 18 Sc, dst. & ikut berubah jika pilih 5/8/10/custom), pindah Kontrol Kunci Durasi ke atas sebelum Generate, Kartu Genre Auto-Dracin lengkap ikon & deskripsi singkat, fix bug .map(ensureSceneMeta) penyebab durasi kacau, serta Google Drive Folder Sync 'My Drive / Dakwah Studio AI' langsung di Web." },
         { version: "v2.12.0", date: "Sebelumnya", summary: "Fix kunci durasi 10 dtk/scene (anti-20 dtk), kolom bebas Durasi per Episode + Ide AI (otomatis hitung scene), UI Lipat/Buka Episode & Scene (hanya yang aktif terbuka + Pintasan & tab Shot 1–4), Simpan/Muat Proyek Penuh JSON (bisa diedit ulang), & Dashboard Pro v2 (Projek Utama & Sub-Project, Checklist & % Aktual, Grafik Donut/Bar, & Kalender Proyek)." },
@@ -2303,7 +2304,8 @@ function corsHeaders() {
       const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
       const modelBusyUntil = {};
 
-      async function fetchGeminiWithRotation(model, payload) {
+      async function fetchGeminiWithRotation(model, payload, options = {}) {
+        const hasExternalFallback = !!options.hasExternalFallback;
         if (!state.apiKeys.length) {
           openModal("apiModal");
           throw new Error("Tambahkan minimal 1 Gemini API Key (AQ. atau AIza) di menu Pool Key terlebih dahulu.");
@@ -2337,8 +2339,8 @@ function corsHeaders() {
               logDiag(`Key #${idx + 1} jeda ${bucketLabel(bucket)} (${cdLeft}d), lewati ke Key #${((idx + 1) % total) + 1}.`, "warn");
               continue;
             }
-            // Fast failover: 1x short retry per key when backup keys or fallback models exist
-            const retryDelays = (hasMoreKeys || hasFallbackModel) ? [2000] : [2000, 5000, 10000];
+            // Fast failover: 1x short retry per key when backup keys, fallback models, or external fallback exist
+            const retryDelays = (hasMoreKeys || hasFallbackModel || hasExternalFallback) ? [1200] : [2000, 5000, 10000];
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(curModel)}:generateContent?key=${encodeURIComponent(entry.key)}`;
             let moveNextKey = false;
 
@@ -2375,14 +2377,19 @@ function corsHeaders() {
                     continue;
                   }
                   modelBusyCount++;
-                  // HTTP 503 is model-cluster busy (NOT per-key quota): jump to fallback model after 2 busy hits
-                  if (hasFallbackModel && modelBusyCount >= 2) {
+                  // HTTP 503 is model-cluster busy (NOT per-key quota): jump to fallback model or external fallback after 2 busy hits
+                  if (modelBusyCount >= 2 && (hasFallbackModel || hasExternalFallback)) {
                     modelBusyUntil[curModel] = Date.now() + 45000;
-                    logDiag(`Model ${curModel} penuh (${res.status}) di 2 key → jeda 45d & langsung pindah ke model ${modelCandidates[mIdx + 1]}!`, "warn");
-                    showToast(`${curModel} sedang penuh (503), beralih ke ${modelCandidates[mIdx + 1]}...`);
-                    moveNextKey = false;
-                    attempt = maxKeyTries;
-                    break;
+                    if (hasFallbackModel) {
+                      logDiag(`Model ${curModel} penuh (${res.status}) di 2 key → jeda 45d & langsung pindah ke model ${modelCandidates[mIdx + 1]}!`, "warn");
+                      showToast(`${curModel} sedang penuh (503), beralih ke ${modelCandidates[mIdx + 1]}...`);
+                      moveNextKey = false;
+                      attempt = maxKeyTries;
+                      break;
+                    }
+                    logDiag(`Model terakhir ${curModel} penuh (${res.status}) di 2 key → jeda 45d & langsung pindah ke cadangan (OpenRouter/Custom AI)!`, "warn");
+                    renderApiKeyPool();
+                    throw new Error(`Semua model Gemini sedang penuh (${res.status}).`);
                   }
                   if (hasMoreKeys) {
                     const nextIdx = (idx + 1) % total;
@@ -2390,7 +2397,8 @@ function corsHeaders() {
                     showToast(`Key #${idx + 1} sibuk (${res.status}), pindah ke Key #${nextIdx + 1}...`);
                     moveNextKey = true;
                   } else {
-                    logDiag(`Semua key sibuk (${res.status}) pada ${curModel}.`, "error");
+                    modelBusyUntil[curModel] = Date.now() + 45000;
+                    logDiag(`Semua key sibuk (${res.status}) pada ${curModel} (jeda 45d).`, "error");
                   }
                   break;
                 }
@@ -2642,10 +2650,16 @@ function corsHeaders() {
           const hasNext = i + 1 < chain.length;
           try {
             if (prov === "GEMINI") {
+              if (hasNext && SUPPORTED_MODELS.every(m => (modelBusyUntil[m] || 0) > Date.now())) {
+                const minLeft = Math.max(1, Math.ceil(Math.min(...SUPPORTED_MODELS.map(m => (modelBusyUntil[m] || 0) - Date.now())) / 1000));
+                logDiag(`Semua model Gemini masih jeda sibuk (${minLeft}d) → langsung pakai ${chain[i + 1]}!`, "warn");
+                lastErr = new Error("Semua model Gemini masih jeda sibuk (503).");
+                continue;
+              }
               const payload = { contents: [{ role: "user", parts: [{ text: userPrompt }] }] };
               if (sysText) payload.system_instruction = { parts: [{ text: sysText }] };
               if (responseSchema) payload.generationConfig = { responseMimeType: "application/json", responseSchema };
-              const data = await fetchGeminiWithRotation(getModel(), payload);
+              const data = await fetchGeminiWithRotation(getModel(), payload, { hasExternalFallback: hasNext });
               const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
               if (!text.trim()) throw new Error("Respons Gemini kosong.");
               return { text, provider: "Gemini" };
