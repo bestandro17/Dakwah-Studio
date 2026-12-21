@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.14.0 — Login Google Persisten &amp; Hollywood Multi-Genre Director</title>
+  <title>Dakwah Studio v2.15.0 — OpenRouter &amp; Custom AI Auto-Fallback</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -609,7 +609,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.14.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.15.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -734,7 +734,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.14.0 • Ketat Faceless • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.15.0 • Ketat Faceless • CF FLUX.1</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Sutradara Multi-Genre ala Hollywood, Login Google Persisten (tanpa pop-up berulang), Storyboard 4-Shot, Master Prompt Google Flow All-in-One, serta kunci durasi 5 / 8 / 10 dtk + bebas.</p>
           </div>
@@ -1123,8 +1123,69 @@
         <div id="cfAccountsList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
       </div>
       <div class="divider"></div>
+      <!-- v2.15.0 Tahap 1: OpenRouter Auto-Fallback (Zero-CORS di Web) -->
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="section-head" style="margin-bottom:2px">
+          <div class="section-title">🛟 Cadangan AI Teks #1: OpenRouter (Bebas CORS)</div>
+          <span class="badge accent" id="orStatusBadge">OFF</span>
+        </div>
+        <div style="background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--muted)">
+          <div class="row" style="gap:6px;margin-bottom:5px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+            <strong style="color:var(--on-surface)">Solusi Anti-Macet Saat Gemini 503</strong>
+            <a class="btn-outline" href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" style="min-height:28px;padding:2px 9px;font-size:11.5px;text-decoration:none">🔑 Ambil Key OpenRouter ↗</a>
+          </div>
+          <div>1 API key untuk puluhan model sekaligus (termasuk <code>openrouter/free</code> gratis 50 req/hari atau 1.000/hari setelah 1× top-up $10). Langsung jalan di browser <strong>tanpa proxy</strong>.</div>
+        </div>
+        <label class="row" style="cursor:pointer;font-size:12.5px">
+          <input type="checkbox" id="orEnabledToggle" />
+          <span>Aktifkan Auto-Fallback OpenRouter (otomatis jalan saat Gemini sibuk/limit)</span>
+        </label>
+        <input type="password" id="orApiKeyInput" placeholder="OpenRouter API Key (sk-or-v1-...)" autocomplete="off" />
+        <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
+          <input type="text" id="orModelInput" placeholder="Model utama (mis. openrouter/free)" value="openrouter/free" style="flex:1;min-width:190px" autocomplete="off" />
+          <button class="chip" type="button" id="btnOrPresetFree">openrouter/free</button>
+          <button class="chip" type="button" id="btnOrPresetGpt">gpt-4o-mini</button>
+          <button class="chip" type="button" id="btnOrPresetDeepSeek">deepseek-chat</button>
+        </div>
+        <input type="text" id="orFallbackModelsInput" placeholder="Model cadangan opsional (pisah koma, mis. openai/gpt-4o-mini,deepseek/deepseek-chat)" autocomplete="off" />
+        <div class="row" style="gap:8px">
+          <button class="btn-outline" id="btnTestOpenRouter" type="button" style="flex:1;min-height:36px;font-size:12.5px">⚡ Tes OpenRouter</button>
+        </div>
+        <div class="inline-warn" id="orWarn"></div>
+        <div class="inline-ok" id="orTestResult"></div>
+      </div>
+
+      <div class="divider"></div>
+      <!-- v2.15.0 Tahap 2: Custom OpenAI-Compatible (Groq via Cloudflare Worker Proxy) -->
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="section-head" style="margin-bottom:2px">
+          <div class="section-title">⚡ Cadangan AI Teks #2: Custom OpenAI-Compatible (Groq / Proxy)</div>
+          <span class="badge accent" id="customAiStatusBadge">OFF</span>
+        </div>
+        <div style="background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--muted)">
+          <div class="row" style="gap:6px;margin-bottom:5px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+            <strong style="color:var(--on-surface)">Khusus Groq / DeepSeek / OpenAI lewat Worker Proxy</strong>
+            <button class="btn-outline" id="btnCopyGroqProxyTemplate" type="button" style="min-height:28px;padding:2px 9px;font-size:11.5px">📋 Salin Kode Proxy Groq</button>
+          </div>
+          <div>Groq &amp; Mistral dibatasi CORS jika dipanggil langsung dari browser statis. Deploy gratis proxy di <strong>Cloudflare Workers</strong> (pakai template di atas), lalu tempel URL Worker ke kolom Base URL.</div>
+        </div>
+        <label class="row" style="cursor:pointer;font-size:12.5px">
+          <input type="checkbox" id="customAiEnabledToggle" />
+          <span>Aktifkan Custom OpenAI-Compatible sebagai cadangan terakhir</span>
+        </label>
+        <input type="text" id="customAiBaseUrlInput" placeholder="Base URL (mis. https://groq-proxy.namamu.workers.dev/v1)" autocomplete="off" />
+        <input type="password" id="customAiApiKeyInput" placeholder="API Key (opsional jika rahasia sudah disimpan di Worker)" autocomplete="off" />
+        <input type="text" id="customAiModelInput" placeholder="Model ID (mis. llama-3.3-70b-versatile)" value="llama-3.3-70b-versatile" autocomplete="off" />
+        <div class="row" style="gap:8px">
+          <button class="btn-outline" id="btnTestCustomAi" type="button" style="flex:1;min-height:36px;font-size:12.5px">⚡ Tes Custom Endpoint</button>
+        </div>
+        <div class="inline-warn" id="customAiWarn"></div>
+        <div class="inline-ok" id="customAiTestResult"></div>
+      </div>
+
+      <div class="divider"></div>
       <div>
-        <label class="label" for="modelSelect">Model Teks Utama</label>
+        <label class="label" for="modelSelect">Model Teks Utama (Gemini)</label>
         <select id="modelSelect">
           <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Direkomendasikan — Cepat &amp; Gratis)</option>
           <option value="gemini-4-hydrogen">gemini-4-hydrogen (Kualitas Tinggi)</option>
@@ -1134,6 +1195,10 @@
       <label class="row" style="cursor:pointer;font-size:13px">
         <input type="checkbox" id="autoRotateToggle" checked />
         <span>Rotasi otomatis ke key berikutnya jika kuota habis (429 / Quota)</span>
+      </label>
+      <label class="row" style="cursor:pointer;font-size:13px">
+        <input type="checkbox" id="preferFallbackFirstToggle" />
+        <span>Utamakan Cadangan (OpenRouter / Custom) lebih dulu saat jam sibuk Gemini</span>
       </label>
       <div class="row" style="justify-content:flex-end">
         <button class="btn-danger" id="btnClearAllKeys" type="button">Hapus Semua Key</button>
@@ -1295,7 +1360,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.14.0";
+      const APP_VERSION = "v2.15.0";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1345,6 +1410,54 @@ function corsHeaders() {
   };
 }`;
 
+      const GROQ_PROXY_WORKER_TEMPLATE = `// Deploy gratis di Cloudflare Workers (proxy CORS untuk Groq / OpenAI-Compatible API)
+// Opsional: simpan secret GROQ_API_KEY di Cloudflare Settings > Variables & Secrets
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders() });
+    }
+    if (request.method !== "POST") {
+      return new Response("POST only", { status: 405, headers: corsHeaders() });
+    }
+    try {
+      const targetUrl = env.TARGET_CHAT_URL || "https://api.groq.com/openai/v1/chat/completions";
+      const incomingAuth = request.headers.get("Authorization") || "";
+      const auth = env.GROQ_API_KEY ? ("Bearer " + env.GROQ_API_KEY) : incomingAuth;
+      if (!auth) {
+        return jsonResp({ error: { message: "API Key kosong. Isi secret GROQ_API_KEY di Worker atau kirim via app." } }, 401);
+      }
+      const bodyText = await request.text();
+      const upstream = await fetch(targetUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": auth },
+        body: bodyText
+      });
+      const respText = await upstream.text();
+      return new Response(respText, {
+        status: upstream.status,
+        headers: { ...corsHeaders(), "Content-Type": "application/json" }
+      });
+    } catch (err) {
+      return jsonResp({ error: { message: err && err.message ? String(err.message) : "Proxy error" } }, 500);
+    }
+  }
+};
+function jsonResp(obj, status) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { ...corsHeaders(), "Content-Type": "application/json" }
+  });
+}
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Max-Age": "86400"
+  };
+}`;
+
       const STORAGE_KEYS = {
         API_KEY_LEGACY: "dakwah_studio_api_key",
         API_KEYS: "dakwah_studio_api_keys",
@@ -1363,7 +1476,14 @@ function corsHeaders() {
         PROJECTS: "dakwah_studio_projects",
         GDRIVE_CLIENT_ID: "dakwah_studio_gdrive_client_id",
         GDRIVE_SESSION: "dakwah_studio_gdrive_session",
-        DIRECTOR_PROFILE: "dakwah_studio_director_profile"
+        DIRECTOR_PROFILE: "dakwah_studio_director_profile",
+        TEXT_FALLBACK: "dakwah_studio_text_fallback"
+      };
+
+      const DEFAULT_TEXT_FALLBACK = {
+        preferFallbackFirst: false,
+        openRouter: { enabled: false, apiKey: "", model: "openrouter/free", fallbackModels: "" },
+        customOpenAi: { enabled: false, baseUrl: "", apiKey: "", model: "llama-3.3-70b-versatile" }
       };
 
       const DIRECTOR_PROFILES = [
@@ -1415,7 +1535,8 @@ function corsHeaders() {
       ];
 
       const CHANGELOG = [
-        { version: "v2.14.0", date: "Terbaru", summary: "Login / Logout Google persisten (sesi tersimpan di browser + perbarui token halus prompt:\"\" + login_hint + auto-retry 401 agar tidak muncul pop-up berulang) dengan bar Akun di topbar & kartu Drive, serta upgrade AI menjadi Multi-Genre Storyboard Director & AI Video Production Specialist (5 profil sutradara ala Hollywood + Cinematography Sheet di JSON, Master Prompt Flow & badge di tiap Scene Card), plus fix tombol '+ Ide Baru' Dashboard." },
+        { version: "v2.15.0", date: "Terbaru", summary: "Auto-Fallback AI Teks 3-Lapis anti-503: Tahap 1 integrasi OpenRouter bebas CORS (1 API key, openrouter/free atau model kustom seperti gpt-4o-mini/deepseek-chat + daftar fallback koma) & Tahap 2 Custom OpenAI-Compatible Endpoint (Groq via Cloudflare Worker Proxy + template kode Worker 1-klik), konverter JSON Schema Gemini → OpenAI otomatis, mode Utamakan Cadangan saat jam sibuk, serta tombol Tes Koneksi." },
+        { version: "v2.14.0", date: "Sebelumnya", summary: "Login / Logout Google persisten (sesi tersimpan di browser + perbarui token halus prompt:\"\" + login_hint + auto-retry 401 agar tidak muncul pop-up berulang) dengan bar Akun di topbar & kartu Drive, serta upgrade AI menjadi Multi-Genre Storyboard Director & AI Video Production Specialist (5 profil sutradara ala Hollywood + Cinematography Sheet di JSON, Master Prompt Flow & badge di tiap Scene Card), Full Project Snapshot, fast-failover 503 antar model Gemini, plus fix tombol '+ Ide Baru' Dashboard & teks 'null'." },
         { version: "v2.13.0", date: "Sebelumnya", summary: "Fix akurasi Target Durasi sesuai standar 10 dtk/scene (1 Menit = 6 Sc, 3 Menit = 18 Sc, dst. & ikut berubah jika pilih 5/8/10/custom), pindah Kontrol Kunci Durasi ke atas sebelum Generate, Kartu Genre Auto-Dracin lengkap ikon & deskripsi singkat, fix bug .map(ensureSceneMeta) penyebab durasi kacau, serta Google Drive Folder Sync 'My Drive / Dakwah Studio AI' langsung di Web." },
         { version: "v2.12.0", date: "Sebelumnya", summary: "Fix kunci durasi 10 dtk/scene (anti-20 dtk), kolom bebas Durasi per Episode + Ide AI (otomatis hitung scene), UI Lipat/Buka Episode & Scene (hanya yang aktif terbuka + Pintasan & tab Shot 1–4), Simpan/Muat Proyek Penuh JSON (bisa diedit ulang), & Dashboard Pro v2 (Projek Utama & Sub-Project, Checklist & % Aktual, Grafik Donut/Bar, & Kalender Proyek)." },
         { version: "v2.11.0", date: "Sebelumnya", summary: "43 Genre (+8 Niche: Relaxation & Meditation, Natural Exploration, Vlog Travelers, Food Travelers, ASMR Sleep, Arsitektur, DIY & Tech), Poster Film Standar Hollywood + Upload Gambar Referensi User, Gaya Visual berikon & deskripsi, Audit Status ON/OFF jelas di semua menu, Default durasi 10 dtk/scene, & Dashboard Produksi + Monitoring Proyek." },
@@ -1774,6 +1895,14 @@ function corsHeaders() {
         activeDraft: null,
         diagnosticLogs: [],
         diagOpen: false,
+        textFallback: (() => {
+          const saved = loadJson(STORAGE_KEYS.TEXT_FALLBACK, null);
+          return {
+            preferFallbackFirst: !!saved?.preferFallbackFirst,
+            openRouter: { ...DEFAULT_TEXT_FALLBACK.openRouter, ...(saved?.openRouter || {}) },
+            customOpenAi: { ...DEFAULT_TEXT_FALLBACK.customOpenAi, ...(saved?.customOpenAi || {}) }
+          };
+        })(),
         dracinGenre: DRAMA_GENRES[0],
         dracinBlockCount: 4,
         dracinPanelsPerBlock: 4,
@@ -2012,10 +2141,22 @@ function corsHeaders() {
         return `${k.slice(0, 6)}••••${k.slice(-4)}`;
       }
 
+      function isOpenRouterReady() {
+        const or = state.textFallback?.openRouter;
+        return !!(or && or.enabled && String(or.apiKey || "").trim());
+      }
+      function isCustomOpenAiReady() {
+        const cu = state.textFallback?.customOpenAi;
+        return !!(cu && cu.enabled && String(cu.baseUrl || "").trim() && String(cu.model || "").trim());
+      }
       function updateApiStatusUI() {
         const count = state.apiKeys.length;
-        document.getElementById("apiKeyDot").textContent = count > 0 ? "✓" : "🔑";
-        document.getElementById("apiKeyLabel").textContent = `${count}/${MAX_API_KEYS} Key`;
+        const extras = [];
+        if (isOpenRouterReady()) extras.push("OR");
+        if (isCustomOpenAiReady()) extras.push("CX");
+        const suffix = extras.length ? ` +${extras.join("+")}` : "";
+        document.getElementById("apiKeyDot").textContent = (count > 0 || extras.length > 0) ? "✓" : "🔑";
+        document.getElementById("apiKeyLabel").textContent = `${count}/${MAX_API_KEYS} Key${suffix}`;
       }
 
       function getEngineObj() { return IMAGE_ENGINES.find(e => e.id === state.imageEngine) || IMAGE_ENGINES[0]; }
@@ -2327,18 +2468,220 @@ function corsHeaders() {
         ].join("\n");
       }
 
+      function convertGeminiSchemaToJsonSchema(schema) {
+        if (!schema || typeof schema !== "object") return schema;
+        const typeMap = {
+          OBJECT: "object",
+          ARRAY: "array",
+          STRING: "string",
+          INTEGER: "integer",
+          NUMBER: "number",
+          BOOLEAN: "boolean"
+        };
+        const out = {};
+        if (schema.type) {
+          out.type = typeMap[String(schema.type).toUpperCase()] || String(schema.type).toLowerCase();
+        }
+        if (schema.description) out.description = schema.description;
+        if (Array.isArray(schema.enum)) out.enum = schema.enum;
+        if (schema.properties && typeof schema.properties === "object") {
+          out.properties = {};
+          for (const [k, v] of Object.entries(schema.properties)) {
+            out.properties[k] = convertGeminiSchemaToJsonSchema(v);
+          }
+        }
+        if (Array.isArray(schema.required)) out.required = schema.required;
+        if (schema.items) out.items = convertGeminiSchemaToJsonSchema(schema.items);
+        return out;
+      }
+
+      function extractJsonObject(rawText) {
+        const cleaned = String(rawText || "").trim()
+          .replace(/^```(?:json)?\s*/i, "")
+          .replace(/\s*```$/i, "")
+          .trim();
+        if (!cleaned) throw new Error("Respons JSON AI kosong.");
+        try { return JSON.parse(cleaned); } catch {}
+        const firstBrace = cleaned.indexOf("{");
+        const lastBrace = cleaned.lastIndexOf("}");
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+        }
+        const firstBr = cleaned.indexOf("[");
+        const lastBr = cleaned.lastIndexOf("]");
+        if (firstBr !== -1 && lastBr > firstBr) {
+          return JSON.parse(cleaned.slice(firstBr, lastBr + 1));
+        }
+        throw new Error("Respons AI bukan JSON valid.");
+      }
+
+      async function callOpenAiCompatibleChat({ endpoint, headers, model, modelsArray, sysText, userPrompt, responseSchema, providerLabel }) {
+        const stdSchema = responseSchema ? convertGeminiSchemaToJsonSchema(responseSchema) : null;
+        const sysFull = stdSchema
+          ? `${sysText || "Anda asisten kreatif profesional."}\n\nWAJIB balas HANYA dalam format JSON valid (tanpa teks pengantar, tanpa markdown fence) mengikuti schema ini:\n${JSON.stringify(stdSchema)}`
+          : (sysText || "Anda asisten kreatif profesional Indonesia.");
+
+        const makeBody = (useJsonMode) => {
+          const b = {
+            model,
+            messages: [
+              { role: "system", content: sysFull },
+              { role: "user", content: userPrompt }
+            ]
+          };
+          if (Array.isArray(modelsArray) && modelsArray.length > 1) b.models = modelsArray;
+          if (stdSchema && useJsonMode) b.response_format = { type: "json_object" };
+          return b;
+        };
+
+        const doReq = async (useJsonMode) => {
+          let res;
+          try {
+            res = await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", ...(headers || {}) },
+              body: JSON.stringify(makeBody(useJsonMode))
+            });
+          } catch (netErr) {
+            const isLikelyCors = /api\.groq\.com|api\.cerebras\.ai|api\.mistral\.ai|api\.openai\.com|api\.deepseek\.com/i.test(endpoint);
+            if (isLikelyCors) {
+              throw new Error(`${providerLabel} terblokir CORS browser — gunakan Cloudflare Worker Proxy (tombol Salin Kode Proxy Groq) atau aktifkan OpenRouter yang bebas CORS.`);
+            }
+            throw new Error(`${providerLabel} gagal dihubungi: ${netErr?.message || netErr}`);
+          }
+          const data = await res.json().catch(() => ({}));
+          return { res, data };
+        };
+
+        logDiag(`Call ${providerLabel} (${model})...`);
+        let { res, data } = await doReq(true);
+        if (!res.ok && stdSchema && res.status === 400) {
+          logDiag(`${providerLabel} menolak response_format, ulang tanpa json_object...`, "warn");
+          ({ res, data } = await doReq(false));
+        }
+        if (!res.ok) {
+          const msg = data?.error?.message || data?.message || `HTTP ${res.status}`;
+          throw new Error(`${providerLabel} (${res.status}): ${msg}`);
+        }
+        const rawContent = data?.choices?.[0]?.message?.content;
+        const text = Array.isArray(rawContent)
+          ? rawContent.map(p => (typeof p === "string" ? p : p?.text || "")).join("")
+          : String(rawContent || "");
+        if (!text.trim()) throw new Error(`${providerLabel} mengembalikan respons kosong.`);
+        const usedModel = data?.model || model;
+        logDiag(`OK via ${providerLabel} (${usedModel}).`, "ok");
+        return { text, usedModel, provider: providerLabel };
+      }
+
+      async function callOpenRouterChat({ sysText, userPrompt, responseSchema }) {
+        const or = state.textFallback.openRouter || {};
+        const key = String(or.apiKey || "").trim();
+        if (!key) throw new Error("OpenRouter API Key belum diisi.");
+        const primary = String(or.model || "openrouter/free").trim() || "openrouter/free";
+        const extras = String(or.fallbackModels || "")
+          .split(",").map(s => s.trim()).filter(Boolean).filter(m => m !== primary);
+        const modelsArray = extras.length ? [primary, ...extras] : undefined;
+        return callOpenAiCompatibleChat({
+          endpoint: "https://openrouter.ai/api/v1/chat/completions",
+          headers: {
+            "Authorization": `Bearer ${key}`,
+            "HTTP-Referer": /^https?:/.test(location.origin) ? location.origin : "https://bestandro17.github.io",
+            "X-Title": "Dakwah Studio AI"
+          },
+          model: primary,
+          modelsArray,
+          sysText,
+          userPrompt,
+          responseSchema,
+          providerLabel: "OpenRouter"
+        });
+      }
+
+      function normalizeChatEndpoint(baseUrl) {
+        const clean = String(baseUrl || "").trim().replace(/\/+$/, "");
+        if (!clean) return "";
+        if (/\/chat\/completions$/i.test(clean)) return clean;
+        return `${clean}/chat/completions`;
+      }
+
+      async function callCustomOpenAiChat({ sysText, userPrompt, responseSchema }) {
+        const cu = state.textFallback.customOpenAi || {};
+        const endpoint = normalizeChatEndpoint(cu.baseUrl);
+        if (!endpoint) throw new Error("Base URL Custom OpenAI-Compatible belum diisi.");
+        const model = String(cu.model || "").trim();
+        if (!model) throw new Error("Model ID Custom OpenAI-Compatible belum diisi.");
+        const headers = {};
+        if (String(cu.apiKey || "").trim()) headers["Authorization"] = `Bearer ${String(cu.apiKey).trim()}`;
+        return callOpenAiCompatibleChat({
+          endpoint,
+          headers,
+          model,
+          sysText,
+          userPrompt,
+          responseSchema,
+          providerLabel: "Custom AI"
+        });
+      }
+
+      async function callTextAiUnified({ sysText = "", userPrompt, responseSchema = null }) {
+        const hasGemini = state.apiKeys.length > 0;
+        const hasOr = isOpenRouterReady();
+        const hasCx = isCustomOpenAiReady();
+        if (!hasGemini && !hasOr && !hasCx) {
+          openModal("apiModal");
+          throw new Error("Tambahkan minimal 1 Gemini API Key, atau aktifkan cadangan OpenRouter / Custom AI di menu Pool Key.");
+        }
+        const order = state.textFallback?.preferFallbackFirst
+          ? ["OPENROUTER", "CUSTOM", "GEMINI"]
+          : ["GEMINI", "OPENROUTER", "CUSTOM"];
+        const chain = order.filter(p => (p === "GEMINI" && hasGemini) || (p === "OPENROUTER" && hasOr) || (p === "CUSTOM" && hasCx));
+
+        let lastErr = null;
+        for (let i = 0; i < chain.length; i++) {
+          const prov = chain[i];
+          const hasNext = i + 1 < chain.length;
+          try {
+            if (prov === "GEMINI") {
+              const payload = { contents: [{ role: "user", parts: [{ text: userPrompt }] }] };
+              if (sysText) payload.system_instruction = { parts: [{ text: sysText }] };
+              if (responseSchema) payload.generationConfig = { responseMimeType: "application/json", responseSchema };
+              const data = await fetchGeminiWithRotation(getModel(), payload);
+              const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+              if (!text.trim()) throw new Error("Respons Gemini kosong.");
+              return { text, provider: "Gemini" };
+            }
+            if (prov === "OPENROUTER") {
+              return await callOpenRouterChat({ sysText, userPrompt, responseSchema });
+            }
+            if (prov === "CUSTOM") {
+              return await callCustomOpenAiChat({ sysText, userPrompt, responseSchema });
+            }
+          } catch (err) {
+            lastErr = err;
+            if (hasNext) {
+              const nextProv = chain[i + 1];
+              logDiag(`${prov} gagal (${String(err?.message || err).slice(0, 90)}) → auto-fallback ke ${nextProv}...`, "warn");
+              showToast(`${prov} sibuk/gagal, beralih ke ${nextProv}...`);
+            }
+          }
+        }
+        throw lastErr || new Error("Semua provider AI teks gagal merespons.");
+      }
+
       async function callGeminiJson(prompt, responseSchema, options = {}) {
         const sysText = buildDirectorSystemInstruction(options.genreName || "");
-        const data = await fetchGeminiWithRotation(getModel(), {
-          system_instruction: {
-            parts: [{ text: sysText }]
-          },
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json", responseSchema }
-        });
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        if (!text.trim()) throw new Error("Respons AI kosong. Silakan coba lagi.");
-        return JSON.parse(text);
+        const res = await callTextAiUnified({ sysText, userPrompt: prompt, responseSchema });
+        try {
+          return extractJsonObject(res.text);
+        } catch (parseErr) {
+          logDiag(`JSON ${res.provider} kurang rapi, ulang 1×: ${parseErr.message}`, "warn");
+          const retryRes = await callTextAiUnified({
+            sysText: sysText + "\nPENTING: Kembalikan HANYA JSON murni yang valid tanpa teks apa pun di luar tanda kurung kurawal.",
+            userPrompt: prompt,
+            responseSchema
+          });
+          return extractJsonObject(retryRes.text);
+        }
       }
 
       async function callGeminiSuggest(instruction, targetEl, btnEl) {
@@ -2346,14 +2689,14 @@ function corsHeaders() {
         const oldText = btnEl.textContent;
         btnEl.textContent = "⏳ Meracik...";
         try {
-          const data = await fetchGeminiWithRotation(getModel(), {
-            contents: [{ role: "user", parts: [{ text: `${instruction}\nBerikan HANYA 1 teks saran singkat siap pakai tanpa tanda kutip, tanpa nomor, dan tanpa kata pengantar.` }] }]
+          const res = await callTextAiUnified({
+            userPrompt: `${instruction}\nBerikan HANYA 1 teks saran singkat siap pakai tanpa tanda kutip, tanpa nomor, dan tanpa kata pengantar.`
           });
-          const text = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim().replace(/^["“”]+|["“”]+$/g, "");
+          const text = String(res.text || "").trim().replace(/^["“”]+|["“”]+$/g, "");
           if (!text) throw new Error("Saran kosong.");
           targetEl.value = text;
           targetEl.dispatchEvent(new Event("input"));
-          showToast("Saran AI berhasil diisi!");
+          showToast(`Saran AI berhasil diisi! (${res.provider})`);
         } catch (err) {
           showToast(err.message);
         } finally {
@@ -5945,12 +6288,90 @@ function corsHeaders() {
         });
 
         // Multi API key + Cloudflare Workers AI 10-Account modal (v2.7.0)
+        function syncFallbackModalUI() {
+          const tf = state.textFallback || DEFAULT_TEXT_FALLBACK;
+          const or = tf.openRouter || DEFAULT_TEXT_FALLBACK.openRouter;
+          const cu = tf.customOpenAi || DEFAULT_TEXT_FALLBACK.customOpenAi;
+          document.getElementById("orEnabledToggle").checked = !!or.enabled;
+          document.getElementById("orApiKeyInput").value = or.apiKey || "";
+          document.getElementById("orModelInput").value = or.model || "openrouter/free";
+          document.getElementById("orFallbackModelsInput").value = or.fallbackModels || "";
+          document.getElementById("customAiEnabledToggle").checked = !!cu.enabled;
+          document.getElementById("customAiBaseUrlInput").value = cu.baseUrl || "";
+          document.getElementById("customAiApiKeyInput").value = cu.apiKey || "";
+          document.getElementById("customAiModelInput").value = cu.model || "llama-3.3-70b-versatile";
+          document.getElementById("preferFallbackFirstToggle").checked = !!tf.preferFallbackFirst;
+          const orBadge = document.getElementById("orStatusBadge");
+          if (orBadge) orBadge.textContent = isOpenRouterReady() ? "✓ ON" : "OFF";
+          const cxBadge = document.getElementById("customAiStatusBadge");
+          if (cxBadge) cxBadge.textContent = isCustomOpenAiReady() ? "✓ ON" : "OFF";
+        }
+        function saveFallbackFromModal() {
+          state.textFallback = {
+            preferFallbackFirst: document.getElementById("preferFallbackFirstToggle").checked,
+            openRouter: {
+              enabled: document.getElementById("orEnabledToggle").checked,
+              apiKey: document.getElementById("orApiKeyInput").value.trim(),
+              model: document.getElementById("orModelInput").value.trim() || "openrouter/free",
+              fallbackModels: document.getElementById("orFallbackModelsInput").value.trim()
+            },
+            customOpenAi: {
+              enabled: document.getElementById("customAiEnabledToggle").checked,
+              baseUrl: document.getElementById("customAiBaseUrlInput").value.trim(),
+              apiKey: document.getElementById("customAiApiKeyInput").value.trim(),
+              model: document.getElementById("customAiModelInput").value.trim() || "llama-3.3-70b-versatile"
+            }
+          };
+          saveJson(STORAGE_KEYS.TEXT_FALLBACK, state.textFallback);
+          syncFallbackModalUI();
+          updateApiStatusUI();
+        }
+        document.getElementById("btnOrPresetFree").addEventListener("click", () => { document.getElementById("orModelInput").value = "openrouter/free"; });
+        document.getElementById("btnOrPresetGpt").addEventListener("click", () => { document.getElementById("orModelInput").value = "openai/gpt-4o-mini"; });
+        document.getElementById("btnOrPresetDeepSeek").addEventListener("click", () => { document.getElementById("orModelInput").value = "deepseek/deepseek-chat"; });
+        document.getElementById("btnCopyGroqProxyTemplate").addEventListener("click", () => copyText(GROQ_PROXY_WORKER_TEMPLATE, "Kode Cloudflare Worker Proxy Groq disalin!"));
+        document.getElementById("btnTestOpenRouter").addEventListener("click", async (e) => {
+          saveFallbackFromModal();
+          const w = document.getElementById("orWarn");
+          const ok = document.getElementById("orTestResult");
+          w.classList.remove("show"); ok.classList.remove("show");
+          const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Menguji...";
+          try {
+            const r = await callOpenRouterChat({ sysText: "Balas singkat dalam 3 kata.", userPrompt: "Halo, tes koneksi." });
+            ok.textContent = `✓ Terhubung ke OpenRouter (${r.usedModel}): "${r.text.trim().slice(0, 60)}"`;
+            ok.classList.add("show");
+          } catch (err) {
+            w.textContent = err.message || String(err);
+            w.classList.add("show");
+          } finally { b.disabled = false; b.textContent = "⚡ Tes OpenRouter"; }
+        });
+        document.getElementById("btnTestCustomAi").addEventListener("click", async (e) => {
+          saveFallbackFromModal();
+          const w = document.getElementById("customAiWarn");
+          const ok = document.getElementById("customAiTestResult");
+          w.classList.remove("show"); ok.classList.remove("show");
+          const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Menguji...";
+          try {
+            const r = await callCustomOpenAiChat({ sysText: "Balas singkat dalam 3 kata.", userPrompt: "Halo, tes koneksi." });
+            ok.textContent = `✓ Terhubung ke Custom AI (${r.usedModel}): "${r.text.trim().slice(0, 60)}"`;
+            ok.classList.add("show");
+          } catch (err) {
+            w.textContent = err.message || String(err);
+            w.classList.add("show");
+          } finally { b.disabled = false; b.textContent = "⚡ Tes Custom Endpoint"; }
+        });
+
         document.getElementById("apiSettingsBtn").addEventListener("click", () => {
           document.getElementById("modelSelect").value = getModel();
           document.getElementById("autoRotateToggle").checked = state.autoRotate;
           document.getElementById("keyFormatWarn").classList.remove("show");
           document.getElementById("cfWorkerWarn").classList.remove("show");
           document.getElementById("cfTestResult").classList.remove("show");
+          document.getElementById("orWarn").classList.remove("show");
+          document.getElementById("orTestResult").classList.remove("show");
+          document.getElementById("customAiWarn").classList.remove("show");
+          document.getElementById("customAiTestResult").classList.remove("show");
+          syncFallbackModalUI();
           updateCfValidatorUI();
           renderApiKeyPool();
           openModal("apiModal");
@@ -6067,10 +6488,11 @@ function corsHeaders() {
           localStorage.setItem(STORAGE_KEYS.MODEL, document.getElementById("modelSelect").value);
           state.autoRotate = document.getElementById("autoRotateToggle").checked;
           localStorage.setItem(STORAGE_KEYS.AUTO_ROTATE, String(state.autoRotate));
+          saveFallbackFromModal();
           updateCfValidatorUI();
           updateModeBadgesUI();
           closeModal("apiModal");
-          showToast("Pengaturan API Key & Cloudflare disimpan.");
+          showToast("Pengaturan API Key, OpenRouter & Custom AI disimpan.");
         });
 
         // Diagnostic Log drawer controls

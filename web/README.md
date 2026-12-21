@@ -1,8 +1,14 @@
-# Dakwah Studio — Versi Web Statis (`v2.14.0`)
+# Dakwah Studio — Versi Web Statis (`v2.15.0`)
 
 File `index.html` ini tetap **single-file** (tanpa proses build maupun server backend) dan dilengkapi `manifest.json` + `sw.js` agar bisa dipasang sebagai aplikasi (**PWA / Install App**).
 
-## Fitur Utama (`v2.14.0`)
+## Fitur Utama (`v2.15.0`)
+- **AI Teks Cadangan 3-Lapis Anti-503 (`OpenRouter` + `Custom OpenAI-Compatible / Groq Proxy`)**:
+  - **Tahap 1 — OpenRouter Auto-Fallback**: 1 API key (`sk-or-v1-...`) langsung dari browser (mendukung CORS tanpa proxy), preset cepat (`openrouter/free`, `gpt-4o-mini`, `deepseek-chat`), daftar model cadangan otomatis, tombol **`Tes OpenRouter`**, dan sakelar ON/OFF.
+  - **Tahap 2 — Custom OpenAI-Compatible (Groq / Proxy)**: hubungkan endpoint `chat/completions` custom (mis. **Groq** lewat Cloudflare Worker Proxy), lengkap dengan tombol 1-klik **`Salin Kode Proxy Groq`** & **`Tes Custom Endpoint`**.
+  - **Sakelar `Utamakan Cadangan dulu`**: arahkan generate teks/JSON langsung ke OpenRouter/Custom saat jam sibuk Gemini *(TTS & Gambar Gemini tetap memakai API key Gemini)*.
+- **Snapshot Proyek Penuh & Pemulihan Setting Otomatis (`v2.14.1`)**: `projek_*.json` menyimpan seluruh parameter produksi (*Genre, Kategori, Profil Sutradara, Format, Durasi, Toggle Scene, Gaya Visual, Rasio, Bahasa, Character DNA, Series Bible*) dan otomatis memulihkan UI (termasuk deteksi cerdas file lama).
+- **Failover Model `503` Cerdas & Diagnostik Akurat (`v2.14.2`)**: rotasi otomatis ke model Gemini cadangan setelah 2× `503` beruntun (cooldown 45 dtk per model) tanpa menghabiskan 10 key, serta pemisahan error `401/403` vs `503`.
 - **Login / Logout Google Persisten & Anti Pop-Up Berulang**: sesi Google Drive (token, masa aktif, email, nama, avatar) tersimpan aman di `localStorage`, perbaruan token halus (`prompt: ""` + `login_hint` + auto-retry `401`), plus bar Akun (`Masuk Google` / `Ganti Akun` / `Keluar / Logout`) di topbar dan kartu Google Drive.
 - **Multi-Genre Storyboard Director & AI Video Production Specialist (Hollywood Grade)**: 5 profil sutradara (**Otomatis Genre, Hollywood Blockbuster, Intimate Cinema, Docu-Realism, Viral High-Retention**), instruksi sutradara adaptif 43 genre, **Cinematography Sheet** (`cameraRig`, `lightingMood`, `colorGrade`, `actingSubtext`, `matchCutTransition`, `sfxCue`) di JSON, Master Prompt Google Flow, & badge ringkas di tiap Scene Card.
 - **Perbaikan Tombol `+ Ide Baru` Dashboard**: diarahkan tepat ke tab Ide (`switchTab("idea")`).
@@ -42,6 +48,7 @@ File `index.html` ini tetap **single-file** (tanpa proses build maupun server ba
 - **Paket SEO & Thumbnail YouTube**, **Dialog Turn-Taking**, **Shot-Reverse-Shot**, **Panduan Pemula**, **Render Video `.webm` (Opsi C)**, **Simpan/Muat Proyek Video**, **Pool 10 API Key**, & **Brand Kit White-Label**.
 
 ## Riwayat Versi
+- **`v2.15.0`**: **AI Teks Cadangan 3-Lapis Anti-503** — **Tahap 1: OpenRouter Auto-Fallback** (direct CORS, `openrouter/free` / `gpt-4o-mini` / `deepseek-chat`, multi-model fallback, tombol `Tes OpenRouter`), **Tahap 2: Custom OpenAI-Compatible Endpoint** (dukungan Groq via tombol `Salin Kode Proxy Groq` & `Tes Custom Endpoint`), sakelar **`Utamakan Cadangan dulu`**, konversi skema JSON otomatis, **Snapshot Proyek Penuh** + deteksi cerdas file lama (`v2.14.1`), perbaikan teks `"null"` pada bar akun, serta **Failover Model `503` Cerdas** & pemisahan log error `401/403` (`v2.14.2`).
 - **`v2.14.0`**: **Login / Logout Google Persisten & Anti Pop-Up Berulang** (bar Akun di topbar & kartu Drive, cache sesi lokal, `prompt: ""` + `login_hint` + auto-retry `401`), **Multi-Genre Storyboard Director & AI Video Production Specialist** (5 profil sutradara Hollywood + Cinematography Sheet di JSON, Master Prompt Flow & Scene Card), serta fix tombol `+ Ide Baru` Dashboard.
 - **`v2.13.0`**: **Fix akurasi Target Durasi (`1 Menit = 6 Sc`, `3 Menit = 18 Sc`, dst.)**, **Kontrol Kunci Durasi dipindah sebelum Generate**, **Kartu Genre Auto-Dracin berikon & deskripsi**, **fix bug `.map(ensureSceneMeta)`**, serta **Google Drive Folder Sync (`My Drive / Dakwah Studio AI`) langsung di Web**.
 - **`v2.12.0`**: **Kunci Durasi `10 dtk/scene` (fix bug `20 dtk`) + Input Durasi Episode Bebas & Ide AI**, **Episode & Scene Lipat/Buka Aktif** (*Pintasan dropdown, Lipat/Buka Semua, Prev/Next, tab Shot 1–4*), **Ekspor & Impor JSON Proyek Penuh**, serta **Dashboard Produksi Pro v2** (*Projek Utama & Sub-Project, Checklist 7-langkah, Grafik Donut/Bar, & Kalender Planner bulanan*).
@@ -67,4 +74,5 @@ File `index.html` ini tetap **single-file** (tanpa proses build maupun server ba
 2. **Gemini API Key**: klik **`0/10 Key`** di pojok kanan atas dan tambahkan 1–10 key dari [Google AI Studio](https://aistudio.google.com/apikey) (format resmi: berawalan **`AQ.`** atau **`AIza`**).
 3. **Cloudflare Worker FLUX.1 (Gratis)**: di modal **`Key`**, klik **Salin Kode Worker FLUX.1 Gratis**, deploy di Cloudflare Workers dengan binding Workers AI bernama `AI`, lalu tempel **URL hasil deploy** (`https://...|token_opsional` — **bukan** kode JS Worker atau URL `api.cloudflare.com/client/v4`). Klik **`⚡ Uji Worker`** untuk mengecek koneksi.
 4. **Google Flow**: klik **↗ Flow** pada scene/shot untuk menyalin prompt lalu tempel di [Google Flow](https://labs.google/fx/tools/flow).
-5. Semua API Key, URL Worker, DNA, draf, & proyek tersimpan lokal di browser (`localStorage`).
+5. **OpenRouter / Custom AI Cadangan (Opsional)**: di modal **`Key`**, aktifkan **OpenRouter Auto-Fallback** (tempel `sk-or-v1-...` — langsung berjalan dari browser tanpa proxy) atau **Custom OpenAI-Compatible** (klik **Salin Kode Proxy Groq** bila memakai Groq via Cloudflare Worker).
+6. Semua API Key, URL Worker, pengaturan fallback, DNA, draf, & proyek tersimpan lokal di browser (`localStorage`).
