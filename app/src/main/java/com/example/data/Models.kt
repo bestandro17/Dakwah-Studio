@@ -295,7 +295,7 @@ data class GeneratedVoiceOver(
 
 // --- v2.11.0 43 Genre (+8 Wisata/Relaksasi/Gaya), Poster Hollywood + Upload, Gaya Visual Deskriptif, Audit ON/OFF, Default 10 dtk, Dashboard Produksi ---
 
-const val APP_VERSION = "v2.12.0"
+const val APP_VERSION = "v2.13.0"
 
 data class VersionEntry(
     val version: String,
@@ -916,13 +916,13 @@ data class SeriesBible(
 
 object StudioV2Catalog {
     val durationOptions = listOf(
-        VideoDurationOption(1, "1 Menit", "Shorts / Reels", 3),
-        VideoDurationOption(3, "3 Menit", "Video Ringkas", 6),
-        VideoDurationOption(5, "5 Menit", "YouTube Standar", 10),
-        VideoDurationOption(10, "10 Menit", "Deep Storytelling", 16),
-        VideoDurationOption(15, "15 Menit", "Dokumenter Padat", 24),
-        VideoDurationOption(20, "20 Menit", "Long-Form Epik", 30),
-        VideoDurationOption(30, "30 Menit", "Master Dokumenter", 42)
+        VideoDurationOption(1, "1 Menit", "Shorts / Reels", 6),
+        VideoDurationOption(3, "3 Menit", "Video Ringkas", 18),
+        VideoDurationOption(5, "5 Menit", "YouTube Standar", 30),
+        VideoDurationOption(10, "10 Menit", "Deep Storytelling", 60),
+        VideoDurationOption(15, "15 Menit", "Dokumenter Padat", 90),
+        VideoDurationOption(20, "20 Menit", "Long-Form Epik", 120),
+        VideoDurationOption(30, "30 Menit", "Master Dokumenter", 180)
     )
 
     val rpmCooldownOptions = listOf(5, 10, 15, 20)
@@ -1019,10 +1019,45 @@ object StudioV2Catalog {
         "Sports Ambition"
     )
 
+    data class DramaGenreOption(
+        val name: String,
+        val icon: String,
+        val desc: String,
+        val colorStart: Long,
+        val colorEnd: Long
+    )
+
+    val dramaGenreOptions = listOf(
+        DramaGenreOption("Romance Revenge", "💔", "Balas dendam cinta dikhianati menuju kebangkitan penuh harga diri.", 0xFF881337, 0xFFE11D48),
+        DramaGenreOption("Mafia Romance", "🕶️", "Romansa berbahaya di dunia bayangan penuh kesetiaan & intrik.", 0xFF18181B, 0xFF52525B),
+        DramaGenreOption("Cinderella Story", "👑", "Kisah dari diremehkan hingga bersinar & menemukan takdir mulia.", 0xFF9D174D, 0xFFF472B6),
+        DramaGenreOption("Reinkarnasi / Isekai", "🌀", "Terlahir kembali di dunia baru membawa ingatan masa lalu.", 0xFF4C1D95, 0xFF8B5CF6),
+        DramaGenreOption("CEO Arogan Jatuh Cinta", "🏢", "Atasan dingin & tegas yang hatinya luluh oleh ketulusan.", 0xFF1E3A8A, 0xFF3B82F6),
+        DramaGenreOption("Hidden Billionaire", "💎", "Miliarder menyamar sederhana, membongkar siapa yang benar-benar tulus.", 0xFF78350F, 0xFFF59E0B),
+        DramaGenreOption("Fake Marriage", "💍", "Pernikahan kontrak yang perlahan berubah menjadi cinta sejati.", 0xFF9A3412, 0xFFFB923C),
+        DramaGenreOption("Enemies to Lovers", "⚔️", "Dua rival keras kepala yang saling berbenturan lalu saling jatuh cinta.", 0xFF7F1D1D, 0xFFDC2626),
+        DramaGenreOption("Second Chance Romance", "🕰️", "Kesempatan kedua memperbaiki luka lama di waktu yang tepat.", 0xFF134E4A, 0xFF14B8A6),
+        DramaGenreOption("Supernatural Romance", "🌙", "Cinta lintas batas dunia gaib, misteri takdir & keajaiban.", 0xFF312E81, 0xFF6366F1),
+        DramaGenreOption("Intrik Kerajaan", "🏯", "Perebutan takhta, strategi istana & pengorbanan bangsawan.", 0xFF713F12, 0xFFEAB308),
+        DramaGenreOption("Revenge & Comeback", "🔥", "Dijatuhkan sampai titik terendah lalu bangkit membalikkan keadaan.", 0xFF7C2D12, 0xFFEA580C),
+        DramaGenreOption("Sci-Fi Dystopia", "🚀", "Masa depan futuristik penuh konflik kemanusiaan & teknologi.", 0xFF0C4A6E, 0xFF06B6D4),
+        DramaGenreOption("Horror Thriller", "😱", "Ketegangan misterius, atmosfer mencekam & plot twist tajam.", 0xFF2E1065, 0xFF7E22CE),
+        DramaGenreOption("Cyberpunk Romance", "🌃", "Cinta di kota neon penuh AI, korporasi & perlawanan.", 0xFF581C87, 0xFFEC4899),
+        DramaGenreOption("Detektif / Misteri", "🕵️", "Investigasi teka-teki rumit, alibi rahasia & pengungkapan fakta.", 0xFF1E293B, 0xFF475569),
+        DramaGenreOption("Slice of Life / Comedy", "😄", "Kehidupan sehari-hari hangat, jenaka, ringan & dekat di hati.", 0xFF14532D, 0xFF22C55E),
+        DramaGenreOption("Medical Drama", "🏥", "Perjuangan dokter menyelamatkan nyawa & dilema kemanusiaan.", 0xFF0F766E, 0xFF2DD4BF),
+        DramaGenreOption("Sports Ambition", "🏆", "Keringat latihan, rivalitas sportif & comeback juara legendaris.", 0xFF991B1B, 0xFFF97316)
+    )
+
     val changelog = listOf(
         VersionEntry(
-            version = "v2.12.0",
+            version = "v2.13.0",
             date = "Terbaru",
+            summary = "Fix akurasi Target Durasi sesuai standar 10 dtk/scene (1 Menit = 6 Sc, 3 Menit = 18 Sc, dst. & otomatis berubah jika pilih 5/8/10/custom), pindah Kontrol Kunci Durasi ke atas sebelum Generate, Kartu Genre Auto-Dracin lengkap ikon & penjelasan singkat, fix bug .map(ensureSceneMeta) di Web, serta integrasi langsung Google Drive folder 'Dakwah Studio AI' di Web (GIS OAuth) + Ekspor/Muat proyek."
+        ),
+        VersionEntry(
+            version = "v2.12.0",
+            date = "Sebelumnya",
             summary = "Fix kunci durasi 10 dtk/scene (anti-20 dtk), kolom bebas Durasi per Episode + Ide AI (otomatis hitung scene), UI Lipat/Buka Episode & Scene (hanya yang aktif terbuka + Pintasan & tab Shot 1–4), Folder otomatis 'Dakwah Studio AI' di Google Drive + Muat & Edit Ulang Proyek JSON lengkap, serta Dashboard Pro v2 (Projek Utama & Sub-Project, Checklist & % Aktual, Grafik Donut/Bar, & Kalender Proyek)."
         ),
         VersionEntry(

@@ -1,8 +1,12 @@
-# Dakwah Studio — Versi Web Statis (`v2.12.0`)
+# Dakwah Studio — Versi Web Statis (`v2.13.0`)
 
 File `index.html` ini tetap **single-file** (tanpa proses build maupun server backend) dan dilengkapi `manifest.json` + `sw.js` agar bisa dipasang sebagai aplikasi (**PWA / Install App**).
 
-## Fitur Utama (`v2.12.0`)
+## Fitur Utama (`v2.13.0`)
+- **Akurasi Target Durasi (`10 dtk/scene` Standar) & Kontrol Kunci Durasi di Atas**: `1 Menit = 6 Sc`, `3 Menit = 18 Sc`, `5 Menit = 30 Sc`, dst. (otomatis berubah sesuai pilihan `5 / 8 / 10 dtk` atau custom) dan diletakkan **sebelum Target Durasi & Generate**.
+- **Kartu Genre Auto-Dracin Berikon & Deskripsi**: 19 genre drama + `Otomatis AI` tampil dengan ikon gradien berwarna dan penjelasan singkat.
+- **Google Drive Folder Sync (`My Drive / Dakwah Studio AI`) di Web**: backup & kirim/muat proyek penuh (`projek_*.json`) langsung ke Drive lewat Google Identity Services (dengan panduan Origin 1 klik).
+- **Perbaikan Bug `.map(ensureSceneMeta)`**: mencegah indeks array menimpa durasi scene.
 - **Kunci Durasi `10 dtk/scene` (Perbaikan Bug `20 dtk`) & Input Durasi Episode Bebas + Ide AI**: durasi per scene terkunci langsung pada prompt AI & hasil scene (`ensureSceneMeta`), lengkap dengan input bebas **Durasi per Episode (detik)** + tombol **`Ide AI`** penghitung jumlah scene otomatis.
 - **Episode & Scene Lipat/Buka Aktif**: ringkas halaman panjang dengan mode aktif-saja, **`Pintasan` dropdown**, **`Lipat / Buka Semua`**, navigasi **`Sebelumnya / Berikutnya`**, & tab **`Semua Shot / Shot 1–4`**.
 - **Ekspor & Impor JSON Proyek Penuh**: simpan seluruh storyboard (`projek_*.json`) lalu muat ulang langsung ke editor Studio untuk lanjut mengedit.
@@ -35,6 +39,7 @@ File `index.html` ini tetap **single-file** (tanpa proses build maupun server ba
 - **Paket SEO & Thumbnail YouTube**, **Dialog Turn-Taking**, **Shot-Reverse-Shot**, **Panduan Pemula**, **Render Video `.webm` (Opsi C)**, **Simpan/Muat Proyek Video**, **Pool 10 API Key**, & **Brand Kit White-Label**.
 
 ## Riwayat Versi
+- **`v2.13.0`**: **Fix akurasi Target Durasi (`1 Menit = 6 Sc`, `3 Menit = 18 Sc`, dst.)**, **Kontrol Kunci Durasi dipindah sebelum Generate**, **Kartu Genre Auto-Dracin berikon & deskripsi**, **fix bug `.map(ensureSceneMeta)`**, serta **Google Drive Folder Sync (`My Drive / Dakwah Studio AI`) langsung di Web**.
 - **`v2.12.0`**: **Kunci Durasi `10 dtk/scene` (fix bug `20 dtk`) + Input Durasi Episode Bebas & Ide AI**, **Episode & Scene Lipat/Buka Aktif** (*Pintasan dropdown, Lipat/Buka Semua, Prev/Next, tab Shot 1–4*), **Ekspor & Impor JSON Proyek Penuh**, serta **Dashboard Produksi Pro v2** (*Projek Utama & Sub-Project, Checklist 7-langkah, Grafik Donut/Bar, & Kalender Planner bulanan*).
 - **`v2.11.0`**: **43 Genre (+8 Niche)**, **Poster Film Standar Hollywood + Upload Foto Referensi**, **16 Gaya Visual berikon & deskripsi**, **Audit Status ON/OFF jelas**, **Default 10 dtk/scene**, & **Dashboard Produksi + Monitoring Proyek**.
 - **`v2.10.0`**: **35 Genre Lengkap** (16 Umum + 19 Drama & Film), **Thumbnail Ikon Berwarna** di setiap menu, & **Menu Cepat Floating Auto-Hide** (Mobile & Desktop).

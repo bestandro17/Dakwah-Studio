@@ -9,6 +9,7 @@ import android.provider.MediaStore
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,11 +54,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -152,24 +155,111 @@ fun DracinPipelineCard(
                     )
                 }
             }
-            Text("Genre Drama (19 opsi, kosongkan untuk Otomatis):", style = MaterialTheme.typography.labelSmall)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                item {
-                    FilterChip(
-                        selected = selectedDramaGenre.isBlank(),
-                        onClick = { onSelectDramaGenre("") },
-                        label = { Text("✨ Otomatis AI") },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
-                        )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Genre Drama (19 Pilihan + Otomatis AI)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(50)) {
+                    val activeLabel = selectedDramaGenre.ifBlank { "Otomatis AI" }
+                    Text(
+                        text = "✓ ${activeLabel.take(18)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                     )
                 }
-                items(StudioV2Catalog.dramaGenres) { genre ->
-                    FilterChip(
-                        selected = selectedDramaGenre == genre,
-                        onClick = { onSelectDramaGenre(genre) },
-                        label = { Text(genre) }
-                    )
+            }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    val autoActive = selectedDramaGenre.isBlank()
+                    Surface(
+                        modifier = Modifier
+                            .width(196.dp)
+                            .clickable { onSelectDramaGenre("") },
+                        color = if (autoActive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(
+                            if (autoActive) 2.dp else 1.dp,
+                            if (autoActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                        )
+                    ) {
+                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(Brush.linearGradient(listOf(Color(0xFF0B4232), Color(0xFF10B981)))),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("✨", style = MaterialTheme.typography.titleSmall)
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    if (autoActive) {
+                                        Text("✓ AKTIF", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                    Text("Otomatis AI", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                            Text(
+                                text = "AI memilih genre drama paling cocok otomatis dari premis cerita Anda.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+                items(StudioV2Catalog.dramaGenreOptions, key = { it.name }) { opt ->
+                    val isSelected = selectedDramaGenre == opt.name
+                    Surface(
+                        modifier = Modifier
+                            .width(196.dp)
+                            .clickable { onSelectDramaGenre(opt.name) },
+                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(
+                            if (isSelected) 2.dp else 1.dp,
+                            if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                        )
+                    ) {
+                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(Brush.linearGradient(listOf(Color(opt.colorStart), Color(opt.colorEnd)))),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(opt.icon, style = MaterialTheme.typography.titleSmall)
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    if (isSelected) {
+                                        Text("✓ AKTIF", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                    Text(opt.name, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                            Text(
+                                text = opt.desc,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                 }
             }
             OutlinedTextField(

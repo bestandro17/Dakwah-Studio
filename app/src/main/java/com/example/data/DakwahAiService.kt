@@ -631,17 +631,18 @@ class DakwahAiService {
         onProgress: (String) -> Unit = {}
     ): GeneratedStoryboard {
         val safeSceneDur = defaultSceneDurationSec.coerceIn(1, 120)
-        val totalScenes = if (customEpisodeDurationSec != null && customEpisodeDurationSec > 0) {
-            ((customEpisodeDurationSec + safeSceneDur - 1) / safeSceneDur).coerceIn(1, 48)
+        val rawTotalScenes = if (customEpisodeDurationSec != null && customEpisodeDurationSec > 0) {
+            (customEpisodeDurationSec + safeSceneDur - 1) / safeSceneDur
         } else {
-            durationOption.sceneCount
+            ((durationOption.minutes * 60) + safeSceneDur - 1) / safeSceneDur
         }
+        val totalScenes = rawTotalScenes.coerceIn(1, 48)
         val wordsPerSceneMin = (safeSceneDur * 1.8).toInt().coerceAtLeast(8)
         val wordsPerSceneMax = (safeSceneDur * 2.5).toInt().coerceAtLeast(wordsPerSceneMin + 4)
         val targetDurationLabel = if (customEpisodeDurationSec != null && customEpisodeDurationSec > 0) {
-            "$customEpisodeDurationSec dtk (${totalScenes} scene × $safeSceneDur dtk)"
+            "$customEpisodeDurationSec dtk ($totalScenes scene × $safeSceneDur dtk)"
         } else {
-            "${durationOption.label} ($totalScenes scene × $safeSceneDur dtk)"
+            "${durationOption.label} ($totalScenes scene × $safeSceneDur dtk${if (rawTotalScenes > 48) ", dibatasi 48 scene/generate agar stabil" else ""})"
         }
         val chunkSize = 4
         val validVoices = StudioCatalog.voicePersonas.map { it.id }.toSet()

@@ -634,7 +634,21 @@ fun VideoStudioTab(
                         }
                     }
 
-                    // Target Duration (1–30 Menit) with Schedule icon & active badge
+                    // v2.13.0 Global Production Prompt Controls placed BEFORE Target Durasi so AI & UI share the locked duration
+                    GlobalProductionDefaultsCard(
+                        defaultDurationSec = defaultSceneDurationSec,
+                        defaultOptions = defaultSceneOptions,
+                        hasStoryboard = storyboardState is GenUiState.Success,
+                        onSelectDuration = onSelectDefaultSceneDuration,
+                        onApplyDurationAll = onApplyDefaultDurationAll,
+                        onUpdateOptions = onUpdateDefaultSceneOptions,
+                        onApplyOptionsAll = onApplyDefaultOptionsAll
+                    )
+
+                    // Target Duration (1–30 Menit) dynamically synced to locked per-scene duration
+                    val safeSceneDur = defaultSceneDurationSec.coerceIn(1, 120)
+                    val activePresetScenes = ((selectedDuration.minutes * 60) + safeSceneDur - 1) / safeSceneDur
+                    val calcScenes = customEpisodeDurationSec?.let { ((it + safeSceneDur - 1) / safeSceneDur).coerceIn(1, 48) }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -643,7 +657,7 @@ fun VideoStudioTab(
                         StudioSectionHeader(title = "Target Durasi (× 4 Shot/Adegan)")
                         Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(50)) {
                             Text(
-                                text = "✓ ${selectedDuration.label} • ${selectedDuration.sceneCount} Sc",
+                                text = if (calcScenes != null) "✓ ${customEpisodeDurationSec}s • $calcScenes Sc" else "✓ ${selectedDuration.label} • $activePresetScenes Sc",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimary,
@@ -653,9 +667,13 @@ fun VideoStudioTab(
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(StudioV2Catalog.durationOptions, key = { it.minutes }) { opt ->
-                            val selected = opt.minutes == selectedDuration.minutes
+                            val selected = customEpisodeDurationSec == null && opt.minutes == selectedDuration.minutes
+                            val exactScenes = ((opt.minutes * 60) + safeSceneDur - 1) / safeSceneDur
                             Surface(
-                                modifier = Modifier.width(142.dp).clickable { onSelectDuration(opt) },
+                                modifier = Modifier.width(152.dp).clickable {
+                                    onCustomEpisodeDurationChange(null)
+                                    onSelectDuration(opt.copy(sceneCount = exactScenes))
+                                },
                                 color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                                 shape = RoundedCornerShape(14.dp),
                                 border = BorderStroke(
@@ -683,15 +701,13 @@ fun VideoStudioTab(
                                         }
                                     }
                                     Text(opt.tag, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                                    Text("${opt.sceneCount} adegan", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                                    Text("$exactScenes Sc × ${safeSceneDur}s", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                                 }
                             }
                         }
                     }
 
-                    // v2.12.0 Custom Free-Input Episode Duration + Ide AI (auto scene calculation from 10s default)
-                    val safeSceneDur = defaultSceneDurationSec.coerceIn(1, 120)
-                    val calcScenes = customEpisodeDurationSec?.let { ((it + safeSceneDur - 1) / safeSceneDur).coerceIn(1, 48) }
+                    // v2.12.0 Custom Free-Input Episode Duration + Ide AI (auto scene calculation from locked default)
                     Surface(
                         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
                         shape = RoundedCornerShape(12.dp),
@@ -894,16 +910,7 @@ fun VideoStudioTab(
                         onOpenTurnaround = { turnaroundTarget = it }
                     )
 
-                    // v2.8.0 Global Production Prompt Controls (Before Production)
-                    GlobalProductionDefaultsCard(
-                        defaultDurationSec = defaultSceneDurationSec,
-                        defaultOptions = defaultSceneOptions,
-                        hasStoryboard = storyboardState is GenUiState.Success,
-                        onSelectDuration = onSelectDefaultSceneDuration,
-                        onApplyDurationAll = onApplyDefaultDurationAll,
-                        onUpdateOptions = onUpdateDefaultSceneOptions,
-                        onApplyOptionsAll = onApplyDefaultOptionsAll
-                    )
+                    // (GlobalProductionDefaultsCard moved above Target Durasi in v2.13.0)
 
                     when (workflowMode) {
                         VideoWorkflowMode.SERIES -> {
