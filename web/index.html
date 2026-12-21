@@ -4282,8 +4282,170 @@ function corsHeaders() {
         ].join("\n").trim();
       }
 
+      function captureProjectSettings() {
+        return {
+          workflowMode: state.workflowMode || "SINGLE",
+          videoFormat: state.videoFormat || "DIALOGUE",
+          genreId: state.videoGenre?.id || "",
+          genreName: state.videoGenre?.name || "",
+          genreGroup: state.genreGroup || "ALL",
+          visualStyleId: state.videoVisualStyle?.id || "",
+          visualStyleName: state.videoVisualStyle?.name || "",
+          videoRatio: state.videoRatio || "9:16",
+          languageCode: state.selectedLanguage?.code || "id",
+          imageEngine: state.imageEngine || "GOOGLE_FLOW",
+          modestyMode: state.modestyMode || "FACELESS",
+          directorProfile: state.directorProfile || "AUTO",
+          defaultSceneDurationSec: state.defaultSceneDurationSec || 10,
+          defaultSceneOptions: { ...defaultSceneOpts(), ...(state.defaultSceneOptions || {}) },
+          videoDurationMinutes: state.videoDuration?.minutes || 1,
+          customEpisodeDurationSec: state.customEpisodeDurationSec || null,
+          seriesEpisodeCount: state.seriesEpisodeCount || 10,
+          topic: (document.getElementById("videoTitle")?.value || "").trim(),
+          dracin: {
+            genre: state.dracinGenre || "Otomatis AI",
+            blockCount: state.dracinBlockCount || 4,
+            panelsPerBlock: state.dracinPanelsPerBlock || 4,
+            culturalTheme: state.dracinCulturalTheme || "",
+            location: state.dracinLocation || "",
+            audience: state.dracinAudience || "",
+            mood: state.dracinMood || ""
+          }
+        };
+      }
+
+      function buildFullProjectPayload(sb) {
+        return {
+          kind: "dakwah_studio_full_project",
+          version: APP_VERSION,
+          exportedAt: new Date().toISOString(),
+          storyboard: sb,
+          seriesBible: state.seriesBible || null,
+          projectSettings: captureProjectSettings(),
+          characterDna: Array.isArray(state.characterDna) ? state.characterDna : []
+        };
+      }
+
+      function applyFullProjectPayload(p, fallbackTitle = "Proyek") {
+        const sb = p?.storyboard && Array.isArray(p.storyboard.scenes)
+          ? p.storyboard
+          : (Array.isArray(p?.scenes) ? p : null);
+        if (!sb) throw new Error("Format JSON proyek tidak dikenali.");
+
+        const ps = (p?.projectSettings && typeof p.projectSettings === "object") ? p.projectSettings : {};
+        const restored = [];
+
+        // 1) Workflow mode (fallback: SERIES if seriesBible exists)
+        const wf = ps.workflowMode || (p.seriesBible ? "SERIES" : (sb.dracinConcept ? "AUTO_DRACIN" : ""));
+        if (wf && ["SINGLE", "SERIES", "AUTO_DRACIN"].includes(wf)) {
+          state.workflowMode = wf;
+          restored.push(wf === "SERIES" ? "Berseri" : (wf === "AUTO_DRACIN" ? "Auto-Dracin" : "Tunggal"));
+        }
+
+        // 2) Format video
+        const fmt = ps.videoFormat || sb.format || "";
+        if (fmt && VIDEO_FORMATS.some(f => f.id === fmt)) state.videoFormat = fmt;
+
+        // 3) Niche / Genre (smart fallback from sb.genre for old files!)
+        const genreMatch = VIDEO_GENRES.find(g =>
+          (ps.genreId && g.id === ps.genreId) ||
+          (ps.genreName && g.name.toLowerCase() === String(ps.genreName).toLowerCase()) ||
+          (sb.genre && g.name.toLowerCase() === String(sb.genre).toLowerCase())
+        );
+        if (genreMatch) {
+          state.videoGenre = genreMatch;
+          state.genreGroup = ps.genreGroup || genreMatch.group || "ALL";
+          restored.push(genreMatch.name);
+        }
+
+        // 4) Visual Style
+        const styleMatch = VISUAL_STYLES_16.find(st =>
+          (ps.visualStyleId && st.id === ps.visualStyleId) ||
+          (ps.visualStyleName && st.name.toLowerCase() === String(ps.visualStyleName).toLowerCase()) ||
+          (sb.visualStyleName && st.name.toLowerCase() === String(sb.visualStyleName).toLowerCase())
+        );
+        if (styleMatch) state.videoVisualStyle = styleMatch;
+
+        // 5) Ratio, Language, Engine, Modesty, Director Profile
+        const ratio = ps.videoRatio || sb.ratio || "";
+        if (ratio && ASPECT_RATIOS.some(r => r.id === ratio)) state.videoRatio = ratio;
+        if (ps.languageCode) {
+          const lm = VOICE_LANGUAGES.find(l => l.code === ps.languageCode);
+          if (lm) state.selectedLanguage = lm;
+        }
+        if (ps.imageEngine && IMAGE_ENGINES.some(e => e.id === ps.imageEngine)) {
+          state.imageEngine = ps.imageEngine;
+          localStorage.setItem(STORAGE_KEYS.IMAGE_ENGINE, ps.imageEngine);
+        }
+        if (ps.modestyMode && MODESTY_MODES.some(m => m.id === ps.modestyMode)) {
+          state.modestyMode = ps.modestyMode;
+          localStorage.setItem(STORAGE_KEYS.MODESTY, ps.modestyMode);
+        }
+        const dirId = ps.directorProfile || sb.directorProfile || "";
+        if (dirId && DIRECTOR_PROFILES.some(d => d.id === dirId)) {
+          state.directorProfile = dirId;
+          localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, dirId);
+          restored.push(`Director: ${dirId}`);
+        }
+
+        // 6) Locked Scene Duration & Global Toggles
+        const fallbackDur = sb.scenes?.[0]?.durationSec;
+        const dur = parseInt(ps.defaultSceneDurationSec || fallbackDur || 10, 10);
+        if (Number.isFinite(dur) && dur >= 1 && dur <= 120) state.defaultSceneDurationSec = dur;
+        if (ps.defaultSceneOptions && typeof ps.defaultSceneOptions === "object") {
+          state.defaultSceneOptions = { ...defaultSceneOpts(), ...ps.defaultSceneOptions };
+        }
+        if (ps.videoDurationMinutes) {
+          const dm = DURATION_OPTIONS.find(d => d.minutes === Number(ps.videoDurationMinutes));
+          if (dm) state.videoDuration = { ...dm, sceneCount: Math.ceil((dm.minutes * 60) / state.defaultSceneDurationSec) };
+        }
+        state.customEpisodeDurationSec = (ps.customEpisodeDurationSec && Number(ps.customEpisodeDurationSec) >= 10)
+          ? Number(ps.customEpisodeDurationSec) : null;
+
+        // 7) Series count & Topic
+        const epCnt = parseInt(ps.seriesEpisodeCount || p.seriesBible?.episodes?.length || 0, 10);
+        if (Number.isFinite(epCnt) && epCnt >= 1 && epCnt <= 100) state.seriesEpisodeCount = epCnt;
+        const topicEl = document.getElementById("videoTitle");
+        if (topicEl && (ps.topic || p.seriesBible?.seriesTitle)) {
+          topicEl.value = ps.topic || p.seriesBible?.seriesTitle || "";
+        }
+
+        // 8) Auto-Dracin settings
+        if (ps.dracin && typeof ps.dracin === "object") {
+          if (ps.dracin.genre) state.dracinGenre = ps.dracin.genre;
+          if (ps.dracin.blockCount) state.dracinBlockCount = Number(ps.dracin.blockCount);
+          if (ps.dracin.panelsPerBlock) state.dracinPanelsPerBlock = Number(ps.dracin.panelsPerBlock);
+          state.dracinCulturalTheme = ps.dracin.culturalTheme || "";
+          state.dracinLocation = ps.dracin.location || "";
+          state.dracinAudience = ps.dracin.audience || "";
+          state.dracinMood = ps.dracin.mood || "";
+        }
+
+        // 9) Character DNA (restore/sync so faces & voices match across devices)
+        if (Array.isArray(p.characterDna) && p.characterDna.length) {
+          state.characterDna = p.characterDna;
+          saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+          restored.push(`${p.characterDna.length} DNA`);
+        }
+
+        // 10) Storyboard & Series Bible
+        state.currentStoryboard = sb;
+        state.currentStoryboard.scenes = (sb.scenes || []).map(sc => ensureSceneMeta(sc));
+        if (p.seriesBible) state.seriesBible = p.seriesBible;
+        state.activeSceneNum = state.currentStoryboard.scenes[0]?.sceneNumber || 1;
+        state.expandAllScenes = false;
+
+        if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+        if (p.seriesBible) renderSeriesBibleUI();
+        switchTab("visual");
+        switchVisualSub("video");
+        renderStoryboardUI();
+        const tag = restored.length ? ` • Setting ikut pulih (${restored.join(", ")})` : "";
+        return `Proyek "${sb.title || fallbackTitle}" dimuat${tag}`;
+      }
+
       function saveVideoProject(sb) {
-        const payload = JSON.stringify(sb);
+        const payload = JSON.stringify(buildFullProjectPayload(sb));
         state.drafts.unshift({
           id: `vp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           draftType: "VIDEO_PROJECT",
@@ -4296,8 +4458,8 @@ function corsHeaders() {
           createdAt: Date.now()
         });
         saveJson(STORAGE_KEYS.DRAFTS, state.drafts);
-        recordActivity("SIMPAN PROYEK", sb.title, `${(sb.scenes || []).length} adegan disimpan ke Pustaka`);
-        showToast("Proyek Video tersimpan! Bisa dimuat ulang dari tab Pustaka.");
+        recordActivity("SIMPAN PROYEK", sb.title, `${(sb.scenes || []).length} adegan + setting proyek disimpan ke Pustaka`);
+        showToast("Proyek & seluruh setting tersimpan! Bisa dimuat ulang dari tab Pustaka.");
       }
 
       function stopBatchQueue() {
@@ -4418,9 +4580,10 @@ function corsHeaders() {
               el("button", { className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px", text: "✎ Edit Judul", onClick: () => { state.editingTitle = true; renderStoryboardUI(); } })
             );
 
+        const dirBannerObj = DIRECTOR_PROFILES.find(d => d.id === (sb.directorProfile || state.directorProfile)) || getDirectorProfileObj();
         const nodes = [
           el("div", { className: "script-banner" },
-            el("div", { style: "font-size:11px;font-weight:700;color:#F6DFAB", text: `${sb.genre.toUpperCase()} • ${sb.durationLabel || ""} • ${sb.visualStyleName || ""} • ${sb.ratio}` }),
+            el("div", { style: "font-size:11px;font-weight:700;color:#F6DFAB", text: `${sb.genre.toUpperCase()} • ${sb.durationLabel || ""} • ${sb.visualStyleName || ""} • ${sb.ratio} • ${dirBannerObj.icon} ${dirBannerObj.label}` }),
             titleBlock,
             el("div", { style: "font-size:13.5px;opacity:0.9", text: sb.synopsis }),
             el("div", { className: "row" },
@@ -4428,12 +4591,12 @@ function corsHeaders() {
               el("button", { className: "btn-outline", type: "button", text: "💾 Simpan Proyek", onClick: () => saveVideoProject(sb) }),
               el("button", { className: "btn-outline", type: "button", text: "☁ Simpan ke Drive", onClick: () => gdriveSaveFullProject(sb) }),
               el("button", { className: "btn-outline", type: "button", text: "⬇ Ekspor JSON Lokal", onClick: () => {
-                const payload = JSON.stringify({ kind: "dakwah_studio_full_project", version: APP_VERSION, exportedAt: new Date().toISOString(), storyboard: sb, seriesBible: state.seriesBible || null }, null, 2);
+                const payload = JSON.stringify(buildFullProjectPayload(sb), null, 2);
                 const blob = new Blob([payload], { type: "application/json" });
                 const url = URL.createObjectURL(blob);
                 const slug = String(sb.title || "proyek").toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 40);
                 const a = el("a", { href: url, download: `projek_${slug}.json` }); a.click(); URL.revokeObjectURL(url);
-                showToast("File JSON proyek penuh diunduh ke komputer.");
+                showToast("File JSON proyek penuh + seluruh setting diunduh ke komputer.");
               }}),
               el("button", { className: "btn-outline", type: "button", text: "Simpan Teks", onClick: () => saveDraft("VIDEO_STORYBOARD", sb.title, sb.genre, sb.ratio, formatStoryboardText(sb), sb.synopsis) })
             )
@@ -5710,6 +5873,22 @@ function corsHeaders() {
         const refVStyles = () => renderChips("voiceStyleChips", VOICE_STYLES, x => x, x => x === state.selectedVoiceStyle, x => { state.selectedVoiceStyle = x; refVStyles(); }, "chip accent");
         refVStyles();
 
+        window.__syncAllStudioControls = () => {
+          refSeriesEp();
+          const epInp = document.getElementById("seriesEpisodeCustom");
+          if (epInp) epInp.value = String(state.seriesEpisodeCount || 10);
+          refDracinBlocks(); refDracinPanels(); refDracinGenres();
+          const dct = document.getElementById("dracinCulturalTheme"); if (dct) dct.value = state.dracinCulturalTheme || "";
+          const dloc = document.getElementById("dracinLocation"); if (dloc) dloc.value = state.dracinLocation || "";
+          const daud = document.getElementById("dracinAudience"); if (daud) daud.value = state.dracinAudience || "";
+          const dmood = document.getElementById("dracinMood"); if (dmood) dmood.value = state.dracinMood || "";
+          refFormats(); refGenreGroups(); refGenres(); refDuration();
+          if (customEpInp) customEpInp.value = state.customEpisodeDurationSec ? String(state.customEpisodeDurationSec) : "";
+          refVStyles16(); refVRatio(); refEngines(); refLangs();
+          syncWorkflowUI(); renderDirectorProfiles(); renderGlobalProdControls();
+          updateModeBadgesUI(); renderDnaList();
+        };
+
         // Library filters
         const refLibF = () => renderChips("libraryFilterChips", [{ id: "ALL", label: "Semua" }, { id: "VIDEO_PROJECT", label: "Proyek" }, { id: "IDEA", label: "Ide" }, { id: "SCRIPT", label: "Narasi" }, { id: "VIDEO_STORYBOARD", label: "Video" }, { id: "VISUAL_PROMPT", label: "Visual" }, { id: "FAV", label: "Favorit" }], x => x.label, x => x.id === state.libraryFilter, x => { state.libraryFilter = x.id; refLibF(); renderLibrary(); });
         refLibF();
@@ -5913,15 +6092,12 @@ function corsHeaders() {
           if (!state.activeDraft || state.activeDraft.draftType !== "VIDEO_PROJECT") return;
           try {
             const parsed = JSON.parse(state.activeDraft.content);
-            state.currentStoryboard = parsed;
             state.sceneImages = {};
             state.sceneAudios = {};
             closeModal("draftModal");
-            switchTab("visual");
-            switchVisualSub("video");
-            renderStoryboardUI();
-            showToast(`Proyek "${parsed.title}" dimuat ke Studio!`);
-          } catch { showToast("Data proyek tidak dapat dibaca."); }
+            const msg = applyFullProjectPayload(parsed, state.activeDraft.title);
+            showToast(msg);
+          } catch (err) { showToast(err?.message || "Data proyek tidak dapat dibaca."); }
         });
         document.getElementById("dmCopy").addEventListener("click", () => state.activeDraft && copyText(state.activeDraft.draftType === "VIDEO_PROJECT" ? formatStoryboardText(JSON.parse(state.activeDraft.content)) : state.activeDraft.content));
         document.getElementById("dmShare").addEventListener("click", () => state.activeDraft && shareText(state.activeDraft.title, state.activeDraft.draftType === "VIDEO_PROJECT" ? formatStoryboardText(JSON.parse(state.activeDraft.content)) : state.activeDraft.content));
@@ -5944,14 +6120,8 @@ function corsHeaders() {
             try {
               const p = JSON.parse(String(r.result));
               if (p.kind === "dakwah_studio_full_project" || (p.storyboard && Array.isArray(p.storyboard.scenes))) {
-                state.currentStoryboard = p.storyboard;
-                state.currentStoryboard.scenes = (state.currentStoryboard.scenes || []).map(sc => ensureSceneMeta(sc));
-                if (p.seriesBible) { state.seriesBible = p.seriesBible; renderSeriesBibleUI(); }
-                state.activeSceneNum = state.currentStoryboard.scenes[0]?.sceneNumber || 1;
-                state.expandAllScenes = false;
-                switchTab("visual");
-                renderStoryboardUI();
-                showToast(`Proyek penuh "${state.currentStoryboard.title}" dimuat & siap diedit!`);
+                const msg = applyFullProjectPayload(p, f.name);
+                showToast(msg);
                 return;
               }
               if (p.brand?.studioName) { state.brand = { ...DEFAULT_BRAND, ...p.brand }; saveJson(STORAGE_KEYS.BRAND, state.brand); renderBrandUI(); }
@@ -6278,7 +6448,7 @@ function corsHeaders() {
           return;
         }
         const label = user?.email || user?.name || "Akun Google";
-        bar.replaceChildren(
+        bar.replaceChildren(...[
           el("div", { className: `g-acct-chip ${fresh ? "active" : ""}`, title: fresh ? `Sesi Google aktif: ${label}` : `Token perlu diperbarui: ${label}` },
             makeGdriveAvatarNode(user),
             el("span", { className: "g-acct-email", text: label })
@@ -6295,7 +6465,7 @@ function corsHeaders() {
             text: "Keluar",
             onClick: gdriveLogout
           })
-        );
+        ].filter(Boolean));
       }
 
       async function gdriveEnsureFolder() {
@@ -6360,11 +6530,11 @@ function corsHeaders() {
           renderWebDriveSyncCard();
           const slug = String(sb.title || "proyek").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "storyboard";
           const fileName = `projek_${slug}.json`;
-          const payload = JSON.stringify({ kind: "dakwah_studio_full_project", version: APP_VERSION, exportedAt: new Date().toISOString(), storyboard: sb, seriesBible: state.seriesBible || null }, null, 2);
+          const payload = JSON.stringify(buildFullProjectPayload(sb), null, 2);
           const act = await gdriveUploadJson(fileName, payload);
-          state.gdriveStatus = `✓ Proyek '${fileName}' berhasil ${act} di My Drive / ${GDRIVE_FOLDER_NAME}.`;
-          recordActivity("SIMPAN DRIVE", sb.title, `${fileName} (${sb.scenes?.length || 0} scene)`);
-          showToast(`Tersimpan di Google Drive: ${GDRIVE_FOLDER_NAME}/${fileName}`);
+          state.gdriveStatus = `✓ Proyek '${fileName}' (+ setting & DNA) berhasil ${act} di My Drive / ${GDRIVE_FOLDER_NAME}.`;
+          recordActivity("SIMPAN DRIVE", sb.title, `${fileName} (${sb.scenes?.length || 0} scene + setting)`);
+          showToast(`Tersimpan lengkap di Google Drive: ${GDRIVE_FOLDER_NAME}/${fileName}`);
         } catch (err) {
           state.gdriveStatus = "⚠ " + (err.message || String(err));
           showToast(err.message || "Gagal simpan proyek ke Drive.");
@@ -6452,16 +6622,8 @@ function corsHeaders() {
             showToast(`Backup "${fileName}" berhasil dipulihkan!`);
             return;
           }
-          const sb = p.storyboard && Array.isArray(p.storyboard.scenes) ? p.storyboard : (Array.isArray(p.scenes) ? p : null);
-          if (!sb) throw new Error("Format JSON proyek tidak dikenali.");
-          state.currentStoryboard = sb;
-          state.currentStoryboard.scenes = (sb.scenes || []).map(sc => ensureSceneMeta(sc));
-          if (p.seriesBible) { state.seriesBible = p.seriesBible; renderSeriesBibleUI(); }
-          state.activeSceneNum = state.currentStoryboard.scenes[0]?.sceneNumber || 1;
-          state.expandAllScenes = false;
-          switchTab("visual");
-          renderStoryboardUI();
-          showToast(`Proyek "${sb.title || fileName}" dimuat dari Google Drive!`);
+          const msg = applyFullProjectPayload(p, fileName);
+          showToast(`${msg} (dari Google Drive)`);
         } catch (err) {
           showToast(err.message || "Gagal memuat proyek dari Drive.");
         }
