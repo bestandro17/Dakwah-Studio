@@ -293,9 +293,9 @@ data class GeneratedVoiceOver(
     val durationSec: Float
 )
 
-// --- v2.9.0 Movie Maker Storytelling Format, 10/20/30/Custom Series Bible (Chunked), Activity Log & Backup ---
+// --- v2.10.0 35 Genre (16 Umum + 19 Drama & Film), Ikon/Thumbnail Visual Menu & Navigasi Cepat ---
 
-const val APP_VERSION = "v2.9.0"
+const val APP_VERSION = "v2.10.0"
 
 data class VersionEntry(
     val version: String,
@@ -426,7 +426,11 @@ data class VideoGenre(
     val id: String,
     val name: String,
     val badge: String,
-    val description: String
+    val description: String,
+    val icon: String = "🎬",
+    val group: String = "CORE",
+    val accentStart: Long = 0xFF0B4232,
+    val accentEnd: Long = 0xFF1E6E52
 )
 
 data class VisualStylePreset(
@@ -821,22 +825,44 @@ object StudioV2Catalog {
     val rpmCooldownOptions = listOf(5, 10, 15, 20)
 
     val videoGenres = listOf(
-        VideoGenre("history", "Sejarah & Peradaban", "POPULER", "Dokumenter sejarah dunia, kerajaan Nusantara & masa lalu"),
-        VideoGenre("mystery", "Misteri & Investigasi", "TINGGI RETENSI", "Kasus unik, arsip rahasia, fenomena ganjil & investigasi"),
-        VideoGenre("horror", "Cerita Horor & Mistis", "VIRAL", "Kisah seram atmosferik, urban legend & plot twist"),
-        VideoGenre("islamic", "Kisah Islami & Hikmah", "POPULER", "Sejarah Islam, teladan sahabat & renungan menyentuh hati"),
-        VideoGenre("education", "Edukasi & Sains Modern", "CERDAS", "Antariksa, fisika, teknologi & fakta ilmiah sederhana"),
-        VideoGenre("psychology", "Psikologi & Self-Dev", "POPULER", "Kebiasaan sukses, ketenangan batin & perilaku manusia"),
-        VideoGenre("business", "Bisnis & Keuangan", "HIGH RPM", "Studi kasus merek, ekonomi, strategi dagang halal"),
-        VideoGenre("health", "Kesehatan & Gaya Hidup", "HARIAN", "Nutrisi, tidur berkualitas & edukasi kebugaran"),
-        VideoGenre("news", "Berita & Geopolitik", "TRENDING", "Analisis kebijakan global, ekonomi dunia & isu strategis"),
-        VideoGenre("biography", "Biografi Tokoh Dunia", "INSPIRATIF", "Perjalanan hidup, perjuangan & warisan tokoh berpengaruh"),
-        VideoGenre("drama", "Alur Drama & Dracin", "HIGH RPM", "Narasi drama emosional, intrik & pembalikan nasib"),
-        VideoGenre("kids", "Dongeng & Animasi Anak", "RAMAH ANAK", "Cerita fabel imajinatif ramah anak penuh pesan moral"),
-        VideoGenre("culture", "Budaya & Nusantara", "NUSANTARA", "Kearifan lokal, filosofi daerah & sejarah leluhur"),
-        VideoGenre("family", "Nilai Kehidupan & Keluarga", "HANGAT", "Refleksi kebijaksanaan, parenting & pembelajaran moral"),
-        VideoGenre("animals", "Hewan & Dunia Satwa", "VIRAL", "Fakta unik satwa liar & cerita menyentuh tentang hewan"),
-        VideoGenre("sports", "Olahraga & Momen Epik", "TRENDING", "Comeback legendaris, taktik & perjuangan atlet dunia")
+        // 16 Niche Utama (Dakwah, Edukasi & Umum)
+        VideoGenre("history", "Sejarah & Peradaban", "POPULER", "Dokumenter sejarah dunia, kerajaan Nusantara & masa lalu", "🏛️", "CORE", 0xFF5C4033, 0xFF9C7248),
+        VideoGenre("mystery", "Misteri & Investigasi", "TINGGI RETENSI", "Kasus unik, arsip rahasia, fenomena ganjil & investigasi", "🕵️", "CORE", 0xFF1F2A44, 0xFF3E517A),
+        VideoGenre("horror", "Cerita Horor & Mistis", "VIRAL", "Kisah seram atmosferik, urban legend & plot twist", "👻", "CORE", 0xFF2E1437, 0xFF5A2A6B),
+        VideoGenre("islamic", "Kisah Islami & Hikmah", "POPULER", "Sejarah Islam, teladan sahabat & renungan menyentuh hati", "🕌", "CORE", 0xFF0B4232, 0xFF1B7A58),
+        VideoGenre("education", "Edukasi & Sains Modern", "CERDAS", "Antariksa, fisika, teknologi & fakta ilmiah sederhana", "🔬", "CORE", 0xFF0E4D64, 0xFF2187A8),
+        VideoGenre("psychology", "Psikologi & Self-Dev", "POPULER", "Kebiasaan sukses, ketenangan batin & perilaku manusia", "🧠", "CORE", 0xFF3D348B, 0xFF7678ED),
+        VideoGenre("business", "Bisnis & Keuangan", "HIGH RPM", "Studi kasus merek, ekonomi, strategi dagang halal", "💼", "CORE", 0xFF134E4A, 0xFF0F766E),
+        VideoGenre("health", "Kesehatan & Gaya Hidup", "HARIAN", "Nutrisi, tidur berkualitas & edukasi kebugaran", "🌿", "CORE", 0xFF14532D, 0xFF22A06B),
+        VideoGenre("news", "Berita & Geopolitik", "TRENDING", "Analisis kebijakan global, ekonomi dunia & isu strategis", "🌍", "CORE", 0xFF1E3A8A, 0xFF3B82F6),
+        VideoGenre("biography", "Biografi Tokoh Dunia", "INSPIRATIF", "Perjalanan hidup, perjuangan & warisan tokoh berpengaruh", "📜", "CORE", 0xFF6B4226, 0xFFA67346),
+        VideoGenre("drama", "Alur Drama & Dracin", "HIGH RPM", "Narasi drama emosional, intrik & pembalikan nasib", "🎭", "CORE", 0xFF7C2D12, 0xFFC2410C),
+        VideoGenre("kids", "Dongeng & Animasi Anak", "RAMAH ANAK", "Cerita fabel imajinatif ramah anak penuh pesan moral", "🧸", "CORE", 0xFF0284C7, 0xFF38BDF8),
+        VideoGenre("culture", "Budaya & Nusantara", "NUSANTARA", "Kearifan lokal, filosofi daerah & sejarah leluhur", "🪕", "CORE", 0xFF713F12, 0xFFCA8A04),
+        VideoGenre("family", "Nilai Kehidupan & Keluarga", "HANGAT", "Refleksi kebijaksanaan, parenting & pembelajaran moral", "🏡", "CORE", 0xFF9D174D, 0xFFDB2777),
+        VideoGenre("animals", "Hewan & Dunia Satwa", "VIRAL", "Fakta unik satwa liar & cerita menyentuh tentang hewan", "🦁", "CORE", 0xFF365314, 0xFF65A30D),
+        VideoGenre("sports", "Olahraga & Momen Epik", "TRENDING", "Comeback legendaris, taktik & perjuangan atlet dunia", "🏆", "CORE", 0xFF991B1B, 0xFFDC2626),
+
+        // 19 Genre Drama & Film (Auto Dracin V5.0 List)
+        VideoGenre("drama_romance_revenge", "Romance Revenge", "DRAMA • HIT", "Pengkhianatan cinta, tekad balas dendam & kebangkitan elegan", "💔", "DRAMA", 0xFF881337, 0xFFBE123C),
+        VideoGenre("drama_mafia_romance", "Mafia Romance", "DRAMA • HOT", "Dunia kelam penuh bahaya dengan ikatan perlindungan tak terduga", "🕶️", "DRAMA", 0xFF18181B, 0xFF52525B),
+        VideoGenre("drama_cinderella", "Cinderella Story", "DRAMA • KLASIK", "Dari keterbatasan sederhana menuju panggung kemuliaan & kehormatan", "👑", "DRAMA", 0xFF854D0E, 0xFFEAB308),
+        VideoGenre("drama_reinkarnasi", "Reinkarnasi / Isekai", "DRAMA • FANTASI", "Kesempatan hidup kedua untuk mengubah takdir & memperbaiki kesalahan", "🌀", "DRAMA", 0xFF4C1D95, 0xFF8B5CF6),
+        VideoGenre("drama_ceo", "CEO Arogan Jatuh Cinta", "DRAMA • VIRAL", "Pemimpin dingin yang perlahan luluh oleh ketulusan hati", "🏢", "DRAMA", 0xFF0F172A, 0xFF334155),
+        VideoGenre("drama_hidden_billionaire", "Hidden Billionaire", "DRAMA • HIGH RPM", "Identitas konglomerat yang disembunyikan hingga momen pembuktian", "💎", "DRAMA", 0xFF064E3B, 0xFF10B981),
+        VideoGenre("drama_fake_marriage", "Fake Marriage", "DRAMA • TREND", "Pernikahan kontrak penuh rahasia yang tumbuh menjadi ketulusan", "💍", "DRAMA", 0xFF9A3412, 0xFFEA580C),
+        VideoGenre("drama_enemies_lovers", "Enemies to Lovers", "DRAMA • POPULER", "Persaingan tajam dua kubu yang berubah menjadi saling memahami", "⚔️", "DRAMA", 0xFF7F1D1D, 0xFFEF4444),
+        VideoGenre("drama_second_chance", "Second Chance Romance", "DRAMA • EMOSI", "Pertemuan kembali di masa dewasa untuk menyembuhkan luka lama", "🕊️", "DRAMA", 0xFF1E3A5F, 0xFF4F83CC),
+        VideoGenre("drama_supernatural", "Supernatural Romance", "DRAMA • MISTIS", "Kisah takdir lintas alam berbalut misteri dan pengorbanan", "✨", "DRAMA", 0xFF312E81, 0xFF6366F1),
+        VideoGenre("drama_intrik_kerajaan", "Intrik Kerajaan", "DRAMA • EPIK", "Perebutan takhta, strategi istana & kesetiaan di balik tirai emas", "🏰", "DRAMA", 0xFF78350F, 0xFFD97706),
+        VideoGenre("drama_revenge_comeback", "Revenge & Comeback", "DRAMA • PUAS", "Bangkit dari titik terendah dan membalikkan keadaan secara bermartabat", "🔥", "DRAMA", 0xFF7C2D12, 0xFFF97316),
+        VideoGenre("drama_scifi_dystopia", "Sci-Fi Dystopia", "DRAMA • FUTURIS", "Perjuangan bertahan hidup di masa depan dunia yang penuh aturan ketat", "🚀", "DRAMA", 0xFF083344, 0xFF06B6D4),
+        VideoGenre("drama_horror_thriller", "Horror Thriller", "DRAMA • TEGANG", "Teror psikologis berlapis rahasia kelam & plot twist mengejutkan", "🩸", "DRAMA", 0xFF3B0764, 0xFF9333EA),
+        VideoGenre("drama_cyberpunk", "Cyberpunk Romance", "DRAMA • NEON", "Kisah hati di kota neon masa depan penuh teknologi & konspirasi", "🌃", "DRAMA", 0xFF1D4ED8, 0xFFC026D3),
+        VideoGenre("drama_detektif", "Detektif / Misteri", "DRAMA • CERDAS", "Penelusuran petunjuk, alibi palsu & pemecahan kasus menegangkan", "🔍", "DRAMA", 0xFF27272A, 0xFF64748B),
+        VideoGenre("drama_slice_comedy", "Slice of Life / Comedy", "DRAMA • HANGAT", "Cerita keseharian lucu, segar, ringan & dekat dengan realitas", "😄", "DRAMA", 0xFF0D9488, 0xFF14B8A6),
+        VideoGenre("drama_medical", "Medical Drama", "DRAMA • HARU", "Perjuangan ruang operasi, dilema etika & harapan kesembuhan", "🏥", "DRAMA", 0xFF0369A1, 0xFF0EA5E9),
+        VideoGenre("drama_sports_ambition", "Sports Ambition", "DRAMA • SEMANGAT", "Latihan keras, rivalitas sehat & ambisi menembus panggung juara", "🥇", "DRAMA", 0xFF991B1B, 0xFFF59E0B)
     )
 
     val visualStyles16 = listOf(
@@ -882,8 +908,13 @@ object StudioV2Catalog {
 
     val changelog = listOf(
         VersionEntry(
-            version = "v2.9.0",
+            version = "v2.10.0",
             date = "Terbaru",
+            summary = "35 Niche & Genre Lengkap (16 Umum + 19 Drama & Film dari list Auto Dracin V5.0) dengan filter kategori, Thumbnail Ikon Berwarna di setiap menu/kartu, serta Menu Cepat Floating Auto-Hide di Web App."
+        ),
+        VersionEntry(
+            version = "v2.9.0",
+            date = "Sebelumnya",
             summary = "Mode Movie Maker 'Film Storytelling' (video bergerak + 1 narator sinematik, bukan dialog 2 orang), Drama/Film Berseri 10 / 20 / 30 / ketik bebas s/d 100 episode (chunked per 10 ep anti-terpotong), Riwayat Aktivitas Produksi otomatis, & Ekspor Backup JSON/Share."
         ),
         VersionEntry(

@@ -1,8 +1,11 @@
-# Dakwah Studio — Versi Web Statis & Android (`v2.9.0`)
+# Dakwah Studio — Versi Web Statis & Android (`v2.10.0`)
 
 **Dakwah Studio** adalah studio produksi konten dakwah, edukasi, & film/drama AI (*single-file static web app* di `web/index.html` + aplikasi native **Android Kotlin/Jetpack Compose**).
 
-## Fitur Utama (`v2.9.0`)
+## Fitur Utama (`v2.10.0`)
+- **35 Genre Lengkap (`16 Umum` + `19 Drama & Film Auto Dracin V5.0`)**: filter cepat *Semua (35)* / *Drama & Film (19)* / *Umum & Dakwah (16)* lengkap dengan **Romance Revenge, Mafia Romance, Cinderella Story, Reinkarnasi / Isekai, CEO Arogan Jatuh Cinta, Hidden Billionaire, Fake Marriage, Enemies to Lovers, Second Chance Romance, Supernatural Romance, Intrik Kerajaan, Revenge & Comeback, Sci-Fi Dystopia, Horror Thriller, Cyberpunk Romance, Detektif / Misteri, Slice of Life / Comedy, Medical Drama, & Sports Ambition**.
+- **Ikon & Thumbnail Visual di Setiap Menu (`v2.10.0`)**: kartu genre, format video, mode alur kerja, durasi, gaya visual, & engine gambar dilengkapi **thumbnail ikon berwarna** agar mudah dipahami sekilas.
+- **Menu Cepat Floating Auto-Hide (`v2.10.0`, Web)**: dock navigasi cepat di bagian bawah untuk **Mobile & Desktop** yang otomatis tersembunyi saat scroll ke bawah, muncul kembali saat scroll ke atas / arahkan kursor ke bawah / tekan **`☰ Menu Cepat`**, lengkap dengan tombol **`↑ Ke Atas`** dan **Pin / Auto-Hide**.
 - **Mode Movie Maker `Film Storytelling` (`v2.9.0`)**: pilihan format multi-fungsi baru selain *Video Berdialog* — **1 narator sinematik** + video film bergerak dinamis (*tracking shot, dolly in, aerial establishing*) tanpa dialog ping-pong 2 orang, lengkap dengan label `Format Mode` di **Master Prompt Google Flow**.
 - **Drama / Film Berseri Fleksibel `1–100 Episode` (`v2.9.0`)**: pilih cepat **`6 / 10 / 20 / 30 Episode`** atau **ketik jumlah bebas (1–100)**; AI memproses **bertahap per 10 episode** (*chunked continuity*) agar alur cerita, karakter DNA, & *cliffhanger* tidak terpotong.
 - **Riwayat Aktivitas Produksi & Backup Drive/JSON (`v2.9.0`)**: setiap *Storyboard, Series Bible, Auto-Dracin,* dan draf yang disimpan tercatat otomatis; Android menampilkan akun **Google Sign-In** aktif + tombol **`Backup / Drive`**, dan Web menyertakan `activityLog` ke file **Ekspor JSON**.
@@ -17,7 +20,7 @@
 - **System Log & Diagnostic Live**: log waktu-nyata (retry, fallback, rotasi key, uji Worker, progres TTS, & error) dengan tombol **Salin** dan **Bersihkan**.
 - **Mode Film / Drama Berseri (`Series Bible`)**: susun judul serial, logline, latar dunia, pemeran tetap + kunci suara (`voiceId`), alur Episode `1..N` lengkap dengan *cliffhanger*, dan buat storyboard per episode dengan 1 klik.
 - **Durasi 1–30 Menit (`× 4 Visual Shot/Adegan`)**: pilih `1 / 3 / 5 / 10 / 15 / 20 / 30 menit` (`3 / 6 / 10 / 16 / 24 / 30 / 42 adegan`) yang diproses bertahap (*chunked generation* 4 adegan/batch) agar stabil dan tidak terpotong.
-- **16 Niche/Genre + Pencarian & 3 Angle Ide**: cari cepat dari 16 niche berbadge, lalu buat **3 Angle Ide + Hook 10 detik pertama**.
+- **35 Niche/Genre + Pencarian & 3 Angle Ide**: cari cepat dari 35 niche & genre (16 Umum + 19 Drama & Film), lalu buat **3 Angle Ide + Hook 10 detik pertama**.
 - **16 Gaya Visual & DNA Konsistensi Adaptif Muslim**: kunci ciri karakter/objek yang otomatis menyesuaikan Toggle Muslim (*Ketat Faceless*, *Moderat Siluet*, *Bebas / Umum*).
 - **3 Engine Generator Gambar**:
   1. **Cloudflare Worker FLUX.1 (Gratis)**: pool rotasi hingga **10 URL Worker** (`url|token`) + tombol **Salin Kode Worker**.
@@ -31,6 +34,7 @@
 - **Pool 10 Gemini API Key (Web)**, **Mode Opsi A/B/C**, **Render `.webm` (Web)**, **Brand Kit White-Label**, **Backup JSON**, & **Info Update**.
 
 ## Riwayat Versi
+- **`v2.10.0`**: **35 Niche & Genre Lengkap** (16 Umum + 19 Drama & Film dari list Auto Dracin V5.0) dengan filter kategori, **Thumbnail Ikon Berwarna** di semua menu, **Google Drive Cloud Backup & Restore (Android)**, & **Menu Cepat Floating Auto-Hide (Web)**.
 - **`v2.9.0`**: Mode Movie Maker **Film Storytelling** (video bergerak + 1 narator), **Drama Berseri `6 / 10 / 20 / 30` / bebas `1–100 Ep`** (*chunked* per 10 ep), **Riwayat Aktivitas Produksi** otomatis, badge akun **Google Sign-In**, & **Backup JSON / Drive** di Android & Web.
 - **`v2.8.0`**: Fokus Prompt Produksi Lengkap (**Gambar Hero, Thumbnail, Arahan Suara, Storyboard**), **Master Prompt Google Flow All-in-One** per scene (Wardrobe Lock, Lokasi, Timeline Shot, VO, Overlay Text, Kinetic Typography, SFX/BGM), **Toggle ON/OFF global + per scene**, dan **Durasi `5 / 8 / 10 dtk` + ketik bebas** di Android & Web.
 - **`v2.7.0`**: Pool 10 Akun Cloudflare Workers AI (`Account ID 32 hex + API Token` langsung di Android anti blokir `workers.dev`, plus UI 10 akun + panduan + opsi URL Worker/Proxy Custom di Web).

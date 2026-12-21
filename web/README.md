@@ -1,8 +1,11 @@
-# Dakwah Studio — Versi Web Statis (`v2.9.0`)
+# Dakwah Studio — Versi Web Statis (`v2.10.0`)
 
 File `index.html` ini tetap **single-file** (tanpa proses build maupun server backend) dan dilengkapi `manifest.json` + `sw.js` agar bisa dipasang sebagai aplikasi (**PWA / Install App**).
 
-## Fitur Utama (`v2.9.0`)
+## Fitur Utama (`v2.10.0`)
+- **35 Genre Lengkap (`16 Umum` + `19 Drama & Film Auto Dracin V5.0`)** dengan filter kategori (*Semua / Drama & Film / Umum & Dakwah*) & pencarian cepat.
+- **Thumbnail Ikon Berwarna** di setiap kartu genre, format video, durasi, gaya visual, dan engine gambar agar mudah dipahami sekilas.
+- **Menu Cepat Floating Auto-Hide**: dock navigasi bawah untuk **Mobile & Desktop** yang otomatis tersembunyi saat scroll turun, dilengkapi tombol **`↑ Ke Atas`**, **Pin/Auto-Hide**, & tombol handle **`☰ Menu Cepat`**.
 - **Mode Movie Maker `Film Storytelling` (`v2.9.0`)**: format video bergerak + 1 narator sinematik (tanpa dialog 2 orang) lengkap dengan label `Format Mode` di **Master Prompt Google Flow**.
 - **Drama / Film Berseri Fleksibel `1–100 Episode` (`v2.9.0`)**: pilihan **`6 / 10 / 20 / 30 Ep`** atau **ketik bebas (`1–100`)** dengan *chunked generation* per 10 episode.
 - **Riwayat Aktivitas Produksi (`v2.9.0`)**: tercatat otomatis di `localStorage` pada tab Pustaka dan ikut diekspor/diimpor bersama file **Backup JSON**.
@@ -17,7 +20,7 @@ File `index.html` ini tetap **single-file** (tanpa proses build maupun server ba
 - **System Log & Diagnostic Live**: panel melayang yang bisa dilipat untuk memantau retry, rotasi key, uji Worker, & proses TTS.
 - **Mode Film / Drama Berseri (`Series Bible`)**: karakter tetap + kunci suara (`voiceId`), Episode `1..N`, *cliffhanger*, dan buat storyboard tiap episode dengan 1 klik.
 - **Durasi 1–30 Menit (`3–42 adegan × 4 visual shot`)** dengan *chunked generation* (4 adegan/batch).
-- **16 Niche/Genre + Pencarian & 3 Angle Ide + Hook 10 Detik Pertama**.
+- **35 Niche/Genre + Pencarian & 3 Angle Ide + Hook 10 Detik Pertama**.
 - **16 Gaya Visual** & **Studio Kunci DNA Konsistensi** (otomatis adaptif dengan Toggle Muslim: *Faceless / Moderat / Bebas*).
 - **3 Engine Gambar**: **Cloudflare Worker FLUX.1** (pool rotasi hingga 10 URL gratis), **Gemini API (`gemini-nano-banana-2.1`)**, dan **Google Flow Handoff**.
 - **Batch Auto-Generator Queue** dengan filter & jeda aman RPM (`5 / 10 / 15 / 20 dtk`).
@@ -25,6 +28,7 @@ File `index.html` ini tetap **single-file** (tanpa proses build maupun server ba
 - **Paket SEO & Thumbnail YouTube**, **Dialog Turn-Taking**, **Shot-Reverse-Shot**, **Panduan Pemula**, **Render Video `.webm` (Opsi C)**, **Simpan/Muat Proyek Video**, **Pool 10 API Key**, & **Brand Kit White-Label**.
 
 ## Riwayat Versi
+- **`v2.10.0`**: **35 Genre Lengkap** (16 Umum + 19 Drama & Film), **Thumbnail Ikon Berwarna** di setiap menu, & **Menu Cepat Floating Auto-Hide** (Mobile & Desktop).
 - **`v2.9.0`**: Mode Movie Maker **Film Storytelling** (video bergerak + 1 narator), **Drama Berseri `6 / 10 / 20 / 30` / bebas `1–100 Ep`** (*chunked* per 10 ep), & **Riwayat Aktivitas Produksi** otomatis yang ikut Ekspor/Impor JSON.
 - **`v2.8.0`**: Fokus Prompt Produksi Lengkap (**Gambar Hero, Thumbnail, Arahan Suara, Storyboard**), **Master Prompt Google Flow All-in-One** per scene, **Toggle ON/OFF global + per scene**, dan **Durasi `5 / 8 / 10 dtk` + ketik bebas**.
 - **`v2.7.0`**: Pool 10 Akun Cloudflare Workers AI (`Account ID + API Token` + panduan + opsi URL Worker/Proxy Custom).

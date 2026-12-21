@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.9.0 — Movie Maker, Drama Berseri &amp; Google Flow</title>
+  <title>Dakwah Studio v2.10.0 — 35 Genre Movie Maker &amp; Google Flow</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -132,23 +132,56 @@
     .tab-panel.active { display: flex; }
 
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: var(--surface); border-top: 1px solid var(--outline-var);
-      display: flex; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); gap: 2px;
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%) translateY(0); z-index: 35;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--outline-var);
+      border-radius: 999px;
+      box-shadow: 0 12px 32px rgba(6, 41, 31, 0.18);
+      display: flex; align-items: center; padding: 6px 8px; gap: 4px;
+      width: min(calc(100vw - 20px), 640px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .bottom-nav.dock-hidden {
+      transform: translateX(-50%) translateY(calc(100% + 26px));
+      opacity: 0; pointer-events: none;
     }
     .bnav-btn {
       flex: 1; background: transparent; border: none; color: var(--muted);
-      padding: 6px 2px; border-radius: 12px; font: 600 11.5px "Plus Jakarta Sans", sans-serif;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+      padding: 6px 4px; border-radius: 999px; font: 600 11px "Plus Jakarta Sans", sans-serif;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+      min-width: 44px; transition: background 0.15s ease, color 0.15s ease;
     }
-    .bnav-btn .ico { font-size: 17px; padding: 2px 12px; border-radius: 999px; }
+    .bnav-btn:hover { background: var(--surface-low); color: var(--on-surface); }
+    .bnav-btn .ico { font-size: 16px; padding: 2px 10px; border-radius: 999px; line-height: 1.2; }
     .bnav-btn.active { color: var(--primary); }
     .bnav-btn.active .ico { background: var(--primary-container); color: var(--on-primary-container); }
+    .dock-sep { width: 1px; height: 28px; background: var(--outline-var); margin: 0 2px; flex-shrink: 0; }
+    .dock-util-btn {
+      width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--outline-var);
+      background: var(--surface-low); color: var(--on-surface); font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .dock-util-btn.pinned { background: var(--secondary-container); border-color: var(--secondary); color: var(--on-secondary-container); }
+    .dock-reveal-btn {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%) translateY(140%); z-index: 34;
+      background: var(--primary); color: #FBF8F1; border: 1px solid rgba(230,195,122,0.45);
+      border-radius: 999px; padding: 7px 14px; font: 700 12px "Plus Jakarta Sans", sans-serif;
+      box-shadow: 0 8px 20px rgba(6,41,31,0.28); cursor: pointer; opacity: 0; pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.2s ease;
+    }
+    .dock-reveal-btn.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+    .menu-thumb {
+      width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 19px; color: #FFF; box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+    .fmt-card-inner { display: flex; align-items: center; gap: 10px; text-align: left; }
+    .genre-card-head { display: flex; align-items: center; gap: 9px; margin-bottom: 4px; }
 
     @media (min-width: 760px) {
       .desktop-tabs { display: flex; }
-      .bottom-nav { display: none; }
-      main { padding: 18px 16px 52px; }
+      main { padding: 18px 16px 104px; }
     }
 
     .hero {
@@ -496,7 +529,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.9.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.10.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -611,14 +644,14 @@
       <!-- TAB 3: VISUAL & VIDEO STUDIO -->
       <section class="tab-panel" id="panel-visual">
         <div class="seg-bar">
-          <button class="seg-btn active" id="subTabVideo" type="button">🎬 Studio Film AI &amp; Drama Berseri (16 Niche)</button>
+          <button class="seg-btn active" id="subTabVideo" type="button">🎬 Studio Film AI &amp; Drama Berseri (35 Genre)</button>
           <button class="seg-btn" id="subTabPrompt" type="button">🖼 Prompt Gambar Tunggal</button>
         </div>
 
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.9.0 • Ketat Faceless • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.10.0 • Ketat Faceless • CF FLUX.1</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Fokus output prompt siap produksi: Hero, Thumbnail, Suara, Storyboard, Master Prompt Google Flow All-in-One, Toggle ON/OFF global &amp; per scene, serta durasi 5 / 8 / 10 dtk + ketik bebas.</p>
           </div>
@@ -702,8 +735,9 @@
             </div>
 
             <div>
-              <div class="section-title" style="margin-bottom:7px">Pilih Niche / Genre (16)</div>
-              <input type="text" id="genreSearchInput" placeholder="🔎 Cari dari 16 niche (sejarah, drama, horor, islami...)" style="margin-bottom:10px" />
+              <div class="section-title" style="margin-bottom:7px">🎭 Pilih Niche / Genre (<span id="genreCountLabel">35/35</span>)</div>
+              <div class="row" id="genreGroupChips" style="margin-bottom:8px"></div>
+              <input type="text" id="genreSearchInput" placeholder="🔎 Cari 35 genre (CEO, Mafia, Isekai, Islami, Horor, Sci-Fi...)" style="margin-bottom:10px" />
               <div class="genre-grid" id="videoGenreGrid"></div>
             </div>
 
@@ -904,12 +938,16 @@
       </section>
     </main>
 
-    <nav class="bottom-nav" aria-label="Navigasi Bawah">
+    <button class="dock-reveal-btn" id="dockRevealBtn" type="button" title="Tampilkan Menu Cepat">☰ Menu Cepat</button>
+    <nav class="bottom-nav" id="quickDockNav" aria-label="Menu Cepat Navigasi">
       <button class="bnav-btn active" data-tab="idea" type="button"><span class="ico">✨</span>Ide</button>
       <button class="bnav-btn" data-tab="script" type="button"><span class="ico">📝</span>Narasi</button>
       <button class="bnav-btn" data-tab="visual" type="button"><span class="ico">🎬</span>Video</button>
       <button class="bnav-btn" data-tab="voice" type="button"><span class="ico">🎙</span>Suara</button>
       <button class="bnav-btn" data-tab="library" type="button"><span class="ico">🔖</span>Pustaka</button>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <button class="dock-util-btn" id="dockScrollTopBtn" type="button" title="Ke Atas">↑</button>
+      <button class="dock-util-btn" id="dockPinBtn" type="button" title="Toggle Auto-Hide / Kunci Menu Cepat">👁</button>
     </nav>
   </div>
 
@@ -1140,7 +1178,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.9.0";
+      const APP_VERSION = "v2.10.0";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1208,7 +1246,8 @@ function corsHeaders() {
       };
 
       const CHANGELOG = [
-        { version: "v2.9.0", date: "Terbaru", summary: "Mode Movie Maker 'Film Storytelling' (video bergerak + narator sinematik tanpa dialog 2 orang), Drama/Film Berseri fleksibel 6/10/20/30 atau ketik bebas s/d 100 episode (chunked per 10 ep), Riwayat Aktivitas Produksi otomatis (tersimpan lokal & ikut Ekspor JSON Backup), serta Master Prompt Google Flow berlabel Format Mode." },
+        { version: "v2.10.0", date: "Terbaru", summary: "35 Niche & Genre Lengkap (16 Umum + 19 Drama & Film dari list Auto Dracin V5.0) dengan filter kategori, Thumbnail Ikon Berwarna di setiap menu/kartu, serta Menu Cepat Floating Auto-Hide di bagian bawah Web App (Mobile & Desktop) dengan tombol Ke Atas & Pin/Hide." },
+        { version: "v2.9.0", date: "Sebelumnya", summary: "Mode Movie Maker 'Film Storytelling' (video bergerak + narator sinematik tanpa dialog 2 orang), Drama/Film Berseri fleksibel 6/10/20/30 atau ketik bebas s/d 100 episode (chunked per 10 ep), Riwayat Aktivitas Produksi otomatis (tersimpan lokal & ikut Ekspor JSON Backup), serta Master Prompt Google Flow berlabel Format Mode." },
         { version: "v2.8.0", date: "Sebelumnya", summary: "Fokus Prompt Produksi Lengkap (Suara, Gambar, Storyboard, Gambar Hero & Thumbnail per Judul Episode), Master Prompt Google Flow All-in-One per Scene (Character/Wardrobe Lock, Lokasi, Timeline Shot, VO, Overlay Text, Kinetic Typography & SFX), Toggle ON/OFF global + per scene, serta Durasi per Scene (5 / 8 / 10 dtk + ketik bebas)." },
         { version: "v2.7.0", date: "Sebelumnya", summary: "Pool 10 Akun Cloudflare Workers AI (Account ID 32 hex + API Token + opsi URL Worker/Proxy Custom): Android memanggil REST API langsung (anti blokir workers.dev, tanpa perlu bikin Worker!), Web dilengkapi kartu akun Tersimpan N/10, panduan lengkap, Tes Koneksi & Verifikasi." },
         { version: "v2.6.1", date: "Sebelumnya", summary: "Perbaikan Cloudflare Worker FLUX.1: pakai parameter resmi `steps` (1–8, hapus `width`/`height` yang ditolak model), bungkus `try/catch` dengan header CORS di semua respons agar pesan error terbaca jelas (tidak tersembunyi sebagai `Failed to fetch`)." },
@@ -1311,28 +1350,49 @@ function corsHeaders() {
       ];
 
       const VIDEO_GENRES = [
-        { id: "history", name: "Sejarah & Peradaban", badge: "POPULER", desc: "Dokumenter sejarah dunia & Nusantara" },
-        { id: "mystery", name: "Misteri & Investigasi", badge: "TINGGI RETENSI", desc: "Kasus unik, arsip rahasia & investigasi" },
-        { id: "horror", name: "Cerita Horor & Mistis", badge: "VIRAL", desc: "Kisah atmosferik, urban legend & twist" },
-        { id: "islamic", name: "Kisah Islami & Hikmah", badge: "POPULER", desc: "Teladan sahabat, adab & muhasabah hati" },
-        { id: "education", name: "Edukasi & Sains", badge: "CERDAS", desc: "Antariksa, fisika & fakta ilmiah" },
-        { id: "psychology", name: "Psikologi & Self-Dev", badge: "POPULER", desc: "Ketenangan batin & perilaku manusia" },
-        { id: "business", name: "Bisnis & Keuangan", badge: "HIGH RPM", desc: "Studi kasus merek, dagang halal & ekonomi" },
-        { id: "health", name: "Kesehatan & Gaya Hidup", badge: "HARIAN", desc: "Nutrisi, tidur sehat & kebugaran" },
-        { id: "news", name: "Berita & Geopolitik", badge: "TRENDING", desc: "Analisis kebijakan global & ekonomi dunia" },
-        { id: "biography", name: "Biografi Tokoh Dunia", badge: "INSPIRATIF", desc: "Perjalanan ilmuwan & tokoh berpengaruh" },
-        { id: "drama", name: "Alur Drama & Dracin", badge: "HIGH RPM", desc: "Drama emosional, intrik & pembalikan nasib" },
-        { id: "kids", name: "Dongeng & Anak", badge: "RAMAH ANAK", desc: "Fabel lembut penuh pesan moral" },
-        { id: "culture", name: "Budaya & Nusantara", badge: "NUSANTARA", desc: "Kearifan lokal & sejarah leluhur" },
-        { id: "family", name: "Nilai Kehidupan", badge: "HANGAT", desc: "Refleksi, parenting & keluarga" },
-        { id: "animals", name: "Hewan & Dunia Satwa", badge: "VIRAL", desc: "Fakta unik satwa & kisah menyentuh" },
-        { id: "sports", name: "Olahraga & Momen Epik", badge: "TRENDING", desc: "Comeback legendaris & perjuangan atlet" }
+        // 16 Niche Utama (Dakwah, Edukasi & Umum)
+        { id: "history", name: "Sejarah & Peradaban", badge: "POPULER", desc: "Dokumenter sejarah dunia & Nusantara", icon: "🏛️", group: "CORE", bg: "linear-gradient(135deg,#5C4033,#9C7248)" },
+        { id: "mystery", name: "Misteri & Investigasi", badge: "TINGGI RETENSI", desc: "Kasus unik, arsip rahasia & investigasi", icon: "🕵️", group: "CORE", bg: "linear-gradient(135deg,#1F2A44,#3E517A)" },
+        { id: "horror", name: "Cerita Horor & Mistis", badge: "VIRAL", desc: "Kisah atmosferik, urban legend & twist", icon: "👻", group: "CORE", bg: "linear-gradient(135deg,#2E1437,#5A2A6B)" },
+        { id: "islamic", name: "Kisah Islami & Hikmah", badge: "POPULER", desc: "Teladan sahabat, adab & muhasabah hati", icon: "🕌", group: "CORE", bg: "linear-gradient(135deg,#0B4232,#1B7A58)" },
+        { id: "education", name: "Edukasi & Sains", badge: "CERDAS", desc: "Antariksa, fisika & fakta ilmiah", icon: "🔬", group: "CORE", bg: "linear-gradient(135deg,#0E4D64,#2187A8)" },
+        { id: "psychology", name: "Psikologi & Self-Dev", badge: "POPULER", desc: "Ketenangan batin & perilaku manusia", icon: "🧠", group: "CORE", bg: "linear-gradient(135deg,#3D348B,#7678ED)" },
+        { id: "business", name: "Bisnis & Keuangan", badge: "HIGH RPM", desc: "Studi kasus merek, dagang halal & ekonomi", icon: "💼", group: "CORE", bg: "linear-gradient(135deg,#134E4A,#0F766E)" },
+        { id: "health", name: "Kesehatan & Gaya Hidup", badge: "HARIAN", desc: "Nutrisi, tidur sehat & kebugaran", icon: "🌿", group: "CORE", bg: "linear-gradient(135deg,#14532D,#22A06B)" },
+        { id: "news", name: "Berita & Geopolitik", badge: "TRENDING", desc: "Analisis kebijakan global & ekonomi dunia", icon: "🌍", group: "CORE", bg: "linear-gradient(135deg,#1E3A8A,#3B82F6)" },
+        { id: "biography", name: "Biografi Tokoh Dunia", badge: "INSPIRATIF", desc: "Perjalanan ilmuwan & tokoh berpengaruh", icon: "📜", group: "CORE", bg: "linear-gradient(135deg,#6B4226,#A67346)" },
+        { id: "drama", name: "Alur Drama & Dracin", badge: "HIGH RPM", desc: "Drama emosional, intrik & pembalikan nasib", icon: "🎭", group: "CORE", bg: "linear-gradient(135deg,#7C2D12,#C2410C)" },
+        { id: "kids", name: "Dongeng & Anak", badge: "RAMAH ANAK", desc: "Fabel lembut penuh pesan moral", icon: "🧸", group: "CORE", bg: "linear-gradient(135deg,#0284C7,#38BDF8)" },
+        { id: "culture", name: "Budaya & Nusantara", badge: "NUSANTARA", desc: "Kearifan lokal & sejarah leluhur", icon: "🪕", group: "CORE", bg: "linear-gradient(135deg,#713F12,#CA8A04)" },
+        { id: "family", name: "Nilai Kehidupan", badge: "HANGAT", desc: "Refleksi, parenting & keluarga", icon: "🏡", group: "CORE", bg: "linear-gradient(135deg,#9D174D,#DB2777)" },
+        { id: "animals", name: "Hewan & Dunia Satwa", badge: "VIRAL", desc: "Fakta unik satwa & kisah menyentuh", icon: "🦁", group: "CORE", bg: "linear-gradient(135deg,#365314,#65A30D)" },
+        { id: "sports", name: "Olahraga & Momen Epik", badge: "TRENDING", desc: "Comeback legendaris & perjuangan atlet", icon: "🏆", group: "CORE", bg: "linear-gradient(135deg,#991B1B,#DC2626)" },
+        // 19 Genre Drama & Film (Auto Dracin V5.0 List)
+        { id: "drama_romance_revenge", name: "Romance Revenge", badge: "DRAMA • HIT", desc: "Pengkhianatan cinta, tekad & kebangkitan elegan", icon: "💔", group: "DRAMA", bg: "linear-gradient(135deg,#881337,#BE123C)" },
+        { id: "drama_mafia_romance", name: "Mafia Romance", badge: "DRAMA • HOT", desc: "Dunia kelam penuh bahaya & ikatan perlindungan", icon: "🕶️", group: "DRAMA", bg: "linear-gradient(135deg,#18181B,#52525B)" },
+        { id: "drama_cinderella", name: "Cinderella Story", badge: "DRAMA • KLASIK", desc: "Dari keterbatasan menuju panggung kemuliaan", icon: "👑", group: "DRAMA", bg: "linear-gradient(135deg,#854D0E,#EAB308)" },
+        { id: "drama_reinkarnasi", name: "Reinkarnasi / Isekai", badge: "DRAMA • FANTASI", desc: "Kesempatan hidup kedua mengubah takdir", icon: "🌀", group: "DRAMA", bg: "linear-gradient(135deg,#4C1D95,#8B5CF6)" },
+        { id: "drama_ceo", name: "CEO Arogan Jatuh Cinta", badge: "DRAMA • VIRAL", desc: "Pemimpin dingin luluh oleh ketulusan hati", icon: "🏢", group: "DRAMA", bg: "linear-gradient(135deg,#0F172A,#334155)" },
+        { id: "drama_hidden_billionaire", name: "Hidden Billionaire", badge: "DRAMA • HIGH RPM", desc: "Identitas konglomerat tersembunyi hingga akhir", icon: "💎", group: "DRAMA", bg: "linear-gradient(135deg,#064E3B,#10B981)" },
+        { id: "drama_fake_marriage", name: "Fake Marriage", badge: "DRAMA • TREND", desc: "Pernikahan kontrak penuh rahasia & ketulusan", icon: "💍", group: "DRAMA", bg: "linear-gradient(135deg,#9A3412,#EA580C)" },
+        { id: "drama_enemies_lovers", name: "Enemies to Lovers", badge: "DRAMA • POPULER", desc: "Persaingan tajam berubah saling memahami", icon: "⚔️", group: "DRAMA", bg: "linear-gradient(135deg,#7F1D1D,#EF4444)" },
+        { id: "drama_second_chance", name: "Second Chance Romance", badge: "DRAMA • EMOSI", desc: "Pertemuan kembali menyembuhkan luka lama", icon: "🕊️", group: "DRAMA", bg: "linear-gradient(135deg,#1E3A5F,#4F83CC)" },
+        { id: "drama_supernatural", name: "Supernatural Romance", badge: "DRAMA • MISTIS", desc: "Takdir lintas alam berbalut misteri", icon: "✨", group: "DRAMA", bg: "linear-gradient(135deg,#312E81,#6366F1)" },
+        { id: "drama_intrik_kerajaan", name: "Intrik Kerajaan", badge: "DRAMA • EPIK", desc: "Perebutan takhta, strategi istana & kesetiaan", icon: "🏰", group: "DRAMA", bg: "linear-gradient(135deg,#78350F,#D97706)" },
+        { id: "drama_revenge_comeback", name: "Revenge & Comeback", badge: "DRAMA • PUAS", desc: "Bangkit dari titik terendah secara bermartabat", icon: "🔥", group: "DRAMA", bg: "linear-gradient(135deg,#7C2D12,#F97316)" },
+        { id: "drama_scifi_dystopia", name: "Sci-Fi Dystopia", badge: "DRAMA • FUTURIS", desc: "Bertahan hidup di masa depan penuh aturan", icon: "🚀", group: "DRAMA", bg: "linear-gradient(135deg,#083344,#06B6D4)" },
+        { id: "drama_horror_thriller", name: "Horror Thriller", badge: "DRAMA • TEGANG", desc: "Teror psikologis berlapis rahasia & twist", icon: "🩸", group: "DRAMA", bg: "linear-gradient(135deg,#3B0764,#9333EA)" },
+        { id: "drama_cyberpunk", name: "Cyberpunk Romance", badge: "DRAMA • NEON", desc: "Kisah hati di kota neon penuh konspirasi", icon: "🌃", group: "DRAMA", bg: "linear-gradient(135deg,#1D4ED8,#C026D3)" },
+        { id: "drama_detektif", name: "Detektif / Misteri", badge: "DRAMA • CERDAS", desc: "Petunjuk, alibi palsu & kasus menegangkan", icon: "🔍", group: "DRAMA", bg: "linear-gradient(135deg,#27272A,#64748B)" },
+        { id: "drama_slice_comedy", name: "Slice of Life / Comedy", badge: "DRAMA • HANGAT", desc: "Keseharian lucu, segar & dekat realitas", icon: "😄", group: "DRAMA", bg: "linear-gradient(135deg,#0D9488,#14B8A6)" },
+        { id: "drama_medical", name: "Medical Drama", badge: "DRAMA • HARU", desc: "Ruang operasi, dilema etika & harapan", icon: "🏥", group: "DRAMA", bg: "linear-gradient(135deg,#0369A1,#0EA5E9)" },
+        { id: "drama_sports_ambition", name: "Sports Ambition", badge: "DRAMA • SEMANGAT", desc: "Latihan keras, rivalitas & ambisi juara", icon: "🥇", group: "DRAMA", bg: "linear-gradient(135deg,#991B1B,#F59E0B)" }
       ];
 
       const VIDEO_FORMATS = [
-        { id: "MOVIE_STORYTELLING", label: "Film Storytelling", desc: "Video bergerak + narator sinematik (bukan dialog 2 orang)" },
-        { id: "DIALOGUE", label: "Video Berdialog", desc: "Multi-karakter & ganti suara otomatis" },
-        { id: "CAROUSEL_MOTION", label: "Video Carousel", desc: "Narasi slide-by-slide bergerak" }
+        { id: "MOVIE_STORYTELLING", icon: "🎥", bg: "linear-gradient(135deg,#0B4232,#1F6E54)", label: "Film Storytelling", desc: "Video bergerak + narator sinematik (bukan dialog 2 orang)" },
+        { id: "DIALOGUE", icon: "🗣️", bg: "linear-gradient(135deg,#7C2D12,#D97706)", label: "Video Berdialog", desc: "Multi-karakter & ganti suara otomatis" },
+        { id: "CAROUSEL_MOTION", icon: "🎞️", bg: "linear-gradient(135deg,#1E3A8A,#3B82F6)", label: "Video Carousel", desc: "Narasi slide-by-slide bergerak" }
       ];
 
       const IDEA_ANGLES = ["Storytelling", "Kalender Hijriyah", "Bantahan Miskonsepsi", "Muhasabah Harian", "Fiqih Praktis", "Adab & Keluarga"];
@@ -1500,6 +1560,7 @@ function corsHeaders() {
         videoFormat: "MOVIE_STORYTELLING",
         videoGenre: VIDEO_GENRES.find(g => g.id === "islamic") || VIDEO_GENRES[0],
         genreSearch: "",
+        genreGroup: "ALL",
         videoDuration: DURATION_OPTIONS[0],
         videoVisualStyle: VISUAL_STYLES_16[0],
         videoRatio: "9:16",
@@ -4435,27 +4496,63 @@ function corsHeaders() {
           document.getElementById("guideArrow").textContent = open ? "▼" : "▲";
         });
 
-        const refFormats = () => document.getElementById("videoFormatGrid").replaceChildren(...VIDEO_FORMATS.map(f => el("button", { className: `mode-card ${f.id === state.videoFormat ? "active" : ""}`, style: "flex:1;min-width:170px", type: "button", onClick: () => { state.videoFormat = f.id; refFormats(); } }, el("strong", { text: f.label }), el("div", { className: "fw-desc", text: f.desc }))));
+        const refFormats = () => document.getElementById("videoFormatGrid").replaceChildren(...VIDEO_FORMATS.map(f =>
+          el("button", { className: `mode-card ${f.id === state.videoFormat ? "active" : ""}`, style: "flex:1;min-width:190px", type: "button", onClick: () => { state.videoFormat = f.id; refFormats(); } },
+            el("div", { className: "fmt-card-inner" },
+              el("span", { className: "menu-thumb", style: `background:${f.bg || "linear-gradient(135deg,#0B4232,#1F6E54)"}`, text: f.icon || "🎬" }),
+              el("div", { style: "min-width:0" },
+                el("strong", { text: f.label }),
+                el("div", { className: "fw-desc", text: f.desc })
+              )
+            )
+          )
+        ));
         refFormats();
+
+        const GENRE_GROUPS = [
+          { id: "ALL", label: "📚 Semua (35)" },
+          { id: "DRAMA", label: "🎭 Drama & Film (19)" },
+          { id: "CORE", label: "🕌 Umum & Dakwah (16)" }
+        ];
+        const refGenreGroups = () => renderChips("genreGroupChips", GENRE_GROUPS, x => x.label, x => x.id === state.genreGroup, x => { state.genreGroup = x.id; refGenreGroups(); refGenres(); }, "chip accent");
+        refGenreGroups();
 
         const refGenres = () => {
           const q = (state.genreSearch || "").trim().toLowerCase();
-          const list = VIDEO_GENRES.filter(g => !q || g.name.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q) || g.badge.toLowerCase().includes(q));
-          document.getElementById("videoGenreGrid").replaceChildren(...list.map(g => el("button", { className: `fw-card ${g.id === state.videoGenre.id ? "active" : ""}`, type: "button", onClick: () => { state.videoGenre = g; refGenres(); } }, el("div", { className: "card-top" }, el("span", { className: "badge accent", text: g.badge })), el("div", { className: "fw-name", text: g.name }), el("div", { className: "fw-desc", text: g.desc }))));
+          const list = VIDEO_GENRES.filter(g => {
+            const okG = state.genreGroup === "ALL" || g.group === state.genreGroup;
+            const okQ = !q || g.name.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q) || g.badge.toLowerCase().includes(q);
+            return okG && okQ;
+          });
+          const cntEl = document.getElementById("genreCountLabel");
+          if (cntEl) cntEl.textContent = `${list.length}/${VIDEO_GENRES.length}`;
+          document.getElementById("videoGenreGrid").replaceChildren(...list.map(g =>
+            el("button", { className: `fw-card ${g.id === state.videoGenre.id ? "active" : ""}`, type: "button", onClick: () => { state.videoGenre = g; refGenres(); } },
+              el("div", { className: "genre-card-head" },
+                el("span", { className: "menu-thumb", style: `background:${g.bg || "linear-gradient(135deg,#0B4232,#1F6E54)"}`, text: g.icon || "🎬" }),
+                el("div", { style: "min-width:0;text-align:left" },
+                  el("span", { className: "badge accent", text: g.badge }),
+                  el("div", { className: "fw-name", style: "margin-top:3px", text: g.name })
+                )
+              ),
+              el("div", { className: "fw-desc", text: g.desc })
+            )
+          ));
         };
         refGenres();
         document.getElementById("genreSearchInput").addEventListener("input", (e) => { state.genreSearch = e.target.value; refGenres(); });
 
-        const refDuration = () => renderChips("videoDurationChips", DURATION_OPTIONS, d => `${d.label} (${d.sceneCount} Sc)`, d => d.minutes === state.videoDuration.minutes, d => { state.videoDuration = d; refDuration(); syncWorkflowUI(); });
+        const refDuration = () => renderChips("videoDurationChips", DURATION_OPTIONS, d => `⏱ ${d.label} (${d.sceneCount} Sc)`, d => d.minutes === state.videoDuration.minutes, d => { state.videoDuration = d; refDuration(); syncWorkflowUI(); });
         refDuration();
 
-        const refVStyles16 = () => renderChips("videoVisualStyleChips", VISUAL_STYLES_16, s => s.name, s => s.id === state.videoVisualStyle.id, s => { state.videoVisualStyle = s; refVStyles16(); }, "chip accent");
+        const refVStyles16 = () => renderChips("videoVisualStyleChips", VISUAL_STYLES_16, s => `🎨 ${s.name}`, s => s.id === state.videoVisualStyle.id, s => { state.videoVisualStyle = s; refVStyles16(); }, "chip accent");
         refVStyles16();
 
-        const refVRatio = () => renderChips("videoRatioChips", ASPECT_RATIOS, x => x.id, x => x.id === state.videoRatio, x => { state.videoRatio = x.id; refVRatio(); }, "chip accent");
+        const refVRatio = () => renderChips("videoRatioChips", ASPECT_RATIOS, x => `📐 ${x.id}`, x => x.id === state.videoRatio, x => { state.videoRatio = x.id; refVRatio(); }, "chip accent");
         refVRatio();
 
-        const refEngines = () => renderChips("videoEngineChips", IMAGE_ENGINES, e => e.label, e => e.id === state.imageEngine, e => { state.imageEngine = e.id; localStorage.setItem(STORAGE_KEYS.IMAGE_ENGINE, e.id); refEngines(); updateModeBadgesUI(); if (state.currentStoryboard) renderStoryboardUI(); });
+        const ENGINE_ICON = { CLOUDFLARE_WORKER: "⚡", GEMINI_API: "✨", GOOGLE_FLOW: "↗" };
+        const refEngines = () => renderChips("videoEngineChips", IMAGE_ENGINES, e => `${ENGINE_ICON[e.id] || "🖼"} ${e.label}`, e => e.id === state.imageEngine, e => { state.imageEngine = e.id; localStorage.setItem(STORAGE_KEYS.IMAGE_ENGINE, e.id); refEngines(); updateModeBadgesUI(); if (state.currentStoryboard) renderStoryboardUI(); });
         refEngines();
         syncWorkflowUI();
 
@@ -4797,6 +4894,46 @@ function corsHeaders() {
             saveJson(STORAGE_KEYS.ACTIVITY_LOG, state.activityLog);
             renderActivityLog();
             showToast("Riwayat aktivitas dibersihkan.");
+          });
+        }
+
+        // Auto-Hide Floating Quick Dock (Desktop & Mobile)
+        const dockNav = document.getElementById("quickDockNav");
+        const dockReveal = document.getElementById("dockRevealBtn");
+        const dockPinBtn = document.getElementById("dockPinBtn");
+        const dockTopBtn = document.getElementById("dockScrollTopBtn");
+        let dockPinned = false;
+        let lastScrollY = window.scrollY || 0;
+        const showDock = () => {
+          if (dockNav) dockNav.classList.remove("dock-hidden");
+          if (dockReveal) dockReveal.classList.remove("show");
+        };
+        const hideDock = () => {
+          if (dockPinned) return;
+          if (dockNav) dockNav.classList.add("dock-hidden");
+          if (dockReveal) dockReveal.classList.add("show");
+        };
+        window.addEventListener("scroll", () => {
+          const y = window.scrollY || 0;
+          if (dockPinned || y < 80 || y < lastScrollY - 8) {
+            showDock();
+          } else if (y > lastScrollY + 14 && y > 180) {
+            hideDock();
+          }
+          lastScrollY = y;
+        }, { passive: true });
+        document.addEventListener("mousemove", (ev) => {
+          if (!dockPinned && window.innerHeight - ev.clientY < 76) showDock();
+        }, { passive: true });
+        if (dockReveal) dockReveal.addEventListener("click", showDock);
+        if (dockTopBtn) dockTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+        if (dockPinBtn) {
+          dockPinBtn.addEventListener("click", () => {
+            dockPinned = !dockPinned;
+            dockPinBtn.classList.toggle("pinned", dockPinned);
+            dockPinBtn.textContent = dockPinned ? "📌" : "👁";
+            if (dockPinned) showDock();
+            showToast(dockPinned ? "Menu Cepat dikunci tampil." : "Auto-Hide Menu Cepat aktif.");
           });
         }
 

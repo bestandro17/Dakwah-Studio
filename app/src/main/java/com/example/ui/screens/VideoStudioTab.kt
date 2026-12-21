@@ -31,19 +31,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.LiveTv
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.ViewCarousel
 import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -207,14 +211,17 @@ fun VideoStudioTab(
     var zoomTarget by remember { mutableStateOf<Pair<String, Bitmap>?>(null) }
     var editPromptTarget by remember { mutableStateOf<VideoScene?>(null) }
     var editingTitle by remember { mutableStateOf(false) }
+    var genreGroupFilter by remember { mutableStateOf("ALL") } // "ALL", "CORE", "DRAMA"
 
-    val filteredGenres = remember(genreSearchQuery) {
+    val filteredGenres = remember(genreSearchQuery, genreGroupFilter) {
         val q = genreSearchQuery.trim()
-        if (q.isEmpty()) StudioV2Catalog.videoGenres
-        else StudioV2Catalog.videoGenres.filter {
-            it.name.contains(q, ignoreCase = true) ||
-                it.description.contains(q, ignoreCase = true) ||
-                it.badge.contains(q, ignoreCase = true)
+        StudioV2Catalog.videoGenres.filter { g ->
+            val groupOk = genreGroupFilter == "ALL" || g.group == genreGroupFilter
+            val queryOk = q.isEmpty() ||
+                g.name.contains(q, ignoreCase = true) ||
+                g.description.contains(q, ignoreCase = true) ||
+                g.badge.contains(q, ignoreCase = true)
+            groupOk && queryOk
         }
     }
 
@@ -304,14 +311,20 @@ fun VideoStudioTab(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // Single vs Series mode
+                    // Single vs Series vs Auto-Dracin mode with quick icons
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         VideoWorkflowMode.entries.forEach { mode ->
                             val selected = mode == workflowMode
+                            val modeIcon = when (mode) {
+                                VideoWorkflowMode.SINGLE -> Icons.Outlined.Movie
+                                VideoWorkflowMode.SERIES -> Icons.Outlined.LiveTv
+                                VideoWorkflowMode.AUTO_DRACIN -> Icons.Outlined.Bolt
+                            }
                             FilterChip(
                                 selected = selected,
                                 onClick = { onWorkflowModeChange(mode) },
-                                label = { Text(mode.label) },
+                                leadingIcon = { Icon(modeIcon, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                                label = { Text(mode.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 modifier = Modifier.weight(1f),
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -445,13 +458,32 @@ fun VideoStudioTab(
                         }
                     }
 
-                    // 16 Searchable Niches
-                    StudioSectionHeader(title = "Pilih Niche / Genre (${filteredGenres.size}/16)")
+                    // 35 Searchable Niches & Drama/Film Genres with Thumbnail Icons
+                    StudioSectionHeader(title = "Pilih Niche / Genre (${filteredGenres.size}/${StudioV2Catalog.videoGenres.size})")
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(
+                            listOf(
+                                "ALL" to "Semua (35)",
+                                "DRAMA" to "Drama & Film (19)",
+                                "CORE" to "Umum & Dakwah (16)"
+                            )
+                        ) { (key, label) ->
+                            FilterChip(
+                                selected = genreGroupFilter == key,
+                                onClick = { genreGroupFilter = key },
+                                label = { Text(label) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                            )
+                        }
+                    }
                     OutlinedTextField(
                         value = genreSearchQuery,
                         onValueChange = onGenreSearchChange,
                         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                        placeholder = { Text("Cari dari 16 niche (sejarah, drama, horor...)") },
+                        placeholder = { Text("Cari 35 genre (CEO, Mafia, Isekai, Islami, Horor...)") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("genre_search_input"),
                         shape = RoundedCornerShape(12.dp)
@@ -460,64 +492,142 @@ fun VideoStudioTab(
                         items(filteredGenres, key = { it.id }) { genre ->
                             val selected = genre.id == selectedGenre.id
                             Surface(
-                                modifier = Modifier.width(176.dp).clickable { onSelectGenre(genre) },
+                                modifier = Modifier.width(196.dp).clickable { onSelectGenre(genre) },
                                 color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 border = BorderStroke(
-                                    if (selected) 1.5.dp else 1.dp,
+                                    if (selected) 2.dp else 1.dp,
                                     if (selected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outlineVariant
                                 )
                             ) {
-                                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(genre.badge, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
-                                    Text(genre.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(genre.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(40.dp)
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .background(
+                                                    Brush.linearGradient(
+                                                        listOf(Color(genre.accentStart), Color(genre.accentEnd))
+                                                    )
+                                                ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(text = genre.icon, style = MaterialTheme.typography.titleMedium)
+                                        }
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = genre.badge,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.secondary,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                text = genre.name,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = genre.description,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
                         }
                     }
 
-                    // Format Video (Scrollable so Film Storytelling, Dialog & Carousel stay roomy)
+                    // Format Video (Scrollable with crisp icon thumbnails)
                     StudioSectionHeader(title = "Mode Format Video (Multi-Fungsi)")
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(VideoFormat.entries) { fmt ->
                             val selected = fmt == selectedFormat
+                            val fmtIcon = when (fmt) {
+                                VideoFormat.MOVIE_STORYTELLING -> Icons.Outlined.Movie
+                                VideoFormat.DIALOGUE -> Icons.Outlined.RecordVoiceOver
+                                VideoFormat.CAROUSEL_MOTION -> Icons.Outlined.ViewCarousel
+                            }
                             Surface(
                                 modifier = Modifier
-                                    .width(172.dp)
+                                    .width(188.dp)
                                     .clickable { onSelectFormat(fmt) }
                                     .testTag("video_format_${fmt.name.lowercase()}"),
                                 color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 border = BorderStroke(
                                     if (selected) 1.5.dp else 1.dp,
                                     if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
                                 )
                             ) {
-                                Column(modifier = Modifier.padding(12.dp)) {
-                                    Text(fmt.label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(fmt.shortDesc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Row(
+                                    modifier = Modifier.padding(12.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .clip(RoundedCornerShape(11.dp))
+                                            .background(
+                                                if (selected) MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme.secondaryContainer
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = fmtIcon,
+                                            contentDescription = null,
+                                            tint = if (selected) MaterialTheme.colorScheme.onPrimary
+                                            else MaterialTheme.colorScheme.onSecondaryContainer,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(fmt.label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(fmt.shortDesc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    }
                                 }
                             }
                         }
                     }
 
-                    // Target Duration (1–30 Menit)
+                    // Target Duration (1–30 Menit) with Schedule icon
                     StudioSectionHeader(title = "Target Durasi (× 4 Visual Shot / Adegan)")
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(StudioV2Catalog.durationOptions, key = { it.minutes }) { opt ->
                             val selected = opt.minutes == selectedDuration.minutes
                             Surface(
-                                modifier = Modifier.width(126.dp).clickable { onSelectDuration(opt) },
+                                modifier = Modifier.width(136.dp).clickable { onSelectDuration(opt) },
                                 color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(14.dp),
                                 border = BorderStroke(
                                     if (selected) 1.5.dp else 1.dp,
                                     if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
                                 )
                             ) {
-                                Column(modifier = Modifier.padding(10.dp)) {
-                                    Text(opt.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.Schedule,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Text(opt.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                    }
                                     Text(opt.tag, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                                     Text("${opt.sceneCount} adegan", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                                 }
@@ -532,6 +642,7 @@ fun VideoStudioTab(
                             FilterChip(
                                 selected = style.id == selectedVisualStyle.id,
                                 onClick = { onSelectVisualStyle(style) },
+                                leadingIcon = { Icon(Icons.Outlined.Image, contentDescription = null, modifier = Modifier.size(14.dp)) },
                                 label = { Text(style.name) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
@@ -555,9 +666,15 @@ fun VideoStudioTab(
                     StudioSectionHeader(title = "Engine Gambar (3 Pilihan)")
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         ImageEngineBackend.entries.forEach { eng ->
+                            val engIcon = when (eng) {
+                                ImageEngineBackend.CLOUDFLARE_WORKER -> Icons.Outlined.Bolt
+                                ImageEngineBackend.GEMINI_API -> Icons.Outlined.AutoAwesome
+                                ImageEngineBackend.GOOGLE_FLOW -> Icons.AutoMirrored.Outlined.OpenInNew
+                            }
                             FilterChip(
                                 selected = eng == imageEngine,
                                 onClick = { onSelectImageEngine(eng) },
+                                leadingIcon = { Icon(engIcon, contentDescription = null, modifier = Modifier.size(15.dp)) },
                                 label = { Text(eng.shortLabel, maxLines = 1) },
                                 modifier = Modifier.weight(1f)
                             )
