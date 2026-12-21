@@ -2160,6 +2160,7 @@ function corsHeaders() {
         return status === 401 || status === 403 || /api key not valid|invalid api key|permission denied/i.test(msg || "");
       }
       const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
+      const modelBusyUntil = {};
 
       async function fetchGeminiWithRotation(model, payload) {
         if (!state.apiKeys.length) {
@@ -2167,9 +2168,14 @@ function corsHeaders() {
           throw new Error("Tambahkan minimal 1 Gemini API Key (AQ. atau AIza) di menu Pool Key terlebih dahulu.");
         }
         const bucket = classifyModelBucket(model);
-        const modelCandidates = bucket === "text"
+        const now = Date.now();
+        const baseCandidates = bucket === "text"
           ? [model, ...SUPPORTED_MODELS.filter(m => m !== model)]
           : [model];
+        // Put healthy models first while keeping cooled-down ones as last resort
+        const modelCandidates = bucket === "text"
+          ? [...baseCandidates.filter(m => (modelBusyUntil[m] || 0) <= now), ...baseCandidates.filter(m => (modelBusyUntil[m] || 0) > now)]
+          : baseCandidates;
         const total = state.apiKeys.length;
         const maxKeyTries = state.autoRotate ? total : 1;
         const startKeyIdx = state.activeKeyIdx % total;
@@ -2177,7 +2183,9 @@ function corsHeaders() {
 
         for (let mIdx = 0; mIdx < modelCandidates.length; mIdx++) {
           const curModel = modelCandidates[mIdx];
+          const hasFallbackModel = mIdx + 1 < modelCandidates.length;
           if (mIdx > 0) logDiag(`Fallback model teks → ${curModel}`, "warn");
+          let modelBusyCount = 0;
 
           for (let attempt = 0; attempt < maxKeyTries; attempt++) {
             const idx = (startKeyIdx + attempt) % total;
@@ -2188,8 +2196,8 @@ function corsHeaders() {
               logDiag(`Key #${idx + 1} jeda ${bucketLabel(bucket)} (${cdLeft}d), lewati ke Key #${((idx + 1) % total) + 1}.`, "warn");
               continue;
             }
-            // Fast failover: 1x short retry per key when backup keys exist; deeper backoff on last/only key
-            const retryDelays = hasMoreKeys ? [2000] : [2000, 5000, 10000];
+            // Fast failover: 1x short retry per key when backup keys or fallback models exist
+            const retryDelays = (hasMoreKeys || hasFallbackModel) ? [2000] : [2000, 5000, 10000];
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(curModel)}:generateContent?key=${encodeURIComponent(entry.key)}`;
             let moveNextKey = false;
 
@@ -2203,6 +2211,7 @@ function corsHeaders() {
                 });
                 const data = await res.json().catch(() => ({}));
                 if (res.ok) {
+                  modelBusyUntil[curModel] = 0;
                   entry.authError = false;
                   entry.status = "READY";
                   entry.cooldowns[bucket] = 0;
@@ -2223,6 +2232,16 @@ function corsHeaders() {
                     logDiag(`Server sibuk (${res.status}) di Key #${idx + 1} (${curModel}), retry ${r + 1}/${retryDelays.length} dalam ${d / 1000}d...`, "warn");
                     await sleepMs(d);
                     continue;
+                  }
+                  modelBusyCount++;
+                  // HTTP 503 is model-cluster busy (NOT per-key quota): jump to fallback model after 2 busy hits
+                  if (hasFallbackModel && modelBusyCount >= 2) {
+                    modelBusyUntil[curModel] = Date.now() + 45000;
+                    logDiag(`Model ${curModel} penuh (${res.status}) di 2 key → jeda 45d & langsung pindah ke model ${modelCandidates[mIdx + 1]}!`, "warn");
+                    showToast(`${curModel} sedang penuh (503), beralih ke ${modelCandidates[mIdx + 1]}...`);
+                    moveNextKey = false;
+                    attempt = maxKeyTries;
+                    break;
                   }
                   if (hasMoreKeys) {
                     const nextIdx = (idx + 1) % total;
