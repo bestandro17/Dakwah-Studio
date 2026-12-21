@@ -1,5 +1,5 @@
 {
-  "name": "Dakwah Studio AI v2.3.0",
+  "name": "Dakwah Studio AI v2.11.0",
   "short_name": "DakwahStudio",
   "description": "Studio naskah, storyboard 4-shot, film/drama berseri, 3 engine gambar (CF FLUX.1 / Gemini / Google Flow), & 30 suara Gemini TTS.",
   "start_url": "./index.html",

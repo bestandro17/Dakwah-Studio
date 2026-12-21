@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.10.0 — 35 Genre Movie Maker &amp; Google Flow</title>
+  <title>Dakwah Studio v2.11.0 — 43 Genre, Poster Hollywood &amp; Dashboard Produksi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -239,9 +239,20 @@
       cursor: pointer; transition: all 0.15s ease; min-height: 36px;
     }
     .chip:hover { border-color: var(--primary); }
-    .chip.active { background: var(--primary-container); color: var(--on-primary-container); border-color: var(--primary); font-weight: 600; }
-    .chip.accent.active { background: var(--secondary-container); color: var(--on-secondary-container); border-color: var(--secondary); }
+    .chip.active { background: var(--primary); color: #FBF8F1; border-color: var(--primary); font-weight: 700; box-shadow: 0 2px 6px rgba(11,66,50,0.22); }
+    .chip.accent.active { background: var(--primary); color: #FBF8F1; border-color: var(--primary); font-weight: 700; box-shadow: 0 2px 6px rgba(11,66,50,0.22); }
     .chip.soft { font-size: 12px; padding: 6px 11px; min-height: 32px; }
+    .status-pill-on { display: inline-flex; align-items: center; gap: 4px; background: var(--primary); color: #FBF8F1; border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .status-pill-accent { display: inline-flex; align-items: center; gap: 4px; background: var(--secondary-container); color: var(--on-secondary-container); border: 1px solid var(--secondary); border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 9px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .kpi-box { background: var(--surface-low); border: 1px solid var(--outline-var); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .kpi-box.warn { background: var(--secondary-container); border-color: var(--secondary); }
+    .kpi-val { font-size: 18px; font-weight: 800; color: var(--primary); line-height: 1.15; }
+    .kpi-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .prog-track { width: 100%; height: 8px; border-radius: 999px; background: var(--surface-container-high, var(--outline-var)); overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.2s ease; }
+    .poster-preview { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; border: 1px solid var(--outline-var); }
 
     .btn-ai {
       border: 1px solid color-mix(in srgb, var(--secondary) 55%, transparent);
@@ -529,7 +540,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.10.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.11.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -644,14 +655,14 @@
       <!-- TAB 3: VISUAL & VIDEO STUDIO -->
       <section class="tab-panel" id="panel-visual">
         <div class="seg-bar">
-          <button class="seg-btn active" id="subTabVideo" type="button">🎬 Studio Film AI &amp; Drama Berseri (35 Genre)</button>
+          <button class="seg-btn active" id="subTabVideo" type="button">🎬 Studio Film AI &amp; Drama Berseri (43 Genre)</button>
           <button class="seg-btn" id="subTabPrompt" type="button">🖼 Prompt Gambar Tunggal</button>
         </div>
 
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.10.0 • Ketat Faceless • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.11.0 • Ketat Faceless • CF FLUX.1</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Fokus output prompt siap produksi: Hero, Thumbnail, Suara, Storyboard, Master Prompt Google Flow All-in-One, Toggle ON/OFF global &amp; per scene, serta durasi 5 / 8 / 10 dtk + ketik bebas.</p>
           </div>
@@ -735,20 +746,29 @@
             </div>
 
             <div>
-              <div class="section-title" style="margin-bottom:7px">🎭 Pilih Niche / Genre (<span id="genreCountLabel">35/35</span>)</div>
+              <div class="section-head" style="margin-bottom:7px">
+                <div class="section-title">🎭 Pilih Niche / Genre (<span id="genreCountLabel">43/43</span>)</div>
+                <span class="status-pill-on" id="activeGenreStatus">✓ Islami</span>
+              </div>
               <div class="row" id="genreGroupChips" style="margin-bottom:8px"></div>
-              <input type="text" id="genreSearchInput" placeholder="🔎 Cari 35 genre (CEO, Mafia, Isekai, Islami, Horor, Sci-Fi...)" style="margin-bottom:10px" />
+              <input type="text" id="genreSearchInput" placeholder="🔎 Cari 43 genre (Relaxation, Natural, Travel, Food, CEO, Islami...)" style="margin-bottom:10px" />
               <div class="genre-grid" id="videoGenreGrid"></div>
             </div>
 
             <div>
-              <div class="section-title" style="margin-bottom:7px">Target Durasi (× 4 Visual Shot / Adegan)</div>
+              <div class="section-head" style="margin-bottom:7px">
+                <div class="section-title">Target Durasi (× 4 Visual Shot / Adegan)</div>
+                <span class="status-pill-on" id="activeDurationStatus">✓ 1 Menit (3 Sc)</span>
+              </div>
               <div class="chips-scroll" id="videoDurationChips"></div>
             </div>
 
             <div>
-              <div class="section-title" style="margin-bottom:7px">Gaya Visual (16 Pilihan)</div>
-              <div class="chips-scroll" id="videoVisualStyleChips"></div>
+              <div class="section-head" style="margin-bottom:7px">
+                <div class="section-title">Gaya Visual (16 Pilihan Berikon &amp; Deskripsi)</div>
+                <span class="status-pill-accent" id="activeStyleStatus">✓ Sinematik Realistis</span>
+              </div>
+              <div class="style-grid" id="videoVisualStyleChips"></div>
             </div>
 
             <div class="row" style="justify-content:space-between">
@@ -908,6 +928,9 @@
             <input type="file" id="importFileInput" accept="application/json" hidden />
           </div>
         </div>
+
+        <!-- v2.11.0 Dashboard Produksi & Monitoring Proyek -->
+        <div class="card" id="productionDashboardCard" style="border-color:var(--primary)"></div>
 
         <div class="card">
           <div class="section-head" style="cursor:pointer" id="btnToggleActivityLog">
@@ -1178,7 +1201,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.10.0";
+      const APP_VERSION = "v2.11.0";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1242,11 +1265,13 @@ function corsHeaders() {
         IMAGE_ENGINE: "dakwah_studio_image_engine",
         CF_WORKERS: "dakwah_studio_cf_workers",
         DNA_LIST: "dakwah_studio_dna_list",
-        ACTIVITY_LOG: "dakwah_studio_activity_log"
+        ACTIVITY_LOG: "dakwah_studio_activity_log",
+        PROJECTS: "dakwah_studio_projects"
       };
 
       const CHANGELOG = [
-        { version: "v2.10.0", date: "Terbaru", summary: "35 Niche & Genre Lengkap (16 Umum + 19 Drama & Film dari list Auto Dracin V5.0) dengan filter kategori, Thumbnail Ikon Berwarna di setiap menu/kartu, serta Menu Cepat Floating Auto-Hide di bagian bawah Web App (Mobile & Desktop) dengan tombol Ke Atas & Pin/Hide." },
+        { version: "v2.11.0", date: "Terbaru", summary: "43 Genre (+8 Niche: Relaxation & Meditation, Natural Exploration, Vlog Travelers, Food Travelers, ASMR Sleep, Arsitektur, DIY & Tech), Poster Film Standar Hollywood + Upload Gambar Referensi User, Gaya Visual berikon & deskripsi, Audit Status ON/OFF jelas di semua menu, Default durasi 10 dtk/scene, & Dashboard Produksi + Monitoring Proyek." },
+        { version: "v2.10.0", date: "Sebelumnya", summary: "35 Niche & Genre Lengkap (16 Umum + 19 Drama & Film dari list Auto Dracin V5.0) dengan filter kategori, Thumbnail Ikon Berwarna di setiap menu/kartu, serta Menu Cepat Floating Auto-Hide di bagian bawah Web App (Mobile & Desktop) dengan tombol Ke Atas & Pin/Hide." },
         { version: "v2.9.0", date: "Sebelumnya", summary: "Mode Movie Maker 'Film Storytelling' (video bergerak + narator sinematik tanpa dialog 2 orang), Drama/Film Berseri fleksibel 6/10/20/30 atau ketik bebas s/d 100 episode (chunked per 10 ep), Riwayat Aktivitas Produksi otomatis (tersimpan lokal & ikut Ekspor JSON Backup), serta Master Prompt Google Flow berlabel Format Mode." },
         { version: "v2.8.0", date: "Sebelumnya", summary: "Fokus Prompt Produksi Lengkap (Suara, Gambar, Storyboard, Gambar Hero & Thumbnail per Judul Episode), Master Prompt Google Flow All-in-One per Scene (Character/Wardrobe Lock, Lokasi, Timeline Shot, VO, Overlay Text, Kinetic Typography & SFX), Toggle ON/OFF global + per scene, serta Durasi per Scene (5 / 8 / 10 dtk + ketik bebas)." },
         { version: "v2.7.0", date: "Sebelumnya", summary: "Pool 10 Akun Cloudflare Workers AI (Account ID 32 hex + API Token + opsi URL Worker/Proxy Custom): Android memanggil REST API langsung (anti blokir workers.dev, tanpa perlu bikin Worker!), Web dilengkapi kartu akun Tersimpan N/10, panduan lengkap, Tes Koneksi & Verifikasi." },
@@ -1331,22 +1356,22 @@ function corsHeaders() {
       ];
 
       const VISUAL_STYLES_16 = [
-        { id: "cinematic", name: "Sinematik Realistis", suffix: "photorealistic cinematic film still, 35mm lens, shallow depth of field, atmospheric lighting, color graded" },
-        { id: "islamic_arch", name: "Arsitektur Islami", suffix: "minimalist luxury Islamic architecture photography, warm travertine, arches, natural sunlight shadows" },
-        { id: "stickman_white", name: "Stickman Putih 2D", suffix: "clean 2D white stickman figure animation style on dark slate background, crisp vector lines" },
-        { id: "stickman_cave", name: "Stickman Purba", suffix: "hand-drawn prehistoric stickman illustration on warm parchment paper, earthy tones" },
-        { id: "pencil_sketch", name: "Sketsa Pensil", suffix: "detailed graphite pencil hand-drawn sketch on cream sketchbook paper, cross-hatching shading" },
-        { id: "anime_2d", name: "Anime Jepang 2D", suffix: "high quality 2D Japanese anime film style, painted backgrounds, glowing sky, delicate linework" },
-        { id: "pixar_3d", name: "Animasi 3D Stylized", suffix: "stylized 3D animated movie frame, soft subsurface scattering, warm global illumination" },
-        { id: "clay_3d", name: "Clay 3D / Plastisin", suffix: "handcrafted stop-motion claymation diorama, soft clay texture, warm studio lighting" },
-        { id: "paper_collage", name: "Kolase Kertas", suffix: "layered papercraft collage art style, torn textured paper edges, editorial documentary look" },
-        { id: "watercolor", name: "Cat Air Lembut", suffix: "soft dreamy watercolor painting illustration, translucent washes, gentle poetic mood" },
-        { id: "travertine", name: "Editorial Travertine", suffix: "architectural editorial photography, beige travertine stone, olive branches, calm daylight" },
-        { id: "mashrabiya", name: "Mashrabiya & Emas", suffix: "intricate emerald and brushed gold Islamic geometric mashrabiya lattice shadows, luxury minimal" },
-        { id: "noir_comic", name: "Komik Noir B&W", suffix: "dramatic black and white graphic novel noir illustration, high contrast ink shadows, rain streaks" },
-        { id: "macro_diorama", name: "Diorama Miniatur", suffix: "tilt-shift macro photography of handcrafted miniature diorama world, crisp focus, dramatic lighting" },
-        { id: "oil_painting", name: "Lukisan Minyak", suffix: "classic museum oil painting masterpiece, painterly brushstrokes, chiaroscuro golden lighting" },
-        { id: "kids_pastel", name: "Buku Anak Pastel", suffix: "charming pastel children storybook illustration, soft gouache texture, cozy whimsical mood" }
+        { id: "cinematic", name: "Sinematik Realistis", icon: "🎬", desc: "Foto-realistis 35mm ala layar lebar, pencahayaan dramatis & bokeh.", bg: "linear-gradient(135deg,#1E293B,#D97706)", suffix: "photorealistic cinematic film still, 35mm lens, shallow depth of field, atmospheric lighting, color graded" },
+        { id: "islamic_arch", name: "Arsitektur Islami", icon: "🕌", desc: "Lengkung travertine, cahaya fajar & nuansa masjid tenang.", bg: "linear-gradient(135deg,#0B4232,#10B981)", suffix: "minimalist luxury Islamic architecture photography, warm travertine, arches, natural sunlight shadows" },
+        { id: "stickman_white", name: "Stickman Putih 2D", icon: "🧍", desc: "Animasi edukasi stickman putih bersih di latar gelap.", bg: "linear-gradient(135deg,#334155,#64748B)", suffix: "clean 2D white stickman figure animation style on dark slate background, crisp vector lines" },
+        { id: "stickman_cave", name: "Stickman Purba", icon: "🦴", desc: "Coretan purba lucu di kertas perkamen untuk cerita santai.", bg: "linear-gradient(135deg,#78350F,#D97706)", suffix: "hand-drawn prehistoric stickman illustration on warm parchment paper, earthy tones" },
+        { id: "pencil_sketch", name: "Sketsa Pensil", icon: "✏️", desc: "Sketsa grafit detail dengan arsiran halus di kertas krem.", bg: "linear-gradient(135deg,#3F3F46,#A1A1AA)", suffix: "detailed graphite pencil hand-drawn sketch on cream sketchbook paper, cross-hatching shading" },
+        { id: "anime_2d", name: "Anime Jepang 2D", icon: "🌸", desc: "Ilustrasi anime 2D kualitas film dengan langit berpendar.", bg: "linear-gradient(135deg,#831843,#F472B6)", suffix: "high quality 2D Japanese anime film style, painted backgrounds, glowing sky, delicate linework" },
+        { id: "pixar_3d", name: "Animasi 3D Stylized", icon: "🧸", desc: "Render 3D lembut penuh warna cerah ala film animasi.", bg: "linear-gradient(135deg,#0284C7,#38BDF8)", suffix: "stylized 3D animated movie frame, soft subsurface scattering, warm global illumination" },
+        { id: "clay_3d", name: "Clay 3D / Plastisin", icon: "🧱", desc: "Diorama plastisin stop-motion buatan tangan yang unik.", bg: "linear-gradient(135deg,#9A3412,#FB923C)", suffix: "handcrafted stop-motion claymation diorama, soft clay texture, warm studio lighting" },
+        { id: "paper_collage", name: "Kolase Kertas", icon: "✂️", desc: "Potongan kertas berlapis ala dokumenter editorial modern.", bg: "linear-gradient(135deg,#475569,#94A3B8)", suffix: "layered papercraft collage art style, torn textured paper edges, editorial documentary look" },
+        { id: "watercolor", name: "Cat Air Lembut", icon: "💧", desc: "Sapuan cat air transparan penuh nuansa puitis & damai.", bg: "linear-gradient(135deg,#0E7490,#67E8F9)", suffix: "soft dreamy watercolor painting illustration, translucent washes, gentle poetic mood" },
+        { id: "travertine", name: "Editorial Travertine", icon: "🏛️", desc: "Estetika krem travertine mewah, zaitun & cahaya lembut.", bg: "linear-gradient(135deg,#78716C,#D6D3D1)", suffix: "architectural editorial photography, beige travertine stone, olive branches, calm daylight" },
+        { id: "mashrabiya", name: "Mashrabiya & Emas", icon: "✨", desc: "Kisi geometris zamrud & emas mewah dengan bayangan artistik.", bg: "linear-gradient(135deg,#065F46,#EAB308)", suffix: "intricate emerald and brushed gold Islamic geometric mashrabiya lattice shadows, luxury minimal" },
+        { id: "noir_comic", name: "Komik Noir B&W", icon: "🖤", desc: "Tinta hitam-putih kontras tinggi penuh atmosfer misterius.", bg: "linear-gradient(135deg,#09090B,#52525B)", suffix: "dramatic black and white graphic novel noir illustration, high contrast ink shadows, rain streaks" },
+        { id: "macro_diorama", name: "Diorama Miniatur", icon: "🔍", desc: "Fotografi tilt-shift dunia miniatur mungil tajam & hangat.", bg: "linear-gradient(135deg,#365314,#84CC16)", suffix: "tilt-shift macro photography of handcrafted miniature diorama world, crisp focus, dramatic lighting" },
+        { id: "oil_painting", name: "Lukisan Minyak", icon: "🖼️", desc: "Sapuan kuas lukisan minyak klasik ala museum & emas.", bg: "linear-gradient(135deg,#713F12,#CA8A04)", suffix: "classic museum oil painting masterpiece, painterly brushstrokes, chiaroscuro golden lighting" },
+        { id: "kids_pastel", name: "Buku Anak Pastel", icon: "🌈", desc: "Warna pastel hangat & tekstur gouache ramah anak.", bg: "linear-gradient(135deg,#7E22CE,#C084FC)", suffix: "charming pastel children storybook illustration, soft gouache texture, cozy whimsical mood" }
       ];
 
       const VIDEO_GENRES = [
@@ -1386,7 +1411,17 @@ function corsHeaders() {
         { id: "drama_detektif", name: "Detektif / Misteri", badge: "DRAMA • CERDAS", desc: "Petunjuk, alibi palsu & kasus menegangkan", icon: "🔍", group: "DRAMA", bg: "linear-gradient(135deg,#27272A,#64748B)" },
         { id: "drama_slice_comedy", name: "Slice of Life / Comedy", badge: "DRAMA • HANGAT", desc: "Keseharian lucu, segar & dekat realitas", icon: "😄", group: "DRAMA", bg: "linear-gradient(135deg,#0D9488,#14B8A6)" },
         { id: "drama_medical", name: "Medical Drama", badge: "DRAMA • HARU", desc: "Ruang operasi, dilema etika & harapan", icon: "🏥", group: "DRAMA", bg: "linear-gradient(135deg,#0369A1,#0EA5E9)" },
-        { id: "drama_sports_ambition", name: "Sports Ambition", badge: "DRAMA • SEMANGAT", desc: "Latihan keras, rivalitas & ambisi juara", icon: "🥇", group: "DRAMA", bg: "linear-gradient(135deg,#991B1B,#F59E0B)" }
+        { id: "drama_sports_ambition", name: "Sports Ambition", badge: "DRAMA • SEMANGAT", desc: "Latihan keras, rivalitas & ambisi juara", icon: "🥇", group: "DRAMA", bg: "linear-gradient(135deg,#991B1B,#F59E0B)" },
+
+        // 8 Niche Wisata, Relaksasi & Gaya Hidup (v2.11.0)
+        { id: "relaxation_meditation", name: "Relaxation & Meditation", badge: "TENANG • LONG", desc: "Visual ambien lembut, napas tenang & hujan damai", icon: "🧘", group: "LIFESTYLE", bg: "linear-gradient(135deg,#0F766E,#5EEAD4)" },
+        { id: "natural_exploration", name: "Natural Exploration", badge: "SINEMATIK", desc: "Eksplorasi hutan, gunung, laut & keajaiban alam", icon: "🌲", group: "LIFESTYLE", bg: "linear-gradient(135deg,#14532D,#4ADE80)" },
+        { id: "vlog_travelers", name: "Vlog Travelers", badge: "POPULER • VLOG", desc: "Jurnal destinasi unik, budaya lokal & itinerary", icon: "🧳", group: "LIFESTYLE", bg: "linear-gradient(135deg,#0369A1,#38BDF8)" },
+        { id: "food_travelers", name: "Food Travelers", badge: "VIRAL • KULINER", desc: "Kuliner jalanan, warung legendaris & cita rasa", icon: "🍜", group: "LIFESTYLE", bg: "linear-gradient(135deg,#B45309,#FBBF24)" },
+        { id: "asmr_sleep_stories", name: "ASMR & Sleep Stories", badge: "RETENSI TINGGI", desc: "Cerita malam damai, hujan & pengantar tidur", icon: "🌙", group: "LIFESTYLE", bg: "linear-gradient(135deg,#1E1B4B,#6366F1)" },
+        { id: "architecture_luxury", name: "Architecture & Luxury Tour", badge: "HIGH RPM", desc: "Tur masjid ikonik, arsitektur estetik & vila", icon: "🏛️", group: "LIFESTYLE", bg: "linear-gradient(135deg,#44403C,#A8A29E)" },
+        { id: "diy_craft_restore", name: "DIY, Craft & Restoration", badge: "MEMUASKAN", desc: "Kerajinan tangan, restorasi & proses kreatif", icon: "🛠️", group: "LIFESTYLE", bg: "linear-gradient(135deg,#7C2D12,#FB923C)" },
+        { id: "tech_future_innovation", name: "Tech & Future Innovation", badge: "HIGH RPM • TREND", desc: "Gadget masa depan, robotika, AI & penemuan unik", icon: "🤖", group: "LIFESTYLE", bg: "linear-gradient(135deg,#0C4A6E,#22D3EE)" }
       ];
 
       const VIDEO_FORMATS = [
@@ -1585,6 +1620,8 @@ function corsHeaders() {
         drafts: loadJson(STORAGE_KEYS.DRAFTS, []),
         activityLog: loadJson(STORAGE_KEYS.ACTIVITY_LOG, []),
         activityLogOpen: false,
+        productionProjects: loadJson(STORAGE_KEYS.PROJECTS, []),
+        projectFilter: "ALL",
         activeDraft: null,
         diagnosticLogs: [],
         diagOpen: false,
@@ -1602,7 +1639,7 @@ function corsHeaders() {
         activeEditScene: null,
         editingTitle: false,
         zoomImgData: null,
-        defaultSceneDurationSec: 8,
+        defaultSceneDurationSec: 10,
         defaultSceneOptions: {
           voiceOver: true,
           overlayText: true,
@@ -1610,7 +1647,14 @@ function corsHeaders() {
           wardrobeLock: true,
           ambienceSfx: true,
           subtitleSafeZone: false
-        }
+        },
+        posterRatio: "2:3",
+        posterTagline: "",
+        posterDirector: "",
+        posterReleaseTag: "COMING SOON • 4K CINEMATIC",
+        posterRefDataUrl: "",
+        posterRefName: "",
+        posterRefNote: ""
       };
 
       function getModeObj() { return STUDIO_MODES.find(m => m.id === state.studioMode) || STUDIO_MODES[0]; }
@@ -2769,6 +2813,14 @@ function corsHeaders() {
             renderDnaList();
           }
           recordActivity("SERIES BIBLE", meta.seriesTitle, `${allEpisodes.length} episode • ${meta.characters.length} karakter`);
+          registerOrUpdateProject({
+            title: meta.seriesTitle,
+            genre: state.videoGenre.name,
+            genreIcon: state.videoGenre.icon || "🎬",
+            formatLabel: (VIDEO_FORMATS.find(f => f.id === state.videoFormat)?.label) || state.videoFormat,
+            totalEpisodes: Math.max(1, allEpisodes.length),
+            notes: (meta.logline || "").slice(0, 120)
+          });
           renderSeriesBibleUI();
           showToast(`Series Bible "${meta.seriesTitle}" (${allEpisodes.length} Ep) siap! DNA karakter dikunci otomatis.`);
         } catch (err) { renderError(box, err.message, handleGenerateSeriesBible); } finally { btn.disabled = false; }
@@ -3122,6 +3174,15 @@ function corsHeaders() {
           };
           state.editingTitle = false;
           recordActivity("STORYBOARD", meta.title, `${allScenes.length} adegan • ${state.videoFormat}`);
+          registerOrUpdateProject({
+            title: (episodeNum && state.seriesBible?.seriesTitle) ? state.seriesBible.seriesTitle : meta.title,
+            genre: state.videoGenre.name,
+            genreIcon: state.videoGenre.icon || "🎬",
+            formatLabel: (VIDEO_FORMATS.find(f => f.id === state.videoFormat)?.label) || state.videoFormat,
+            totalEpisodes: (episodeNum && state.seriesBible?.episodes?.length) ? state.seriesBible.episodes.length : 1,
+            completedEpisode: episodeNum || 1,
+            notes: (meta.synopsis || "").slice(0, 120)
+          });
           renderStoryboardUI();
           showToast(`Storyboard ${allScenes.length} adegan × 4 shot selesai!`);
         } catch (err) {
@@ -3150,7 +3211,7 @@ function corsHeaders() {
       }
       function ensureSceneMeta(s) {
         if (!s) return s;
-        const dur = Math.min(120, Math.max(1, parseInt(s.durationSec, 10) || state.defaultSceneDurationSec || 8));
+        const dur = Math.min(120, Math.max(1, parseInt(s.durationSec, 10) || state.defaultSceneDurationSec || 10));
         s.durationSec = dur;
         if (!s.options || typeof s.options !== "object") {
           s.options = { ...defaultSceneOpts(), ...(state.defaultSceneOptions || {}) };
@@ -3350,11 +3411,240 @@ function corsHeaders() {
         return out.join("\n").trim();
       }
 
+      function nowProjStamp() {
+        const d = new Date();
+        return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      }
+      function getNextMissingEp(p) {
+        const done = new Set(Array.isArray(p.completedEpisodes) ? p.completedEpisodes : []);
+        const total = Math.max(1, Number(p.totalEpisodes) || 1);
+        for (let i = 1; i <= total; i++) { if (!done.has(i)) return i; }
+        return null;
+      }
+      function registerOrUpdateProject({ title, genre, genreIcon, formatLabel, totalEpisodes, completedEpisode, notes }) {
+        const clean = String(title || "").trim();
+        if (!clean) return;
+        const list = Array.isArray(state.productionProjects) ? [...state.productionProjects] : [];
+        const idx = list.findIndex(x => String(x.title || "").toLowerCase() === clean.toLowerCase());
+        const tot = Math.max(1, Number(totalEpisodes) || 1);
+        if (idx >= 0) {
+          const ex = list[idx];
+          const doneSet = new Set(Array.isArray(ex.completedEpisodes) ? ex.completedEpisodes : []);
+          if (completedEpisode && completedEpisode > 0) doneSet.add(Number(completedEpisode));
+          const mergedTotal = Math.max(Number(ex.totalEpisodes) || 1, tot);
+          const doneArr = [...doneSet].sort((a, b) => a - b);
+          list[idx] = {
+            ...ex,
+            totalEpisodes: mergedTotal,
+            completedEpisodes: doneArr,
+            status: doneArr.length >= mergedTotal ? "COMPLETED" : (ex.status || "IN_PROGRESS"),
+            updatedAt: nowProjStamp(),
+            notes: notes || ex.notes || ""
+          };
+        } else {
+          const doneArr = (completedEpisode && completedEpisode > 0) ? [Number(completedEpisode)] : [];
+          list.unshift({
+            id: `proj_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            title: clean,
+            genre: genre || "Umum",
+            genreIcon: genreIcon || "🎬",
+            formatLabel: formatLabel || "Film Storytelling",
+            totalEpisodes: tot,
+            completedEpisodes: doneArr,
+            status: doneArr.length >= tot ? "COMPLETED" : "IN_PROGRESS",
+            updatedAt: nowProjStamp(),
+            notes: notes || ""
+          });
+        }
+        state.productionProjects = list.slice(0, 80);
+        saveJson(STORAGE_KEYS.PROJECTS, state.productionProjects);
+        renderProductionDashboard();
+      }
+      function renderProductionDashboard() {
+        const box = document.getElementById("productionDashboardCard");
+        if (!box) return;
+        const all = Array.isArray(state.productionProjects) ? state.productionProjects : [];
+        const totalDone = all.reduce((acc, p) => acc + (new Set(p.completedEpisodes || []).size), 0);
+        const totalTarget = all.reduce((acc, p) => acc + Math.max(1, Number(p.totalEpisodes) || 1), 0);
+        const totalMissing = Math.max(0, totalTarget - totalDone);
+        const actCount = Array.isArray(state.activityLog) ? state.activityLog.length : 0;
+        const f = state.projectFilter || "ALL";
+        const filtered = f === "ALL" ? all : all.filter(p => p.status === f);
+        const statusMeta = {
+          IN_PROGRESS: { label: "Berjalan", icon: "▶" },
+          COMPLETED: { label: "Selesai", icon: "✓" },
+          PAUSED: { label: "Jeda", icon: "⏸" },
+          IDEA: { label: "Ide", icon: "💡" }
+        };
+        const statusCycle = { IDEA: "IN_PROGRESS", IN_PROGRESS: "PAUSED", PAUSED: "COMPLETED", COMPLETED: "IN_PROGRESS" };
+        const addTitleIn = el("input", { type: "text", placeholder: "Judul proyek / serial baru..." });
+        const addEpIn = el("input", { type: "number", min: "1", max: "100", value: "10", style: "width:84px;min-height:38px" });
+        const addNoteIn = el("input", { type: "text", placeholder: "Catatan singkat (opsional)..." });
+        const addForm = el("div", { id: "addProjFormWrap", style: "display:none;background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px;flex-direction:column;gap:8px" },
+          el("div", { className: "row", style: "gap:8px" },
+            el("div", { style: "flex:1;min-width:170px" }, addTitleIn),
+            addEpIn
+          ),
+          addNoteIn,
+          el("button", {
+            className: "btn-primary", type: "button", style: "min-height:38px", text: "Simpan Proyek ke Dashboard",
+            onClick: () => {
+              const t = addTitleIn.value.trim();
+              if (!t) { showToast("Isi judul proyek dulu."); return; }
+              const ep = Math.min(100, Math.max(1, parseInt(addEpIn.value, 10) || 10));
+              registerOrUpdateProject({ title: t, genre: state.videoGenre.name, genreIcon: state.videoGenre.icon || "🎬", formatLabel: (VIDEO_FORMATS.find(x => x.id === state.videoFormat)?.label) || state.videoFormat, totalEpisodes: ep, notes: addNoteIn.value.trim() });
+              recordActivity("PROYEK BARU", t, `${ep} episode ditambahkan ke Dashboard`);
+              addTitleIn.value = ""; addNoteIn.value = "";
+              showToast(`Proyek "${t}" ditambahkan!`);
+            }
+          })
+        );
+        const filterDefs = [
+          ["ALL", `Semua (${all.length})`],
+          ["IN_PROGRESS", "▶ Berjalan"],
+          ["COMPLETED", "✓ Selesai"],
+          ["PAUSED", "⏸ Jeda"],
+          ["IDEA", "💡 Ide"]
+        ];
+        box.replaceChildren(
+          el("div", { className: "section-head" },
+            el("div", {},
+              el("div", { className: "section-title", text: "📊 Dashboard Produksi & Monitoring Proyek" }),
+              el("div", { className: "section-sub", text: "Pantau progres episode, deteksi episode yang terlewat, & lanjutkan produksi dalam 1 klik." })
+            ),
+            el("div", { className: "row", style: "gap:6px" },
+              el("button", { className: "btn-primary", type: "button", style: "min-height:36px;padding:6px 12px;font-size:12.5px", text: "+ Catat Proyek", onClick: () => { addForm.style.display = addForm.style.display === "flex" ? "none" : "flex"; } }),
+              el("button", { className: "btn-outline", type: "button", style: "min-height:36px;padding:6px 12px;font-size:12.5px", text: "+ Ide Baru", onClick: () => switchTab("ideas") })
+            )
+          ),
+          addForm,
+          el("div", { className: "kpi-grid" },
+            el("div", { className: "kpi-box" }, el("div", { className: "kpi-val", text: String(all.length) }), el("div", { className: "kpi-lbl", text: "Proyek" })),
+            el("div", { className: "kpi-box" }, el("div", { className: "kpi-val", text: `${totalDone}/${totalTarget}` }), el("div", { className: "kpi-lbl", text: "Ep Selesai" })),
+            el("div", { className: `kpi-box ${totalMissing > 0 ? "warn" : ""}` }, el("div", { className: "kpi-val", text: String(totalMissing) }), el("div", { className: "kpi-lbl", text: "Terlewat" })),
+            el("div", { className: "kpi-box" }, el("div", { className: "kpi-val", text: String(actCount) }), el("div", { className: "kpi-lbl", text: "Aktivitas" }))
+          ),
+          el("div", { className: "chips-scroll" },
+            ...filterDefs.map(([key, lbl]) => el("button", {
+              className: `chip ${f === key ? "active" : ""}`, type: "button",
+              text: `${f === key ? "✓ " : ""}${lbl}`,
+              onClick: () => { state.projectFilter = key; renderProductionDashboard(); }
+            }))
+          ),
+          filtered.length === 0
+            ? el("div", { className: "empty-card", style: "padding:14px" }, el("div", { className: "section-sub", text: "Belum ada proyek di kategori ini. Buat Series Bible / Storyboard di tab Video, atau tekan '+ Catat Proyek'." }))
+            : el("div", { style: "display:flex;flex-direction:column;gap:9px" },
+                ...filtered.map(p => {
+                  const doneCount = new Set(p.completedEpisodes || []).size;
+                  const total = Math.max(1, Number(p.totalEpisodes) || 1);
+                  const pct = Math.min(100, Math.round((doneCount / total) * 100));
+                  const nextEp = getNextMissingEp(p);
+                  const sm = statusMeta[p.status] || statusMeta.IN_PROGRESS;
+                  return el("div", { style: "background:var(--surface-low);border:1px solid var(--outline-var);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px" },
+                    el("div", { className: "section-head" },
+                      el("div", { style: "display:flex;gap:8px;align-items:center;min-width:0;flex:1" },
+                        el("span", { style: "font-size:20px", text: p.genreIcon || "🎬" }),
+                        el("div", { style: "min-width:0" },
+                          el("div", { className: "fw-name", text: p.title }),
+                          el("div", { className: "fw-desc", text: `${p.genre} • ${p.formatLabel}${p.updatedAt ? ` • ${p.updatedAt}` : ""}` })
+                        )
+                      ),
+                      el("button", {
+                        className: p.status === "COMPLETED" ? "status-pill-on" : "status-pill-accent",
+                        type: "button", style: "cursor:pointer",
+                        text: `${sm.icon} ${sm.label}`,
+                        onClick: () => {
+                          p.status = statusCycle[p.status] || "IN_PROGRESS";
+                          p.updatedAt = nowProjStamp();
+                          saveJson(STORAGE_KEYS.PROJECTS, state.productionProjects);
+                          renderProductionDashboard();
+                        }
+                      })
+                    ),
+                    el("div", { style: "display:flex;flex-direction:column;gap:4px" },
+                      el("div", { style: "display:flex;justify-content:space-between;font-size:11.5px;font-weight:700" },
+                        el("span", { style: "color:var(--primary)", text: `${doneCount}/${total} Episode (${pct}%)` }),
+                        el("span", { style: `color:${nextEp ? "var(--secondary)" : "var(--primary)"}`, text: nextEp ? `Terlewat: Ep ${nextEp}` : "✓ Semua selesai!" })
+                      ),
+                      el("div", { className: "prog-track" }, el("div", { className: "prog-fill", style: `width:${pct}%` }))
+                    ),
+                    p.notes ? el("div", { className: "section-sub", text: p.notes }) : null,
+                    el("div", { className: "row", style: "gap:6px" },
+                      el("button", {
+                        className: "btn-primary", type: "button", style: "flex:1;min-height:36px;font-size:12px",
+                        text: nextEp ? `▶ Lanjutkan Ep ${nextEp}` : "Buka di Studio",
+                        onClick: () => {
+                          const vt = document.getElementById("videoTitle");
+                          if (vt) vt.value = total > 1 ? `${p.title} - Episode ${nextEp || 1}` : p.title;
+                          const matchedG = VIDEO_GENRES.find(g => g.name.toLowerCase() === String(p.genre).toLowerCase());
+                          if (matchedG) state.videoGenre = matchedG;
+                          state.workflowMode = total > 1 ? "SERIES" : "SINGLE";
+                          state.seriesEpisodeCount = Math.min(100, Math.max(1, total));
+                          switchTab("visual");
+                          showToast(`Siap melanjutkan "${p.title}" (Ep ${nextEp || 1})!`);
+                        }
+                      }),
+                      nextEp ? el("button", {
+                        className: "btn-outline", type: "button", style: "min-height:36px;padding:4px 10px;font-size:12px",
+                        text: `Ep ${nextEp} ✓`,
+                        onClick: () => {
+                          const ds = new Set(p.completedEpisodes || []);
+                          ds.add(nextEp);
+                          p.completedEpisodes = [...ds].sort((a, b) => a - b);
+                          if (p.completedEpisodes.length >= total) p.status = "COMPLETED";
+                          p.updatedAt = nowProjStamp();
+                          saveJson(STORAGE_KEYS.PROJECTS, state.productionProjects);
+                          renderProductionDashboard();
+                          showToast(`Ep ${nextEp} ditandai selesai!`);
+                        }
+                      }) : null,
+                      el("button", {
+                        className: "btn-outline", type: "button", style: "min-height:36px;padding:4px 10px;font-size:12px;color:var(--error)",
+                        text: "🗑",
+                        onClick: () => {
+                          state.productionProjects = state.productionProjects.filter(x => x.id !== p.id);
+                          saveJson(STORAGE_KEYS.PROJECTS, state.productionProjects);
+                          renderProductionDashboard();
+                        }
+                      })
+                    )
+                  );
+                })
+              )
+        );
+      }
+
+      function buildHollywoodPosterPrompt(sb) {
+        const mod = getModestyObj();
+        const styleSpec = state.videoVisualStyle;
+        const ratio = state.posterRatio || "2:3";
+        const tagline = (state.posterTagline || "").trim() || (String(sb.synopsis || "").split(/[.!?]/)[0] || "Every frame carries a timeless story").trim().slice(0, 90);
+        const dir = (state.posterDirector || "").trim() || state.brand.studioName || "STUDIO CREATOR";
+        const rel = (state.posterReleaseTag || "COMING SOON • 4K CINEMATIC").trim();
+        const epTag = sb.episodeNumber ? `EPISODE ${sb.episodeNumber}` : "FEATURE PRESENTATION";
+        const dna = (state.characterDna || []).length ? ` Main Subject DNA: ${state.characterDna.map(c => `${c.name} (${c.desc})`).join("; ")}.` : "";
+        const refLine = state.posterRefDataUrl
+          ? `REFERENCE IMAGE DIRECTIVE: Use the user's uploaded reference photo ("${state.posterRefName || "uploaded-photo"}") as the primary visual anchor — preserve its mood, silhouette, palette, architecture, or subject composition while elevating lighting, depth, and theatrical color grading${state.posterRefNote ? ` (${state.posterRefNote})` : ""}.\n`
+          : "";
+        return [
+          `Official Hollywood theatrical one-sheet movie poster (${ratio} vertical composition), ultra-high-resolution key art.`,
+          refLine.trim(),
+          `KEY ART COMPOSITION: Dramatic centered pyramidal focal point depicting "${sb.title}" (${sb.genre} — ${sb.format || state.videoFormat}). ${sb.synopsis}.${dna} Epic atmospheric perspective, volumetric rim light, golden hour / teal-and-orange cinema color grading, subtle film grain, razor-sharp hero focus with dreamy layered background depth. Style: ${styleSpec.suffix}.`,
+          `MODESTY & VISUAL RULE: ${mod.directive}`,
+          `HOLLYWOOD TYPOGRAPHY LAYOUT:`,
+          `- Top Tagline (small wide-tracked refined serif/sans, upper 10%): "${tagline}"`,
+          `- Main Poster Title (large metallic/embossed theatrical display typography in lower-middle third, strong contrast & legibility): "${String(sb.title || "").toUpperCase()}"`,
+          `- Billing Block (authentic miniature tall condensed Hollywood credit block along bottom 10%): "DIRECTED BY ${dir.toUpperCase()} • PRODUCED BY ${dir.toUpperCase()} • SCREENPLAY & STORY BY ${dir.toUpperCase()} • ORIGINAL SCORE & SOUND • ${epTag}"`,
+          `- Release Badge (crisp centered footer line): "${rel.toUpperCase()}"`,
+          `QUALITY & NEGATIVE: Award-winning A24 / IMAX theatrical poster finish, balanced negative space, crisp print-ready layout, zero watermarks, zero misspelled text, no cluttered borders.`
+        ].filter(Boolean).join("\n");
+      }
+
       function renderGlobalProdControls() {
         const box = document.getElementById("globalProdControlsBox");
         if (!box) return;
         const presets = [5, 8, 10];
-        const curDur = state.defaultSceneDurationSec || 8;
+        const curDur = state.defaultSceneDurationSec || 10;
         const customInput = el("input", {
           type: "number",
           min: "1",
@@ -3364,7 +3654,11 @@ function corsHeaders() {
           style: "width:78px;min-height:32px;padding:4px 8px;font-size:12.5px",
           onInput: (e) => {
             const v = parseInt(e.target.value, 10);
-            if (Number.isFinite(v) && v >= 1 && v <= 120) state.defaultSceneDurationSec = v;
+            if (Number.isFinite(v) && v >= 1 && v <= 120) {
+              state.defaultSceneDurationSec = v;
+              const pill = document.getElementById("globalDurPill");
+              if (pill) pill.textContent = `✓ Aktif: ${v} dtk`;
+            }
           }
         });
         const toggleDefs = [
@@ -3375,14 +3669,22 @@ function corsHeaders() {
           ["ambienceSfx", "SFX / BGM"],
           ["subtitleSafeZone", "Safe Subtitle"]
         ];
+        const activeCount = toggleDefs.filter(([k]) => !!state.defaultSceneOptions[k]).length;
         const hasSb = !!(state.currentStoryboard && state.currentStoryboard.scenes && state.currentStoryboard.scenes.length);
         box.replaceChildren(
-          el("div", { className: "section-title", style: "font-size:13.5px;color:var(--primary)", text: "🎛 Kontrol Prompt Produksi (Default Awal)" }),
+          el("div", { className: "section-head" },
+            el("div", { className: "section-title", style: "font-size:13.5px;color:var(--primary)", text: "🎛 Kontrol Prompt Produksi (Default: 10 dtk)" }),
+            el("div", { className: "row", style: "gap:5px" },
+              el("span", { className: "status-pill-on", id: "globalDurPill", text: `✓ Aktif: ${curDur} dtk` }),
+              el("span", { className: "status-pill-accent", text: `${activeCount}/${toggleDefs.length} ON` })
+            )
+          ),
           el("div", { className: "section-sub", text: "Atur durasi & ON/OFF sebelum produksi. Setiap scene juga punya kontrol sendiri yang langsung memperbarui Master Prompt Google Flow." }),
           el("div", { className: "row", style: "align-items:center;gap:6px;flex-wrap:wrap" },
             el("span", { style: "font-size:12px;font-weight:700", text: "Durasi/Scene:" }),
             ...presets.map(sec => el("button", {
-              className: `chip ${curDur === sec ? "active" : ""}`, type: "button", text: `${sec} dtk`,
+              className: `chip ${curDur === sec ? "active" : ""}`, type: "button",
+              text: curDur === sec ? `✓ ${sec} dtk • ON` : `${sec} dtk`,
               onClick: () => { state.defaultSceneDurationSec = sec; renderGlobalProdControls(); }
             })),
             customInput,
@@ -3393,7 +3695,7 @@ function corsHeaders() {
               const active = !!state.defaultSceneOptions[key];
               return el("button", {
                 className: `chip ${active ? "accent active" : ""}`, type: "button",
-                text: `${active ? "ON" : "OFF"} • ${label}`,
+                text: `${active ? "✓ ● ON" : "○ OFF"} • ${label}`,
                 onClick: () => {
                   state.defaultSceneOptions[key] = !active;
                   renderGlobalProdControls();
@@ -3693,6 +3995,92 @@ function corsHeaders() {
           ));
         }
 
+        // v2.11.0 Hollywood Theatrical Film Poster Studio + User Reference Photo Upload
+        const posterFileInput = el("input", {
+          type: "file",
+          accept: "image/*",
+          style: "display:none",
+          onChange: (ev) => {
+            const f = ev.target.files?.[0];
+            if (!f) return;
+            const rd = new FileReader();
+            rd.onload = () => {
+              state.posterRefDataUrl = String(rd.result || "");
+              state.posterRefName = f.name;
+              renderStoryboardUI();
+              showToast(`Foto referensi "${f.name}" terpasang!`);
+            };
+            rd.readAsDataURL(f);
+          }
+        });
+        const posterPreEl = el("div", { className: "mono-box", text: buildHollywoodPosterPrompt(sb) });
+        const refreshPosterLive = () => { posterPreEl.textContent = buildHollywoodPosterPrompt(sb); };
+        const posterRatios = [["2:3", "Poster Bioskop"], ["4:5", "Feed IG"], ["9:16", "Reels Cover"], ["16:9", "Banner Hero"]];
+        nodes.push(el("div", { className: "card", style: "border-color:var(--secondary)" },
+          el("div", { className: "idea-head" },
+            el("div", { style: "display:flex;gap:8px;align-items:center" },
+              el("span", { className: "menu-thumb", style: "background:linear-gradient(135deg,#7C2D12,#D97706)", text: "🎞" }),
+              el("div", {},
+                el("div", { className: "section-title", text: "Poster Film Standar Hollywood" }),
+                el("div", { className: "section-sub", text: "Tagline • Judul Utama • Billing Block Kredit • Label Rilis" })
+              )
+            ),
+            el("span", { className: "status-pill-on", text: `✓ ${state.posterRatio || "2:3"}` })
+          ),
+          el("div", { className: "chips-scroll" },
+            ...posterRatios.map(([r, lbl]) => el("button", {
+              className: `chip ${(state.posterRatio || "2:3") === r ? "active" : ""}`, type: "button",
+              text: `${(state.posterRatio || "2:3") === r ? "✓ " : ""}${r} ${lbl}`,
+              onClick: () => { state.posterRatio = r; renderStoryboardUI(); }
+            }))
+          ),
+          el("input", {
+            type: "text",
+            value: state.posterTagline || "",
+            placeholder: "Tagline Atas Poster (kosong = otomatis dari sinopsis)...",
+            onInput: (ev) => { state.posterTagline = ev.target.value; refreshPosterLive(); }
+          }),
+          el("div", { className: "row", style: "gap:8px" },
+            el("input", {
+              type: "text", style: "flex:1;min-width:160px",
+              value: state.posterDirector || "",
+              placeholder: `Kredit / Sutradara (default: ${state.brand.studioName})`,
+              onInput: (ev) => { state.posterDirector = ev.target.value; refreshPosterLive(); }
+            }),
+            el("input", {
+              type: "text", style: "flex:1;min-width:160px",
+              value: state.posterReleaseTag || "COMING SOON • 4K CINEMATIC",
+              placeholder: "Label Rilis (mis. NOW STREAMING)",
+              onInput: (ev) => { state.posterReleaseTag = ev.target.value; refreshPosterLive(); }
+            })
+          ),
+          el("div", { style: "background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px" },
+            el("div", { className: "section-head" },
+              el("div", {},
+                el("div", { style: "font-size:12.5px;font-weight:700", text: "📷 Upload Gambar Referensi Poster Milik Anda (Opsional)" }),
+                el("div", { className: "section-sub", text: state.posterRefDataUrl ? `✓ Aktif: ${state.posterRefName} — arahan referensi ditambahkan otomatis.` : "Unggah foto/sketsa sendiri sebagai acuan utama poster." })
+              ),
+              el("div", { className: "row", style: "gap:6px" },
+                el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:12px", text: state.posterRefDataUrl ? "Ganti Foto" : "Upload Foto", onClick: () => posterFileInput.click() }),
+                state.posterRefDataUrl ? el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:12px;color:var(--error)", text: "Hapus", onClick: () => { state.posterRefDataUrl = ""; state.posterRefName = ""; state.posterRefNote = ""; renderStoryboardUI(); } }) : null
+              )
+            ),
+            posterFileInput,
+            state.posterRefDataUrl ? el("img", { className: "poster-preview", src: state.posterRefDataUrl, alt: "Preview gambar referensi poster" }) : null,
+            state.posterRefDataUrl ? el("input", {
+              type: "text",
+              value: state.posterRefNote || "",
+              placeholder: "Catatan pemakaian foto (mis. pertahankan siluet & warna senja)...",
+              onInput: (ev) => { state.posterRefNote = ev.target.value; refreshPosterLive(); }
+            }) : null
+          ),
+          posterPreEl,
+          el("div", { className: "row", style: "gap:8px" },
+            el("button", { className: "btn-primary", type: "button", style: "flex:1;min-height:38px", text: "📋 Salin Prompt Poster Hollywood", onClick: () => copyText(buildHollywoodPosterPrompt(sb), `Prompt Poster Hollywood (${state.posterRatio}) disalin!`) }),
+            el("button", { className: "btn-outline", type: "button", style: "flex:1;min-height:38px", text: "↗ Buka di Flow", onClick: () => openInGoogleFlow(buildHollywoodPosterPrompt(sb)) })
+          )
+        ));
+
         // Full Narasi (TTS Ready) Panel (v2.6.0)
         const fullNarasiText = buildFullNarrationText(sb);
         if (fullNarasiText) {
@@ -3981,24 +4369,29 @@ function corsHeaders() {
             ["ambienceSfx", "SFX / BGM"],
             ["subtitleSafeZone", "Safe Subtitle"]
           ];
+          const activeScToggles = toggleKeys.filter(([k]) => !!metaScene.options[k]).length;
           const sceneControlsBox = el("div", { style: "background:var(--surface-low);border:1px solid var(--outline-var);border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:7px" },
-            el("div", { className: "row", style: "gap:5px;align-items:center;flex-wrap:wrap" },
-              el("span", { style: "font-size:11.5px;font-weight:700;color:var(--muted)", text: "Durasi:" }),
-              ...scenePresets.map(sec => el("button", {
-                className: `chip ${metaScene.durationSec === sec ? "active" : ""}`, type: "button",
-                style: "min-height:26px;padding:2px 8px;font-size:11.5px", text: `${sec} dtk`,
-                onClick: () => { metaScene.durationSec = sec; renderStoryboardUI(); }
-              })),
-              customDurEl,
-              el("span", { className: "section-sub", style: "font-size:11px", text: "dtk" })
+            el("div", { className: "row", style: "gap:5px;align-items:center;flex-wrap:wrap;justify-content:space-between" },
+              el("div", { className: "row", style: "gap:5px;align-items:center;flex-wrap:wrap" },
+                el("span", { style: "font-size:11.5px;font-weight:700;color:var(--muted)", text: "Durasi:" }),
+                ...scenePresets.map(sec => el("button", {
+                  className: `chip ${metaScene.durationSec === sec ? "active" : ""}`, type: "button",
+                  style: "min-height:28px;padding:3px 9px;font-size:11.5px",
+                  text: metaScene.durationSec === sec ? `✓ ${sec} dtk • ON` : `${sec} dtk`,
+                  onClick: () => { metaScene.durationSec = sec; renderStoryboardUI(); }
+                })),
+                customDurEl,
+                el("span", { className: "section-sub", style: "font-size:11px", text: "dtk" })
+              ),
+              el("span", { className: "status-pill-on", style: "font-size:10.5px;padding:2px 8px", text: `✓ ${metaScene.durationSec} dtk • ${activeScToggles}/6 ON` })
             ),
             el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
               ...toggleKeys.map(([k, lbl]) => {
                 const on = !!metaScene.options[k];
                 return el("button", {
                   className: `chip ${on ? "accent active" : ""}`, type: "button",
-                  style: "min-height:26px;padding:2px 8px;font-size:11px",
-                  text: `${on ? "ON" : "OFF"} • ${lbl}`,
+                  style: "min-height:28px;padding:3px 9px;font-size:11px",
+                  text: `${on ? "✓ ● ON" : "○ OFF"} • ${lbl}`,
                   onClick: () => { metaScene.options[k] = !on; renderStoryboardUI(); }
                 });
               })
@@ -4510,11 +4903,12 @@ function corsHeaders() {
         refFormats();
 
         const GENRE_GROUPS = [
-          { id: "ALL", label: "📚 Semua (35)" },
+          { id: "ALL", label: "📚 Semua (43)" },
           { id: "DRAMA", label: "🎭 Drama & Film (19)" },
+          { id: "LIFESTYLE", label: "🌲 Wisata & Gaya (8)" },
           { id: "CORE", label: "🕌 Umum & Dakwah (16)" }
         ];
-        const refGenreGroups = () => renderChips("genreGroupChips", GENRE_GROUPS, x => x.label, x => x.id === state.genreGroup, x => { state.genreGroup = x.id; refGenreGroups(); refGenres(); }, "chip accent");
+        const refGenreGroups = () => renderChips("genreGroupChips", GENRE_GROUPS, x => `${x.id === state.genreGroup ? "✓ " : ""}${x.label}`, x => x.id === state.genreGroup, x => { state.genreGroup = x.id; refGenreGroups(); refGenres(); }, "chip accent");
         refGenreGroups();
 
         const refGenres = () => {
@@ -4526,33 +4920,64 @@ function corsHeaders() {
           });
           const cntEl = document.getElementById("genreCountLabel");
           if (cntEl) cntEl.textContent = `${list.length}/${VIDEO_GENRES.length}`;
-          document.getElementById("videoGenreGrid").replaceChildren(...list.map(g =>
-            el("button", { className: `fw-card ${g.id === state.videoGenre.id ? "active" : ""}`, type: "button", onClick: () => { state.videoGenre = g; refGenres(); } },
+          const agEl = document.getElementById("activeGenreStatus");
+          if (agEl) agEl.textContent = `✓ ${state.videoGenre.icon || "🎬"} ${state.videoGenre.name}`;
+          document.getElementById("videoGenreGrid").replaceChildren(...list.map(g => {
+            const active = g.id === state.videoGenre.id;
+            return el("button", { className: `fw-card ${active ? "active" : ""}`, type: "button", onClick: () => { state.videoGenre = g; refGenres(); } },
               el("div", { className: "genre-card-head" },
                 el("span", { className: "menu-thumb", style: `background:${g.bg || "linear-gradient(135deg,#0B4232,#1F6E54)"}`, text: g.icon || "🎬" }),
-                el("div", { style: "min-width:0;text-align:left" },
-                  el("span", { className: "badge accent", text: g.badge }),
+                el("div", { style: "min-width:0;text-align:left;flex:1" },
+                  el("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:4px" },
+                    el("span", { className: "badge accent", text: g.badge }),
+                    active ? el("span", { style: "font-size:10px;font-weight:800;color:var(--primary)", text: "✓ ON" }) : null
+                  ),
                   el("div", { className: "fw-name", style: "margin-top:3px", text: g.name })
                 )
               ),
               el("div", { className: "fw-desc", text: g.desc })
-            )
-          ));
+            );
+          }));
         };
         refGenres();
         document.getElementById("genreSearchInput").addEventListener("input", (e) => { state.genreSearch = e.target.value; refGenres(); });
 
-        const refDuration = () => renderChips("videoDurationChips", DURATION_OPTIONS, d => `⏱ ${d.label} (${d.sceneCount} Sc)`, d => d.minutes === state.videoDuration.minutes, d => { state.videoDuration = d; refDuration(); syncWorkflowUI(); });
+        const refDuration = () => {
+          const adEl = document.getElementById("activeDurationStatus");
+          if (adEl) adEl.textContent = `✓ ${state.videoDuration.label} (${state.videoDuration.sceneCount} Sc)`;
+          renderChips("videoDurationChips", DURATION_OPTIONS, d => `${d.minutes === state.videoDuration.minutes ? "✓ " : "⏱ "}${d.label} (${d.sceneCount} Sc)${d.minutes === state.videoDuration.minutes ? " • ON" : ""}`, d => d.minutes === state.videoDuration.minutes, d => { state.videoDuration = d; refDuration(); syncWorkflowUI(); });
+        };
         refDuration();
 
-        const refVStyles16 = () => renderChips("videoVisualStyleChips", VISUAL_STYLES_16, s => `🎨 ${s.name}`, s => s.id === state.videoVisualStyle.id, s => { state.videoVisualStyle = s; refVStyles16(); }, "chip accent");
+        const refVStyles16 = () => {
+          const asEl = document.getElementById("activeStyleStatus");
+          if (asEl) asEl.textContent = `✓ ${state.videoVisualStyle.icon || "🎨"} ${state.videoVisualStyle.name}`;
+          const wrap = document.getElementById("videoVisualStyleChips");
+          if (!wrap) return;
+          wrap.replaceChildren(...VISUAL_STYLES_16.map(s => {
+            const active = s.id === state.videoVisualStyle.id;
+            return el("button", {
+              className: `fw-card ${active ? "active" : ""}`, type: "button",
+              onClick: () => { state.videoVisualStyle = s; refVStyles16(); }
+            },
+              el("div", { className: "genre-card-head" },
+                el("span", { className: "menu-thumb", style: `background:${s.bg || "linear-gradient(135deg,#0B4232,#1F6E54)"}`, text: s.icon || "🎨" }),
+                el("div", { style: "min-width:0;text-align:left;flex:1" },
+                  active ? el("span", { style: "font-size:10px;font-weight:800;color:var(--primary)", text: "✓ AKTIF" }) : null,
+                  el("div", { className: "fw-name", text: s.name })
+                )
+              ),
+              el("div", { className: "fw-desc", text: s.desc || s.suffix })
+            );
+          }));
+        };
         refVStyles16();
 
-        const refVRatio = () => renderChips("videoRatioChips", ASPECT_RATIOS, x => `📐 ${x.id}`, x => x.id === state.videoRatio, x => { state.videoRatio = x.id; refVRatio(); }, "chip accent");
+        const refVRatio = () => renderChips("videoRatioChips", ASPECT_RATIOS, x => `${x.id === state.videoRatio ? "✓ " : "📐 "}${x.id}`, x => x.id === state.videoRatio, x => { state.videoRatio = x.id; refVRatio(); }, "chip accent");
         refVRatio();
 
         const ENGINE_ICON = { CLOUDFLARE_WORKER: "⚡", GEMINI_API: "✨", GOOGLE_FLOW: "↗" };
-        const refEngines = () => renderChips("videoEngineChips", IMAGE_ENGINES, e => `${ENGINE_ICON[e.id] || "🖼"} ${e.label}`, e => e.id === state.imageEngine, e => { state.imageEngine = e.id; localStorage.setItem(STORAGE_KEYS.IMAGE_ENGINE, e.id); refEngines(); updateModeBadgesUI(); if (state.currentStoryboard) renderStoryboardUI(); });
+        const refEngines = () => renderChips("videoEngineChips", IMAGE_ENGINES, e => `${e.id === state.imageEngine ? "✓ " : (ENGINE_ICON[e.id] || "🖼") + " "}${e.label}`, e => e.id === state.imageEngine, e => { state.imageEngine = e.id; localStorage.setItem(STORAGE_KEYS.IMAGE_ENGINE, e.id); refEngines(); updateModeBadgesUI(); if (state.currentStoryboard) renderStoryboardUI(); });
         refEngines();
         syncWorkflowUI();
 
@@ -4822,10 +5247,10 @@ function corsHeaders() {
           saveJson(STORAGE_KEYS.DRAFTS, state.drafts); closeModal("draftModal"); renderLibrary(); showToast("Draf dihapus.");
         });
         document.getElementById("btnExportBackup").addEventListener("click", () => {
-          const blob = new Blob([JSON.stringify({ version: APP_VERSION, brand: state.brand, drafts: state.drafts, dna: state.characterDna, activityLog: state.activityLog }, null, 2)], { type: "application/json" });
+          const blob = new Blob([JSON.stringify({ version: APP_VERSION, brand: state.brand, drafts: state.drafts, dna: state.characterDna, activityLog: state.activityLog, productionProjects: state.productionProjects }, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = el("a", { href: url, download: `dakwah-studio-${APP_VERSION}-backup.json` }); a.click(); URL.revokeObjectURL(url);
-          recordActivity("BACKUP JSON", `Ekspor ${APP_VERSION}`, `${state.drafts.length} draf • ${state.activityLog.length} aktivitas`);
+          recordActivity("BACKUP JSON", `Ekspor ${APP_VERSION}`, `${state.drafts.length} draf • ${state.productionProjects.length} proyek`);
         });
         document.getElementById("btnImportBackup").addEventListener("click", () => document.getElementById("importFileInput").click());
         document.getElementById("importFileInput").addEventListener("change", (e) => {
@@ -4838,6 +5263,7 @@ function corsHeaders() {
               if (Array.isArray(p.drafts)) { state.drafts = p.drafts; saveJson(STORAGE_KEYS.DRAFTS, state.drafts); renderLibrary(); }
               if (Array.isArray(p.dna)) { state.characterDna = p.dna; saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna); renderDnaList(); }
               if (Array.isArray(p.activityLog)) { state.activityLog = p.activityLog; saveJson(STORAGE_KEYS.ACTIVITY_LOG, state.activityLog); renderActivityLog(); }
+              if (Array.isArray(p.productionProjects)) { state.productionProjects = p.productionProjects; saveJson(STORAGE_KEYS.PROJECTS, state.productionProjects); renderProductionDashboard(); }
               showToast("Backup berhasil diimpor.");
             } catch { showToast("JSON tidak valid."); }
           };
@@ -4943,6 +5369,7 @@ function corsHeaders() {
         updateModeBadgesUI();
         renderLibrary();
         renderActivityLog();
+        renderProductionDashboard();
         logDiag(`Dakwah Studio ${APP_VERSION} siap.`);
       }
 

@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -71,7 +72,30 @@ fun SceneDurationSelectorRow(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            Surface(
+                color = MaterialTheme.colorScheme.primary,
+                shape = RoundedCornerShape(50)
+            ) {
+                Text(
+                    text = "✓ Aktif: $durationSec dtk",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                )
+            }
+        }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -84,10 +108,27 @@ fun SceneDurationSelectorRow(
                         customInput = ""
                         onSelectDuration(sec)
                     },
-                    label = { Text("${sec} dtk", maxLines = 1) },
+                    leadingIcon = if (selected) {
+                        { Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(15.dp)) }
+                    } else null,
+                    label = {
+                        Text(
+                            text = if (selected) "${sec} dtk • ON" else "${sec} dtk",
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1
+                        )
+                    },
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = selected,
+                        borderColor = MaterialTheme.colorScheme.outlineVariant,
+                        selectedBorderColor = MaterialTheme.colorScheme.primary,
+                        selectedBorderWidth = 1.5.dp
+                    ),
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
                     )
                 )
             }
@@ -115,27 +156,60 @@ fun SceneToggleChipsGrid(
     options: ScenePromptOptions,
     onUpdateOptions: ((ScenePromptOptions) -> ScenePromptOptions) -> Unit
 ) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        TogglePromptChip("Voice Over", options.voiceOver) {
-            onUpdateOptions { o -> o.copy(voiceOver = !o.voiceOver) }
+    val activeCount = listOf(
+        options.voiceOver,
+        options.overlayText,
+        options.kineticTypography,
+        options.wardrobeLock,
+        options.ambienceSfx,
+        options.subtitleSafeZone
+    ).count { it }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Elemen Prompt Aktif:",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Surface(
+                color = if (activeCount > 0) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+                shape = RoundedCornerShape(50)
+            ) {
+                Text(
+                    text = "$activeCount/6 ON",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = if (activeCount > 0) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                )
+            }
         }
-        TogglePromptChip("Overlay Text", options.overlayText) {
-            onUpdateOptions { o -> o.copy(overlayText = !o.overlayText) }
-        }
-        TogglePromptChip("Kinetic Typo", options.kineticTypography) {
-            onUpdateOptions { o -> o.copy(kineticTypography = !o.kineticTypography) }
-        }
-        TogglePromptChip("Wardrobe Lock", options.wardrobeLock) {
-            onUpdateOptions { o -> o.copy(wardrobeLock = !o.wardrobeLock) }
-        }
-        TogglePromptChip("SFX / BGM", options.ambienceSfx) {
-            onUpdateOptions { o -> o.copy(ambienceSfx = !o.ambienceSfx) }
-        }
-        TogglePromptChip("Safe Subtitle", options.subtitleSafeZone) {
-            onUpdateOptions { o -> o.copy(subtitleSafeZone = !o.subtitleSafeZone) }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            TogglePromptChip("Voice Over", options.voiceOver) {
+                onUpdateOptions { o -> o.copy(voiceOver = !o.voiceOver) }
+            }
+            TogglePromptChip("Overlay Text", options.overlayText) {
+                onUpdateOptions { o -> o.copy(overlayText = !o.overlayText) }
+            }
+            TogglePromptChip("Kinetic Typo", options.kineticTypography) {
+                onUpdateOptions { o -> o.copy(kineticTypography = !o.kineticTypography) }
+            }
+            TogglePromptChip("Wardrobe Lock", options.wardrobeLock) {
+                onUpdateOptions { o -> o.copy(wardrobeLock = !o.wardrobeLock) }
+            }
+            TogglePromptChip("SFX / BGM", options.ambienceSfx) {
+                onUpdateOptions { o -> o.copy(ambienceSfx = !o.ambienceSfx) }
+            }
+            TogglePromptChip("Safe Subtitle", options.subtitleSafeZone) {
+                onUpdateOptions { o -> o.copy(subtitleSafeZone = !o.subtitleSafeZone) }
+            }
         }
     }
 }
@@ -149,16 +223,30 @@ private fun TogglePromptChip(
     FilterChip(
         selected = active,
         onClick = onClick,
+        leadingIcon = if (active) {
+            { Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(14.dp)) }
+        } else null,
         label = {
             Text(
-                text = "${if (active) "ON" else "OFF"} • $label",
+                text = "${if (active) "● ON" else "○ OFF"} • $label",
                 style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                 maxLines = 1
             )
         },
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = active,
+            borderColor = MaterialTheme.colorScheme.outlineVariant,
+            selectedBorderColor = MaterialTheme.colorScheme.primary,
+            selectedBorderWidth = 1.5.dp
+        ),
         colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+            containerColor = MaterialTheme.colorScheme.surface,
+            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
         )
     )
 }
@@ -199,9 +287,8 @@ fun GlobalProductionDefaultsCard(
             SceneDurationSelectorRow(
                 durationSec = defaultDurationSec,
                 onSelectDuration = onSelectDuration,
-                label = "Durasi Default per Scene (5 / 8 / 10 / ketik bebas)"
+                label = "Durasi Default per Scene (Default: 10 dtk)"
             )
-            Text("Elemen Aktif (ON/OFF):", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             SceneToggleChipsGrid(
                 options = defaultOptions,
                 onUpdateOptions = onUpdateOptions

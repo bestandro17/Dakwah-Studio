@@ -24,6 +24,8 @@ import com.example.data.GeneratedVoiceOver
 import com.example.data.GoogleDriveBackupClient
 import com.example.data.ImageEngineBackend
 import com.example.data.ModestyMode
+import com.example.data.ProductionProject
+import com.example.data.ProjectStatus
 import com.example.data.ScenePromptOptions
 import com.example.data.SeriesBible
 import com.example.data.StudioCatalog
@@ -324,12 +326,16 @@ class StudioViewModel(
     private val _turnaroundImages = MutableStateFlow<Map<String, GenUiState<Bitmap>>>(emptyMap())
     val turnaroundImages: StateFlow<Map<String, GenUiState<Bitmap>>> = _turnaroundImages.asStateFlow()
 
-    // --- v2.8.0 Prompt Production defaults (Global before production + per-scene overrides) ---
-    private val _defaultSceneDurationSec = MutableStateFlow(8)
+    // --- v2.11.0 Prompt Production defaults (10s default + per-scene overrides) ---
+    private val _defaultSceneDurationSec = MutableStateFlow(10)
     val defaultSceneDurationSec: StateFlow<Int> = _defaultSceneDurationSec.asStateFlow()
 
     private val _defaultSceneOptions = MutableStateFlow(ScenePromptOptions())
     val defaultSceneOptions: StateFlow<ScenePromptOptions> = _defaultSceneOptions.asStateFlow()
+
+    // --- v2.11.0 Production & Monitoring Dashboard ---
+    private val _productionProjects = MutableStateFlow<List<ProductionProject>>(emptyList())
+    val productionProjects: StateFlow<List<ProductionProject>> = _productionProjects.asStateFlow()
 
     private var batchJob: Job? = null
 
@@ -381,6 +387,22 @@ class StudioViewModel(
                     put("category", log.category)
                     put("title", log.title)
                     put("detail", log.detail)
+                })
+            }
+        })
+        root.put("productionProjects", JSONArray().apply {
+            _productionProjects.value.forEach { p ->
+                put(JSONObject().apply {
+                    put("id", p.id)
+                    put("title", p.title)
+                    put("genre", p.genre)
+                    put("genreIcon", p.genreIcon)
+                    put("formatLabel", p.formatLabel)
+                    put("totalEpisodes", p.totalEpisodes)
+                    put("completedEpisodes", JSONArray(p.completedEpisodes))
+                    put("status", p.status.name)
+                    put("updatedAt", p.updatedAt)
+                    put("notes", p.notes)
                 })
             }
         })
@@ -499,6 +521,41 @@ class StudioViewModel(
                     }.take(100)
                     if (restoredLogs.isNotEmpty()) {
                         _activityLog.value = restoredLogs
+                    }
+                }
+
+                root.optJSONArray("productionProjects")?.let { arr ->
+                    val restored = buildList {
+                        for (i in 0 until arr.length()) {
+                            val o = arr.optJSONObject(i) ?: continue
+                            val title = o.optString("title").trim()
+                            if (title.isEmpty()) continue
+                            val epsArr = o.optJSONArray("completedEpisodes")
+                            val doneEps = buildList {
+                                if (epsArr != null) {
+                                    for (j in 0 until epsArr.length()) {
+                                        add(epsArr.optInt(j))
+                                    }
+                                }
+                            }.filter { it > 0 }.distinct().sorted()
+                            add(
+                                ProductionProject(
+                                    id = o.optString("id").ifBlank { "proj_${i}_${System.currentTimeMillis()}" },
+                                    title = title,
+                                    genre = o.optString("genre", "Umum"),
+                                    genreIcon = o.optString("genreIcon", "🎬"),
+                                    formatLabel = o.optString("formatLabel", "Film Storytelling"),
+                                    totalEpisodes = o.optInt("totalEpisodes", 1).coerceAtLeast(1),
+                                    completedEpisodes = doneEps,
+                                    status = ProjectStatus.fromRaw(o.optString("status", ProjectStatus.IN_PROGRESS.name)),
+                                    updatedAt = o.optString("updatedAt", ""),
+                                    notes = o.optString("notes", "")
+                                )
+                            )
+                        }
+                    }
+                    if (restored.isNotEmpty()) {
+                        _productionProjects.value = restored
                     }
                 }
 
@@ -645,6 +702,101 @@ class StudioViewModel(
                 }
             )
         )
+    }
+
+    private fun nowStamp(): String = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault())
+        .format(java.util.Date())
+
+    private fun registerOrUpdateProject(
+        title: String,
+        genre: String,
+        genreIcon: String,
+        formatLabel: String,
+        totalEpisodes: Int,
+        completedEpisode: Int? = null,
+        notes: String = ""
+    ) {
+        val cleanTitle = title.trim().ifBlank { return }
+        val current = _productionProjects.value.toMutableList()
+        val idx = current.indexOfFirst { it.title.equals(cleanTitle, ignoreCase = true) }
+        if (idx >= 0) {
+            val existing = current[idx]
+            val mergedDone = if (completedEpisode != null && completedEpisode > 0) {
+                (existing.completedEpisodes + completedEpisode).distinct().sorted()
+            } else existing.completedEpisodes
+            val mergedTotal = maxOf(existing.totalEpisodes, totalEpisodes)
+            val newStatus = if (mergedDone.size >= mergedTotal) ProjectStatus.COMPLETED else existing.status
+            current[idx] = existing.copy(
+                totalEpisodes = mergedTotal,
+                completedEpisodes = mergedDone,
+                status = newStatus,
+                updatedAt = nowStamp(),
+                notes = notes.ifBlank { existing.notes }
+            )
+        } else {
+            val doneList = if (completedEpisode != null && completedEpisode > 0) listOf(completedEpisode) else emptyList()
+            current.add(
+                0,
+                ProductionProject(
+                    title = cleanTitle,
+                    genre = genre,
+                    genreIcon = genreIcon,
+                    formatLabel = formatLabel,
+                    totalEpisodes = totalEpisodes.coerceAtLeast(1),
+                    completedEpisodes = doneList,
+                    status = if (doneList.size >= totalEpisodes.coerceAtLeast(1)) ProjectStatus.COMPLETED else ProjectStatus.IN_PROGRESS,
+                    updatedAt = nowStamp(),
+                    notes = notes
+                )
+            )
+        }
+        _productionProjects.value = current.take(80)
+    }
+
+    fun updateProjectStatus(projectId: String, status: ProjectStatus) {
+        _productionProjects.value = _productionProjects.value.map {
+            if (it.id == projectId) it.copy(status = status, updatedAt = nowStamp()) else it
+        }
+    }
+
+    fun markProjectEpisodeDone(projectId: String, epNumber: Int) {
+        _productionProjects.value = _productionProjects.value.map { p ->
+            if (p.id == projectId) {
+                val updated = (p.completedEpisodes + epNumber).distinct().sorted()
+                p.copy(
+                    completedEpisodes = updated,
+                    status = if (updated.size >= p.totalEpisodes) ProjectStatus.COMPLETED else ProjectStatus.IN_PROGRESS,
+                    updatedAt = nowStamp()
+                )
+            } else p
+        }
+    }
+
+    fun deleteProductionProject(projectId: String) {
+        _productionProjects.value = _productionProjects.value.filterNot { it.id == projectId }
+    }
+
+    fun addManualProject(title: String, genre: String, totalEpisodes: Int, notes: String) {
+        val g = StudioV2Catalog.videoGenres.firstOrNull { it.name.equals(genre, true) || it.id.equals(genre, true) }
+        registerOrUpdateProject(
+            title = title,
+            genre = g?.name ?: genre.ifBlank { "Umum" },
+            genreIcon = g?.icon ?: "🎬",
+            formatLabel = _selectedFormat.value.label,
+            totalEpisodes = totalEpisodes.coerceIn(1, 100),
+            notes = notes
+        )
+        recordActivity("PROYEK BARU", title, "$totalEpisodes episode ditambahkan ke Dashboard")
+        _events.tryEmit("Proyek \"$title\" ditambahkan ke Dashboard!")
+    }
+
+    fun prepareContinueProject(project: ProductionProject) {
+        val nextEp = project.nextMissingEpisode ?: 1
+        _videoTitle.value = if (project.totalEpisodes > 1) "${project.title} - Episode $nextEp" else project.title
+        StudioV2Catalog.videoGenres.firstOrNull { it.name.equals(project.genre, true) }?.let { _selectedGenre.value = it }
+        _workflowMode.value = if (project.totalEpisodes > 1) VideoWorkflowMode.SERIES else VideoWorkflowMode.SINGLE
+        _seriesEpisodeCount.value = project.totalEpisodes.coerceIn(1, 100)
+        _events.tryEmit("Siap melanjutkan ${project.title} (Ep $nextEp)!")
     }
 
     fun sendFullNarasiToVoiceOver(narration: String) {
@@ -1146,6 +1298,14 @@ class StudioViewModel(
                     _characterDnaList.value = bible.characters
                 }
                 recordActivity("SERIES BIBLE", bible.seriesTitle, "${bible.episodes.size} episode • ${bible.characters.size} karakter")
+                registerOrUpdateProject(
+                    title = bible.seriesTitle,
+                    genre = _selectedGenre.value.name,
+                    genreIcon = _selectedGenre.value.icon,
+                    formatLabel = _selectedFormat.value.label,
+                    totalEpisodes = bible.episodes.size.coerceAtLeast(1),
+                    notes = bible.logline.take(120)
+                )
                 _events.tryEmit("Series Bible (${bible.episodes.size} Ep) & DNA Karakter siap!")
             } catch (e: CancellationException) {
                 throw e
@@ -1191,6 +1351,16 @@ class StudioViewModel(
                 _storyboardState.value = GenUiState.Success(sb)
                 _storyboardProgress.value = ""
                 recordActivity("STORYBOARD", sb.title, "${sb.scenes.size} adegan • ${_selectedFormat.value.label}")
+                val activeBible = (_seriesBibleState.value as? GenUiState.Success)?.data
+                registerOrUpdateProject(
+                    title = if (episodeNumber != null && activeBible != null) activeBible.seriesTitle else sb.title,
+                    genre = _selectedGenre.value.name,
+                    genreIcon = _selectedGenre.value.icon,
+                    formatLabel = _selectedFormat.value.label,
+                    totalEpisodes = if (episodeNumber != null && activeBible != null) activeBible.episodes.size else 1,
+                    completedEpisode = episodeNumber ?: 1,
+                    notes = sb.synopsis.take(120)
+                )
             } catch (e: TimeoutCancellationException) {
                 Log.e(TAG, "Storyboard timed out", e)
                 _storyboardProgress.value = ""

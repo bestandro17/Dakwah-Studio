@@ -1,10 +1,13 @@
-# Dakwah Studio — Versi Web Statis (`v2.10.0`)
+# Dakwah Studio — Versi Web Statis (`v2.11.0`)
 
 File `index.html` ini tetap **single-file** (tanpa proses build maupun server backend) dan dilengkapi `manifest.json` + `sw.js` agar bisa dipasang sebagai aplikasi (**PWA / Install App**).
 
-## Fitur Utama (`v2.10.0`)
-- **35 Genre Lengkap (`16 Umum` + `19 Drama & Film Auto Dracin V5.0`)** dengan filter kategori (*Semua / Drama & Film / Umum & Dakwah*) & pencarian cepat.
-- **Thumbnail Ikon Berwarna** di setiap kartu genre, format video, durasi, gaya visual, dan engine gambar agar mudah dipahami sekilas.
+## Fitur Utama (`v2.11.0`)
+- **43 Genre Lengkap (`16 Umum` + `19 Drama & Film` + `8 Wisata, Relaksasi & Gaya Hidup`)**: termasuk **Relaxation & Meditation, Natural Exploration, Vlog Travelers, Food Travelers, ASMR & Sleep Stories, Architecture & Luxury Tour, DIY/Craft/Restoration, & Tech & Future Innovation**.
+- **Poster Film Standar Hollywood + Upload Foto Referensi**: rasio `2:3 / 4:5 / 9:16 / 16:9`, Tagline, Judul Utama, Billing Block Kredit, Label Rilis, & preview upload foto sendiri.
+- **16 Gaya Visual Berikon & Deskripsi**: kartu bergambar ikon gradien + penjelasan singkat isi tiap gaya.
+- **Audit Status ON/OFF & Default 10 dtk/Scene**: seluruh tombol pilihan & toggle menampilkan badge **`✓ ON` / `○ OFF`** berkontras tinggi dengan default **10 detik/scene**.
+- **Dashboard Produksi & Monitoring Proyek**: pantau progres episode, deteksi episode terlewat, filter status, **`▶ Lanjutkan Ep X`**, **`+ Catat Proyek`**, & ikut Ekspor/Impor JSON.
 - **Menu Cepat Floating Auto-Hide**: dock navigasi bawah untuk **Mobile & Desktop** yang otomatis tersembunyi saat scroll turun, dilengkapi tombol **`↑ Ke Atas`**, **Pin/Auto-Hide**, & tombol handle **`☰ Menu Cepat`**.
 - **Mode Movie Maker `Film Storytelling` (`v2.9.0`)**: format video bergerak + 1 narator sinematik (tanpa dialog 2 orang) lengkap dengan label `Format Mode` di **Master Prompt Google Flow**.
 - **Drama / Film Berseri Fleksibel `1–100 Episode` (`v2.9.0`)**: pilihan **`6 / 10 / 20 / 30 Ep`** atau **ketik bebas (`1–100`)** dengan *chunked generation* per 10 episode.
@@ -20,7 +23,7 @@ File `index.html` ini tetap **single-file** (tanpa proses build maupun server ba
 - **System Log & Diagnostic Live**: panel melayang yang bisa dilipat untuk memantau retry, rotasi key, uji Worker, & proses TTS.
 - **Mode Film / Drama Berseri (`Series Bible`)**: karakter tetap + kunci suara (`voiceId`), Episode `1..N`, *cliffhanger*, dan buat storyboard tiap episode dengan 1 klik.
 - **Durasi 1–30 Menit (`3–42 adegan × 4 visual shot`)** dengan *chunked generation* (4 adegan/batch).
-- **35 Niche/Genre + Pencarian & 3 Angle Ide + Hook 10 Detik Pertama**.
+- **43 Niche/Genre + Pencarian & 3 Angle Ide + Hook 10 Detik Pertama**.
 - **16 Gaya Visual** & **Studio Kunci DNA Konsistensi** (otomatis adaptif dengan Toggle Muslim: *Faceless / Moderat / Bebas*).
 - **3 Engine Gambar**: **Cloudflare Worker FLUX.1** (pool rotasi hingga 10 URL gratis), **Gemini API (`gemini-nano-banana-2.1`)**, dan **Google Flow Handoff**.
 - **Batch Auto-Generator Queue** dengan filter & jeda aman RPM (`5 / 10 / 15 / 20 dtk`).
@@ -28,6 +31,7 @@ File `index.html` ini tetap **single-file** (tanpa proses build maupun server ba
 - **Paket SEO & Thumbnail YouTube**, **Dialog Turn-Taking**, **Shot-Reverse-Shot**, **Panduan Pemula**, **Render Video `.webm` (Opsi C)**, **Simpan/Muat Proyek Video**, **Pool 10 API Key**, & **Brand Kit White-Label**.
 
 ## Riwayat Versi
+- **`v2.11.0`**: **43 Genre (+8 Niche)**, **Poster Film Standar Hollywood + Upload Foto Referensi**, **16 Gaya Visual berikon & deskripsi**, **Audit Status ON/OFF jelas**, **Default 10 dtk/scene**, & **Dashboard Produksi + Monitoring Proyek**.
 - **`v2.10.0`**: **35 Genre Lengkap** (16 Umum + 19 Drama & Film), **Thumbnail Ikon Berwarna** di setiap menu, & **Menu Cepat Floating Auto-Hide** (Mobile & Desktop).
 - **`v2.9.0`**: Mode Movie Maker **Film Storytelling** (video bergerak + 1 narator), **Drama Berseri `6 / 10 / 20 / 30` / bebas `1–100 Ep`** (*chunked* per 10 ep), & **Riwayat Aktivitas Produksi** otomatis yang ikut Ekspor/Impor JSON.
 - **`v2.8.0`**: Fokus Prompt Produksi Lengkap (**Gambar Hero, Thumbnail, Arahan Suara, Storyboard**), **Master Prompt Google Flow All-in-One** per scene, **Toggle ON/OFF global + per scene**, dan **Durasi `5 / 8 / 10 dtk` + ketik bebas**.

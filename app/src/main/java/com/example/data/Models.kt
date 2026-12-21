@@ -293,9 +293,9 @@ data class GeneratedVoiceOver(
     val durationSec: Float
 )
 
-// --- v2.10.0 35 Genre (16 Umum + 19 Drama & Film), Ikon/Thumbnail Visual Menu & Navigasi Cepat ---
+// --- v2.11.0 43 Genre (+8 Wisata/Relaksasi/Gaya), Poster Hollywood + Upload, Gaya Visual Deskriptif, Audit ON/OFF, Default 10 dtk, Dashboard Produksi ---
 
-const val APP_VERSION = "v2.10.0"
+const val APP_VERSION = "v2.11.0"
 
 data class VersionEntry(
     val version: String,
@@ -436,8 +436,42 @@ data class VideoGenre(
 data class VisualStylePreset(
     val id: String,
     val name: String,
-    val promptSuffix: String
+    val promptSuffix: String,
+    val icon: String = "🎨",
+    val shortDesc: String = "",
+    val accentStart: Long = 0xFF0B4232,
+    val accentEnd: Long = 0xFF1E6E52
 )
+
+enum class ProjectStatus(val label: String, val icon: String) {
+    IN_PROGRESS("Berjalan", "▶"),
+    COMPLETED("Selesai", "✓"),
+    PAUSED("Jeda", "⏸"),
+    IDEA("Ide / Draf", "💡");
+
+    companion object {
+        fun fromRaw(raw: String): ProjectStatus = entries.firstOrNull { it.name == raw } ?: IN_PROGRESS
+    }
+}
+
+data class ProductionProject(
+    val id: String = java.util.UUID.randomUUID().toString(),
+    val title: String,
+    val genre: String,
+    val genreIcon: String = "🎬",
+    val formatLabel: String = "Film Storytelling",
+    val totalEpisodes: Int = 1,
+    val completedEpisodes: List<Int> = emptyList(),
+    val status: ProjectStatus = ProjectStatus.IN_PROGRESS,
+    val updatedAt: String = "",
+    val notes: String = ""
+) {
+    val nextMissingEpisode: Int?
+        get() = (1..totalEpisodes.coerceAtLeast(1)).firstOrNull { it !in completedEpisodes }
+
+    val progressPercent: Int
+        get() = if (totalEpisodes <= 0) 0 else ((completedEpisodes.distinct().size.toFloat() / totalEpisodes) * 100f).toInt().coerceIn(0, 100)
+}
 
 data class VideoAngleIdea(
     val title: String,
@@ -562,6 +596,39 @@ data class GeneratedStoryboard(
             "$base Clean visual cover without any text, letters, logos, or watermarks."
         }
     }
+
+    fun buildHollywoodPosterPrompt(
+        modestyMode: ModestyMode,
+        styleSuffix: String,
+        posterRatio: String = "2:3",
+        tagline: String = "",
+        directorCredit: String = "STUDIO CREATOR",
+        releaseTag: String = "COMING SOON • 4K CINEMATIC",
+        hasUserReferenceImage: Boolean = false,
+        userReferenceNote: String = ""
+    ): String = buildString {
+        val cleanTagline = tagline.trim().ifBlank {
+            synopsis.split(Regex("[.!?]")).firstOrNull { it.isNotBlank() }?.trim()?.take(90)
+                ?: "Every frame carries a timeless story"
+        }
+        val epTag = if (episodeNumber != null) "EPISODE $episodeNumber" else "FEATURE PRESENTATION"
+        val dnaBlock = buildString {
+            if (characterDnaSummary.isNotBlank()) append(" Main Subject DNA: $characterDnaSummary.")
+            dracinConcept?.wardrobeDna?.takeIf { it.isNotBlank() }?.let { append(" Wardrobe DNA: $it.") }
+        }
+        appendLine("Official Hollywood theatrical one-sheet movie poster ($posterRatio vertical composition), ultra-high-resolution key art.")
+        if (hasUserReferenceImage) {
+            appendLine("REFERENCE IMAGE DIRECTIVE: Use the user's uploaded reference photo as the primary visual anchor — preserve its mood, silhouette, palette, architecture, or subject composition while elevating lighting, depth, and theatrical color grading${if (userReferenceNote.isNotBlank()) " ($userReferenceNote)" else ""}.")
+        }
+        appendLine("KEY ART COMPOSITION: Dramatic centered pyramidal focal point depicting \"$title\" ($genre — $formatLabel). $synopsis.$dnaBlock Epic atmospheric perspective, volumetric rim light, golden hour / teal-and-orange cinema color grading, subtle film grain, razor-sharp hero focus with dreamy layered background depth. Style: $styleSuffix.")
+        appendLine("MODESTY & VISUAL RULE: ${modestyMode.promptDirective}")
+        appendLine("HOLLYWOOD TYPOGRAPHY LAYOUT:")
+        appendLine("- Top Tagline (small wide-tracked refined serif/sans, upper 10%): \"$cleanTagline\"")
+        appendLine("- Main Poster Title (large metallic/embossed theatrical display typography in lower-middle third, strong contrast & legibility): \"${title.uppercase()}\"")
+        appendLine("- Billing Block (authentic miniature tall condensed Hollywood credit block along bottom 10%): \"DIRECTED BY ${directorCredit.uppercase()} • PRODUCED BY ${directorCredit.uppercase()} • SCREENPLAY & STORY BY ${directorCredit.uppercase()} • ORIGINAL SCORE & SOUND • $epTag\"")
+        appendLine("- Release Badge (crisp centered footer line): \"${releaseTag.uppercase()}\"")
+        append("QUALITY & NEGATIVE: Award-winning A24 / IMAX theatrical poster finish, balanced negative space, crisp print-ready layout, zero watermarks, zero misspelled text, no cluttered borders.")
+    }.trim()
 
     fun buildVoiceDirectionPrompt(globalVoiceOverOn: Boolean = true): String = buildString {
         appendLine("=== PROMPT ARAHAN SUARA / VOICE OVER ($title) ===")
@@ -729,6 +796,9 @@ data class GeneratedStoryboard(
         appendLine("=== THUMBNAIL EPISODE (PROMPT EN) ===")
         appendLine(buildThumbnailPrompt(modestyMode, styleSuffix, includeOverlayCue = true))
         appendLine()
+        appendLine("=== POSTER FILM HOLLYWOOD 2:3 (PROMPT EN) ===")
+        appendLine(buildHollywoodPosterPrompt(modestyMode, styleSuffix))
+        appendLine()
         appendLine(buildVoiceDirectionPrompt())
         appendLine()
         dracinConcept?.let { dc ->
@@ -862,26 +932,36 @@ object StudioV2Catalog {
         VideoGenre("drama_detektif", "Detektif / Misteri", "DRAMA • CERDAS", "Penelusuran petunjuk, alibi palsu & pemecahan kasus menegangkan", "🔍", "DRAMA", 0xFF27272A, 0xFF64748B),
         VideoGenre("drama_slice_comedy", "Slice of Life / Comedy", "DRAMA • HANGAT", "Cerita keseharian lucu, segar, ringan & dekat dengan realitas", "😄", "DRAMA", 0xFF0D9488, 0xFF14B8A6),
         VideoGenre("drama_medical", "Medical Drama", "DRAMA • HARU", "Perjuangan ruang operasi, dilema etika & harapan kesembuhan", "🏥", "DRAMA", 0xFF0369A1, 0xFF0EA5E9),
-        VideoGenre("drama_sports_ambition", "Sports Ambition", "DRAMA • SEMANGAT", "Latihan keras, rivalitas sehat & ambisi menembus panggung juara", "🥇", "DRAMA", 0xFF991B1B, 0xFFF59E0B)
+        VideoGenre("drama_sports_ambition", "Sports Ambition", "DRAMA • SEMANGAT", "Latihan keras, rivalitas sehat & ambisi menembus panggung juara", "🥇", "DRAMA", 0xFF991B1B, 0xFFF59E0B),
+
+        // 8 Niche Wisata, Relaksasi & Gaya Hidup (v2.11.0)
+        VideoGenre("relaxation_meditation", "Relaxation & Meditation", "TENANG • LONG", "Visual ambien lembut, napas tenang, suara hujan & ketenangan batin", "🧘", "LIFESTYLE", 0xFF0F766E, 0xFF5EEAD4),
+        VideoGenre("natural_exploration", "Natural Exploration", "SINEMATIK", "Eksplorasi hutan tropis, pegunungan, air terjun & keajaiban alam", "🌲", "LIFESTYLE", 0xFF14532D, 0xFF4ADE80),
+        VideoGenre("vlog_travelers", "Vlog Travelers", "POPULER • VLOG", "Jurnal perjalanan destinasi unik, budaya lokal, tips & itinerary", "🧳", "LIFESTYLE", 0xFF0369A1, 0xFF38BDF8),
+        VideoGenre("food_travelers", "Food Travelers", "VIRAL • KULINER", "Petualangan kuliner jalanan, warung legendaris & kisah cita rasa", "🍜", "LIFESTYLE", 0xFFB45309, 0xFFFBBF24),
+        VideoGenre("asmr_sleep_stories", "ASMR & Sleep Stories", "RETENSI TINGGI", "Kisah malam damai, ambient perapian, hujan & pengantar tidur", "🌙", "LIFESTYLE", 0xFF1E1B4B, 0xFF6366F1),
+        VideoGenre("architecture_luxury", "Architecture & Luxury Tour", "HIGH RPM", "Tur masjid ikonik, arsitektur estetik, interior minimalis & vila", "🏛️", "LIFESTYLE", 0xFF44403C, 0xFFA8A29E),
+        VideoGenre("diy_craft_restore", "DIY, Craft & Restoration", "MEMUASKAN", "Kerajinan tangan, restorasi klasik & proses kreatif step-by-step", "🛠️", "LIFESTYLE", 0xFF7C2D12, 0xFFFB923C),
+        VideoGenre("tech_future_innovation", "Tech & Future Innovation", "HIGH RPM • TREND", "Gadget unik, robotika, AI & inovasi teknologi masa depan", "🤖", "LIFESTYLE", 0xFF0C4A6E, 0xFF22D3EE)
     )
 
     val visualStyles16 = listOf(
-        VisualStylePreset("cinematic", "Sinematik Realistis", "photorealistic cinematic film still, 35mm lens, shallow depth of field, rich atmospheric lighting, color graded"),
-        VisualStylePreset("islamic_arch", "Arsitektur Islami Minimalis", "minimalist luxury Islamic architecture editorial photography, warm travertine, arches, natural sunlight shadows"),
-        VisualStylePreset("stickman_white", "Stickman Putih 2D", "clean 2D white stickman figure animation style on dark slate background, crisp vector lines, expressive minimal poses"),
-        VisualStylePreset("stickman_cave", "Stickman Manusia Purba", "playful hand-drawn prehistoric stickman illustration on warm parchment paper, simple earthy tones, storybook look"),
-        VisualStylePreset("pencil_sketch", "Sketsa Gambar Tangan", "detailed graphite pencil hand-drawn sketch on textured cream sketchbook paper, fine cross-hatching shading"),
-        VisualStylePreset("anime_2d", "Anime Jepang 2D", "high quality 2D Japanese anime film art style, painted backgrounds, glowing sky, delicate linework, cinematic composition"),
-        VisualStylePreset("pixar_3d", "Animasi 3D Stylized", "stylized 3D animated movie frame, soft subsurface scattering, warm global illumination, detailed miniature world"),
-        VisualStylePreset("clay_3d", "Clay 3D / Plastisin", "handcrafted stop-motion claymation diorama, soft fingerprint clay texture, warm studio miniature lighting"),
-        VisualStylePreset("paper_collage", "Kolase & Potongan Kertas", "layered papercraft collage art style, torn textured paper edges, subtle drop shadows, editorial documentary aesthetic"),
-        VisualStylePreset("watercolor", "Lukisan Cat Air Lembut", "soft dreamy watercolor painting illustration, translucent washes, subtle paper grain, gentle poetic mood"),
-        VisualStylePreset("travertine", "Editorial Travertine", "high-fashion architectural editorial photography, beige travertine stone, olive branches, calm diffused daylight"),
-        VisualStylePreset("mashrabiya", "Geometri Mashrabiya & Emas", "intricate emerald and brushed gold Islamic geometric mashrabiya lattice shadows, ultra-refined luxury minimal art"),
-        VisualStylePreset("noir_comic", "Komik Noir Hitam-Putih", "dramatic black and white graphic novel noir illustration, high contrast ink shadows, cinematic rain streaks"),
-        VisualStylePreset("macro_diorama", "Diorama Miniatur Makro", "tilt-shift macro photography of handcrafted miniature diorama world, crisp focus band, warm dramatic lighting"),
-        VisualStylePreset("oil_painting", "Lukisan Minyak Klasik", "classic museum oil painting masterpiece, visible painterly brushstrokes, dramatic chiaroscuro golden lighting"),
-        VisualStylePreset("kids_pastel", "Ilustrasi Buku Anak Pastel", "charming pastel children storybook illustration, soft gouache texture, cozy whimsical atmosphere")
+        VisualStylePreset("cinematic", "Sinematik Realistis", "photorealistic cinematic film still, 35mm lens, shallow depth of field, rich atmospheric lighting, color graded", "🎬", "Foto-realistis ala layar lebar 35mm dengan pencahayaan dramatis & bokeh.", 0xFF1E293B, 0xFFD97706),
+        VisualStylePreset("islamic_arch", "Arsitektur Islami Minimalis", "minimalist luxury Islamic architecture editorial photography, warm travertine, arches, natural sunlight shadows", "🕌", "Lengkung batu travertine, cahaya matahari hangat & nuansa masjid tenang.", 0xFF0B4232, 0xFF10B981),
+        VisualStylePreset("stickman_white", "Stickman Putih 2D", "clean 2D white stickman figure animation style on dark slate background, crisp vector lines, expressive minimal poses", "🧍", "Animasi edukasi stickman putih bersih di atas latar gelap minimalis.", 0xFF334155, 0xFF64748B),
+        VisualStylePreset("stickman_cave", "Stickman Manusia Purba", "playful hand-drawn prehistoric stickman illustration on warm parchment paper, simple earthy tones, storybook look", "🦴", "Gaya coretan purba lucu di kertas perkamen untuk cerita sejarah santai.", 0xFF78350F, 0xFFD97706),
+        VisualStylePreset("pencil_sketch", "Sketsa Gambar Tangan", "detailed graphite pencil hand-drawn sketch on textured cream sketchbook paper, fine cross-hatching shading", "✏️", "Sketsa pensil grafit detail dengan arsiran halus di kertas krem.", 0xFF3F3F46, 0xFFA1A1AA),
+        VisualStylePreset("anime_2d", "Anime Jepang 2D", "high quality 2D Japanese anime film art style, painted backgrounds, glowing sky, delicate linework, cinematic composition", "🌸", "Ilustrasi anime 2D kualitas film dengan langit berpendar & detail rapi.", 0xFF831843, 0xFFF472B6),
+        VisualStylePreset("pixar_3d", "Animasi 3D Stylized", "stylized 3D animated movie frame, soft subsurface scattering, warm global illumination, detailed miniature world", "🧸", "Render 3D lembut penuh warna cerah ala film animasi keluarga.", 0xFF0284C7, 0xFF38BDF8),
+        VisualStylePreset("clay_3d", "Clay 3D / Plastisin", "handcrafted stop-motion claymation diorama, soft fingerprint clay texture, warm studio miniature lighting", "🧱", "Tekstur plastisin stop-motion buatan tangan yang unik & hangat.", 0xFF9A3412, 0xFFFB923C),
+        VisualStylePreset("paper_collage", "Kolase & Potongan Kertas", "layered papercraft collage art style, torn textured paper edges, subtle drop shadows, editorial documentary aesthetic", "✂️", "Potongan kertas berlapis ala dokumenter modern & editorial majalah.", 0xFF475569, 0xFF94A3B8),
+        VisualStylePreset("watercolor", "Lukisan Cat Air Lembut", "soft dreamy watercolor painting illustration, translucent washes, subtle paper grain, gentle poetic mood", "💧", "Sapuan cat air transparan lembut penuh nuansa puitis & damai.", 0xFF0E7490, 0xFF67E8F9),
+        VisualStylePreset("travertine", "Editorial Travertine", "high-fashion architectural editorial photography, beige travertine stone, olive branches, calm diffused daylight", "🏛️", "Estetika krem travertine mewah, daun zaitun & cahaya lembut elegan.", 0xFF78716C, 0xFFD6D3D1),
+        VisualStylePreset("mashrabiya", "Geometri Mashrabiya & Emas", "intricate emerald and brushed gold Islamic geometric mashrabiya lattice shadows, ultra-refined luxury minimal art", "✨", "Pola kisi geometris zamrud & emas mewah dengan bayangan artistik.", 0xFF065F46, 0xFFEAB308),
+        VisualStylePreset("noir_comic", "Komik Noir Hitam-Putih", "dramatic black and white graphic novel noir illustration, high contrast ink shadows, cinematic rain streaks", "🖤", "Tinta hitam-putih kontras tinggi penuh bayangan misterius & hujan.", 0xFF09090B, 0xFF52525B),
+        VisualStylePreset("macro_diorama", "Diorama Miniatur Makro", "tilt-shift macro photography of handcrafted miniature diorama world, crisp focus band, warm dramatic lighting", "🔍", "Fotografi tilt-shift dunia miniatur mungil yang sangat tajam & unik.", 0xFF365314, 0xFF84CC16),
+        VisualStylePreset("oil_painting", "Lukisan Minyak Klasik", "classic museum oil painting masterpiece, visible painterly brushstrokes, dramatic chiaroscuro golden lighting", "🖼️", "Sapuan kuas lukisan minyak klasik ala museum dengan cahaya emas.", 0xFF713F12, 0xFFCA8A04),
+        VisualStylePreset("kids_pastel", "Ilustrasi Buku Anak Pastel", "charming pastel children storybook illustration, soft gouache texture, cozy whimsical atmosphere", "🌈", "Warna pastel hangat & tekstur gouache ramah anak untuk dongeng.", 0xFF7E22CE, 0xFFC084FC)
     )
 
     val dramaGenres = listOf(
@@ -908,8 +988,13 @@ object StudioV2Catalog {
 
     val changelog = listOf(
         VersionEntry(
-            version = "v2.10.0",
+            version = "v2.11.0",
             date = "Terbaru",
+            summary = "43 Genre (+8 Niche: Relaxation & Meditation, Natural Exploration, Vlog Travelers, Food Travelers, ASMR Sleep, Arsitektur, DIY & Tech), Poster Film Standar Hollywood + Upload Gambar Referensi User, Gaya Visual berikon & deskripsi, Audit Status ON/OFF jelas di semua menu, Default durasi 10 dtk/scene, & Dashboard Produksi + Monitoring Proyek."
+        ),
+        VersionEntry(
+            version = "v2.10.0",
+            date = "Sebelumnya",
             summary = "35 Niche & Genre Lengkap (16 Umum + 19 Drama & Film dari list Auto Dracin V5.0) dengan filter kategori, Thumbnail Ikon Berwarna di setiap menu/kartu, serta Menu Cepat Floating Auto-Hide di Web App."
         ),
         VersionEntry(

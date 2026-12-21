@@ -158,6 +158,7 @@ fun StudioHomeScreen(
     val defaultSceneDurationSec by viewModel.defaultSceneDurationSec.collectAsStateWithLifecycle()
     val defaultSceneOptions by viewModel.defaultSceneOptions.collectAsStateWithLifecycle()
     val activityLog by viewModel.activityLog.collectAsStateWithLifecycle()
+    val productionProjects by viewModel.productionProjects.collectAsStateWithLifecycle()
     val driveSyncBusy by viewModel.driveSyncBusy.collectAsStateWithLifecycle()
     val driveSyncStatus by viewModel.driveSyncStatus.collectAsStateWithLifecycle()
     val currentUserEmail = remember { Firebase.auth.currentUser?.email }
@@ -493,6 +494,7 @@ fun StudioHomeScreen(
                                             turnaroundImages = turnaroundImages,
                                             defaultSceneDurationSec = defaultSceneDurationSec,
                                             defaultSceneOptions = defaultSceneOptions,
+                                            brandDirectorName = brandKit.studioName,
                                             onWorkflowModeChange = viewModel::selectWorkflowMode,
                                             onTitleChange = viewModel::updateVideoTitle,
                                             onGenreSearchChange = viewModel::updateGenreSearch,
@@ -570,11 +572,21 @@ fun StudioHomeScreen(
                                     libraryState = libraryState,
                                     userEmail = currentUserEmail,
                                     activityLog = activityLog,
+                                    productionProjects = productionProjects,
                                     driveSyncBusy = driveSyncBusy,
                                     driveSyncStatus = driveSyncStatus,
                                     onSaveBrandKit = viewModel::saveBrandKit,
                                     onToggleFavorite = viewModel::toggleDraftFavorite,
                                     onDeleteDraft = viewModel::deleteDraft,
+                                    onContinueProject = { proj ->
+                                        viewModel.prepareContinueProject(proj)
+                                        viewModel.selectTab(StudioTab.VISUAL)
+                                    },
+                                    onMarkProjectEpisodeDone = viewModel::markProjectEpisodeDone,
+                                    onUpdateProjectStatus = viewModel::updateProjectStatus,
+                                    onAddManualProject = viewModel::addManualProject,
+                                    onDeleteProject = viewModel::deleteProductionProject,
+                                    onNewIdeaShortcut = { viewModel.selectTab(StudioTab.IDEA) },
                                     onBackupToDrive = { drafts -> startDriveFlow("backup", drafts) },
                                     onRestoreFromDrive = { drafts -> startDriveFlow("restore", drafts) },
                                     onExportBackup = { drafts ->

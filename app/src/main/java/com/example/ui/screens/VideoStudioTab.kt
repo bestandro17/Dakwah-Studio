@@ -33,6 +33,7 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
@@ -155,6 +156,7 @@ fun VideoStudioTab(
     turnaroundImages: Map<String, GenUiState<Bitmap>>,
     defaultSceneDurationSec: Int,
     defaultSceneOptions: ScenePromptOptions,
+    brandDirectorName: String = "STUDIO CREATOR",
     onWorkflowModeChange: (VideoWorkflowMode) -> Unit,
     onTitleChange: (String) -> Unit,
     onGenreSearchChange: (String) -> Unit,
@@ -458,23 +460,48 @@ fun VideoStudioTab(
                         }
                     }
 
-                    // 35 Searchable Niches & Drama/Film Genres with Thumbnail Icons
-                    StudioSectionHeader(title = "Pilih Niche / Genre (${filteredGenres.size}/${StudioV2Catalog.videoGenres.size})")
+                    // 43 Searchable Niches & Genres with Thumbnail Icons & Active Status
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        StudioSectionHeader(title = "Pilih Niche / Genre (${filteredGenres.size}/${StudioV2Catalog.videoGenres.size})")
+                        Surface(
+                            color = MaterialTheme.colorScheme.primary,
+                            shape = RoundedCornerShape(50)
+                        ) {
+                            Text(
+                                text = "✓ ${selectedGenre.icon} ${selectedGenre.name.take(16)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(
                             listOf(
-                                "ALL" to "Semua (35)",
+                                "ALL" to "Semua (43)",
                                 "DRAMA" to "Drama & Film (19)",
+                                "LIFESTYLE" to "Wisata & Gaya (8)",
                                 "CORE" to "Umum & Dakwah (16)"
                             )
                         ) { (key, label) ->
+                            val isSel = genreGroupFilter == key
                             FilterChip(
-                                selected = genreGroupFilter == key,
+                                selected = isSel,
                                 onClick = { genreGroupFilter = key },
-                                label = { Text(label) },
+                                leadingIcon = if (isSel) {
+                                    { Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(14.dp)) }
+                                } else null,
+                                label = { Text(label, fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             )
                         }
@@ -483,7 +510,7 @@ fun VideoStudioTab(
                         value = genreSearchQuery,
                         onValueChange = onGenreSearchChange,
                         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                        placeholder = { Text("Cari 35 genre (CEO, Mafia, Isekai, Islami, Horor...)") },
+                        placeholder = { Text("Cari 43 genre (Relaxation, Travel, Food, CEO, Islami...)") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("genre_search_input"),
                         shape = RoundedCornerShape(12.dp)
@@ -601,32 +628,53 @@ fun VideoStudioTab(
                         }
                     }
 
-                    // Target Duration (1–30 Menit) with Schedule icon
-                    StudioSectionHeader(title = "Target Durasi (× 4 Visual Shot / Adegan)")
+                    // Target Duration (1–30 Menit) with Schedule icon & active badge
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        StudioSectionHeader(title = "Target Durasi (× 4 Shot/Adegan)")
+                        Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(50)) {
+                            Text(
+                                text = "✓ ${selectedDuration.label} • ${selectedDuration.sceneCount} Sc",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(StudioV2Catalog.durationOptions, key = { it.minutes }) { opt ->
                             val selected = opt.minutes == selectedDuration.minutes
                             Surface(
-                                modifier = Modifier.width(136.dp).clickable { onSelectDuration(opt) },
+                                modifier = Modifier.width(142.dp).clickable { onSelectDuration(opt) },
                                 color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                                 shape = RoundedCornerShape(14.dp),
                                 border = BorderStroke(
-                                    if (selected) 1.5.dp else 1.dp,
+                                    if (selected) 2.dp else 1.dp,
                                     if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
                                 )
                             ) {
                                 Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Row(
+                                        modifier = Modifier.fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Icon(
-                                            Icons.Outlined.Schedule,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                        Text(opt.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Icon(
+                                                if (selected) Icons.Outlined.Check else Icons.Outlined.Schedule,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Text(opt.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                        }
+                                        if (selected) {
+                                            Text("ON", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                        }
                                     }
                                     Text(opt.tag, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                                     Text("${opt.sceneCount} adegan", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
@@ -635,47 +683,124 @@ fun VideoStudioTab(
                         }
                     }
 
-                    // 16 Visual Styles
-                    StudioSectionHeader(title = "Gaya Visual (16 Pilihan)")
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // 16 Visual Styles with Icon Thumbnails, Descriptions & ON Status
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        StudioSectionHeader(title = "Gaya Visual (16 Pilihan)")
+                        Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = RoundedCornerShape(50)) {
+                            Text(
+                                text = "✓ ${selectedVisualStyle.icon} ${selectedVisualStyle.name.take(15)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(StudioV2Catalog.visualStyles16, key = { it.id }) { style ->
+                            val selected = style.id == selectedVisualStyle.id
+                            Surface(
+                                modifier = Modifier.width(214.dp).clickable { onSelectVisualStyle(style) },
+                                color = if (selected) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                                shape = RoundedCornerShape(16.dp),
+                                border = BorderStroke(
+                                    if (selected) 2.dp else 1.dp,
+                                    if (selected) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outlineVariant
+                                )
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(40.dp)
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .background(
+                                                    Brush.linearGradient(
+                                                        listOf(Color(style.accentStart), Color(style.accentEnd))
+                                                    )
+                                                ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(text = style.icon, style = MaterialTheme.typography.titleMedium)
+                                        }
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            if (selected) {
+                                                Text(
+                                                    text = "✓ AKTIF",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.tertiary
+                                                )
+                                            }
+                                            Text(
+                                                text = style.name,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = style.shortDesc.ifBlank { style.promptSuffix },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Aspect Ratio with crisp ON checkmark
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(StudioCatalog.aspectRatios) { (ratio, label) ->
+                            val active = ratio == aspectRatio
                             FilterChip(
-                                selected = style.id == selectedVisualStyle.id,
-                                onClick = { onSelectVisualStyle(style) },
-                                leadingIcon = { Icon(Icons.Outlined.Image, contentDescription = null, modifier = Modifier.size(14.dp)) },
-                                label = { Text(style.name) },
+                                selected = active,
+                                onClick = { onSelectRatio(ratio) },
+                                leadingIcon = if (active) {
+                                    { Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(14.dp)) }
+                                } else null,
+                                label = { Text("$ratio ${label.substringBefore(" ")}", fontWeight = if (active) FontWeight.Bold else FontWeight.Normal) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             )
                         }
                     }
 
-                    // Aspect Ratio + Quick 3 Image Engine selector
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(StudioCatalog.aspectRatios) { (ratio, label) ->
-                            FilterChip(
-                                selected = ratio == aspectRatio,
-                                onClick = { onSelectRatio(ratio) },
-                                label = { Text("$ratio ${label.substringBefore(" ")}") }
-                            )
-                        }
-                    }
-
-                    StudioSectionHeader(title = "Engine Gambar (3 Pilihan)")
+                    StudioSectionHeader(title = "Engine Gambar (Aktif: ${imageEngine.shortLabel})")
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         ImageEngineBackend.entries.forEach { eng ->
-                            val engIcon = when (eng) {
-                                ImageEngineBackend.CLOUDFLARE_WORKER -> Icons.Outlined.Bolt
-                                ImageEngineBackend.GEMINI_API -> Icons.Outlined.AutoAwesome
-                                ImageEngineBackend.GOOGLE_FLOW -> Icons.AutoMirrored.Outlined.OpenInNew
+                            val active = eng == imageEngine
+                            val engIcon = when {
+                                active -> Icons.Outlined.Check
+                                eng == ImageEngineBackend.CLOUDFLARE_WORKER -> Icons.Outlined.Bolt
+                                eng == ImageEngineBackend.GEMINI_API -> Icons.Outlined.AutoAwesome
+                                else -> Icons.AutoMirrored.Outlined.OpenInNew
                             }
                             FilterChip(
-                                selected = eng == imageEngine,
+                                selected = active,
                                 onClick = { onSelectImageEngine(eng) },
                                 leadingIcon = { Icon(engIcon, contentDescription = null, modifier = Modifier.size(15.dp)) },
-                                label = { Text(eng.shortLabel, maxLines = 1) },
+                                label = { Text(eng.shortLabel, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, maxLines = 1) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
+                                ),
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -910,6 +1035,21 @@ fun VideoStudioTab(
                         },
                         onOpenFlow = { prompt -> openPromptInGoogleFlow(context, "Flow ${sb.title}", prompt, onShowMessage) },
                         onSendVoiceTab = onSendFullNarasiToVoice
+                    )
+                }
+
+                // v2.11.0 Hollywood Theatrical Poster Studio + User Photo Picker
+                item {
+                    HollywoodPosterStudioCard(
+                        storyboard = sb,
+                        modestyMode = modestyMode,
+                        visualStyle = selectedVisualStyle,
+                        defaultDirectorCredit = brandDirectorName,
+                        onCopy = { txt, msg ->
+                            copyTextToClipboard(context, "Poster ${sb.title}", txt)
+                            onShowMessage(msg)
+                        },
+                        onOpenFlow = { prompt -> openPromptInGoogleFlow(context, "Poster ${sb.title}", prompt, onShowMessage) }
                     )
                 }
 

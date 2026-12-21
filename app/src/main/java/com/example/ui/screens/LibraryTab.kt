@@ -73,6 +73,8 @@ import com.example.data.BrandKit
 import com.example.data.ContentTone
 import com.example.data.DakwahDraft
 import com.example.data.DraftType
+import com.example.data.ProductionProject
+import com.example.data.ProjectStatus
 import com.example.ui.LibraryUiState
 import com.example.ui.components.DraftTypeBadge
 import com.example.ui.components.StudioEmptyStateCard
@@ -96,11 +98,18 @@ fun LibraryTab(
     libraryState: LibraryUiState,
     userEmail: String?,
     activityLog: List<ActivityLogEntry>,
+    productionProjects: List<ProductionProject>,
     driveSyncBusy: Boolean,
     driveSyncStatus: String?,
     onSaveBrandKit: (String, String, String, ContentTone, String) -> Unit,
     onToggleFavorite: (DakwahDraft) -> Unit,
     onDeleteDraft: (DakwahDraft) -> Unit,
+    onContinueProject: (ProductionProject) -> Unit,
+    onMarkProjectEpisodeDone: (String, Int) -> Unit,
+    onUpdateProjectStatus: (String, ProjectStatus) -> Unit,
+    onAddManualProject: (String, String, Int, String) -> Unit,
+    onDeleteProject: (String) -> Unit,
+    onNewIdeaShortcut: () -> Unit,
     onBackupToDrive: (List<DakwahDraft>) -> Unit,
     onRestoreFromDrive: (List<DakwahDraft>) -> Unit,
     onExportBackup: (List<DakwahDraft>) -> Unit,
@@ -349,6 +358,20 @@ fun LibraryTab(
                     }
                 }
             }
+        }
+
+        // v2.11.0 Dashboard Produksi & Monitoring Proyek
+        item {
+            ProductionDashboardCard(
+                projects = productionProjects,
+                activityCount = activityLog.size,
+                onContinueProject = onContinueProject,
+                onMarkEpisodeDone = onMarkProjectEpisodeDone,
+                onUpdateStatus = onUpdateProjectStatus,
+                onAddManualProject = onAddManualProject,
+                onDeleteProject = onDeleteProject,
+                onNewIdeaShortcut = onNewIdeaShortcut
+            )
         }
 
         // Collapsible Production Activity Log Card
