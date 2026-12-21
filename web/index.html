@@ -5961,28 +5961,82 @@ function corsHeaders() {
         renderWebDriveSyncCard();
       }
 
-      async function gdriveListProjects() {
+      function applyBackupPayload(p) {
+        let count = 0;
+        if (p.brand && p.brand.studioName) { state.brand = { ...DEFAULT_BRAND, ...p.brand }; saveJson(STORAGE_KEYS.BRAND, state.brand); renderBrandUI(); count++; }
+        if (Array.isArray(p.drafts)) { state.drafts = p.drafts; saveJson(STORAGE_KEYS.DRAFTS, state.drafts); renderLibrary(); count++; }
+        if (Array.isArray(p.dna)) { state.characterDna = p.dna; saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna); renderDnaList(); count++; }
+        if (Array.isArray(p.activityLog)) { state.activityLog = p.activityLog; saveJson(STORAGE_KEYS.ACTIVITY_LOG, state.activityLog); renderActivityLog(); count++; }
+        if (Array.isArray(p.productionProjects)) { state.productionProjects = p.productionProjects; saveJson(STORAGE_KEYS.PROJECTS, state.productionProjects); renderProductionDashboard(); count++; }
+        return count;
+      }
+
+      async function gdriveRestoreBackup(fileId = null) {
         try {
-          state.gdriveStatus = "Membaca daftar file di My Drive / " + GDRIVE_FOLDER_NAME + "...";
+          state.gdriveStatus = "Memulihkan backup dari My Drive / " + GDRIVE_FOLDER_NAME + "...";
           renderWebDriveSyncCard();
           const token = await ensureGdriveToken();
-          const q = encodeURIComponent(`mimeType = 'application/json' and trashed = false and name contains 'projek_'`);
-          const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&pageSize=25`, {
+          let targetId = fileId;
+          if (!targetId) {
+            const safeName = GDRIVE_BACKUP_FILE.replace(/'/g, "\\'");
+            const q = encodeURIComponent(`name = '${safeName}' and trashed = false`);
+            const findRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&pageSize=1`, {
+              headers: { Authorization: "Bearer " + token }
+            });
+            const found = await findRes.json().catch(() => ({}));
+            targetId = found.files && found.files.length ? found.files[0].id : null;
+          }
+          if (!targetId) throw new Error(`File '${GDRIVE_BACKUP_FILE}' belum ditemukan di Google Drive Anda.`);
+          const dl = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(targetId)}?alt=media`, {
+            headers: { Authorization: "Bearer " + token }
+          });
+          if (!dl.ok) throw new Error("Gagal mengunduh backup (HTTP " + dl.status + ").");
+          const parsed = await dl.json();
+          const sections = applyBackupPayload(parsed);
+          if (!sections) throw new Error("Isi backup kosong atau format tidak dikenali.");
+          state.gdriveStatus = `✓ Backup '${GDRIVE_BACKUP_FILE}' berhasil dipulihkan (${state.drafts.length} draf • ${state.productionProjects.length} proyek).`;
+          recordActivity("PULIHKAN DRIVE", GDRIVE_BACKUP_FILE, `${state.drafts.length} draf • ${state.productionProjects.length} proyek`);
+          showToast("Seluruh data berhasil dipulihkan dari Google Drive!");
+        } catch (err) {
+          state.gdriveStatus = "⚠ " + (err.message || String(err));
+          showToast(err.message || "Gagal memulihkan backup.");
+        }
+        renderWebDriveSyncCard();
+      }
+
+      async function gdriveListProjects() {
+        try {
+          state.gdriveStatus = "Membaca semua file di My Drive / " + GDRIVE_FOLDER_NAME + "...";
+          renderWebDriveSyncCard();
+          const token = await ensureGdriveToken();
+          const q = encodeURIComponent(`mimeType = 'application/json' and trashed = false and (name = '${GDRIVE_BACKUP_FILE}' or name contains 'projek_')`);
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&pageSize=30`, {
             headers: { Authorization: "Bearer " + token }
           });
           if (!res.ok) throw new Error("Gagal membaca Drive (HTTP " + res.status + ").");
           const data = await res.json();
-          state.gdriveFiles = data.files || [];
-          state.gdriveStatus = state.gdriveFiles.length
-            ? `✓ Ditemukan ${state.gdriveFiles.length} file proyek di Drive.`
-            : `Folder siap, belum ada file projek_*.json di My Drive / ${GDRIVE_FOLDER_NAME}.`;
+          const files = (data.files || []).map(f => ({
+            ...f,
+            kind: f.name === GDRIVE_BACKUP_FILE ? "BACKUP" : "PROJECT"
+          }));
+          state.gdriveFiles = files;
+          const bCount = files.filter(x => x.kind === "BACKUP").length;
+          const pCount = files.filter(x => x.kind === "PROJECT").length;
+          if (!files.length) {
+            state.gdriveStatus = `Folder siap, belum ada file JSON di My Drive / ${GDRIVE_FOLDER_NAME}.`;
+          } else {
+            state.gdriveStatus = `✓ Ditemukan ${bCount} Backup Penuh & ${pCount} Proyek Studio di Drive.` + (pCount === 0 ? " (Tips: klik '☁ Simpan ke Drive' di hasil Storyboard untuk menyimpan projek_*.json.)" : "");
+          }
         } catch (err) {
           state.gdriveStatus = "⚠ " + (err.message || String(err));
         }
         renderWebDriveSyncCard();
       }
 
-      async function gdriveLoadProjectById(fileId, fileName) {
+      async function gdriveLoadProjectById(fileId, fileName, kind = "PROJECT") {
+        if (kind === "BACKUP" || fileName === GDRIVE_BACKUP_FILE) {
+          return gdriveRestoreBackup(fileId);
+        }
         try {
           const token = await ensureGdriveToken();
           const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
@@ -5990,6 +6044,11 @@ function corsHeaders() {
           });
           if (!res.ok) throw new Error("Unduh gagal (HTTP " + res.status + ").");
           const p = await res.json();
+          if (p.drafts && !p.storyboard && !Array.isArray(p.scenes)) {
+            applyBackupPayload(p);
+            showToast(`Backup "${fileName}" berhasil dipulihkan!`);
+            return;
+          }
           const sb = p.storyboard && Array.isArray(p.storyboard.scenes) ? p.storyboard : (Array.isArray(p.scenes) ? p : null);
           if (!sb) throw new Error("Format JSON proyek tidak dikenali.");
           state.currentStoryboard = sb;
@@ -6013,11 +6072,13 @@ function corsHeaders() {
         const rawCid = String(state.gdriveClientId || "").trim();
         const looksLikeUrl = /^https?:\/\//i.test(rawCid);
         const validCid = rawCid.includes(".apps.googleusercontent.com");
+        const backupFiles = (state.gdriveFiles || []).filter(f => f.kind === "BACKUP" || f.name === GDRIVE_BACKUP_FILE);
+        const projectFiles = (state.gdriveFiles || []).filter(f => f.kind !== "BACKUP" && f.name !== GDRIVE_BACKUP_FILE);
         const children = [
           el("div", { className: "section-head" },
             el("div", {},
               el("div", { className: "section-title", text: `☁ Google Drive: Folder '${GDRIVE_FOLDER_NAME}'` }),
-              el("div", { className: "section-sub", text: `Sinkron langsung ke My Drive / ${GDRIVE_FOLDER_NAME} (${GDRIVE_BACKUP_FILE} & projek_*.json).` })
+              el("div", { className: "section-sub", text: `Backup Penuh (${GDRIVE_BACKUP_FILE}) & Proyek Studio (projek_*.json).` })
             ),
             el("span", { className: hasToken ? "status-pill-on" : "status-pill-accent", text: hasToken ? "✓ Terhubung" : (validCid ? "Siap Login" : "○ Setup 1×") })
           ),
@@ -6039,21 +6100,37 @@ function corsHeaders() {
             ? el("div", { className: "section-sub", style: "color:var(--error);font-weight:700", text: `⚠ "${rawCid}" adalah alamat Origin (untuk ditempel di Google Cloud Console), BUKAN Client ID. Client ID berupa angka panjang berakhiran .apps.googleusercontent.com.` })
             : el("div", { className: "section-sub", style: "font-size:11.5px", text: `Di Google Cloud → Credentials → OAuth Client ID (Web application), masukkan '${originUrl}' ke Authorized JavaScript origins, lalu tempel Client ID (...apps.googleusercontent.com) ke kotak di atas. (Android APK otomatis tanpa isi ini.)` }),
           el("div", { className: "row", style: "gap:8px;flex-wrap:wrap" },
-            el("button", { className: "btn-outline", type: "button", style: "min-height:36px;font-size:12px", text: "↗ Buka Google Cloud Console", onClick: () => window.open("https://console.cloud.google.com/apis/credentials?project=gen-lang-client-0483751929", "_blank", "noopener") }),
             el("button", { className: "btn-primary", type: "button", style: "flex:1;min-width:140px;min-height:38px;font-size:12.5px", text: "☁ Backup ke Drive", onClick: gdriveBackupAll }),
-            el("button", { className: "btn-outline", type: "button", style: "flex:1;min-width:140px;min-height:38px;font-size:12.5px", text: "📂 Muat Proyek Drive", onClick: gdriveListProjects })
+            el("button", { className: "btn-outline", type: "button", style: "flex:1;min-width:150px;min-height:38px;font-size:12.5px", text: "↩ Pulihkan Backup Drive", onClick: () => gdriveRestoreBackup() }),
+            el("button", { className: "btn-outline", type: "button", style: "flex:1;min-width:150px;min-height:38px;font-size:12.5px", text: "📂 Lihat & Muat dari Drive", onClick: gdriveListProjects }),
+            el("button", { className: "btn-outline", type: "button", style: "min-height:36px;font-size:12px", text: "↗ Google Cloud", onClick: () => window.open("https://console.cloud.google.com/apis/credentials?project=gen-lang-client-0483751929", "_blank", "noopener") })
           ),
           el("div", { className: "section-sub", style: "color:var(--primary);font-weight:600", text: state.gdriveStatus || "" })
         ];
-        if (state.gdriveFiles && state.gdriveFiles.length) {
+        if (backupFiles.length) {
           children.push(
-            el("div", { style: "display:flex;flex-direction:column;gap:6px;margin-top:4px" },
-              ...state.gdriveFiles.map(f => el("button", {
-                className: "chip", type: "button", style: "text-align:left;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center",
-                onClick: () => gdriveLoadProjectById(f.id, f.name)
+            el("div", { style: "display:flex;flex-direction:column;gap:5px;margin-top:4px" },
+              el("div", { style: "font-size:11.5px;font-weight:800;color:var(--primary)", text: "BACKUP PENUH APLIKASI" }),
+              ...backupFiles.map(f => el("button", {
+                className: "chip", type: "button", style: "text-align:left;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;border-color:var(--primary)",
+                onClick: () => gdriveLoadProjectById(f.id, f.name, "BACKUP")
               },
-                el("span", { style: "font-weight:700", text: f.name }),
-                el("span", { className: "section-sub", text: (f.modifiedTime || "").slice(0, 10) + " → Muat" })
+                el("span", { style: "font-weight:700", text: `💾 ${f.name}` }),
+                el("span", { style: "font-size:11.5px;font-weight:700;color:var(--primary)", text: `${(f.modifiedTime || "").slice(0, 10)} • ↩ Pulihkan` })
+              ))
+            )
+          );
+        }
+        if (projectFiles.length) {
+          children.push(
+            el("div", { style: "display:flex;flex-direction:column;gap:5px;margin-top:6px" },
+              el("div", { style: "font-size:11.5px;font-weight:800;color:var(--secondary)", text: `PROYEK STUDIO (${projectFiles.length} FILE)` }),
+              ...projectFiles.map(f => el("button", {
+                className: "chip", type: "button", style: "text-align:left;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center",
+                onClick: () => gdriveLoadProjectById(f.id, f.name, "PROJECT")
+              },
+                el("span", { style: "font-weight:700", text: `🎬 ${f.name}` }),
+                el("span", { className: "section-sub", text: `${(f.modifiedTime || "").slice(0, 10)} • ✎ Muat & Edit` })
               ))
             )
           );
