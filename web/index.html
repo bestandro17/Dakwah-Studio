@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.18.0 — Matriks Checklist, Upload per Shot &amp; Acuan DNA</title>
+  <title>Dakwah Studio v2.19.0 — Studio Penggabungan Video Pro (15 Subtitle, Efek &amp; BGM)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -655,6 +655,41 @@
       100% { box-shadow: 0 0 0 0 rgba(196, 138, 42, 0); }
     }
     .pulse-highlight { animation: pulseRenderHighlight 1.2s ease-out 2; border-color: var(--secondary) !important; }
+    /* v2.19.0 Tahap 3 (Ide C): Video Merger Pro Controls */
+    .render-pro-panel {
+      width: 100%; background: var(--surface); border: 1px solid var(--outline-var);
+      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 9px;
+      text-align: left;
+    }
+    .render-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+    .render-tab {
+      min-height: 30px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid var(--outline-var); background: var(--surface-low); color: var(--muted); cursor: pointer;
+    }
+    .render-tab.active {
+      background: var(--primary); border-color: var(--primary); color: var(--on-primary);
+    }
+    .render-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; align-items: end;
+    }
+    .render-field { display: flex; flex-direction: column; gap: 4px; }
+    .render-field label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.2px; }
+    .render-field input[type="range"] { width: 100%; accent-color: var(--primary); min-height: 24px; padding: 0; border: none; background: transparent; }
+    .sub-preset-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px;
+      max-height: 210px; overflow-y: auto; padding-right: 2px;
+    }
+    .sub-preset-card {
+      border: 1px solid var(--outline-var); border-radius: 10px; padding: 6px 8px;
+      background: var(--surface-low); color: var(--on-surface); cursor: pointer;
+      display: flex; flex-direction: column; gap: 3px; text-align: left; min-height: 52px;
+    }
+    .sub-preset-card.active { border-color: var(--secondary); box-shadow: 0 0 0 1.5px var(--secondary); background: color-mix(in srgb, var(--secondary-container) 35%, var(--surface)); }
+    .sub-preset-swatch {
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+      display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .wm-logo-prev { width: 36px; height: 36px; object-fit: contain; border-radius: 6px; border: 1px solid var(--outline-var); background: #1A2B24; padding: 2px; }
   </style>
 </head>
 <body>
@@ -669,7 +704,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.18.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.19.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -794,7 +829,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.18.0 • Ketat Faceless • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.19.0 • Ketat Faceless • CF FLUX.1</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Sutradara Multi-Genre ala Hollywood, Login Google Persisten (tanpa pop-up berulang), Storyboard 4-Shot, Master Prompt Google Flow All-in-One, serta kunci durasi 5 / 8 / 10 dtk + bebas.</p>
           </div>
@@ -1472,7 +1507,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.18.0";
+      const APP_VERSION = "v2.19.0";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1590,7 +1625,79 @@ function corsHeaders() {
         GDRIVE_SESSION: "dakwah_studio_gdrive_session",
         DIRECTOR_PROFILE: "dakwah_studio_director_profile",
         HOLLYWOOD_MODE: "dakwah_studio_hollywood_mode",
+        VIDEO_RENDER_OPTS: "dakwah_studio_video_render_opts",
         TEXT_FALLBACK: "dakwah_studio_text_fallback"
+      };
+
+      const SUBTITLE_PRESETS = [
+        { id: "zamrud_islami", name: "Zamrud Islami", sample: "Aa Zamrud", bg: "rgba(6,41,31,0.86)", fg: "#FBF8F1", accent: "#F6DFAB", font: "Plus Jakarta Sans", weight: 700, mode: "scrim" },
+        { id: "klasik_emas", name: "Klasik Emas Sinematik", sample: "Aa Sinema", bg: "rgba(18,14,8,0.65)", fg: "#FFF6DE", accent: "#E6C37A", font: "Playfair Display", weight: 700, mode: "plain_shadow" },
+        { id: "netflix_doc", name: "Netflix Dokumenter", sample: "Aa Dokumen", bg: "rgba(0,0,0,0.5)", fg: "#FFFFFF", accent: "#E5E7EB", font: "Plus Jakarta Sans", weight: 600, mode: "stroke" },
+        { id: "hormozi_viral", name: "Hormozi Viral", sample: "AA VIRAL", bg: "#111827", fg: "#FFFFFF", accent: "#FFE135", font: "Plus Jakarta Sans", weight: 800, mode: "word_pop", upper: true },
+        { id: "tiktok_kapsul", name: "TikTok Kapsul", sample: "Aa Kapsul", bg: "rgba(10,10,12,0.82)", fg: "#FFFFFF", accent: "#6EE7B7", font: "Plus Jakarta Sans", weight: 700, mode: "pill" },
+        { id: "minimalis_putih", name: "Minimalis Putih", sample: "Aa Bersih", bg: "rgba(0,0,0,0.35)", fg: "#F9FAFB", accent: "#D1D5DB", font: "Plus Jakarta Sans", weight: 500, mode: "plain_shadow" },
+        { id: "emerald_glass", name: "Glassmorphism Zamrud", sample: "Aa Glass", bg: "rgba(9,52,39,0.72)", fg: "#F6FFF9", accent: "#F0C86B", font: "Plus Jakarta Sans", weight: 600, mode: "glass" },
+        { id: "marhaban_arabesque", name: "Emas Arabesque", sample: "Aa Elegan", bg: "rgba(16,22,18,0.72)", fg: "#FAF3E0", accent: "#D4AF37", font: "Playfair Display", weight: 700, mode: "arabesque" },
+        { id: "news_ticker", name: "Berita Lower-Third", sample: "Aa Berita", bg: "#0B4232", fg: "#FFFFFF", accent: "#F6DFAB", font: "Plus Jakarta Sans", weight: 700, mode: "lower_third" },
+        { id: "neon_amber", name: "Neon Hangat Senja", sample: "Aa Senja", bg: "rgba(24,12,4,0.78)", fg: "#FFF4D6", accent: "#F59E0B", font: "Plus Jakarta Sans", weight: 800, mode: "glow" },
+        { id: "mono_cinema", name: "Monokrom Festival", sample: "Aa Noir", bg: "rgba(0,0,0,0.72)", fg: "#E5E7EB", accent: "#FFFFFF", font: "Playfair Display", weight: 600, mode: "plain_shadow" },
+        { id: "bold_kuning", name: "Kuning Bioskop", sample: "Aa Bioskop", bg: "rgba(0,0,0,0.45)", fg: "#FFE26A", accent: "#FFFFFF", font: "Plus Jakarta Sans", weight: 700, mode: "stroke" },
+        { id: "soft_cream", name: "Pita Krem Lembut", sample: "Aa Krem", bg: "rgba(249,243,229,0.92)", fg: "#0B4232", accent: "#92621A", font: "Plus Jakarta Sans", weight: 700, mode: "pill_light" },
+        { id: "podcast_wave", name: "Podcast Highlight", sample: "Aa Podcast", bg: "rgba(10,16,14,0.78)", fg: "#FBF8F1", accent: "#E6C37A", font: "Plus Jakarta Sans", weight: 700, mode: "bar_left" },
+        { id: "reels_pop", name: "Reels Pop Hijau", sample: "AA REELS", bg: "rgba(5,25,18,0.85)", fg: "#FFFFFF", accent: "#34D399", font: "Plus Jakarta Sans", weight: 800, mode: "word_pop", upper: true }
+      ];
+      const CAMERA_MOTIONS = [
+        { id: "AUTO", label: "Otomatis (Variasi)" },
+        { id: "ZOOM_IN", label: "Zoom In (Ken Burns)" },
+        { id: "ZOOM_OUT", label: "Zoom Out Lembut" },
+        { id: "PAN_LEFT", label: "Pan Kiri" },
+        { id: "PAN_RIGHT", label: "Pan Kanan" },
+        { id: "PAN_UP", label: "Tilt / Pan Atas" },
+        { id: "STATIC", label: "Diam (Tenang)" }
+      ];
+      const PARTICLE_EFFECTS = [
+        { id: "NONE", label: "Tanpa Partikel" },
+        { id: "GOLD_DUST", label: "Debu Emas Melayang" },
+        { id: "SOFT_BOKEH", label: "Bokeh Cahaya Hangat" },
+        { id: "RAIN", label: "Hujan Halus" },
+        { id: "STARLIGHT", label: "Kilau Bintang Malam" },
+        { id: "SNOW", label: "Embun / Salju Lembut" }
+      ];
+      const COLOR_FILTERS = [
+        { id: "NONE", label: "Asli (Tanpa Filter)", css: "none", tint: "" },
+        { id: "WARM_GOLD", label: "Emas Hangat", css: "contrast(1.06) saturate(1.14) sepia(0.18)", tint: "rgba(245,178,66,0.08)" },
+        { id: "CINEMATIC_TEAL", label: "Teal & Amber", css: "contrast(1.12) saturate(1.10)", tint: "rgba(18,72,78,0.14)" },
+        { id: "EMERALD_MOOD", label: "Zamrud Tenang", css: "contrast(1.05) saturate(0.95) hue-rotate(6deg)", tint: "rgba(11,66,50,0.16)" },
+        { id: "FADED_FILM", label: "Film Nostalgia", css: "contrast(0.94) brightness(1.04) saturate(0.84) sepia(0.12)", tint: "rgba(224,205,178,0.09)" },
+        { id: "HIGH_CONTRAST", label: "Kontras Tajam", css: "contrast(1.22) saturate(1.18)", tint: "" },
+        { id: "BW_NOIR", label: "Hitam Putih Noir", css: "grayscale(1) contrast(1.18)", tint: "" }
+      ];
+      const WATERMARK_POSITIONS = [
+        { id: "TOP_RIGHT", label: "Kanan Atas" },
+        { id: "TOP_LEFT", label: "Kiri Atas" },
+        { id: "BOTTOM_RIGHT", label: "Kanan Bawah" },
+        { id: "BOTTOM_LEFT", label: "Kiri Bawah" }
+      ];
+      const DEFAULT_VIDEO_RENDER_OPTS = {
+        subtitleEnabled: true,
+        speakerEnabled: true,
+        sceneBadgeEnabled: true,
+        subtitlePresetId: "zamrud_islami",
+        subtitlePosition: "BOTTOM",
+        subtitleScale: 1.0,
+        fitMode: "COVER",
+        cameraMotion: "AUTO",
+        particleEffect: "GOLD_DUST",
+        colorFilter: "WARM_GOLD",
+        vignettePct: 35,
+        watermarkTextOn: true,
+        watermarkText: "",
+        watermarkPos: "TOP_RIGHT",
+        logoSizePct: 12,
+        logoOpacityPct: 80,
+        bgmVolumePct: 22,
+        voVolumePct: 100,
+        bgmAutoDuck: true
       };
 
       const DEFAULT_TEXT_FALLBACK = {
@@ -1648,7 +1755,8 @@ function corsHeaders() {
       ];
 
       const CHANGELOG = [
-        { version: "v2.18.0", date: "Terbaru", summary: "Tahap 2 (Ide B) — Kendali Produksi per Adegan & Shot: Matriks Checklist Adegan/Shot ([✓ VO] [✓ IMG] [✓ Shot 1–4], Pilih 1 Adegan, filter cepat & counter live), tombol ↓ Lompat ke Penggabungan Video, pilihan Rasio + Upload/Ganti Gambar + Generate per Shot, tombol Jadikan Acuan Karakter (DNA) dengan thumbnail referensi, serta render .webm otomatis mengikuti adegan & shot terpilih." },
+        { version: "v2.19.0", date: "Terbaru", summary: "Tahap 3 (Ide C) — Upgrade Penggabungan Video Pro (.webm): 15 Preset Subtitle sinematik (Zamrud Islami, Klasik Emas, Netflix Dokumenter, Hormozi Viral, TikTok Kapsul, Glassmorphism, Arabesque, dll.), Gerak Kamera & Partikel per klip, Mode Fit Cover / Blur Fit, 7 Filter Warna + Vignette, Watermark Teks & Logo PNG 4 sudut, Audio Mixer BGM MP3/WAV (loop, fade, auto-ducking & volume), serta Pratinjau Frame Live WYSIWYG." },
+        { version: "v2.18.0", date: "Sebelumnya", summary: "Tahap 2 (Ide B) — Kendali Produksi per Adegan & Shot: Matriks Checklist Adegan/Shot ([✓ VO] [✓ IMG] [✓ Shot 1–4], Pilih 1 Adegan, filter cepat & counter live), tombol ↓ Lompat ke Penggabungan Video, pilihan Rasio + Upload/Ganti Gambar + Generate per Shot, tombol Jadikan Acuan Karakter (DNA) dengan thumbnail referensi, serta render .webm otomatis mengikuti adegan & shot terpilih." },
         { version: "v2.17.0", date: "Sebelumnya", summary: "Tahap 1 — Standar Google/Meta (Ide A): sakelar Feature Flag Mode Sutradara Hollywood (Otomatis Auto-Degrade / ON Penuh / OFF Ringan), tombol ⚡ Tes Semua Key sekali klik + Circuit Breaker prioritas key sehat & cepat, preset model gratis GroqCloud terbaru (openai/gpt-oss-120b, openai/gpt-oss-20b, qwen3.8-27b), serta fix pemotongan judul di prompt thumbnail agar tidak terpotong di tengah kata." },
         { version: "v2.16.0", date: "Sebelumnya", summary: "Perbaikan Kritis Anti-Macet (Ide 1): timeout penuh melindungi pembacaan body JSON (res.text() + JSON.parse()) agar mustahil menggantung >1 jam, tombol Batal Proses + timer detik berjalan di kartu loading, BATCH_SIZE storyboard diperkecil (4→2) agar 2× lebih cepat & anti-timeout, rotasi cepat pada Timeout/503, deteksi & tombol Hapus Duplikat API Key, tombol ⚡ Tes per slot key, serta panduan 'Create API key in new project'." },
         { version: "v2.15.2", date: "Sebelumnya", summary: "Anti-macet/gantung selamanya di OpenRouter & Gemini: tambah batas waktu otomatis (Timeout 45 dtk teks OpenRouter/Custom, 40 dtk Gemini teks, 20 dtk tes koneksi), serta kirim opsi reasoning {effort:'low', exclude:true} pada openrouter/free agar model reasoning gratis tidak berpikir ber menit-menit sebelum membalas JSON." },
@@ -2069,6 +2177,10 @@ function corsHeaders() {
         gdriveFiles: [],
         directorProfile: localStorage.getItem(STORAGE_KEYS.DIRECTOR_PROFILE) || "AUTO",
         hollywoodMode: ["AUTO", "ON", "OFF"].includes(localStorage.getItem(STORAGE_KEYS.HOLLYWOOD_MODE)) ? localStorage.getItem(STORAGE_KEYS.HOLLYWOOD_MODE) : "AUTO",
+        videoRenderOpts: { ...DEFAULT_VIDEO_RENDER_OPTS, ...(loadJson(STORAGE_KEYS.VIDEO_RENDER_OPTS, {}) || {}) },
+        renderPanelTab: "SUBTITLE",
+        renderLogo: null,
+        renderBgm: null,
         sceneShotTabMap: {},
         dashboardTab: "LIST",
         calYear: new Date().getFullYear(),
@@ -4383,6 +4495,8 @@ function corsHeaders() {
         if (typeof s.sfxCue !== "string") s.sfxCue = "";
         if (typeof s.actingSubtext !== "string") s.actingSubtext = "";
         if (typeof s.matchCutTransition !== "string") s.matchCutTransition = "";
+        if (typeof s.motionPreset !== "string") s.motionPreset = "";
+        if (typeof s.particlePreset !== "string") s.particlePreset = "";
         return s;
       }
       function buildShotTimeRanges(durationSec, shotCount) {
@@ -5760,23 +5874,26 @@ function corsHeaders() {
           const ratioSpec = ASPECT_RATIOS.find(r => r.id === sb.ratio) || ASPECT_RATIOS[0];
           canvas.width = ratioSpec.w; canvas.height = ratioSpec.h;
           const progFill = el("div", { className: "progress-fill", id: "renderProgFill" });
-          const statusLbl = el("div", { className: "section-sub", id: "renderStatusLbl", text: `Siap merakit ${selSet.size}/${sb.scenes.length} adegan terpilih (otomatis memakai gambar Shot jika dicentang).` });
+          const statusLbl = el("div", { className: "section-sub", id: "renderStatusLbl", text: `Siap merakit ${selSet.size}/${sb.scenes.length} adegan terpilih dengan preset "${(SUBTITLE_PRESETS.find(p => p.id === state.videoRenderOpts.subtitlePresetId) || SUBTITLE_PRESETS[0]).name}".` });
           const dlArea = el("div", { id: "renderDownloadArea", className: "row" });
           const renderBtn = el("button", {
             className: "btn-primary", type: "button", text: `🎥 Render & Unduh Video Motion (.webm • ${selSet.size} Sc)`,
             onClick: () => renderMotionVideoWebm(sb, canvas, progFill, statusLbl, dlArea, renderBtn)
           });
+          const proPanel = buildVideoRenderProPanel(sb, canvas);
           nodes.push(el("div", { className: "render-box", id: "motionRenderBox" },
             el("div", { className: "idea-head" },
-              el("span", { className: "badge accent", text: `Opsi C • Penggabungan Video (${selSet.size}/${sb.scenes.length} Adegan)` }),
+              el("span", { className: "badge accent", text: `Opsi C • Penggabungan Video Pro (${selSet.size}/${sb.scenes.length} Adegan)` }),
               el("span", { className: "section-sub", text: `${ratioSpec.w}×${ratioSpec.h}` })
             ),
             canvas,
+            proPanel,
             el("div", { className: "progress-track" }, progFill),
             statusLbl,
             renderBtn,
             dlArea
           ));
+          requestAnimationFrame(() => drawRenderPreview(sb, canvas));
         }
 
         // v2.18.0 Per-Scene & Per-Shot Checklist Matrix Card
@@ -6252,7 +6369,26 @@ function corsHeaders() {
               placeholder: "Teks Overlay scene ini (kosong = otomatis dari dialog)",
               style: "min-height:30px;padding:4px 8px;font-size:12px",
               onInput: (ev) => { metaScene.overlayTextContent = ev.target.value; refreshFlowLive(); }
-            }) : null
+            }) : null,
+            el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+              el("span", { style: "font-size:11px;font-weight:700;color:var(--muted)", text: "Efek Klip:" }),
+              el("select", {
+                className: "shot-ratio-sel", style: "min-width:130px",
+                title: "Gerak kamera khusus klip ini saat render .webm",
+                onChange: (ev) => { metaScene.motionPreset = ev.target.value; drawRenderPreview(sb); }
+              },
+                el("option", { value: "", text: "🎥 Default Global", ...(!metaScene.motionPreset ? { selected: "" } : {}) }),
+                ...CAMERA_MOTIONS.filter(m => m.id !== "AUTO").map(m => el("option", { value: m.id, text: `🎥 ${m.label}`, ...(metaScene.motionPreset === m.id ? { selected: "" } : {}) }))
+              ),
+              el("select", {
+                className: "shot-ratio-sel", style: "min-width:130px",
+                title: "Partikel suasana khusus klip ini saat render .webm",
+                onChange: (ev) => { metaScene.particlePreset = ev.target.value; drawRenderPreview(sb); }
+              },
+                el("option", { value: "", text: "✨ Default Global", ...(!metaScene.particlePreset ? { selected: "" } : {}) }),
+                ...PARTICLE_EFFECTS.map(p => el("option", { value: p.id, text: `✨ ${p.label}`, ...(metaScene.particlePreset === p.id ? { selected: "" } : {}) }))
+              )
+            )
           );
 
           const flowMasterCard = el("div", { style: "background:var(--surface-low);border:1.5px solid var(--primary);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px" },
@@ -6358,6 +6494,534 @@ function corsHeaders() {
         return lines;
       }
 
+      function saveVideoRenderOpts() {
+        try { saveJson(STORAGE_KEYS.VIDEO_RENDER_OPTS, state.videoRenderOpts); } catch {}
+      }
+      function getParticleSeeds(count = 36) {
+        const out = [];
+        for (let i = 0; i < count; i++) {
+          const s1 = Math.sin((i + 1) * 12.9898) * 43758.5453;
+          const s2 = Math.sin((i + 1) * 78.233) * 24634.6345;
+          const s3 = Math.sin((i + 1) * 41.123) * 19283.4712;
+          out.push({ x: s1 - Math.floor(s1), y: s2 - Math.floor(s2), r: s3 - Math.floor(s3) });
+        }
+        return out;
+      }
+      const PARTICLE_SEEDS = getParticleSeeds(44);
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      function resolveCameraMotion(scene, sceneIndex) {
+        const opts = state.videoRenderOpts;
+        const chosen = (scene && scene.motionPreset) || opts.cameraMotion || "AUTO";
+        if (chosen !== "AUTO") return chosen;
+        const seq = ["ZOOM_IN", "PAN_RIGHT", "ZOOM_OUT", "PAN_LEFT", "PAN_UP"];
+        return seq[sceneIndex % seq.length];
+      }
+
+      function drawBackgroundWithMotion(ctx, W, H, imgEl, localP, motionId, opts) {
+        const filterObj = COLOR_FILTERS.find(f => f.id === opts.colorFilter) || COLOR_FILTERS[0];
+        ctx.save();
+        if (typeof ctx.filter === "string") ctx.filter = filterObj.css || "none";
+        if (imgEl && imgEl.width && imgEl.height) {
+          let zoom = 1.04, ox = 0, oy = 0;
+          if (motionId === "ZOOM_IN") zoom = 1.0 + localP * 0.12;
+          else if (motionId === "ZOOM_OUT") zoom = 1.14 - localP * 0.12;
+          else if (motionId === "PAN_LEFT") { zoom = 1.14; ox = (0.5 - localP) * 0.08 * W; }
+          else if (motionId === "PAN_RIGHT") { zoom = 1.14; ox = (localP - 0.5) * 0.08 * W; }
+          else if (motionId === "PAN_UP") { zoom = 1.14; oy = (0.5 - localP) * 0.07 * H; }
+          else zoom = 1.0;
+
+          if (opts.fitMode === "BLUR_FIT") {
+            ctx.save();
+            if (typeof ctx.filter === "string") ctx.filter = `${filterObj.css && filterObj.css !== "none" ? filterObj.css + " " : ""}blur(18px) brightness(0.65)`;
+            const bgScale = Math.max(W / imgEl.width, H / imgEl.height) * 1.1;
+            const bw = imgEl.width * bgScale, bh = imgEl.height * bgScale;
+            ctx.drawImage(imgEl, (W - bw) / 2, (H - bh) / 2, bw, bh);
+            ctx.restore();
+
+            if (typeof ctx.filter === "string") ctx.filter = filterObj.css || "none";
+            const fgScale = Math.min(W / imgEl.width, H / imgEl.height) * (motionId === "STATIC" ? 1 : (0.96 + (zoom - 1) * 0.35));
+            const dw = imgEl.width * fgScale, dh = imgEl.height * fgScale;
+            ctx.drawImage(imgEl, (W - dw) / 2 + ox * 0.35, (H - dh) / 2 + oy * 0.35, dw, dh);
+          } else {
+            const scale = Math.max(W / imgEl.width, H / imgEl.height) * zoom;
+            const dw = imgEl.width * scale, dh = imgEl.height * scale;
+            ctx.drawImage(imgEl, (W - dw) / 2 + ox, (H - dh) / 2 + oy, dw, dh);
+          }
+        } else {
+          const g = ctx.createLinearGradient(0, 0, W, H);
+          g.addColorStop(0, "#06291F"); g.addColorStop(0.55, "#0B4232"); g.addColorStop(1, "#4F3A18");
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = "rgba(230, 195, 122, 0.13)";
+          ctx.beginPath(); ctx.arc(W * (0.25 + localP * 0.5), H * 0.32, Math.min(W, H) * 0.28, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+
+        if (filterObj.tint) {
+          ctx.fillStyle = filterObj.tint;
+          ctx.fillRect(0, 0, W, H);
+        }
+        const vig = Math.max(0, Math.min(85, Number(opts.vignettePct) || 0)) / 100;
+        if (vig > 0.01) {
+          const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.24, W / 2, H / 2, Math.max(W, H) * 0.72);
+          vg.addColorStop(0, "rgba(0,0,0,0)");
+          vg.addColorStop(1, `rgba(0,0,0,${vig.toFixed(2)})`);
+          ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+        }
+      }
+
+      function drawParticles(ctx, W, H, elapsedSec, particleId) {
+        if (!particleId || particleId === "NONE") return;
+        ctx.save();
+        if (particleId === "GOLD_DUST") {
+          for (const p of PARTICLE_SEEDS.slice(0, 30)) {
+            const x = ((p.x * W + elapsedSec * (10 + p.r * 18)) % (W + 40)) - 20;
+            const y = ((p.y * H - elapsedSec * (14 + p.r * 22)) % H + H) % H;
+            const rad = 1.8 + p.r * 4.2;
+            const alpha = 0.22 + 0.35 * (0.5 + 0.5 * Math.sin(elapsedSec * 2 + p.x * 12));
+            ctx.fillStyle = `rgba(246,223,171,${alpha.toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (particleId === "SOFT_BOKEH") {
+          for (const p of PARTICLE_SEEDS.slice(0, 12)) {
+            const x = ((p.x * W + Math.sin(elapsedSec * 0.35 + p.y * 8) * 32) % W + W) % W;
+            const y = ((p.y * H - elapsedSec * (6 + p.r * 9)) % H + H) % H;
+            const rad = Math.min(W, H) * (0.04 + p.r * 0.06);
+            ctx.fillStyle = "rgba(252,217,138,0.085)";
+            ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (particleId === "RAIN") {
+          ctx.strokeStyle = "rgba(220,235,255,0.28)";
+          ctx.lineWidth = Math.max(1, W * 0.0018);
+          for (const p of PARTICLE_SEEDS) {
+            const x = ((p.x * W - elapsedSec * 120) % W + W) % W;
+            const y = ((p.y * H + elapsedSec * (520 + p.r * 260)) % (H + 60)) - 30;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 6, y + 26 + p.r * 20); ctx.stroke();
+          }
+        } else if (particleId === "STARLIGHT") {
+          for (const p of PARTICLE_SEEDS.slice(0, 32)) {
+            const x = p.x * W, y = p.y * H * 0.68;
+            const tw = 0.2 + 0.8 * Math.abs(Math.sin(elapsedSec * (1.2 + p.r * 2.5) + p.x * 15));
+            const r = 1.6 + p.r * 3.5;
+            ctx.fillStyle = `rgba(255,250,230,${(tw * 0.72).toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(x, y, r * tw, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (particleId === "SNOW") {
+          for (const p of PARTICLE_SEEDS.slice(0, 36)) {
+            const x = ((p.x * W + Math.sin(elapsedSec * 1.1 + p.r * 10) * 24) % W + W) % W;
+            const y = ((p.y * H + elapsedSec * (32 + p.r * 45)) % (H + 20)) - 10;
+            const r = 1.8 + p.r * 3.8;
+            ctx.fillStyle = `rgba(248,252,255,${(0.32 + p.r * 0.4).toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawSubtitleLayer(ctx, W, H, s, localP, opts) {
+        if (!opts.subtitleEnabled) return;
+        const preset = SUBTITLE_PRESETS.find(p => p.id === opts.subtitlePresetId) || SUBTITLE_PRESETS[0];
+        const scale = Math.max(0.7, Math.min(1.5, Number(opts.subtitleScale) || 1.0));
+        const rawText = String(s.dialogue || "").trim();
+        if (!rawText) return;
+        const displayText = preset.upper ? rawText.toUpperCase() : rawText;
+        const fontSize = Math.round(W * 0.042 * scale);
+        const lineH = fontSize * 1.3;
+        const fontStr = `${preset.weight || 700} ${fontSize}px "${preset.font}", "Plus Jakarta Sans", sans-serif`;
+        ctx.font = fontStr;
+        const maxW = W * 0.86;
+        const lines = wrapCanvasText(ctx, displayText, maxW).slice(0, 5);
+        const blockH = lines.length * lineH;
+
+        let baseY = H * 0.77;
+        if (opts.subtitlePosition === "CENTER") baseY = H * 0.5 - blockH * 0.35;
+        else if (opts.subtitlePosition === "TOP") baseY = H * 0.16;
+        else baseY = Math.min(H * 0.88 - blockH, H * 0.79);
+
+        // Background scrim for bottom presets
+        if (opts.subtitlePosition === "BOTTOM" && ["scrim", "arabesque", "glass", "bar_left", "lower_third"].includes(preset.mode)) {
+          const scrim = ctx.createLinearGradient(0, H * 0.48, 0, H);
+          scrim.addColorStop(0, "rgba(0,0,0,0)");
+          scrim.addColorStop(1, "rgba(4,16,12,0.82)");
+          ctx.fillStyle = scrim; ctx.fillRect(0, H * 0.48, W, H * 0.52);
+        }
+
+        const speakerStr = String(s.speaker || "").trim().toUpperCase();
+        const showSpk = !!opts.speakerEnabled && !!speakerStr && preset.id !== "minimalis_putih";
+        const spkFontSize = Math.round(W * 0.027 * scale);
+        const spkY = baseY - fontSize * 0.92;
+
+        ctx.save();
+        if (preset.mode === "lower_third") {
+          const padY = fontSize * 0.55;
+          ctx.fillStyle = preset.bg;
+          ctx.fillRect(0, baseY - fontSize * 0.85 - padY * 0.4, W, blockH + padY * 1.9);
+          ctx.fillStyle = preset.accent;
+          ctx.fillRect(0, baseY - fontSize * 0.85 - padY * 0.4, W, Math.max(4, H * 0.004));
+        } else if (preset.mode === "glass") {
+          const bx = W * 0.05, by = baseY - fontSize * (showSpk ? 1.8 : 1.0);
+          const bh = blockH + fontSize * (showSpk ? 2.2 : 1.4);
+          drawRoundRect(ctx, bx, by, W * 0.9, bh, 18);
+          ctx.fillStyle = preset.bg; ctx.fill();
+          ctx.strokeStyle = preset.accent; ctx.lineWidth = Math.max(1.5, W * 0.0028); ctx.stroke();
+        } else if (preset.mode === "bar_left") {
+          const bx = W * 0.06, by = baseY - fontSize * (showSpk ? 1.7 : 0.9);
+          const bh = blockH + fontSize * (showSpk ? 2.0 : 1.2);
+          ctx.fillStyle = preset.bg;
+          drawRoundRect(ctx, bx, by, W * 0.88, bh, 10); ctx.fill();
+          ctx.fillStyle = preset.accent;
+          ctx.fillRect(bx, by, Math.max(6, W * 0.011), bh);
+        } else if (preset.mode === "arabesque") {
+          ctx.strokeStyle = preset.accent; ctx.lineWidth = Math.max(1.5, W * 0.0025);
+          ctx.beginPath(); ctx.moveTo(W * 0.22, baseY - fontSize * 1.4); ctx.lineTo(W * 0.78, baseY - fontSize * 1.4); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(W * 0.22, baseY + blockH - fontSize * 0.1); ctx.lineTo(W * 0.78, baseY + blockH - fontSize * 0.1); ctx.stroke();
+        }
+
+        const isCentered = ["pill", "pill_light", "arabesque", "word_pop", "glow", "stroke"].includes(preset.mode);
+        ctx.textAlign = isCentered ? "center" : "left";
+        const anchorX = isCentered ? W / 2 : (preset.mode === "bar_left" ? W * 0.095 : W * 0.075);
+
+        if (showSpk) {
+          ctx.font = `700 ${spkFontSize}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillStyle = preset.mode === "pill_light" ? preset.fg : preset.accent;
+          ctx.shadowColor = "rgba(0,0,0,0.65)"; ctx.shadowBlur = 4;
+          ctx.fillText(speakerStr, anchorX, spkY);
+          ctx.shadowBlur = 0;
+        }
+
+        ctx.font = fontStr;
+        if (preset.mode === "word_pop") {
+          const allWords = lines.join(" ").split(/\s+/).filter(Boolean);
+          const activeWordIdx = Math.min(allWords.length - 1, Math.floor(localP * allWords.length));
+          let wordCursor = 0;
+          lines.forEach((ln, li) => {
+            const words = ln.split(/\s+/).filter(Boolean);
+            const totalW = ctx.measureText(ln).width;
+            let wx = W / 2 - totalW / 2;
+            const wy = baseY + li * lineH;
+            ctx.textAlign = "left";
+            words.forEach((wd, wi) => {
+              const ww = ctx.measureText(wd + (wi < words.length - 1 ? " " : "")).width;
+              const isActive = wordCursor === activeWordIdx;
+              if (isActive && preset.id === "reels_pop") {
+                drawRoundRect(ctx, wx - 6, wy - fontSize * 0.9, ctx.measureText(wd).width + 12, fontSize * 1.18, 8);
+                ctx.fillStyle = preset.accent; ctx.fill();
+              }
+              ctx.lineWidth = Math.max(4, fontSize * 0.16);
+              ctx.strokeStyle = "rgba(0,0,0,0.92)";
+              ctx.lineJoin = "round";
+              ctx.strokeText(wd, wx, wy);
+              ctx.fillStyle = isActive ? (preset.id === "reels_pop" ? "#052016" : preset.accent) : preset.fg;
+              ctx.fillText(wd, wx, wy);
+              wx += ww;
+              wordCursor++;
+            });
+          });
+        } else {
+          lines.forEach((ln, li) => {
+            const ly = baseY + li * lineH;
+            if (preset.mode === "pill" || preset.mode === "pill_light") {
+              const tw = ctx.measureText(ln).width;
+              const px = isCentered ? (W - tw) / 2 - 14 : anchorX - 10;
+              drawRoundRect(ctx, px, ly - fontSize * 0.88, tw + 28, fontSize * 1.22, 12);
+              ctx.fillStyle = preset.bg; ctx.fill();
+              ctx.fillStyle = preset.fg;
+              ctx.fillText(ln, anchorX, ly);
+            } else if (preset.mode === "stroke") {
+              ctx.lineWidth = Math.max(4, fontSize * 0.14);
+              ctx.strokeStyle = "rgba(0,0,0,0.9)";
+              ctx.lineJoin = "round";
+              ctx.strokeText(ln, anchorX, ly);
+              ctx.fillStyle = preset.fg;
+              ctx.fillText(ln, anchorX, ly);
+            } else if (preset.mode === "glow") {
+              ctx.shadowColor = preset.accent; ctx.shadowBlur = 16;
+              ctx.fillStyle = preset.fg;
+              ctx.fillText(ln, anchorX, ly);
+              ctx.shadowBlur = 0;
+            } else {
+              ctx.shadowColor = "rgba(0,0,0,0.78)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+              ctx.fillStyle = preset.fg;
+              ctx.fillText(ln, anchorX, ly);
+              ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+            }
+          });
+        }
+        ctx.restore();
+      }
+
+      function drawWatermarkAndBadge(ctx, W, H, s, totalScenesCount, opts) {
+        ctx.save();
+        if (opts.sceneBadgeEnabled) {
+          ctx.font = `700 ${Math.round(W * 0.026)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.textAlign = "left";
+          const txt = `SCENE ${s.sceneNumber} / ${totalScenesCount}`;
+          const tw = ctx.measureText(txt).width;
+          drawRoundRect(ctx, W * 0.045, H * 0.035, tw + 20, Math.round(W * 0.05), 10);
+          ctx.fillStyle = "rgba(6,28,21,0.72)"; ctx.fill();
+          ctx.fillStyle = "#F6DFAB";
+          ctx.fillText(txt, W * 0.045 + 10, H * 0.035 + Math.round(W * 0.034));
+        }
+
+        const pos = opts.watermarkPos || "TOP_RIGHT";
+        const padX = W * 0.05, padY = H * 0.042;
+        const wmText = opts.watermarkTextOn ? (String(opts.watermarkText || "").trim() || state.brand.accountHandle || "") : "";
+        const logoImg = state.renderLogo?.imgEl || null;
+        const opacity = Math.max(0.15, Math.min(1, (Number(opts.logoOpacityPct) || 80) / 100));
+        ctx.globalAlpha = opacity;
+
+        const isRight = pos.endsWith("RIGHT");
+        const isBottom = pos.startsWith("BOTTOM");
+        let drawY = isBottom ? H - padY - 12 : padY + 20;
+
+        if (logoImg && logoImg.width && logoImg.height) {
+          const targetW = W * (Math.max(6, Math.min(26, Number(opts.logoSizePct) || 12)) / 100);
+          const targetH = targetW * (logoImg.height / logoImg.width);
+          const lx = isRight ? W - padX - targetW : padX;
+          const ly = isBottom ? H - padY - targetH : padY;
+          ctx.drawImage(logoImg, lx, ly, targetW, targetH);
+          drawY = isBottom ? ly - 8 : ly + targetH + Math.round(W * 0.03);
+        }
+        if (wmText) {
+          ctx.font = `700 ${Math.round(W * 0.027)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.textAlign = isRight ? "right" : "left";
+          ctx.shadowColor = "rgba(0,0,0,0.75)"; ctx.shadowBlur = 5;
+          ctx.fillStyle = "#F6DFAB";
+          ctx.fillText(wmText, isRight ? W - padX : padX, drawY);
+        }
+        ctx.restore();
+      }
+
+      function drawMotionFrame(ctx, W, H, s, sceneIndex, totalScenesCount, imgEl, localP, elapsedSec) {
+        const opts = state.videoRenderOpts;
+        const motionId = resolveCameraMotion(s, sceneIndex);
+        const particleId = (s && s.particlePreset) || opts.particleEffect || "NONE";
+        drawBackgroundWithMotion(ctx, W, H, imgEl, localP, motionId, opts);
+        drawParticles(ctx, W, H, elapsedSec, particleId);
+        drawSubtitleLayer(ctx, W, H, s, localP, opts);
+        drawWatermarkAndBadge(ctx, W, H, s, totalScenesCount, opts);
+      }
+
+      function drawRenderPreview(sb, canvasEl = null) {
+        const canvas = canvasEl || document.getElementById("motionCanvas");
+        if (!canvas || !sb || !Array.isArray(sb.scenes) || !sb.scenes.length) return;
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width, H = canvas.height;
+        const activeIdx = Math.max(0, sb.scenes.findIndex(x => x.sceneNumber === state.activeSceneNum));
+        const s = sb.scenes[activeIdx] || sb.scenes[0];
+        const firstShotImg = (Array.isArray(s.shots) ? s.shots : [])
+          .map(sh => {
+            const sk = getShotKey(s.sceneNumber, sh.shotNumber);
+            return (state.selectedShotKeys[sk] !== false && state.shotImages[sk]?.imgEl) ? state.shotImages[sk].imgEl : null;
+          })
+          .find(Boolean);
+        const imgEl = firstShotImg || state.sceneImages[s.sceneNumber]?.imgEl || null;
+        drawMotionFrame(ctx, W, H, s, activeIdx, sb.scenes.length, imgEl, 0.38, 2.4);
+      }
+
+      function buildVideoRenderProPanel(sb, canvas) {
+        const opts = state.videoRenderOpts;
+        const liveRefresh = () => { saveVideoRenderOpts(); drawRenderPreview(sb, canvas); };
+        const panel = el("div", { className: "render-pro-panel", id: "videoRenderProPanel" });
+        const tabDefs = [
+          ["SUBTITLE", "💬 Subtitle (15)"],
+          ["MOTION", "🎬 Gerak & Filter"],
+          ["WATERMARK", "🏷 Watermark & Logo"],
+          ["BGM", "🎵 Musik BGM"]
+        ];
+        const tabsBar = el("div", { className: "render-tabs" });
+        const bodyBox = el("div", { style: "display:flex;flex-direction:column;gap:8px" });
+
+        const renderTabBody = () => {
+          tabsBar.replaceChildren(...tabDefs.map(([id, lbl]) => el("button", {
+            className: `render-tab ${state.renderPanelTab === id ? "active" : ""}`, type: "button",
+            text: lbl,
+            onClick: () => { state.renderPanelTab = id; renderTabBody(); }
+          })));
+
+          if (state.renderPanelTab === "SUBTITLE") {
+            const cur = SUBTITLE_PRESETS.find(p => p.id === opts.subtitlePresetId) || SUBTITLE_PRESETS[0];
+            bodyBox.replaceChildren(
+              el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+                el("button", { className: `chip ${opts.subtitleEnabled ? "active" : ""}`, type: "button", text: opts.subtitleEnabled ? "✓ Subtitle ON" : "○ Subtitle OFF", onClick: () => { opts.subtitleEnabled = !opts.subtitleEnabled; liveRefresh(); renderTabBody(); } }),
+                el("button", { className: `chip ${opts.speakerEnabled ? "active" : ""}`, type: "button", text: opts.speakerEnabled ? "✓ Pembicara ON" : "○ Pembicara OFF", onClick: () => { opts.speakerEnabled = !opts.speakerEnabled; liveRefresh(); renderTabBody(); } }),
+                el("button", { className: `chip ${opts.sceneBadgeEnabled ? "active" : ""}`, type: "button", text: opts.sceneBadgeEnabled ? "✓ Badge Sc ON" : "○ Badge Sc OFF", onClick: () => { opts.sceneBadgeEnabled = !opts.sceneBadgeEnabled; liveRefresh(); renderTabBody(); } })
+              ),
+              el("div", { className: "section-sub", style: "font-size:11px", text: `Preset Aktif: ${cur.name}` }),
+              el("div", { className: "sub-preset-grid" },
+                ...SUBTITLE_PRESETS.map(p => el("button", {
+                  className: `sub-preset-card ${opts.subtitlePresetId === p.id ? "active" : ""}`, type: "button",
+                  onClick: () => { opts.subtitlePresetId = p.id; liveRefresh(); renderTabBody(); }
+                },
+                  el("span", { className: "sub-preset-swatch", style: `background:${p.bg};color:${p.fg};font-family:"${p.font}",sans-serif`, text: p.sample }),
+                  el("span", { style: "font-size:10.5px;font-weight:700;line-height:1.2", text: p.name })
+                ))
+              ),
+              el("div", { className: "render-grid" },
+                el("div", { className: "render-field" },
+                  el("label", { text: "Posisi Subtitle" }),
+                  el("select", { onChange: (ev) => { opts.subtitlePosition = ev.target.value; liveRefresh(); } },
+                    ...[["BOTTOM", "Bawah"], ["CENTER", "Tengah"], ["TOP", "Atas"]].map(([v, l]) => el("option", { value: v, text: l, ...(opts.subtitlePosition === v ? { selected: "" } : {}) }))
+                  )
+                ),
+                el("div", { className: "render-field" },
+                  el("label", { text: `Ukuran Teks (${Math.round((opts.subtitleScale || 1) * 100)}%)` }),
+                  el("input", {
+                    type: "range", min: "0.75", max: "1.45", step: "0.05", value: String(opts.subtitleScale || 1),
+                    onInput: (ev) => { opts.subtitleScale = Number(ev.target.value); liveRefresh(); ev.target.previousSibling.textContent = `Ukuran Teks (${Math.round(opts.subtitleScale * 100)}%)`; }
+                  })
+                )
+              )
+            );
+          } else if (state.renderPanelTab === "MOTION") {
+            bodyBox.replaceChildren(
+              el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+                el("span", { className: "section-sub", style: "font-weight:700", text: "Mode Fit Gambar:" }),
+                el("button", { className: `chip ${opts.fitMode === "COVER" ? "active" : ""}`, type: "button", text: "Cover (Penuh)", onClick: () => { opts.fitMode = "COVER"; liveRefresh(); renderTabBody(); } }),
+                el("button", { className: `chip ${opts.fitMode === "BLUR_FIT" ? "active" : ""}`, type: "button", text: "Blur Fit (Utuh + Latar Blur)", onClick: () => { opts.fitMode = "BLUR_FIT"; liveRefresh(); renderTabBody(); } })
+              ),
+              el("div", { className: "render-grid" },
+                el("div", { className: "render-field" },
+                  el("label", { text: "Gerak Kamera Default" }),
+                  el("select", { onChange: (ev) => { opts.cameraMotion = ev.target.value; liveRefresh(); } },
+                    ...CAMERA_MOTIONS.map(m => el("option", { value: m.id, text: m.label, ...(opts.cameraMotion === m.id ? { selected: "" } : {}) }))
+                  )
+                ),
+                el("div", { className: "render-field" },
+                  el("label", { text: "Partikel Suasana Default" }),
+                  el("select", { onChange: (ev) => { opts.particleEffect = ev.target.value; liveRefresh(); } },
+                    ...PARTICLE_EFFECTS.map(p => el("option", { value: p.id, text: p.label, ...(opts.particleEffect === p.id ? { selected: "" } : {}) }))
+                  )
+                ),
+                el("div", { className: "render-field" },
+                  el("label", { text: "Filter Warna Sinematik" }),
+                  el("select", { onChange: (ev) => { opts.colorFilter = ev.target.value; liveRefresh(); } },
+                    ...COLOR_FILTERS.map(f => el("option", { value: f.id, text: f.label, ...(opts.colorFilter === f.id ? { selected: "" } : {}) }))
+                  )
+                ),
+                el("div", { className: "render-field" },
+                  el("label", { text: `Vignette (${opts.vignettePct || 0}%)` }),
+                  el("input", {
+                    type: "range", min: "0", max: "85", step: "5", value: String(opts.vignettePct || 0),
+                    onInput: (ev) => { opts.vignettePct = Number(ev.target.value); liveRefresh(); ev.target.previousSibling.textContent = `Vignette (${opts.vignettePct}%)`; }
+                  })
+                )
+              ),
+              el("div", { className: "helper", style: "font-size:11px", text: "Tip: Anda juga dapat mengubah Gerak Kamera & Partikel khusus tiap klip langsung di dalam kartu Scene." })
+            );
+          } else if (state.renderPanelTab === "WATERMARK") {
+            const logoInput = el("input", {
+              type: "file", accept: "image/png,image/webp,image/jpeg", hidden: "",
+              onChange: async (ev) => {
+                const f = ev.target.files?.[0]; if (!f) return;
+                const url = URL.createObjectURL(f);
+                try {
+                  const imgEl = await loadImageEl(url);
+                  if (state.renderLogo?.url?.startsWith("blob:")) URL.revokeObjectURL(state.renderLogo.url);
+                  state.renderLogo = { url, imgEl, name: f.name };
+                  liveRefresh(); renderTabBody();
+                  showToast(`Logo "${f.name}" dipasang.`);
+                } catch { URL.revokeObjectURL(url); showToast("File logo tidak valid."); }
+              }
+            });
+            bodyBox.replaceChildren(
+              el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+                el("button", { className: `chip ${opts.watermarkTextOn ? "active" : ""}`, type: "button", text: opts.watermarkTextOn ? "✓ Watermark Teks ON" : "○ Watermark Teks OFF", onClick: () => { opts.watermarkTextOn = !opts.watermarkTextOn; liveRefresh(); renderTabBody(); } }),
+                logoInput,
+                el("button", { className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px", text: state.renderLogo ? "↻ Ganti Logo PNG" : "⬆ Upload Logo PNG", onClick: () => logoInput.click() }),
+                state.renderLogo ? el("img", { className: "wm-logo-prev", src: state.renderLogo.url, alt: "Logo Watermark" }) : null,
+                state.renderLogo ? el("button", { className: "btn-ghost", type: "button", style: "color:var(--error);font-size:11.5px", text: "Hapus Logo", onClick: () => { if (state.renderLogo?.url?.startsWith("blob:")) URL.revokeObjectURL(state.renderLogo.url); state.renderLogo = null; liveRefresh(); renderTabBody(); } }) : null
+              ),
+              el("div", { className: "render-grid" },
+                el("div", { className: "render-field" },
+                  el("label", { text: "Teks Watermark (kosong = Handle Brand Kit)" }),
+                  el("input", { type: "text", value: opts.watermarkText || "", placeholder: state.brand.accountHandle || "@dakwahstudio", onInput: (ev) => { opts.watermarkText = ev.target.value; liveRefresh(); } })
+                ),
+                el("div", { className: "render-field" },
+                  el("label", { text: "Posisi Sudut" }),
+                  el("select", { onChange: (ev) => { opts.watermarkPos = ev.target.value; liveRefresh(); } },
+                    ...WATERMARK_POSITIONS.map(w => el("option", { value: w.id, text: w.label, ...(opts.watermarkPos === w.id ? { selected: "" } : {}) }))
+                  )
+                ),
+                el("div", { className: "render-field" },
+                  el("label", { text: `Ukuran Logo (${opts.logoSizePct || 12}%)` }),
+                  el("input", {
+                    type: "range", min: "6", max: "24", step: "1", value: String(opts.logoSizePct || 12),
+                    onInput: (ev) => { opts.logoSizePct = Number(ev.target.value); liveRefresh(); ev.target.previousSibling.textContent = `Ukuran Logo (${opts.logoSizePct}%)`; }
+                  })
+                ),
+                el("div", { className: "render-field" },
+                  el("label", { text: `Opasitas Watermark (${opts.logoOpacityPct || 80}%)` }),
+                  el("input", {
+                    type: "range", min: "15", max: "100", step: "5", value: String(opts.logoOpacityPct || 80),
+                    onInput: (ev) => { opts.logoOpacityPct = Number(ev.target.value); liveRefresh(); ev.target.previousSibling.textContent = `Opasitas Watermark (${opts.logoOpacityPct}%)`; }
+                  })
+                )
+              )
+            );
+          } else {
+            const bgmInput = el("input", {
+              type: "file", accept: "audio/*", hidden: "",
+              onChange: async (ev) => {
+                const f = ev.target.files?.[0]; if (!f) return;
+                try {
+                  const ab = await f.arrayBuffer();
+                  state.renderBgm = { name: f.name, sizeKb: Math.round(f.size / 1024), arrayBuffer: ab };
+                  renderTabBody();
+                  showToast(`BGM "${f.name}" siap dicampur saat render!`);
+                } catch { showToast("File audio BGM tidak dapat dibaca."); }
+              }
+            });
+            bodyBox.replaceChildren(
+              el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+                bgmInput,
+                el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px", text: state.renderBgm ? "↻ Ganti BGM MP3/WAV" : "🎵 Upload BGM MP3/WAV", onClick: () => bgmInput.click() }),
+                state.renderBgm ? el("span", { className: "badge", text: `♪ ${state.renderBgm.name} (${state.renderBgm.sizeKb} KB)` }) : el("span", { className: "section-sub", text: "Belum ada musik latar." }),
+                state.renderBgm ? el("button", { className: "btn-ghost", type: "button", style: "color:var(--error);font-size:11.5px", text: "Hapus", onClick: () => { state.renderBgm = null; renderTabBody(); } }) : null
+              ),
+              el("div", { className: "render-grid" },
+                el("div", { className: "render-field" },
+                  el("label", { text: `Volume BGM (${opts.bgmVolumePct ?? 22}%)` }),
+                  el("input", {
+                    type: "range", min: "0", max: "100", step: "2", value: String(opts.bgmVolumePct ?? 22),
+                    onInput: (ev) => { opts.bgmVolumePct = Number(ev.target.value); saveVideoRenderOpts(); ev.target.previousSibling.textContent = `Volume BGM (${opts.bgmVolumePct}%)`; }
+                  })
+                ),
+                el("div", { className: "render-field" },
+                  el("label", { text: `Volume Voice Over (${opts.voVolumePct ?? 100}%)` }),
+                  el("input", {
+                    type: "range", min: "40", max: "150", step: "5", value: String(opts.voVolumePct ?? 100),
+                    onInput: (ev) => { opts.voVolumePct = Number(ev.target.value); saveVideoRenderOpts(); ev.target.previousSibling.textContent = `Volume Voice Over (${opts.voVolumePct}%)`; }
+                  })
+                )
+              ),
+              el("div", { className: "row", style: "gap:6px" },
+                el("button", { className: `chip ${opts.bgmAutoDuck ? "active" : ""}`, type: "button", text: opts.bgmAutoDuck ? "✓ Auto-Ducking saat VO ON" : "○ Auto-Ducking OFF", onClick: () => { opts.bgmAutoDuck = !opts.bgmAutoDuck; saveVideoRenderOpts(); renderTabBody(); } })
+              ),
+              el("div", { className: "helper", style: "font-size:11px", text: "BGM otomatis loop sepanjang video dengan fade-in 1 dtk & fade-out 1,5 dtk. Saat Auto-Ducking aktif, BGM turun halus ketika narasi VO berjalan." })
+            );
+          }
+        };
+
+        renderTabBody();
+        panel.append(tabsBar, bodyBox);
+        return panel;
+      }
+
       async function renderMotionVideoWebm(sb, canvas, progFill, statusLbl, dlArea, btn) {
         if (typeof MediaRecorder === "undefined") {
           statusLbl.textContent = "Browser ini belum mendukung MediaRecorder untuk ekspor video .webm.";
@@ -6369,6 +7033,7 @@ function corsHeaders() {
         const ctx = canvas.getContext("2d");
         const W = canvas.width, H = canvas.height;
         const fps = 24;
+        const opts = state.videoRenderOpts;
 
         // Build audio buffers strictly for selected scenes
         const activeScenes = Array.isArray(state.selectedSceneNums)
@@ -6405,28 +7070,60 @@ function corsHeaders() {
           totalDur += dur;
         }
 
+        let bgmBuf = null;
+        if (state.renderBgm?.arrayBuffer) {
+          try { bgmBuf = await audioCtx.decodeAudioData(state.renderBgm.arrayBuffer.slice(0)); } catch {}
+        }
+
         const stream = canvas.captureStream(fps);
-        const hasAudio = sceneMeta.some(m => m.audioBuf);
+        const hasAudio = sceneMeta.some(m => m.audioBuf) || !!bgmBuf;
         if (hasAudio) dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
 
         const mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(m => MediaRecorder.isTypeSupported(m)) || "video/webm";
-        const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2_200_000 });
+        const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2_600_000 });
         const chunks = [];
         recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
 
         const donePromise = new Promise(resolve => { recorder.onstop = () => resolve(new Blob(chunks, { type: "video/webm" })); });
         recorder.start(250);
 
-        // Schedule scene audio playback cleanly
         const t0Audio = audioCtx.currentTime + 0.05;
+        const voGainLevel = Math.max(0.2, Math.min(1.5, (Number(opts.voVolumePct) || 100) / 100));
         sceneMeta.forEach(m => {
           if (m.audioBuf) {
             const src = audioCtx.createBufferSource();
             src.buffer = m.audioBuf;
-            src.connect(dest);
+            const gNode = audioCtx.createGain();
+            gNode.gain.setValueAtTime(voGainLevel, t0Audio + m.start);
+            src.connect(gNode);
+            gNode.connect(dest);
             src.start(t0Audio + m.start);
           }
         });
+
+        if (bgmBuf) {
+          const baseVol = Math.max(0, Math.min(1, (Number(opts.bgmVolumePct) ?? 22) / 100));
+          const duckVol = opts.bgmAutoDuck ? baseVol * 0.42 : baseVol;
+          const bgmSrc = audioCtx.createBufferSource();
+          bgmSrc.buffer = bgmBuf;
+          bgmSrc.loop = true;
+          const bgmGain = audioCtx.createGain();
+          bgmGain.gain.setValueAtTime(0.001, t0Audio);
+          bgmGain.gain.linearRampToValueAtTime(baseVol, t0Audio + Math.min(1.0, totalDur * 0.25));
+          sceneMeta.forEach(m => {
+            if (m.audioBuf && opts.bgmAutoDuck) {
+              bgmGain.gain.setTargetAtTime(duckVol, t0Audio + m.start, 0.18);
+              bgmGain.gain.setTargetAtTime(baseVol, t0Audio + m.start + m.audioBuf.duration, 0.28);
+            }
+          });
+          const fadeOutStart = Math.max(t0Audio + 0.5, t0Audio + totalDur - 1.5);
+          bgmGain.gain.setValueAtTime(baseVol, fadeOutStart);
+          bgmGain.gain.linearRampToValueAtTime(0.001, t0Audio + totalDur);
+          bgmSrc.connect(bgmGain);
+          bgmGain.connect(dest);
+          bgmSrc.start(t0Audio);
+          bgmSrc.stop(t0Audio + totalDur + 0.1);
+        }
 
         const t0Wall = performance.now();
         await new Promise(resolve => {
@@ -6434,55 +7131,18 @@ function corsHeaders() {
             const elapsed = (performance.now() - t0Wall) / 1000;
             const pct = Math.min(100, (elapsed / totalDur) * 100);
             progFill.style.width = `${pct.toFixed(1)}%`;
-            statusLbl.textContent = `Merender video... ${pct.toFixed(0)}% (${elapsed.toFixed(1)} / ${totalDur.toFixed(1)} dtk)`;
+            statusLbl.textContent = `Merender video Pro... ${pct.toFixed(0)}% (${elapsed.toFixed(1)} / ${totalDur.toFixed(1)} dtk)`;
 
-            const active = sceneMeta.find(m => elapsed >= m.start && elapsed < m.start + m.dur) || sceneMeta[sceneMeta.length - 1];
+            const activeIdx = Math.max(0, sceneMeta.findIndex(m => elapsed >= m.start && elapsed < m.start + m.dur));
+            const active = sceneMeta[activeIdx] || sceneMeta[sceneMeta.length - 1];
             const localP = Math.min(1, Math.max(0, (elapsed - active.start) / active.dur));
             const s = active.scene;
 
-            // Background: checked shot image cycle or main scene image with Ken Burns zoom
             const shotImgEntry = active.shotPool && active.shotPool.length
               ? active.shotPool[Math.min(active.shotPool.length - 1, Math.floor(localP * active.shotPool.length))]
               : null;
             const imgEntry = shotImgEntry || state.sceneImages[s.sceneNumber];
-            if (imgEntry?.imgEl) {
-              const img = imgEntry.imgEl;
-              const zoom = 1.0 + localP * 0.1;
-              const scale = Math.max(W / img.width, H / img.height) * zoom;
-              const dw = img.width * scale, dh = img.height * scale;
-              ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-            } else {
-              const g = ctx.createLinearGradient(0, 0, W, H);
-              g.addColorStop(0, "#06291F"); g.addColorStop(0.55, "#0B4232"); g.addColorStop(1, "#4F3A18");
-              ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-              ctx.fillStyle = "rgba(230, 195, 122, 0.10)";
-              ctx.beginPath(); ctx.arc(W * (0.25 + localP * 0.5), H * 0.3, Math.min(W, H) * 0.28, 0, Math.PI * 2); ctx.fill();
-            }
-
-            // Bottom gradient scrim
-            const scrim = ctx.createLinearGradient(0, H * 0.45, 0, H);
-            scrim.addColorStop(0, "rgba(0,0,0,0)"); scrim.addColorStop(1, "rgba(4,24,18,0.88)");
-            ctx.fillStyle = scrim; ctx.fillRect(0, 0, W, H);
-
-            // Watermark & Scene pill
-            ctx.fillStyle = "rgba(246, 223, 171, 0.9)";
-            ctx.font = `700 ${Math.round(W * 0.028)}px "Plus Jakarta Sans", sans-serif`;
-            ctx.textAlign = "left";
-            ctx.fillText(`SCENE ${s.sceneNumber} / ${sb.scenes.length}`, W * 0.06, H * 0.06);
-            ctx.textAlign = "right";
-            ctx.fillText(state.brand.accountHandle || "", W * 0.94, H * 0.06);
-
-            // Speaker + Dialogue subtitle
-            ctx.textAlign = "left";
-            ctx.fillStyle = "#F6DFAB";
-            ctx.font = `700 ${Math.round(W * 0.032)}px "Plus Jakarta Sans", sans-serif`;
-            ctx.fillText(String(s.speaker || "").toUpperCase(), W * 0.06, H * 0.72);
-
-            ctx.fillStyle = "#FBF8F1";
-            const fontSize = Math.round(W * 0.044);
-            ctx.font = `600 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
-            const lines = wrapCanvasText(ctx, s.dialogue, W * 0.88).slice(0, 5);
-            lines.forEach((ln, li) => ctx.fillText(ln, W * 0.06, H * 0.77 + li * (fontSize * 1.28)));
+            drawMotionFrame(ctx, W, H, s, activeIdx, sb.scenes.length, imgEntry?.imgEl || null, localP, elapsed);
 
             if (elapsed >= totalDur) { resolve(); return; }
             requestAnimationFrame(drawFrame);
@@ -6495,17 +7155,17 @@ function corsHeaders() {
         audioCtx.close().catch(() => {});
         if (state.renderedVideoUrl) URL.revokeObjectURL(state.renderedVideoUrl);
         state.renderedVideoUrl = URL.createObjectURL(blob);
-        statusLbl.textContent = `Selesai! Video berdurasi ±${totalDur.toFixed(1)} dtk siap diunduh.`;
+        statusLbl.textContent = `Selesai! Video Pro ±${totalDur.toFixed(1)} dtk siap diunduh.`;
         dlArea.replaceChildren(
           el("a", {
             className: "btn-primary", href: state.renderedVideoUrl,
-            download: `dakwah-motion-${Date.now()}.webm`,
+            download: `dakwah-motion-pro-${Date.now()}.webm`,
             style: "background:var(--secondary);color:#FFFDF8",
             text: "⬇ Simpan File Video (.webm)"
           })
         );
         btn.disabled = false;
-        showToast("Video Motion berhasil dirender!");
+        showToast("Video Motion Pro berhasil dirender!");
       }
 
       // --- Tab 3B: Single Visual Prompt ---

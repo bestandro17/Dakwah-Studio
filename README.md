@@ -1,8 +1,8 @@
-# Dakwah Studio — Versi Web Statis (`v2.18.0`) & Android (`v2.13.0`)
+# Dakwah Studio — Versi Web Statis (`v2.19.0`) & Android (`v2.13.0`)
 
 **Dakwah Studio** adalah studio produksi konten dakwah, edukasi, wisata, & film/drama AI (*single-file static web app* di `web/index.html` + aplikasi native **Android Kotlin/Jetpack Compose**).
 
-## Fitur Utama (`v2.18.0` Web)
+## Fitur Utama (`v2.19.0` Web)
 - **AI Teks Cadangan 3-Lapis Anti-503 (Web `v2.15.0`)**: fallback otomatis **Gemini → OpenRouter (`openrouter/free` / `gpt-4o-mini` / `deepseek-chat`, direct CORS) → Custom OpenAI-Compatible (mis. Groq via Cloudflare Worker Proxy)**, lengkap dengan tombol **`Tes OpenRouter`**, **`Tes Custom Endpoint`**, **`Salin Kode Proxy Groq`**, & sakelar **`Utamakan Cadangan dulu`**.
 - **Snapshot Proyek Penuh & Failover `503` Cerdas (Web `v2.14.x`)**: `projek_*.json` menyimpan & memulihkan seluruh pengaturan studio (Genre, Kategori, Profil Sutradara, Durasi, Toggle, DNA), perbaikan teks `"null"` bar akun, pemisahan error `401/403` vs `503`, serta failover model Gemini otomatis setelah 2× `503`.
 - **Login / Logout Google Persisten & Anti Pop-Up Berulang (Web `v2.14.0`)**: sesi Google tersimpan di browser (`localStorage`), perbaruan token halus (`prompt: ""` + `login_hint` + auto-retry `401`), serta bar Akun (`Masuk Google` / `Ganti Akun` / `Keluar / Logout`) di topbar dan kartu Google Drive.
@@ -52,6 +52,7 @@
 - **Pool 10 Gemini API Key (Web)**, **Mode Opsi A/B/C**, **Render `.webm` (Web)**, **Brand Kit White-Label**, **Backup JSON**, & **Info Update**.
 
 ## Riwayat Versi
+- **`v2.19.0` (Web)**: **Tahap 3 (Ide C) — Upgrade Penggabungan Video Pro (`.webm`)** — **15 Preset Subtitle sinematik** (*Zamrud Islami, Klasik Emas, Netflix Dokumenter, Hormozi Viral, TikTok Kapsul, Glassmorphism, Arabesque*, dll.), **Gerak Kamera & Partikel per klip**, **`Cover / Blur Fit`**, **7 Filter Warna + Vignette**, **Watermark Teks & Logo PNG 4 sudut**, **Audio Mixer BGM MP3/WAV** (loop, fade, auto-ducking & volume), serta **Pratinjau Frame Live WYSIWYG**.
 - **`v2.18.0` (Web)**: **Tahap 2 (Ide B) — Kendali Produksi per Adegan & Shot** — **Matriks Checklist Adegan & Shot** (`[✓ VO] [✓ IMG] [✓ S1–S4]`, `Pilih 1`, filter cepat & counter live), tombol **`↓ Lompat ke Penggabungan Video`**, **Rasio per Shot**, **Upload / Ganti Gambar & Generate per Shot**, tombol **`★ Ke Scene`** & **`🧬 Jadikan DNA`** (dengan thumbnail referensi), serta render `.webm` otomatis mengikuti adegan & shot yang dicentang.
 - **`v2.17.0` (Web)**: **Feature Flag Hollywood, Circuit Breaker API Key & Preset Groq Gratis** — tambah **Mode Sutradara Hollywood** (`AUTO` Auto-Degrade / `ON` Penuh / `OFF` Ringan) di Pool API Key, tombol **`⚡ Tes Semua Key`** + **Circuit Breaker** pengurut key tercepat & sehat (`failCount`, `lastLatencyMs`), update preset model gratis **GroqCloud** (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`), dan perbaikan pemotongan judul thumbnail di batas kata (`smartTruncateTitle`).
 - **`v2.16.0` (Web)**: **Perbaikan Kritis Anti-Macet (Ide 1)** — timeout penuh melindungi pembacaan body JSON (`fetch` + `res.text()` + `JSON.parse()`), tombol **`Batal Proses` + timer detik berjalan**, batch storyboard diperkecil (`BATCH_SIZE = 2`), rotasi cepat saat `Timeout`/`503`, deteksi & tombol **`Hapus Duplikat` API Key**, tombol **`Tes` per slot key**, dan panduan *“Create API key in new project”*.
