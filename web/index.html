@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.16.0 — Anti-Macet, Tes Key &amp; Fast Failover</title>
+  <title>Dakwah Studio v2.17.0 — Hollywood Auto-Degrade, Tes Semua Key &amp; Groq Baru</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -609,7 +609,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.16.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.17.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -734,7 +734,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.16.0 • Ketat Faceless • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.17.0 • Ketat Faceless • CF FLUX.1</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Sutradara Multi-Genre ala Hollywood, Login Google Persisten (tanpa pop-up berulang), Storyboard 4-Shot, Master Prompt Google Flow All-in-One, serta kunci durasi 5 / 8 / 10 dtk + bebas.</p>
           </div>
@@ -1176,7 +1176,13 @@
         </label>
         <input type="text" id="customAiBaseUrlInput" placeholder="Base URL (mis. https://groq-proxy.namamu.workers.dev/v1)" autocomplete="off" />
         <input type="password" id="customAiApiKeyInput" placeholder="API Key (opsional jika rahasia sudah disimpan di Worker)" autocomplete="off" />
-        <input type="text" id="customAiModelInput" placeholder="Model ID (mis. llama-3.3-70b-versatile)" value="llama-3.3-70b-versatile" autocomplete="off" />
+        <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
+          <input type="text" id="customAiModelInput" placeholder="Model ID (mis. openai/gpt-oss-120b)" value="openai/gpt-oss-120b" style="flex:1;min-width:190px" autocomplete="off" />
+          <button class="chip" type="button" id="btnGroqPreset120b">gpt-oss-120b</button>
+          <button class="chip" type="button" id="btnGroqPreset20b">gpt-oss-20b</button>
+          <button class="chip" type="button" id="btnGroqPresetQwen">qwen3.8-27b</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted)">Gratis GroqCloud: ±30 req/menit • 1.000 req/hari • 200K tok/hari (tanpa kartu kredit, lewat Worker Proxy).</div>
         <div class="row" style="gap:8px">
           <button class="btn-outline" id="btnTestCustomAi" type="button" style="flex:1;min-height:36px;font-size:12.5px">⚡ Tes Custom Endpoint</button>
         </div>
@@ -1185,6 +1191,14 @@
       </div>
 
       <div class="divider"></div>
+      <div>
+        <label class="label" for="hollywoodModeSelect">Mode Sutradara Hollywood (Feature Flag)</label>
+        <select id="hollywoodModeSelect">
+          <option value="AUTO">Otomatis / Auto-Degrade (Direkomendasikan — turun ke Ringan jika sibuk)</option>
+          <option value="ON">ON — Selalu Hollywood Penuh (6 kolom sinematografi lengkap)</option>
+          <option value="OFF">OFF — Mode Ringan (Cepat &amp; hemat kuota saat jam sibuk)</option>
+        </select>
+      </div>
       <div>
         <label class="label" for="modelSelect">Model Teks Utama (Gemini)</label>
         <select id="modelSelect">
@@ -1361,7 +1375,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.16.0";
+      const APP_VERSION = "v2.17.0";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1478,13 +1492,14 @@ function corsHeaders() {
         GDRIVE_CLIENT_ID: "dakwah_studio_gdrive_client_id",
         GDRIVE_SESSION: "dakwah_studio_gdrive_session",
         DIRECTOR_PROFILE: "dakwah_studio_director_profile",
+        HOLLYWOOD_MODE: "dakwah_studio_hollywood_mode",
         TEXT_FALLBACK: "dakwah_studio_text_fallback"
       };
 
       const DEFAULT_TEXT_FALLBACK = {
         preferFallbackFirst: false,
         openRouter: { enabled: false, apiKey: "", model: "openrouter/free", fallbackModels: "" },
-        customOpenAi: { enabled: false, baseUrl: "", apiKey: "", model: "llama-3.3-70b-versatile" }
+        customOpenAi: { enabled: false, baseUrl: "", apiKey: "", model: "openai/gpt-oss-120b" }
       };
 
       const DIRECTOR_PROFILES = [
@@ -1536,7 +1551,8 @@ function corsHeaders() {
       ];
 
       const CHANGELOG = [
-        { version: "v2.16.0", date: "Terbaru", summary: "Perbaikan Kritis Anti-Macet (Ide 1): timeout penuh melindungi pembacaan body JSON (res.text() + JSON.parse()) agar mustahil menggantung >1 jam, tombol Batal Proses + timer detik berjalan di kartu loading, BATCH_SIZE storyboard diperkecil (4→2) agar 2× lebih cepat & anti-timeout, rotasi cepat pada Timeout/503, deteksi & tombol Hapus Duplikat API Key, tombol ⚡ Tes per slot key, serta panduan 'Create API key in new project'." },
+        { version: "v2.17.0", date: "Terbaru", summary: "Tahap 1 — Standar Google/Meta (Ide A): sakelar Feature Flag Mode Sutradara Hollywood (Otomatis Auto-Degrade / ON Penuh / OFF Ringan), tombol ⚡ Tes Semua Key sekali klik + Circuit Breaker prioritas key sehat & cepat, preset model gratis GroqCloud terbaru (openai/gpt-oss-120b, openai/gpt-oss-20b, qwen3.8-27b), serta fix pemotongan judul di prompt thumbnail agar tidak terpotong di tengah kata." },
+        { version: "v2.16.0", date: "Sebelumnya", summary: "Perbaikan Kritis Anti-Macet (Ide 1): timeout penuh melindungi pembacaan body JSON (res.text() + JSON.parse()) agar mustahil menggantung >1 jam, tombol Batal Proses + timer detik berjalan di kartu loading, BATCH_SIZE storyboard diperkecil (4→2) agar 2× lebih cepat & anti-timeout, rotasi cepat pada Timeout/503, deteksi & tombol Hapus Duplikat API Key, tombol ⚡ Tes per slot key, serta panduan 'Create API key in new project'." },
         { version: "v2.15.2", date: "Sebelumnya", summary: "Anti-macet/gantung selamanya di OpenRouter & Gemini: tambah batas waktu otomatis (Timeout 45 dtk teks OpenRouter/Custom, 40 dtk Gemini teks, 20 dtk tes koneksi), serta kirim opsi reasoning {effort:'low', exclude:true} pada openrouter/free agar model reasoning gratis tidak berpikir ber menit-menit sebelum membalas JSON." },
         { version: "v2.15.1", date: "Sebelumnya", summary: "Fix Failover Cepat Gemini → OpenRouter/Custom AI saat semua model Gemini 503: berhenti setelah 2× 503 di model Gemini terakhir (tidak lagi menghabiskan Key #1–#10 ~50 dtk), jeda 45 dtk per model penuh (otomatis dilewati di batch berikutnya agar langsung ke OpenRouter dalam 0 dtk), serta retry lebih ringkas (1,2 dtk) saat cadangan aktif." },
         { version: "v2.15.0", date: "Sebelumnya", summary: "Auto-Fallback AI Teks 3-Lapis anti-503: Tahap 1 integrasi OpenRouter bebas CORS (1 API key, openrouter/free atau model kustom seperti gpt-4o-mini/deepseek-chat + daftar fallback koma) & Tahap 2 Custom OpenAI-Compatible Endpoint (Groq via Cloudflare Worker Proxy + template kode Worker 1-klik), konverter JSON Schema Gemini → OpenAI otomatis, mode Utamakan Cadangan saat jam sibuk, serta tombol Tes Koneksi." },
@@ -1949,6 +1965,7 @@ function corsHeaders() {
         gdriveStatus: "Belum terhubung ke Google Drive. Isi Client ID OAuth Web lalu klik Masuk Google.",
         gdriveFiles: [],
         directorProfile: localStorage.getItem(STORAGE_KEYS.DIRECTOR_PROFILE) || "AUTO",
+        hollywoodMode: ["AUTO", "ON", "OFF"].includes(localStorage.getItem(STORAGE_KEYS.HOLLYWOOD_MODE)) ? localStorage.getItem(STORAGE_KEYS.HOLLYWOOD_MODE) : "AUTO",
         sceneShotTabMap: {},
         dashboardTab: "LIST",
         calYear: new Date().getFullYear(),
@@ -2237,24 +2254,29 @@ function corsHeaders() {
         return parts.join(" • ");
       }
 
-      async function testSingleGeminiKey(entry, idx, btnEl) {
+      async function testSingleGeminiKey(entry, idx, btnEl, silent = false) {
         if (btnEl) { btnEl.disabled = true; btnEl.textContent = "⏳"; }
         const curModel = getModel();
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(curModel)}:generateContent?key=${encodeURIComponent(entry.key)}`;
+        const t0 = Date.now();
         try {
           const { res, data } = await fetchJsonWithTimeout(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Balas 1 kata: OK" }] }], generationConfig: { maxOutputTokens: 16 } })
           }, 15000);
+          const ms = Date.now() - t0;
           if (res.ok) {
             entry.authError = false;
+            entry.failCount = 0;
+            entry.lastLatencyMs = ms;
             entry.cooldowns.text = 0;
-            entry.lastTest = { ok: true, label: "Teruji OK", detail: `${curModel}` };
-            logDiag(`Tes Key #${idx + 1} OK (${curModel}).`, "ok");
-            showToast(`Key #${idx + 1} sehat & siap dipakai!`);
+            entry.lastTest = { ok: true, label: `OK ${(ms / 1000).toFixed(1)}d`, detail: `${curModel} (${ms}ms)` };
+            logDiag(`Tes Key #${idx + 1} OK (${curModel}, ${(ms / 1000).toFixed(1)}d).`, "ok");
+            if (!silent) showToast(`Key #${idx + 1} sehat (${(ms / 1000).toFixed(1)}d)!`);
           } else {
             const msg = data?.error?.message || `HTTP ${res.status}`;
+            entry.failCount = Math.min(5, (entry.failCount || 0) + 1);
             if (isAuthError(res.status, msg)) {
               entry.authError = true;
               entry.lastTest = { ok: false, label: `Ditolak ${res.status}`, detail: msg.slice(0, 60) };
@@ -2267,18 +2289,43 @@ function corsHeaders() {
               entry.lastTest = { ok: false, label: `Err ${res.status}`, detail: msg.slice(0, 60) };
             }
             logDiag(`Tes Key #${idx + 1} gagal (${res.status}): ${msg.slice(0, 90)}`, "warn");
-            showToast(`Key #${idx + 1}: ${entry.lastTest.label}`);
+            if (!silent) showToast(`Key #${idx + 1}: ${entry.lastTest.label}`);
           }
         } catch (err) {
           const isTo = /timeout/i.test(err?.message || "");
+          entry.failCount = Math.min(5, (entry.failCount || 0) + 1);
           entry.lastTest = { ok: false, label: isTo ? "Timeout" : "Gagal Jaringan", detail: String(err?.message || err).slice(0, 60) };
           logDiag(`Tes Key #${idx + 1} ${entry.lastTest.label}: ${err?.message || err}`, "error");
-          showToast(`Key #${idx + 1}: ${entry.lastTest.label}`);
+          if (!silent) showToast(`Key #${idx + 1}: ${entry.lastTest.label}`);
         } finally {
           saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
           if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Tes"; }
           renderApiKeyPool();
         }
+      }
+
+      let isTestingAllKeys = false;
+      async function testAllGeminiKeys() {
+        if (isTestingAllKeys || !state.apiKeys.length) return;
+        isTestingAllKeys = true;
+        renderApiKeyPool();
+        const seen = new Set();
+        let okCount = 0;
+        let tested = 0;
+        for (let i = 0; i < state.apiKeys.length; i++) {
+          const entry = ensureKeyMeta(state.apiKeys[i]);
+          const raw = String(entry.key || "").trim();
+          if (!raw || seen.has(raw)) continue;
+          seen.add(raw);
+          tested++;
+          await testSingleGeminiKey(entry, i, null, true);
+          if (entry.lastTest?.ok) okCount++;
+          if (i + 1 < state.apiKeys.length) await sleepMs(350);
+        }
+        isTestingAllKeys = false;
+        renderApiKeyPool();
+        showToast(`Tes selesai: ${okCount}/${tested} key unik sehat.`);
+        logDiag(`Tes Semua Key selesai: ${okCount}/${tested} key unik OK.`, okCount > 0 ? "ok" : "warn");
       }
 
       function renderApiKeyPool() {
@@ -2297,9 +2344,15 @@ function corsHeaders() {
           return -1;
         });
         const topNodes = [];
-        if (state.autoRotate && state.apiKeys.length > 1) {
-          topNodes.push(el("div", { className: "section-sub", style: "color:var(--primary);font-weight:700;margin-bottom:2px", text: `↻ Round-Robin Aktif • Giliran berikutnya: Key #${state.activeKeyIdx + 1} (${state.apiKeys.length - dupCount} unik)` }));
-        }
+        topNodes.push(el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px" },
+          el("div", { className: "section-sub", style: "color:var(--primary);font-weight:700", text: `${state.autoRotate && state.apiKeys.length > 1 ? `↻ Round-Robin • Berikutnya: Key #${state.activeKeyIdx + 1}` : `Aktif: Key #${state.activeKeyIdx + 1}`} (${state.apiKeys.length - dupCount} unik)` }),
+          el("button", {
+            className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:12px",
+            disabled: isTestingAllKeys ? "disabled" : null,
+            text: isTestingAllKeys ? "⏳ Menguji Semua..." : "⚡ Tes Semua Key",
+            onClick: testAllGeminiKeys
+          })
+        ));
         if (dupCount > 0) {
           topNodes.push(el("div", { className: "row", style: "justify-content:space-between;align-items:center;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:7px 10px;font-size:12px;color:#991B1B;gap:8px;flex-wrap:wrap" },
             el("span", { text: `⚠ Ditemukan ${dupCount} API Key duplikat — slot duplikat tidak menambah kuota.` }),
@@ -2470,6 +2523,18 @@ function corsHeaders() {
         const total = state.apiKeys.length;
         const maxKeyTries = state.autoRotate ? total : 1;
         const startKeyIdx = state.activeKeyIdx % total;
+        // Circuit Breaker ordering: healthy round-robin keys first, recently failing/rejected keys last
+        const orderedIndices = [];
+        for (let a = 0; a < maxKeyTries; a++) orderedIndices.push((startKeyIdx + a) % total);
+        if (state.autoRotate && orderedIndices.length > 1) {
+          const scoreKey = (i) => {
+            const it = ensureKeyMeta(state.apiKeys[i]);
+            if (it.authError) return 2;
+            if ((it.failCount || 0) >= 2) return 1;
+            return 0;
+          };
+          orderedIndices.sort((a, b) => scoreKey(a) - scoreKey(b));
+        }
         let lastErr = null;
 
         for (let mIdx = 0; mIdx < modelCandidates.length; mIdx++) {
@@ -2479,14 +2544,14 @@ function corsHeaders() {
           let modelBusyCount = 0;
           const seenKeysThisModel = new Set();
 
-          for (let attempt = 0; attempt < maxKeyTries; attempt++) {
+          for (let attempt = 0; attempt < orderedIndices.length; attempt++) {
             if (extSignal?.aborted) {
               const ce = new Error("Proses dibatalkan oleh pengguna."); ce.name = "UserCancelError"; throw ce;
             }
-            const idx = (startKeyIdx + attempt) % total;
+            const idx = orderedIndices[attempt];
             const entry = ensureKeyMeta(state.apiKeys[idx]);
             const rawKeyTrim = String(entry.key || "").trim();
-            const hasMoreKeys = attempt + 1 < maxKeyTries;
+            const hasMoreKeys = attempt + 1 < orderedIndices.length;
             if (seenKeysThisModel.has(rawKeyTrim) && hasMoreKeys) {
               logDiag(`Key #${idx + 1} duplikat — otomatis dilewati.`, "warn");
               continue;
@@ -2494,7 +2559,7 @@ function corsHeaders() {
             seenKeysThisModel.add(rawKeyTrim);
             const cdLeft = getKeyCooldownLeft(entry, bucket);
             if (cdLeft > 0 && hasMoreKeys) {
-              logDiag(`Key #${idx + 1} jeda ${bucketLabel(bucket)} (${cdLeft}d), lewati ke Key #${((idx + 1) % total) + 1}.`, "warn");
+              logDiag(`Key #${idx + 1} jeda ${bucketLabel(bucket)} (${cdLeft}d), lewati ke Key #${orderedIndices[attempt + 1] + 1}.`, "warn");
               continue;
             }
             // Fast failover: 1x short retry per key when backup keys, fallback models, or external fallback exist
@@ -2503,6 +2568,7 @@ function corsHeaders() {
             let moveNextKey = false;
 
             for (let r = 0; r <= retryDelays.length; r++) {
+              const reqStarted = Date.now();
               try {
                 if (r === 0) logDiag(`Call ${curModel} [${bucketLabel(bucket)}] via Key #${idx + 1}...`);
                 const { res, data } = await fetchJsonWithTimeout(url, {
@@ -2513,6 +2579,8 @@ function corsHeaders() {
                 if (res.ok) {
                   modelBusyUntil[curModel] = 0;
                   entry.authError = false;
+                  entry.failCount = 0;
+                  entry.lastLatencyMs = Date.now() - reqStarted;
                   entry.status = "READY";
                   entry.cooldowns[bucket] = 0;
                   // Round-robin: advance to next key after success when auto-rotate is enabled
@@ -2520,10 +2588,11 @@ function corsHeaders() {
                   saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
                   localStorage.setItem(STORAGE_KEYS.ACTIVE_KEY_IDX, String(state.activeKeyIdx));
                   const nextNote = (state.autoRotate && total > 1) ? ` (berikutnya: Key #${state.activeKeyIdx + 1})` : "";
-                  logDiag(`OK ${curModel} via Key #${idx + 1}.${nextNote}`, "ok");
+                  logDiag(`OK ${curModel} via Key #${idx + 1} (${(entry.lastLatencyMs / 1000).toFixed(1)}d).${nextNote}`, "ok");
                   return data;
                 }
                 const msg = data?.error?.message || `HTTP ${res.status}`;
+                entry.failCount = Math.min(5, (entry.failCount || 0) + 1);
                 lastErr = new Error(msg);
 
                 if (isTransientServerError(res.status, msg)) {
@@ -2632,10 +2701,19 @@ function corsHeaders() {
         return DIRECTOR_PROFILES.find(d => d.id === state.directorProfile) || DIRECTOR_PROFILES[0];
       }
 
-      function buildDirectorSystemInstruction(activeGenreName = "") {
+      function buildDirectorSystemInstruction(activeGenreName = "", lightMode = false) {
         const mod = getModestyObj();
         const dir = getDirectorProfileObj();
         const genreLabel = String(activeGenreName || state.videoGenre?.name || "Islami & Edukasi").trim();
+        if (lightMode || state.hollywoodMode === "OFF") {
+          return [
+            "Anda adalah penulis naskah & pembuat prompt video AI Indonesia yang rapi, cepat, ringkas, dan beradab.",
+            "ETIKA & AKURASI: Jangan pernah mengarang nomor ayat Al-Qur'an, nomor hadits, atau kutipan sejarah fiktif.",
+            `ATURAN VISUAL WAJIB (SYARIAT/MODESTY): ${mod.directive}`,
+            `GENRE AKTIF: ${genreLabel}.`,
+            "Tulis prompt gambar/video yang konkret, padat, dan siap pakai tanpa teks pengantar."
+          ].join("\n");
+        }
         return [
           "Anda adalah MULTI-GENRE STORYBOARD DIRECTOR, CINEMATOGRAPHER (DoP), & AI VIDEO PRODUCTION SPECIALIST berstandar produksi film Hollywood sekaligus pengarah kreatif dakwah/edukasi Indonesia yang beradab, hangat, dan empatik.",
           "ETIKA & AKURASI: Jangan pernah mengarang nomor ayat Al-Qur'an, nomor hadits, atau kutipan sejarah fiktif.",
@@ -2867,7 +2945,7 @@ function corsHeaders() {
       }
 
       async function callGeminiJson(prompt, responseSchema, options = {}) {
-        const sysText = buildDirectorSystemInstruction(options.genreName || "");
+        const sysText = buildDirectorSystemInstruction(options.genreName || "", !!options.lightMode);
         const res = await callTextAiUnified({ sysText, userPrompt: prompt, responseSchema });
         try {
           return extractJsonObject(res.text);
@@ -3973,8 +4051,10 @@ function corsHeaders() {
               ? `Adegan sebelumnya berakhir pada: "${allScenes[allScenes.length - 1].dialogue.slice(0, 140)}". Lanjutkan cerita secara mulus.`
               : (hookContext ? `Buka dengan hook/konteks berikut: "${hookContext}".` : `Buka dengan hook ${lockedDur} detik pertama yang kuat.`);
             const dirProf = getDirectorProfileObj();
-            const json = await callGeminiJson(
-              `Buatkan storyboard film/video AI.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\nProfil Sutradara: ${dirProf.label} (${dirProf.badge})\nBahasa Dialog Wajib: ${langLabel}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan ke semua prompt EN): ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\nATURAN VISUAL WAJIB (SYARIAT/WAJAH): ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene WAJIB memiliki:\n- durationSec: WAJIB tepat ${lockedDur} detik per scene (DILARANG mengubah ke 20 atau angka lain).\n- panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata).\n- imagePromptEn (bahasa Inggris) dan imagePromptId (bahasa Indonesia deskriptif)\n- Spesifikasi Sinematografi Hollywood singkat (EN): cameraRig (lensa mm + rig/gerakan), lightingMood (key/fill/rim + temp warna), colorGrade (LUT/palet), sfxCue (foley/ambience spesifik), actingSubtext (beat emosi/micro-expression), matchCutTransition (match-cut/J-cut/L-cut ke scene berikut).\n- tepat 4 shots (shotNumber 1..4) dengan imagePromptEn & videoPromptEn (camera movement, framing, lip-sync/action hint).\n- dialogueLines (array speaker, voiceId, line dalam ${langLabel}, emotion).`,
+            const buildBatchCall = (lightMode) => callGeminiJson(
+              lightMode
+                ? `Buatkan storyboard video AI (Mode Ringan & Cepat).\nJudul: ${title}\nGenre: ${state.videoGenre.name}\nBahasa Dialog Wajib: ${langLabel}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL: ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\nATURAN VISUAL WAJIB: ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene wajib: durationSec tepat ${lockedDur}, dialogue pas ${lockedDur} dtk (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata), imagePromptEn, imagePromptId, videoPromptEn, negativePrompt, tepat 4 shots (shotNumber 1..4), dan dialogueLines.`
+                : `Buatkan storyboard film/video AI.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\nProfil Sutradara: ${dirProf.label} (${dirProf.badge})\nBahasa Dialog Wajib: ${langLabel}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan ke semua prompt EN): ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\nATURAN VISUAL WAJIB (SYARIAT/WAJAH): ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene WAJIB memiliki:\n- durationSec: WAJIB tepat ${lockedDur} detik per scene (DILARANG mengubah ke 20 atau angka lain).\n- panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata).\n- imagePromptEn (bahasa Inggris) dan imagePromptId (bahasa Indonesia deskriptif)\n- Spesifikasi Sinematografi Hollywood singkat (EN): cameraRig (lensa mm + rig/gerakan), lightingMood (key/fill/rim + temp warna), colorGrade (LUT/palet), sfxCue (foley/ambience spesifik), actingSubtext (beat emosi/micro-expression), matchCutTransition (match-cut/J-cut/L-cut ke scene berikut).\n- tepat 4 shots (shotNumber 1..4) dengan imagePromptEn & videoPromptEn (camera movement, framing, lip-sync/action hint).\n- dialogueLines (array speaker, voiceId, line dalam ${langLabel}, emotion).`,
               {
                 type: "OBJECT",
                 properties: {
@@ -3988,8 +4068,10 @@ function corsHeaders() {
                         speaker: { type: "STRING" }, dialogue: { type: "STRING" }, suggestedVoiceId: { type: "STRING" },
                         imagePromptEn: { type: "STRING" }, imagePromptId: { type: "STRING" },
                         videoPromptEn: { type: "STRING" }, negativePrompt: { type: "STRING" },
-                        cameraRig: { type: "STRING" }, lightingMood: { type: "STRING" }, colorGrade: { type: "STRING" },
-                        sfxCue: { type: "STRING" }, actingSubtext: { type: "STRING" }, matchCutTransition: { type: "STRING" },
+                        ...(lightMode ? {} : {
+                          cameraRig: { type: "STRING" }, lightingMood: { type: "STRING" }, colorGrade: { type: "STRING" },
+                          sfxCue: { type: "STRING" }, actingSubtext: { type: "STRING" }, matchCutTransition: { type: "STRING" }
+                        }),
                         dialogueLines: {
                           type: "ARRAY",
                           items: {
@@ -4007,14 +4089,27 @@ function corsHeaders() {
                           }
                         }
                       },
-                      required: ["sceneNumber", "durationSec", "speaker", "dialogue", "suggestedVoiceId", "imagePromptEn", "imagePromptId", "videoPromptEn", "negativePrompt", "cameraRig", "lightingMood", "colorGrade", "sfxCue", "actingSubtext", "matchCutTransition", "shots", "dialogueLines"]
+                      required: lightMode
+                        ? ["sceneNumber", "durationSec", "speaker", "dialogue", "suggestedVoiceId", "imagePromptEn", "imagePromptId", "videoPromptEn", "negativePrompt", "shots", "dialogueLines"]
+                        : ["sceneNumber", "durationSec", "speaker", "dialogue", "suggestedVoiceId", "imagePromptEn", "imagePromptId", "videoPromptEn", "negativePrompt", "cameraRig", "lightingMood", "colorGrade", "sfxCue", "actingSubtext", "matchCutTransition", "shots", "dialogueLines"]
                     }
                   }
                 },
                 required: ["title", "synopsis", "cta", "scenes"]
               },
-              { genreName: state.videoGenre.name }
+              { genreName: state.videoGenre.name, lightMode }
             );
+            const useLightFirst = state.hollywoodMode === "OFF";
+            let json;
+            try {
+              json = await buildBatchCall(useLightFirst);
+            } catch (batchErr) {
+              if (isUserCancelError(batchErr) || useLightFirst || state.hollywoodMode !== "AUTO") throw batchErr;
+              logDiag(`Auto-Degrade: batch ${bIdx + 1} gagal (${String(batchErr?.message || batchErr).slice(0, 60)}) → ulang Mode Ringan!`, "warn");
+              showToast(`Server sibuk — otomatis beralih ke Mode Ringan untuk batch ${bIdx + 1}...`);
+              renderLoading(box, `Auto-Degrade: menyusun ulang batch ${bIdx + 1}/${totalBatches} (Mode Ringan & Cepat)...`);
+              json = await buildBatchCall(true);
+            }
             if (bIdx === 0) meta = { title: json.title || title, synopsis: json.synopsis || meta.synopsis, cta: json.cta || state.brand.defaultCta };
             (json.scenes || []).forEach(sc => allScenes.push(ensureSceneMeta(sc, lockedDur)));
           }
@@ -4139,12 +4234,20 @@ function corsHeaders() {
         const wardrobeText = sb?.dracinConcept?.wardrobeDna ? ` Wardrobe DNA: ${sb.dracinConcept.wardrobeDna}.` : "";
         return `Hero banner key visual (${sb.ratio}) for episode title "${sb.title}" (${sb.genre}). ${sb.synopsis}.${dnaText}${wardrobeText} ${getActiveStyleSuffix()}. ${mod.directive} Ultra-detailed cinematic hero composition, balanced negative space for episode title typography, dramatic rim lighting, refined color grading, no watermark.`;
       }
+      function smartTruncateTitle(raw, maxLen = 58) {
+        const clean = String(raw || "").trim().replace(/\s+/g, " ");
+        if (clean.length <= maxLen) return clean;
+        const cut = clean.slice(0, maxLen);
+        const lastSpace = cut.lastIndexOf(" ");
+        const safe = (lastSpace > Math.floor(maxLen * 0.5) ? cut.slice(0, lastSpace) : cut).trim();
+        return safe.replace(/[\s,:\-—–]+$/, "");
+      }
       function buildThumbnailPrompt(sb, includeOverlayCue = true) {
         const mod = getModestyObj();
         const base = (sb?.seoPack?.thumbnailPromptEn && String(sb.seoPack.thumbnailPromptEn).trim())
           || `High-CTR cinematic YouTube thumbnail (${sb.ratio}) for "${sb.title}" (${sb.genre}). Strong focal point, dramatic light contrast, vivid yet tasteful color grading, ${getActiveStyleSuffix()}. ${mod.directive}`;
         return includeOverlayCue
-          ? `${base} Leave clean bold upper-third negative space for concise Indonesian headline overlay text: "${String(sb.title || "").slice(0, 36)}".`
+          ? `${base} Leave clean bold upper-third negative space for concise Indonesian headline overlay text: "${smartTruncateTitle(sb.title, 58)}".`
           : `${base} Clean visual cover without any text, letters, logos, or watermarks.`;
       }
       function buildVoiceDirectionPrompt(sb) {
@@ -6531,8 +6634,10 @@ function corsHeaders() {
           document.getElementById("customAiEnabledToggle").checked = !!cu.enabled;
           document.getElementById("customAiBaseUrlInput").value = cu.baseUrl || "";
           document.getElementById("customAiApiKeyInput").value = cu.apiKey || "";
-          document.getElementById("customAiModelInput").value = cu.model || "llama-3.3-70b-versatile";
+          document.getElementById("customAiModelInput").value = cu.model || "openai/gpt-oss-120b";
           document.getElementById("preferFallbackFirstToggle").checked = !!tf.preferFallbackFirst;
+          const hmSel = document.getElementById("hollywoodModeSelect");
+          if (hmSel) hmSel.value = state.hollywoodMode || "AUTO";
           const orBadge = document.getElementById("orStatusBadge");
           if (orBadge) orBadge.textContent = isOpenRouterReady() ? "✓ ON" : "OFF";
           const cxBadge = document.getElementById("customAiStatusBadge");
@@ -6551,7 +6656,7 @@ function corsHeaders() {
               enabled: document.getElementById("customAiEnabledToggle").checked,
               baseUrl: document.getElementById("customAiBaseUrlInput").value.trim(),
               apiKey: document.getElementById("customAiApiKeyInput").value.trim(),
-              model: document.getElementById("customAiModelInput").value.trim() || "llama-3.3-70b-versatile"
+              model: document.getElementById("customAiModelInput").value.trim() || "openai/gpt-oss-120b"
             }
           };
           saveJson(STORAGE_KEYS.TEXT_FALLBACK, state.textFallback);
@@ -6561,6 +6666,9 @@ function corsHeaders() {
         document.getElementById("btnOrPresetFree").addEventListener("click", () => { document.getElementById("orModelInput").value = "openrouter/free"; });
         document.getElementById("btnOrPresetGpt").addEventListener("click", () => { document.getElementById("orModelInput").value = "openai/gpt-4o-mini"; });
         document.getElementById("btnOrPresetDeepSeek").addEventListener("click", () => { document.getElementById("orModelInput").value = "deepseek/deepseek-chat"; });
+        document.getElementById("btnGroqPreset120b").addEventListener("click", () => { document.getElementById("customAiModelInput").value = "openai/gpt-oss-120b"; });
+        document.getElementById("btnGroqPreset20b").addEventListener("click", () => { document.getElementById("customAiModelInput").value = "openai/gpt-oss-20b"; });
+        document.getElementById("btnGroqPresetQwen").addEventListener("click", () => { document.getElementById("customAiModelInput").value = "qwen/qwen3.8-27b"; });
         document.getElementById("btnCopyGroqProxyTemplate").addEventListener("click", () => copyText(GROQ_PROXY_WORKER_TEMPLATE, "Kode Cloudflare Worker Proxy Groq disalin!"));
         document.getElementById("btnTestOpenRouter").addEventListener("click", async (e) => {
           saveFallbackFromModal();
@@ -6727,13 +6835,18 @@ function corsHeaders() {
         });
         document.getElementById("btnSaveApiSettings").addEventListener("click", () => {
           localStorage.setItem(STORAGE_KEYS.MODEL, document.getElementById("modelSelect").value);
+          const hmSel = document.getElementById("hollywoodModeSelect");
+          if (hmSel) {
+            state.hollywoodMode = ["AUTO", "ON", "OFF"].includes(hmSel.value) ? hmSel.value : "AUTO";
+            localStorage.setItem(STORAGE_KEYS.HOLLYWOOD_MODE, state.hollywoodMode);
+          }
           state.autoRotate = document.getElementById("autoRotateToggle").checked;
           localStorage.setItem(STORAGE_KEYS.AUTO_ROTATE, String(state.autoRotate));
           saveFallbackFromModal();
           updateCfValidatorUI();
           updateModeBadgesUI();
           closeModal("apiModal");
-          showToast("Pengaturan API Key, OpenRouter & Custom AI disimpan.");
+          showToast("Pengaturan API Key, Mode Hollywood, OpenRouter & Custom AI disimpan.");
         });
 
         // Diagnostic Log drawer controls
