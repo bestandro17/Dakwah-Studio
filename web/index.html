@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.17.0 — Hollywood Auto-Degrade, Tes Semua Key &amp; Groq Baru</title>
+  <title>Dakwah Studio v2.18.0 — Matriks Checklist, Upload per Shot &amp; Acuan DNA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -595,6 +595,66 @@
     .cal-cell.selected .cal-dot { background: #F6DFAB; }
     .checklist-grid { display: flex; flex-wrap: wrap; gap: 5px; }
     .sub-indent { margin-left: 14px; border-left: 2px solid color-mix(in srgb, var(--primary) 35%, transparent); padding-left: 10px; display: flex; flex-direction: column; gap: 8px; }
+    /* v2.18.0 Tahap 2 (Ide B): Scene/Shot Checklist Matrix, Per-Shot Controls & DNA Thumb */
+    .matrix-card { border-color: var(--primary); background: var(--surface); }
+    .matrix-list { display: flex; flex-direction: column; gap: 7px; max-height: 320px; overflow-y: auto; padding-right: 2px; }
+    .matrix-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 8px 10px; border-radius: 12px;
+      background: var(--surface-low); border: 1px solid var(--outline-var);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .matrix-row.selected { border-color: var(--primary); background: color-mix(in srgb, var(--primary-container) 35%, var(--surface-low)); }
+    .matrix-row.active-open { box-shadow: 0 0 0 1.5px var(--secondary); }
+    .matrix-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      min-height: 30px; padding: 3px 8px; border-radius: 8px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--outline-var); background: var(--surface); color: var(--muted);
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .matrix-pill.ready {
+      background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+      border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+      color: var(--primary);
+    }
+    .matrix-pill.checked {
+      background: var(--secondary-container);
+      border-color: var(--secondary);
+      color: var(--on-secondary-container);
+    }
+    .matrix-pill.ready.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .shot-card {
+      background: var(--surface-low); border: 1px solid var(--outline-var);
+      border-radius: 12px; padding: 9px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .shot-card.shot-unchecked { opacity: 0.62; border-style: dashed; }
+    .shot-thumb {
+      width: 100%; max-height: 180px; object-fit: cover; border-radius: 9px;
+      border: 1px solid var(--outline-var); cursor: zoom-in; background: #0B1914;
+    }
+    .shot-ratio-sel {
+      width: auto; min-height: 30px; padding: 2px 7px; font-size: 11px; font-weight: 700;
+      border-radius: 8px;
+    }
+    .shot-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    .shot-actions .btn-outline, .shot-actions .btn-ghost {
+      min-height: 30px; padding: 3px 8px; font-size: 11px;
+    }
+    .dna-thumb {
+      width: 48px; height: 48px; border-radius: 10px; object-fit: cover;
+      border: 1px solid var(--outline-var); cursor: zoom-in; flex-shrink: 0; background: #0B1914;
+    }
+    @keyframes pulseRenderHighlight {
+      0% { box-shadow: 0 0 0 0 rgba(196, 138, 42, 0.75); }
+      60% { box-shadow: 0 0 0 10px rgba(196, 138, 42, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(196, 138, 42, 0); }
+    }
+    .pulse-highlight { animation: pulseRenderHighlight 1.2s ease-out 2; border-color: var(--secondary) !important; }
   </style>
 </head>
 <body>
@@ -609,7 +669,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.17.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.18.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -734,7 +794,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.17.0 • Ketat Faceless • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.18.0 • Ketat Faceless • CF FLUX.1</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Sutradara Multi-Genre ala Hollywood, Login Google Persisten (tanpa pop-up berulang), Storyboard 4-Shot, Master Prompt Google Flow All-in-One, serta kunci durasi 5 / 8 / 10 dtk + bebas.</p>
           </div>
@@ -1353,6 +1413,43 @@
     </div>
   </div>
 
+  <!-- MODAL: JADIKAN ACUAN KARAKTER (DNA) CEPAT (v2.18.0) -->
+  <div class="modal-backdrop" id="quickDnaModal">
+    <div class="modal" style="max-width:520px">
+      <div class="modal-head">
+        <span class="badge accent">🧬 Jadikan Acuan Karakter (DNA)</span>
+        <button class="icon-btn" type="button" data-close="quickDnaModal">✕</button>
+      </div>
+      <div class="helper" id="qdSourceLabel">Simpan ciri visual, suara, &amp; gambar referensi dari adegan/shot ini agar konsisten di seluruh episode.</div>
+      <div id="qdPreviewWrap" style="display:none;align-items:center;gap:10px;background:var(--surface-low);padding:8px;border-radius:10px;border:1px solid var(--outline-var)">
+        <img id="qdPreviewImg" style="width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--outline-var)" alt="Referensi DNA" />
+        <div class="section-sub" style="font-size:11.5px">Thumbnail referensi ini ikut tersimpan di daftar Studio Kunci DNA (dikompresi ringan agar aman di penyimpanan lokal).</div>
+      </div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <div style="flex:1;min-width:150px">
+          <label class="quote-label" for="qdName">NAMA TOKOH / OBJEK</label>
+          <input type="text" id="qdName" placeholder="Mis: Ustadz Ardi / Lentera Senja" />
+        </div>
+        <div style="flex:1;min-width:140px">
+          <label class="quote-label" for="qdRole">PERAN</label>
+          <input type="text" id="qdRole" placeholder="Protagonis / Narator" />
+        </div>
+      </div>
+      <div>
+        <label class="quote-label" for="qdVoice">KUNCI SUARA</label>
+        <select id="qdVoice"></select>
+      </div>
+      <div>
+        <label class="quote-label" for="qdDesc">CIRI VISUAL &amp; WARDROBE KONSISTEN</label>
+        <textarea id="qdDesc" style="min-height:92px" placeholder="Deskripsikan warna pakaian, siluet, usia, properti, atau gaya visual yang harus selalu sama..."></textarea>
+      </div>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn-outline" type="button" data-close="quickDnaModal">Batal</button>
+        <button class="btn-primary" id="btnSaveQuickDna" type="button">🧬 Kunci ke DNA</button>
+      </div>
+    </div>
+  </div>
+
   <div class="diag-wrap" id="diagWrap">
     <div class="diag-panel" id="diagPanel" aria-label="System Log dan Diagnostic">
       <div class="diag-head">
@@ -1375,7 +1472,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.17.0";
+      const APP_VERSION = "v2.18.0";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1551,7 +1648,8 @@ function corsHeaders() {
       ];
 
       const CHANGELOG = [
-        { version: "v2.17.0", date: "Terbaru", summary: "Tahap 1 — Standar Google/Meta (Ide A): sakelar Feature Flag Mode Sutradara Hollywood (Otomatis Auto-Degrade / ON Penuh / OFF Ringan), tombol ⚡ Tes Semua Key sekali klik + Circuit Breaker prioritas key sehat & cepat, preset model gratis GroqCloud terbaru (openai/gpt-oss-120b, openai/gpt-oss-20b, qwen3.8-27b), serta fix pemotongan judul di prompt thumbnail agar tidak terpotong di tengah kata." },
+        { version: "v2.18.0", date: "Terbaru", summary: "Tahap 2 (Ide B) — Kendali Produksi per Adegan & Shot: Matriks Checklist Adegan/Shot ([✓ VO] [✓ IMG] [✓ Shot 1–4], Pilih 1 Adegan, filter cepat & counter live), tombol ↓ Lompat ke Penggabungan Video, pilihan Rasio + Upload/Ganti Gambar + Generate per Shot, tombol Jadikan Acuan Karakter (DNA) dengan thumbnail referensi, serta render .webm otomatis mengikuti adegan & shot terpilih." },
+        { version: "v2.17.0", date: "Sebelumnya", summary: "Tahap 1 — Standar Google/Meta (Ide A): sakelar Feature Flag Mode Sutradara Hollywood (Otomatis Auto-Degrade / ON Penuh / OFF Ringan), tombol ⚡ Tes Semua Key sekali klik + Circuit Breaker prioritas key sehat & cepat, preset model gratis GroqCloud terbaru (openai/gpt-oss-120b, openai/gpt-oss-20b, qwen3.8-27b), serta fix pemotongan judul di prompt thumbnail agar tidak terpotong di tengah kata." },
         { version: "v2.16.0", date: "Sebelumnya", summary: "Perbaikan Kritis Anti-Macet (Ide 1): timeout penuh melindungi pembacaan body JSON (res.text() + JSON.parse()) agar mustahil menggantung >1 jam, tombol Batal Proses + timer detik berjalan di kartu loading, BATCH_SIZE storyboard diperkecil (4→2) agar 2× lebih cepat & anti-timeout, rotasi cepat pada Timeout/503, deteksi & tombol Hapus Duplikat API Key, tombol ⚡ Tes per slot key, serta panduan 'Create API key in new project'." },
         { version: "v2.15.2", date: "Sebelumnya", summary: "Anti-macet/gantung selamanya di OpenRouter & Gemini: tambah batas waktu otomatis (Timeout 45 dtk teks OpenRouter/Custom, 40 dtk Gemini teks, 20 dtk tes koneksi), serta kirim opsi reasoning {effort:'low', exclude:true} pada openrouter/free agar model reasoning gratis tidak berpikir ber menit-menit sebelum membalas JSON." },
         { version: "v2.15.1", date: "Sebelumnya", summary: "Fix Failover Cepat Gemini → OpenRouter/Custom AI saat semua model Gemini 503: berhenti setelah 2× 503 di model Gemini terakhir (tidak lagi menghabiskan Key #1–#10 ~50 dtk), jeda 45 dtk per model penuh (otomatis dilewati di batch berikutnya agar langsung ke OpenRouter dalam 0 dtk), serta retry lebih ringkas (1,2 dtk) saat cadangan aktif." },
@@ -1894,7 +1992,12 @@ function corsHeaders() {
         characterDna: loadJson(STORAGE_KEYS.DNA_LIST, []),
         currentStoryboard: null,
         sceneImages: {},
+        shotImages: {},
         sceneAudios: {},
+        selectedSceneNums: null,
+        selectedShotKeys: {},
+        sceneMatrixFilter: "ALL",
+        quickDnaDraft: null,
         batchFilter: "PENDING",
         batchCooldownSec: 10,
         batchRunning: false,
@@ -3531,20 +3634,106 @@ function corsHeaders() {
         openModal("editPromptModal");
       }
 
+      function getShotKey(sceneNum, shotNum) {
+        return `${sceneNum}_${shotNum}`;
+      }
+      function getShotRatio(sh, sb) {
+        const cand = sh && sh.ratio ? String(sh.ratio) : "";
+        return ASPECT_RATIOS.some(r => r.id === cand) ? cand : ((sb && sb.ratio) || state.videoRatio || "9:16");
+      }
+      function createCompressedThumbDataUrl(imgEl, maxSide = 220, quality = 0.72) {
+        try {
+          if (!imgEl || !imgEl.width || !imgEl.height) return "";
+          const scale = Math.min(1, maxSide / Math.max(imgEl.width, imgEl.height));
+          const w = Math.max(1, Math.round(imgEl.width * scale));
+          const h = Math.max(1, Math.round(imgEl.height * scale));
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(imgEl, 0, 0, w, h);
+          return c.toDataURL("image/jpeg", quality);
+        } catch {
+          return "";
+        }
+      }
+      function resetStoryboardMediaState() {
+        Object.values(state.sceneImages || {}).forEach(im => { try { if (im?.url?.startsWith("blob:")) URL.revokeObjectURL(im.url); } catch {} });
+        Object.values(state.shotImages || {}).forEach(im => { try { if (im?.url?.startsWith("blob:")) URL.revokeObjectURL(im.url); } catch {} });
+        Object.values(state.sceneAudios || {}).forEach(a => { try { if (a?.url?.startsWith("blob:")) URL.revokeObjectURL(a.url); } catch {} });
+        state.sceneImages = {};
+        state.shotImages = {};
+        state.sceneAudios = {};
+        state.selectedSceneNums = null;
+        state.selectedShotKeys = {};
+        state.sceneMatrixFilter = "ALL";
+      }
+      function syncSelectionDefaults(sb) {
+        const validNums = (sb?.scenes || []).map(sc => sc.sceneNumber);
+        if (!Array.isArray(state.selectedSceneNums)) {
+          state.selectedSceneNums = [...validNums];
+          return;
+        }
+        state.selectedSceneNums = state.selectedSceneNums.filter(n => validNums.includes(n));
+      }
+      function openQuickDnaModal({ name = "", role = "Karakter Utama", voiceId = "", desc = "", imgEntry = null, sourceLabel = "" } = {}) {
+        const thumbDataUrl = imgEntry?.imgEl ? createCompressedThumbDataUrl(imgEntry.imgEl) : "";
+        const refImageUrl = thumbDataUrl || (imgEntry?.url || "");
+        state.quickDnaDraft = { refImageUrl, thumbDataUrl, sourceLabel };
+        const srcEl = document.getElementById("qdSourceLabel");
+        if (srcEl) srcEl.textContent = sourceLabel ? `Sumber: ${sourceLabel} — simpan agar visual & suara konsisten di seluruh episode.` : "Simpan ciri visual, suara, & gambar referensi agar konsisten di seluruh episode.";
+        const wrap = document.getElementById("qdPreviewWrap");
+        const prevImg = document.getElementById("qdPreviewImg");
+        if (wrap && prevImg) {
+          if (refImageUrl) { prevImg.src = refImageUrl; wrap.style.display = "flex"; }
+          else { prevImg.removeAttribute("src"); wrap.style.display = "none"; }
+        }
+        document.getElementById("qdName").value = name || "";
+        document.getElementById("qdRole").value = role || "Karakter Utama";
+        const vSel = document.getElementById("qdVoice");
+        if (vSel) vSel.value = VOICE_PERSONAS.some(v => v.id === voiceId) ? voiceId : (VOICE_PERSONAS[0]?.id || "Charon");
+        document.getElementById("qdDesc").value = desc || "";
+        openModal("quickDnaModal");
+      }
+      function jumpToMotionRenderer() {
+        if (state.studioMode !== "MODE_C") {
+          state.studioMode = "MODE_C";
+          localStorage.setItem(STORAGE_KEYS.MODE, "MODE_C");
+          updateModeBadgesUI();
+          if (typeof renderModeModalLists === "function") renderModeModalLists();
+          renderStoryboardUI();
+          showToast("Mode beralih ke Opsi C (Motion Video) & menuju panel penggabungan.");
+        }
+        requestAnimationFrame(() => {
+          const target = document.getElementById("motionRenderBox");
+          if (!target) return;
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+          target.classList.remove("pulse-highlight");
+          void target.offsetWidth;
+          target.classList.add("pulse-highlight");
+        });
+      }
+
       function renderDnaList() {
         const hdr = document.getElementById("dnaHeaderLabel");
         const box = document.getElementById("dnaListBox");
         if (hdr) hdr.textContent = `🧬 Studio Kunci DNA Konsistensi (${state.characterDna.length})`;
         if (!box) return;
         if (!state.characterDna.length) {
-          box.replaceChildren(el("div", { className: "helper", text: "Belum ada kunci DNA. Tambahkan karakter/objek agar visual & suara konsisten antar adegan." }));
+          box.replaceChildren(el("div", { className: "helper", text: "Belum ada kunci DNA. Tambahkan karakter/objek atau tekan 'Jadikan DNA' dari adegan/shot." }));
           return;
         }
         box.replaceChildren(...state.characterDna.map(d =>
-          el("div", { className: "key-row", style: "align-items:flex-start;flex-wrap:wrap" },
-            el("div", { className: "key-row-info" },
+          el("div", { className: "key-row", style: "align-items:flex-start;flex-wrap:wrap;gap:8px" },
+            d.refImageUrl ? el("img", {
+              className: "dna-thumb",
+              src: d.refImageUrl,
+              alt: `Referensi DNA ${d.name}`,
+              onClick: () => openZoomModal(d.refImageUrl, `Acuan DNA: ${d.name}`, `dna-${String(d.name || "karakter").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.jpg`)
+            }) : null,
+            el("div", { className: "key-row-info", style: "min-width:150px" },
               el("strong", { text: `${d.name} • ${d.role} (${d.voiceId})` }),
-              el("span", { style: "white-space:normal", text: d.desc })
+              el("span", { style: "white-space:normal", text: d.desc }),
+              d.refImageUrl ? el("span", { className: "section-sub", style: "font-size:10.5px;color:var(--primary);font-weight:700", text: "📷 Foto acuan terpasang" }) : null
             ),
             el("div", { className: "row", style: "gap:5px" },
               el("button", {
@@ -3821,9 +4010,7 @@ function corsHeaders() {
         const btn = document.getElementById("btnGenStoryboard");
         btn.disabled = true;
         stopBatchQueue();
-        state.sceneImages = {};
-        Object.values(state.sceneAudios).forEach(a => URL.revokeObjectURL(a.url));
-        state.sceneAudios = {};
+        resetStoryboardMediaState();
 
         const blockCount = state.dracinBlockCount || 4;
         const panelsPerBlock = state.dracinPanelsPerBlock || 4;
@@ -4017,9 +4204,7 @@ function corsHeaders() {
         const btn = document.getElementById("btnGenStoryboard");
         btn.disabled = true;
         stopBatchQueue();
-        state.sceneImages = {};
-        Object.values(state.sceneAudios).forEach(a => URL.revokeObjectURL(a.url));
-        state.sceneAudios = {};
+        resetStoryboardMediaState();
 
         const lockedDur = Math.min(120, Math.max(1, parseInt(state.defaultSceneDurationSec, 10) || 10));
         const customEpSec = state.customEpisodeDurationSec && state.customEpisodeDurationSec >= 10 ? state.customEpisodeDurationSec : null;
@@ -5019,6 +5204,8 @@ function corsHeaders() {
           storyboard: sb,
           seriesBible: state.seriesBible || null,
           projectSettings: captureProjectSettings(),
+          selectedSceneNums: Array.isArray(state.selectedSceneNums) ? state.selectedSceneNums : [],
+          selectedShotKeys: (state.selectedShotKeys && typeof state.selectedShotKeys === "object") ? state.selectedShotKeys : {},
           characterDna: Array.isArray(state.characterDna) ? state.characterDna : []
         };
       }
@@ -5129,6 +5316,9 @@ function corsHeaders() {
         state.currentStoryboard = sb;
         state.currentStoryboard.scenes = (sb.scenes || []).map(sc => ensureSceneMeta(sc));
         if (p.seriesBible) state.seriesBible = p.seriesBible;
+        state.selectedSceneNums = (Array.isArray(p.selectedSceneNums) && p.selectedSceneNums.length) ? p.selectedSceneNums : null;
+        state.selectedShotKeys = (p.selectedShotKeys && typeof p.selectedShotKeys === "object") ? { ...p.selectedShotKeys } : {};
+        syncSelectionDefaults(state.currentStoryboard);
         state.activeSceneNum = state.currentStoryboard.scenes[0]?.sceneNumber || 1;
         state.expandAllScenes = false;
 
@@ -5559,19 +5749,28 @@ function corsHeaders() {
           )
         ));
 
+        syncSelectionDefaults(sb);
+        const selSet = new Set(state.selectedSceneNums);
+        const totalShotCount = sb.scenes.reduce((acc, sc) => acc + (Array.isArray(sc.shots) ? sc.shots.length : 0), 0);
+        const readyShotImgCount = sb.scenes.reduce((acc, sc) => acc + (Array.isArray(sc.shots) ? sc.shots.filter(sh => !!state.shotImages[getShotKey(sc.sceneNumber, sh.shotNumber)]).length : 0), 0);
+        const readySceneFullCount = sb.scenes.filter(sc => !!state.sceneAudios[sc.sceneNumber] && (!!state.sceneImages[sc.sceneNumber] || (Array.isArray(sc.shots) && sc.shots.some(sh => !!state.shotImages[getShotKey(sc.sceneNumber, sh.shotNumber)])))).length;
+
         if (isMotionMode) {
           const canvas = el("canvas", { id: "motionCanvas", width: 720, height: 1280 });
           const ratioSpec = ASPECT_RATIOS.find(r => r.id === sb.ratio) || ASPECT_RATIOS[0];
           canvas.width = ratioSpec.w; canvas.height = ratioSpec.h;
           const progFill = el("div", { className: "progress-fill", id: "renderProgFill" });
-          const statusLbl = el("div", { className: "section-sub", id: "renderStatusLbl", text: "Klik Render Video untuk merakit gambar (AI/Upload), animasi zoom/pan, subtitle & audio menjadi file .webm." });
+          const statusLbl = el("div", { className: "section-sub", id: "renderStatusLbl", text: `Siap merakit ${selSet.size}/${sb.scenes.length} adegan terpilih (otomatis memakai gambar Shot jika dicentang).` });
           const dlArea = el("div", { id: "renderDownloadArea", className: "row" });
           const renderBtn = el("button", {
-            className: "btn-primary", type: "button", text: "🎥 Render & Unduh Video Motion (.webm)",
+            className: "btn-primary", type: "button", text: `🎥 Render & Unduh Video Motion (.webm • ${selSet.size} Sc)`,
             onClick: () => renderMotionVideoWebm(sb, canvas, progFill, statusLbl, dlArea, renderBtn)
           });
-          nodes.push(el("div", { className: "render-box" },
-            el("div", { className: "idea-head" }, el("span", { className: "badge accent", text: "Opsi C • Motion Video Renderer" }), el("span", { className: "section-sub", text: `${ratioSpec.w}×${ratioSpec.h}` })),
+          nodes.push(el("div", { className: "render-box", id: "motionRenderBox" },
+            el("div", { className: "idea-head" },
+              el("span", { className: "badge accent", text: `Opsi C • Penggabungan Video (${selSet.size}/${sb.scenes.length} Adegan)` }),
+              el("span", { className: "section-sub", text: `${ratioSpec.w}×${ratioSpec.h}` })
+            ),
             canvas,
             el("div", { className: "progress-track" }, progFill),
             statusLbl,
@@ -5579,6 +5778,117 @@ function corsHeaders() {
             dlArea
           ));
         }
+
+        // v2.18.0 Per-Scene & Per-Shot Checklist Matrix Card
+        const matrixFilters = [
+          { id: "ALL", label: `Semua (${sb.scenes.length})` },
+          { id: "SELECTED", label: `Terpilih (${selSet.size})` },
+          { id: "MISSING_MEDIA", label: `Belum Lengkap (${sb.scenes.length - readySceneFullCount})` },
+          { id: "READY", label: `Siap Gabung (${readySceneFullCount})` }
+        ];
+        const filteredMatrixScenes = sb.scenes.filter(sc => {
+          const hasAud = !!state.sceneAudios[sc.sceneNumber];
+          const hasAnyImg = !!state.sceneImages[sc.sceneNumber] || (Array.isArray(sc.shots) && sc.shots.some(sh => !!state.shotImages[getShotKey(sc.sceneNumber, sh.shotNumber)]));
+          const isReady = hasAud && hasAnyImg;
+          if (state.sceneMatrixFilter === "SELECTED") return selSet.has(sc.sceneNumber);
+          if (state.sceneMatrixFilter === "MISSING_MEDIA") return !isReady;
+          if (state.sceneMatrixFilter === "READY") return isReady;
+          return true;
+        });
+        nodes.push(el("div", { className: "card matrix-card", id: "sceneMatrixCard" },
+          el("div", { className: "idea-head", style: "flex-wrap:wrap;gap:6px" },
+            el("span", { className: "badge", text: "🧩 Matriks Adegan & Shot (Checklist)" }),
+            el("span", { className: "section-sub", style: "font-weight:700;color:var(--primary)", text: `Terpilih: ${selSet.size}/${sb.scenes.length} • VO: ${audCount}/${sb.scenes.length} • Shot Img: ${readyShotImgCount}/${totalShotCount}` })
+          ),
+          el("div", { className: "chips-scroll" },
+            ...matrixFilters.map(mf => el("button", {
+              className: `chip ${state.sceneMatrixFilter === mf.id ? "active" : ""}`, type: "button",
+              style: "min-height:30px;padding:3px 10px;font-size:11.5px",
+              text: mf.label,
+              onClick: () => { state.sceneMatrixFilter = mf.id; renderStoryboardUI(); }
+            }))
+          ),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px", text: "✓ Pilih Semua", onClick: () => { state.selectedSceneNums = sb.scenes.map(sc => sc.sceneNumber); renderStoryboardUI(); } }),
+            el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px", text: "○ Kosongkan", onClick: () => { state.selectedSceneNums = []; renderStoryboardUI(); } }),
+            el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px", text: "🎯 Pilih 1 Aktif", onClick: () => {
+              const target = sb.scenes.some(x => x.sceneNumber === state.activeSceneNum) ? state.activeSceneNum : (sb.scenes[0]?.sceneNumber || 1);
+              state.selectedSceneNums = [target];
+              state.activeSceneNum = target;
+              renderStoryboardUI();
+              showToast(`Hanya Scene ${target} dipilih untuk pratinjau/gabung.`);
+            }}),
+            el("button", { className: "btn-primary", type: "button", style: "min-height:32px;padding:4px 12px;font-size:11.5px;margin-left:auto", text: "↓ Lompat ke Penggabungan Video", onClick: jumpToMotionRenderer })
+          ),
+          filteredMatrixScenes.length
+            ? el("div", { className: "matrix-list" },
+                ...filteredMatrixScenes.map(sc => {
+                  const isSel = selSet.has(sc.sceneNumber);
+                  const hasAud = !!state.sceneAudios[sc.sceneNumber];
+                  const hasMainImg = !!state.sceneImages[sc.sceneNumber];
+                  const shotsArr = Array.isArray(sc.shots) ? sc.shots : [];
+                  return el("div", { className: `matrix-row ${isSel ? "selected" : ""} ${state.activeSceneNum === sc.sceneNumber ? "active-open" : ""}` },
+                    el("button", {
+                      className: `matrix-pill ${isSel ? "ready checked" : ""}`, type: "button",
+                      title: "Centang adegan untuk penggabungan video",
+                      text: `${isSel ? "☑" : "☐"} Sc ${sc.sceneNumber}`,
+                      onClick: () => {
+                        const s = new Set(state.selectedSceneNums);
+                        if (s.has(sc.sceneNumber)) s.delete(sc.sceneNumber); else s.add(sc.sceneNumber);
+                        state.selectedSceneNums = [...s].sort((a, b) => a - b);
+                        renderStoryboardUI();
+                      }
+                    }),
+                    el("button", {
+                      className: `matrix-pill ${hasAud ? "ready" : ""}`, type: "button",
+                      text: hasAud ? "✓ VO" : "○ VO",
+                      onClick: () => { state.expandAllScenes = false; state.activeSceneNum = sc.sceneNumber; renderStoryboardUI(); }
+                    }),
+                    el("button", {
+                      className: `matrix-pill ${hasMainImg ? "ready" : ""}`, type: "button",
+                      text: hasMainImg ? "✓ IMG" : "○ IMG",
+                      onClick: () => { state.expandAllScenes = false; state.activeSceneNum = sc.sceneNumber; renderStoryboardUI(); }
+                    }),
+                    ...shotsArr.map(sh => {
+                      const sk = getShotKey(sc.sceneNumber, sh.shotNumber);
+                      const hasShImg = !!state.shotImages[sk];
+                      const shChecked = state.selectedShotKeys[sk] !== false;
+                      return el("button", {
+                        className: `matrix-pill ${hasShImg ? "ready" : ""} ${shChecked ? "checked" : ""}`, type: "button",
+                        title: `Klik untuk toggle Shot ${sh.shotNumber} di penggabungan video`,
+                        text: `${shChecked ? "✓" : "○"} S${sh.shotNumber}${hasShImg ? "🖼" : ""}`,
+                        onClick: () => {
+                          state.selectedShotKeys[sk] = !shChecked;
+                          state.activeSceneNum = sc.sceneNumber;
+                          state.sceneShotTabMap[sc.sceneNumber] = sh.shotNumber;
+                          renderStoryboardUI();
+                        }
+                      });
+                    }),
+                    el("div", { className: "row", style: "gap:4px;margin-left:auto" },
+                      el("button", {
+                        className: "matrix-pill", type: "button",
+                        title: `Pilih hanya Scene ${sc.sceneNumber}`,
+                        text: "Pilih 1",
+                        onClick: () => {
+                          state.selectedSceneNums = [sc.sceneNumber];
+                          state.expandAllScenes = false;
+                          state.activeSceneNum = sc.sceneNumber;
+                          renderStoryboardUI();
+                          showToast(`Hanya Scene ${sc.sceneNumber} terpilih.`);
+                        }
+                      }),
+                      el("button", {
+                        className: "matrix-pill", type: "button",
+                        text: "Buka",
+                        onClick: () => { state.expandAllScenes = false; state.activeSceneNum = sc.sceneNumber; renderStoryboardUI(); }
+                      })
+                    )
+                  );
+                })
+              )
+            : el("div", { className: "helper", style: "text-align:center;padding:8px", text: "Tidak ada adegan pada filter ini." })
+        ));
 
         // View toolbar: Prompt EN/ID + Web 1-Col / 2-Col layout toggle (v2.6.0)
         nodes.push(el("div", { className: "row", style: "justify-content:space-between;align-items:center;flex-wrap:wrap;padding:0 2px" },
@@ -5725,17 +6035,122 @@ function corsHeaders() {
             ? el("div", { style: "display:flex;flex-direction:column;gap:6px" },
                 el("div", { className: "chips-scroll" },
                   el("button", { className: `chip ${shotTab === 0 ? "active" : ""}`, type: "button", text: `Semua Shot (${allShots.length})`, onClick: () => { state.sceneShotTabMap[s.sceneNumber] = 0; renderStoryboardUI(); } }),
-                  ...allShots.map(sh => el("button", { className: `chip ${shotTab === sh.shotNumber ? "active" : ""}`, type: "button", text: `Shot ${sh.shotNumber}`, onClick: () => { state.sceneShotTabMap[s.sceneNumber] = sh.shotNumber; renderStoryboardUI(); } }))
+                  ...allShots.map(sh => {
+                    const sk = getShotKey(s.sceneNumber, sh.shotNumber);
+                    const hasImg = !!state.shotImages[sk];
+                    return el("button", { className: `chip ${shotTab === sh.shotNumber ? "active" : ""}`, type: "button", text: `Shot ${sh.shotNumber}${hasImg ? " ✓" : ""}`, onClick: () => { state.sceneShotTabMap[s.sceneNumber] = sh.shotNumber; renderStoryboardUI(); } });
+                  })
                 ),
-                el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px" },
-                  ...visShots.map(sh => el("div", { style: "background:var(--surface-low);border:1px solid var(--outline-var);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px" },
-                    el("div", { className: "idea-head" },
-                      el("span", { className: "badge accent", style: "font-size:10px;padding:2px 6px", text: `SHOT ${sh.shotNumber} • ${sh.framing}` }),
-                      el("button", { className: "btn-ghost", type: "button", style: "padding:1px 6px;font-size:11px", text: "↗ Flow", onClick: () => openInGoogleFlow(`${sh.imagePromptEn}\n\nMOTION: ${sh.videoPromptEn}`) })
-                    ),
-                    el("div", { style: "font-size:11.5px;color:var(--muted)", text: sh.imagePromptEn }),
-                    el("div", { style: "font-size:11px;color:var(--tertiary)", text: `🎥 ${sh.videoPromptEn}` })
-                  ))
+                el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px" },
+                  ...visShots.map(sh => {
+                    const sk = getShotKey(s.sceneNumber, sh.shotNumber);
+                    const shImg = state.shotImages[sk];
+                    const shRatio = getShotRatio(sh, sb);
+                    const shChecked = state.selectedShotKeys[sk] !== false;
+                    const shFileInput = el("input", {
+                      type: "file", accept: "image/*", hidden: "",
+                      onChange: async (ev) => {
+                        const f = ev.target.files?.[0]; if (!f) return;
+                        const url = URL.createObjectURL(f);
+                        try {
+                          const imgEl = await loadImageEl(url);
+                          if (state.shotImages[sk]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.shotImages[sk].url);
+                          state.shotImages[sk] = { url, imgEl, ratio: shRatio, isUpload: true };
+                          state.selectedShotKeys[sk] = true;
+                          renderStoryboardUI();
+                          showToast(`Gambar Scene ${s.sceneNumber} Shot ${sh.shotNumber} diperbarui!`);
+                        } catch {
+                          URL.revokeObjectURL(url);
+                          showToast("File gambar shot tidak valid.");
+                        }
+                      }
+                    });
+                    const shRatioSel = el("select", {
+                      className: "shot-ratio-sel",
+                      title: "Rasio khusus shot ini",
+                      onChange: (ev) => {
+                        sh.ratio = ev.target.value;
+                        if (state.shotImages[sk]) state.shotImages[sk].ratio = sh.ratio;
+                        showToast(`Rasio Shot ${sh.shotNumber} diubah ke ${sh.ratio}.`);
+                      }
+                    }, ...ASPECT_RATIOS.map(r => el("option", { value: r.id, text: `📐 ${r.id}`, ...(r.id === shRatio ? { selected: "" } : {}) })));
+
+                    return el("div", { className: `shot-card ${shChecked ? "" : "shot-unchecked"}` },
+                      el("div", { className: "idea-head", style: "gap:5px;flex-wrap:wrap" },
+                        el("div", { className: "row", style: "gap:4px;align-items:center" },
+                          el("button", {
+                            className: `matrix-pill ${shChecked ? "checked" : ""}`, type: "button",
+                            style: "min-height:24px;padding:1px 6px;font-size:10px",
+                            title: "Ikutkan shot ini saat penggabungan video",
+                            text: shChecked ? "☑" : "☐",
+                            onClick: () => { state.selectedShotKeys[sk] = !shChecked; renderStoryboardUI(); }
+                          }),
+                          el("span", { className: "badge accent", style: "font-size:10px;padding:2px 6px", text: `SHOT ${sh.shotNumber} • ${sh.framing}` })
+                        ),
+                        el("div", { className: "row", style: "gap:4px;align-items:center" },
+                          shRatioSel,
+                          el("button", { className: "btn-ghost", type: "button", style: "padding:1px 6px;font-size:11px;min-height:28px", text: "↗ Flow", onClick: () => openInGoogleFlow(`${sh.imagePromptEn}\n\nMOTION: ${sh.videoPromptEn}\nASPECT RATIO: ${shRatio}`) })
+                        )
+                      ),
+                      shImg ? el("img", {
+                        className: "shot-thumb",
+                        src: shImg.url,
+                        alt: `Scene ${s.sceneNumber} Shot ${sh.shotNumber}`,
+                        onClick: () => openZoomModal(shImg.url, `Scene ${s.sceneNumber} • Shot ${sh.shotNumber} (${shRatio})`, `scene-${s.sceneNumber}-shot-${sh.shotNumber}.png`)
+                      }) : null,
+                      el("div", { style: "font-size:11.5px;color:var(--muted)", text: sh.imagePromptEn }),
+                      el("div", { style: "font-size:11px;color:var(--tertiary)", text: `🎥 ${sh.videoPromptEn}` }),
+                      shFileInput,
+                      el("div", { className: "shot-actions" },
+                        state.imageEngine !== "GOOGLE_FLOW" ? el("button", {
+                          className: "btn-outline", type: "button",
+                          text: shImg ? `↻ Ulang (${shRatio})` : `🖼 Gambar (${shRatio})`,
+                          onClick: async (ev) => {
+                            const b = ev.currentTarget; b.disabled = true; b.textContent = "⏳...";
+                            try {
+                              const res = await generateImageBySelectedEngine(sh.imagePromptEn, s.negativePrompt, shRatio);
+                              if (state.shotImages[sk]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.shotImages[sk].url);
+                              state.shotImages[sk] = { ...res, ratio: shRatio };
+                              state.selectedShotKeys[sk] = true;
+                              renderStoryboardUI();
+                              showToast(`Scene ${s.sceneNumber} Shot ${sh.shotNumber} (${shRatio}) selesai!`);
+                            } catch (err) { showToast(err.message); b.disabled = false; b.textContent = shImg ? `↻ Ulang (${shRatio})` : `🖼 Gambar (${shRatio})`; }
+                          }
+                        }) : null,
+                        el("button", { className: "btn-outline", type: "button", text: shImg ? "⬆ Ganti" : "⬆ Upload", onClick: () => shFileInput.click() }),
+                        shImg ? el("button", {
+                          className: "btn-outline", type: "button", title: "Pakai sebagai gambar utama Scene",
+                          text: "★ Ke Scene",
+                          onClick: () => {
+                            state.sceneImages[s.sceneNumber] = { url: shImg.url, imgEl: shImg.imgEl };
+                            renderStoryboardUI();
+                            showToast(`Shot ${sh.shotNumber} dipasang sebagai gambar utama Scene ${s.sceneNumber}!`);
+                          }
+                        }) : null,
+                        el("button", {
+                          className: "btn-outline", type: "button",
+                          text: "🧬 Jadikan DNA",
+                          onClick: () => openQuickDnaModal({
+                            name: s.speaker || `Karakter Sc ${s.sceneNumber}`,
+                            role: "Karakter / Acuan Shot",
+                            voiceId: s.suggestedVoiceId,
+                            desc: sh.imagePromptEn || s.imagePromptEn,
+                            imgEntry: shImg || state.sceneImages[s.sceneNumber] || null,
+                            sourceLabel: `Scene ${s.sceneNumber} • Shot ${sh.shotNumber}`
+                          })
+                        }),
+                        shImg ? el("button", { className: "btn-ghost", type: "button", text: "⬇", title: "Unduh gambar shot", onClick: () => downloadImageUrl(shImg.url, `scene-${s.sceneNumber}-shot-${sh.shotNumber}.png`) }) : null,
+                        shImg ? el("button", {
+                          className: "btn-ghost", type: "button", style: "color:var(--error)", text: "✕", title: "Hapus gambar shot",
+                          onClick: () => {
+                            if (state.shotImages[sk]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.shotImages[sk].url);
+                            delete state.shotImages[sk];
+                            renderStoryboardUI();
+                          }
+                        }) : null
+                      )
+                    );
+                  })
                 )
               )
             : null;
@@ -5762,6 +6177,14 @@ function corsHeaders() {
                   showToast(`Scene ${s.sceneNumber} dirender ulang!`);
                 } catch (err) { showToast(err.message); b.disabled = false; b.textContent = "↻ Ulang"; }
               }}) : null,
+              el("button", { className: "btn-outline", type: "button", text: "🧬 Jadikan DNA", onClick: () => openQuickDnaModal({
+                name: s.speaker || `Karakter Sc ${s.sceneNumber}`,
+                role: "Karakter Utama",
+                voiceId: s.suggestedVoiceId,
+                desc: s.imagePromptEn,
+                imgEntry: imgState,
+                sourceLabel: `Scene ${s.sceneNumber} (Utama)`
+              })}),
               el("button", { className: "btn-outline", type: "button", text: "⬇ Unduh", onClick: () => downloadImageUrl(imgState.url, safeFileName) })
             )
           ) : null;
@@ -5947,12 +6370,22 @@ function corsHeaders() {
         const W = canvas.width, H = canvas.height;
         const fps = 24;
 
-        // Build audio buffers per scene if recorded
+        // Build audio buffers strictly for selected scenes
+        const activeScenes = Array.isArray(state.selectedSceneNums)
+          ? sb.scenes.filter(sc => state.selectedSceneNums.includes(sc.sceneNumber))
+          : sb.scenes;
+        if (!activeScenes.length) {
+          statusLbl.textContent = "Pilih minimal 1 adegan di Matriks Checklist sebelum render video.";
+          btn.disabled = false;
+          showToast("Pilih minimal 1 adegan terlebih dahulu.");
+          return;
+        }
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const dest = audioCtx.createMediaStreamDestination();
+        const renderScenes = activeScenes;
         const sceneMeta = [];
         let totalDur = 0;
-        for (const s of sb.scenes) {
+        for (const s of renderScenes) {
           let buf = null;
           let dur = Math.max(3, s.durationSec || 5);
           if (state.sceneAudios[s.sceneNumber]) {
@@ -5962,7 +6395,13 @@ function corsHeaders() {
               dur = Math.max(dur, buf.duration + 0.35);
             } catch {}
           }
-          sceneMeta.push({ scene: s, start: totalDur, dur, audioBuf: buf });
+          const shotPool = (Array.isArray(s.shots) ? s.shots : [])
+            .map(sh => {
+              const sk = getShotKey(s.sceneNumber, sh.shotNumber);
+              return (state.selectedShotKeys[sk] !== false && state.shotImages[sk]?.imgEl) ? state.shotImages[sk] : null;
+            })
+            .filter(Boolean);
+          sceneMeta.push({ scene: s, start: totalDur, dur, audioBuf: buf, shotPool });
           totalDur += dur;
         }
 
@@ -6001,8 +6440,11 @@ function corsHeaders() {
             const localP = Math.min(1, Math.max(0, (elapsed - active.start) / active.dur));
             const s = active.scene;
 
-            // Background: image with Ken Burns zoom or rich emerald gradient
-            const imgEntry = state.sceneImages[s.sceneNumber];
+            // Background: checked shot image cycle or main scene image with Ken Burns zoom
+            const shotImgEntry = active.shotPool && active.shotPool.length
+              ? active.shotPool[Math.min(active.shotPool.length - 1, Math.floor(localP * active.shotPool.length))]
+              : null;
+            const imgEntry = shotImgEntry || state.sceneImages[s.sceneNumber];
             if (imgEntry?.imgEl) {
               const img = imgEntry.imgEl;
               const zoom = 1.0 + localP * 0.1;
@@ -6547,6 +6989,32 @@ function corsHeaders() {
           renderDnaList();
           showToast(`DNA "${name}" dikunci.`);
         });
+        const qdVoiceSel = document.getElementById("qdVoice");
+        if (qdVoiceSel) {
+          qdVoiceSel.replaceChildren(...VOICE_PERSONAS.map(v => el("option", { value: v.id, text: `${v.name} (${v.genderLabel})` })));
+        }
+        document.getElementById("btnSaveQuickDna").addEventListener("click", () => {
+          const name = document.getElementById("qdName").value.trim();
+          const role = document.getElementById("qdRole").value.trim() || "Karakter / Objek";
+          const voiceId = document.getElementById("qdVoice").value;
+          const desc = document.getElementById("qdDesc").value.trim();
+          if (!name || !desc) return showToast("Isi nama & ciri konsisten terlebih dahulu.");
+          const refImageUrl = state.quickDnaDraft?.thumbDataUrl || "";
+          const dnaEntry = { id: `dna_${Date.now()}`, name, role, voiceId, desc };
+          if (refImageUrl) dnaEntry.refImageUrl = refImageUrl;
+          state.characterDna.push(dnaEntry);
+          try {
+            saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+          } catch {
+            delete dnaEntry.refImageUrl;
+            saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+            showToast("DNA disimpan tanpa foto (penyimpanan lokal penuh).");
+          }
+          state.quickDnaDraft = null;
+          closeModal("quickDnaModal");
+          renderDnaList();
+          showToast(`DNA "${name}" berhasil dikunci!`);
+        });
         renderDnaList();
 
         // Single visual prompt controls
@@ -6887,8 +7355,7 @@ function corsHeaders() {
           if (!state.activeDraft || state.activeDraft.draftType !== "VIDEO_PROJECT") return;
           try {
             const parsed = JSON.parse(state.activeDraft.content);
-            state.sceneImages = {};
-            state.sceneAudios = {};
+            resetStoryboardMediaState();
             closeModal("draftModal");
             const msg = applyFullProjectPayload(parsed, state.activeDraft.title);
             showToast(msg);
