@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-22",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.16.0 / v2.21.0",
+      "path": "../web/",
+      "note": "Jalur utama produksi harian. Anda dapat menempatkan salinan v2.16.0 dari riwayat GitHub di folder /web/ bila ingin versi beku terpisah."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.21.0",
+      "path": "../beta/",
+      "note": "Jalur upgrade terbaru dengan PWA & cache Service Worker terpisah agar tidak mengganggu produksi."
+    }
+  ]
+}

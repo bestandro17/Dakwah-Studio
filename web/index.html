@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.20.0 — Fix Durasi, OpenRouter JSON, Studio DNA Pro &amp; Rotasi Cepat</title>
+  <title>Dakwah Studio v2.21.0 — Auto-Save Drive, Video .webm Semua Mode &amp; Channel Beta</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -736,7 +736,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.20.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.21.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -1005,20 +1005,23 @@
             <div style="background:var(--surface-low);border:1px solid var(--outline-var);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px">
               <button id="btnToggleDna" type="button" style="background:none;border:none;color:inherit;display:flex;justify-content:space-between;align-items:center;cursor:pointer;width:100%;font-weight:700;font-size:13.5px;padding:0">
                 <span id="dnaHeaderLabel">🧬 Studio Kunci DNA Konsistensi (0)</span>
-                <span id="dnaArrow">▼</span>
+                <span id="dnaArrow">▲</span>
               </button>
-              <div class="helper" id="dnaGuidanceText" style="color:var(--primary);font-weight:600"></div>
-              <div id="dnaGlobalControls" class="dna-toolbar"></div>
-              <div id="dnaListBox" style="display:flex;flex-direction:column;gap:6px"></div>
-              <input type="file" id="dnaQuickPhotoInput" accept="image/*" style="display:none" />
-              <div id="dnaFormBox" style="display:none;flex-direction:column;gap:8px">
-                <div class="row">
-                  <input type="text" id="dnaName" placeholder="Nama tokoh / objek kunci" style="flex:1;min-width:140px" />
-                  <input type="text" id="dnaRole" placeholder="Peran (Protagonis/Narator)" style="flex:1;min-width:140px" />
-                  <select id="dnaVoice" style="flex:1;min-width:130px"></select>
+              <div id="dnaBodyWrap" style="display:flex;flex-direction:column;gap:8px">
+                <div class="helper" id="dnaGuidanceText" style="color:var(--primary);font-weight:600"></div>
+                <div id="dnaGlobalControls" class="dna-toolbar"></div>
+                <div id="dnaListBox" style="display:flex;flex-direction:column;gap:6px"></div>
+                <input type="file" id="dnaQuickPhotoInput" accept="image/*" style="display:none" />
+                <button class="btn-outline" id="btnToggleDnaForm" type="button" style="align-self:flex-start;min-height:32px;padding:4px 12px;font-size:12px">+ Tambah Karakter DNA Baru</button>
+                <div id="dnaFormBox" style="display:none;flex-direction:column;gap:8px">
+                  <div class="row">
+                    <input type="text" id="dnaName" placeholder="Nama tokoh / objek kunci" style="flex:1;min-width:140px" />
+                    <input type="text" id="dnaRole" placeholder="Peran (Protagonis/Narator)" style="flex:1;min-width:140px" />
+                    <select id="dnaVoice" style="flex:1;min-width:130px"></select>
+                  </div>
+                  <textarea id="dnaDesc" style="min-height:60px" placeholder="Ciri konsisten (mis: gamis navy & selendang krem / arsitektur batu pasir hangat)..."></textarea>
+                  <button class="btn-outline" id="btnAddDna" type="button">+ Kunci DNA Ini</button>
                 </div>
-                <textarea id="dnaDesc" style="min-height:60px" placeholder="Ciri konsisten (mis: gamis navy & selendang krem / arsitektur batu pasir hangat)..."></textarea>
-                <button class="btn-outline" id="btnAddDna" type="button">+ Kunci DNA Ini</button>
               </div>
             </div>
 
@@ -1341,9 +1344,12 @@
         <input type="checkbox" id="autoRotateToggle" checked />
         <span>Rotasi otomatis ke key berikutnya jika kuota habis (429 / Quota)</span>
       </label>
-      <label class="row" style="cursor:pointer;font-size:13px">
-        <input type="checkbox" id="preferFallbackFirstToggle" />
-        <span>Utamakan Cadangan (OpenRouter / Custom) lebih dulu saat jam sibuk Gemini</span>
+      <label class="row" style="cursor:pointer;font-size:13px;align-items:flex-start">
+        <input type="checkbox" id="preferFallbackFirstToggle" style="margin-top:3px" />
+        <span>
+          Utamakan Cadangan (OpenRouter / Custom) lebih dulu saat jam sibuk Gemini
+          <span style="display:block;font-size:11px;color:var(--muted);margin-top:2px">⚠ Biarkan OFF agar Gemini (6–8 dtk) selalu jadi utama. Jika dicentang saat pakai <code>openrouter/free</code>, setiap request menunggu antrian OpenRouter dulu (maks 22 dtk) sebelum pindah ke Gemini.</span>
+        </span>
       </label>
       <div class="row" style="justify-content:flex-end">
         <button class="btn-danger" id="btnClearAllKeys" type="button">Hapus Semua Key</button>
@@ -1384,7 +1390,8 @@
         <h2>Info Update &amp; Riwayat Versi</h2>
         <button class="icon-btn" type="button" data-close="versionModal">✕</button>
       </div>
-      <div class="helper">Lacak setiap pembaruan seri <strong>Dakwah Studio</strong> agar mudah memantau perubahan fitur di web maupun Android.</div>
+      <div class="helper">Lacak setiap pembaruan seri <strong>Dakwah Studio</strong> &amp; pindah antara jalur <strong>Stabil</strong> dan <strong>Beta</strong> bila diperlukan.</div>
+      <div id="channelSwitcherBox" style="background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px"></div>
       <div id="changelogList" style="display:flex;flex-direction:column;gap:8px"></div>
       <button class="btn-primary" type="button" data-close="versionModal">Tutup</button>
     </div>
@@ -1557,7 +1564,8 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.20.0";
+      const APP_VERSION = "v2.21.0";
+      const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1673,6 +1681,7 @@ function corsHeaders() {
         PROJECTS: "dakwah_studio_projects",
         GDRIVE_CLIENT_ID: "dakwah_studio_gdrive_client_id",
         GDRIVE_SESSION: "dakwah_studio_gdrive_session",
+        GDRIVE_AUTO_SAVE: "dakwah_studio_gdrive_auto_save",
         DIRECTOR_PROFILE: "dakwah_studio_director_profile",
         HOLLYWOOD_MODE: "dakwah_studio_hollywood_mode",
         VIDEO_RENDER_OPTS: "dakwah_studio_video_render_opts",
@@ -1806,7 +1815,8 @@ function corsHeaders() {
       ];
 
       const CHANGELOG = [
-        { version: "v2.20.0", date: "Terbaru", summary: "Audit & Fix 4 Bug Utama: (1) Tombol Generate Naskah kini ikut sinkron saat durasi episode diketik manual / Reset / Ide AI. (2) Fix OpenRouter 'OK tapi 0 hasil' — bersihkan blok <think>, dukung fallback reasoning, tolak JSON kosong/echo schema, normalisasi alias ide/scenes, & tampilkan tombol Coba Ulang jika hasil tetap kosong. (3) Studio Kunci DNA Pro — tombol Edit karakter & prompt Turnaround Sheet editable + Simpan, Upload/Ganti foto profil/sheet langsung dengan zoom klik, plus Isolasi Cast (toggle ON/OFF global & per-karakter + banner daftar tokoh aktif di atas tombol Generate agar karakter proyek lama tidak bocor ke video baru). (4) Optimasi kecepatan Gemini — urutkan key sehat tercepat (lastLatencyMs), timeout teks adaptif 22–28 dtk, dan jeda retry lebih ringkas." },
+        { version: "v2.21.0", date: "Terbaru", summary: "Stabilitas Produksi & Workflow Drive: (1) Panel Penggabungan Video Ringan (.webm) kini SELALU tampil di semua mode (Opsi A/B/C) tanpa perlu pindah mode manual. (2) Fix lipat/buka penuh Studio Kunci DNA Konsistensi (melipat daftar, toolbar, & form sekaligus) dengan tombol '+ Tambah Karakter DNA Baru' terpisah. (3) Nama file JSON bertanda versi (projek_<judul>_v2.21.0.json & dakwah-studio-backup_v2.21.0.json) + badge versi di daftar Google Drive. (4) Sakelar Auto-Save ke Google Drive otomatis tiap selesai produksi Storyboard / Auto-Dracin. (5) Timeout OpenRouter lebih responsif (22 dtk) + jeda retry 503 Gemini seimbang (1,5 dtk) + peringatan 'Utamakan Cadangan'. (6) Pemilih Channel Stabil / Beta (versions.json) di modal Info Versi." },
+        { version: "v2.20.0", date: "Sebelumnya", summary: "Audit & Fix 4 Bug Utama: (1) Tombol Generate Naskah kini ikut sinkron saat durasi episode diketik manual / Reset / Ide AI. (2) Fix OpenRouter 'OK tapi 0 hasil' — bersihkan blok <think>, dukung fallback reasoning, tolak JSON kosong/echo schema, normalisasi alias ide/scenes, & tampilkan tombol Coba Ulang jika hasil tetap kosong. (3) Studio Kunci DNA Pro — tombol Edit karakter & prompt Turnaround Sheet editable + Simpan, Upload/Ganti foto profil/sheet langsung dengan zoom klik, plus Isolasi Cast (toggle ON/OFF global & per-karakter + banner daftar tokoh aktif di atas tombol Generate agar karakter proyek lama tidak bocor ke video baru). (4) Optimasi kecepatan Gemini — urutkan key sehat tercepat (lastLatencyMs), timeout teks adaptif 22–28 dtk, dan jeda retry lebih ringkas." },
         { version: "v2.19.0", date: "Sebelumnya", summary: "Tahap 3 (Ide C) — Upgrade Penggabungan Video Pro (.webm): 15 Preset Subtitle sinematik (Zamrud Islami, Klasik Emas, Netflix Dokumenter, Hormozi Viral, TikTok Kapsul, Glassmorphism, Arabesque, dll.), Gerak Kamera & Partikel per klip, Mode Fit Cover / Blur Fit, 7 Filter Warna + Vignette, Watermark Teks & Logo PNG 4 sudut, Audio Mixer BGM MP3/WAV (loop, fade, auto-ducking & volume), serta Pratinjau Frame Live WYSIWYG." },
         { version: "v2.18.0", date: "Sebelumnya", summary: "Tahap 2 (Ide B) — Kendali Produksi per Adegan & Shot: Matriks Checklist Adegan/Shot ([✓ VO] [✓ IMG] [✓ Shot 1–4], Pilih 1 Adegan, filter cepat & counter live), tombol ↓ Lompat ke Penggabungan Video, pilihan Rasio + Upload/Ganti Gambar + Generate per Shot, tombol Jadikan Acuan Karakter (DNA) dengan thumbnail referensi, serta render .webm otomatis mengikuti adegan & shot terpilih." },
         { version: "v2.17.0", date: "Sebelumnya", summary: "Tahap 1 — Standar Google/Meta (Ide A): sakelar Feature Flag Mode Sutradara Hollywood (Otomatis Auto-Degrade / ON Penuh / OFF Ringan), tombol ⚡ Tes Semua Key sekali klik + Circuit Breaker prioritas key sehat & cepat, preset model gratis GroqCloud terbaru (openai/gpt-oss-120b, openai/gpt-oss-20b, qwen3.8-27b), serta fix pemotongan judul di prompt thumbnail agar tidak terpotong di tengah kata." },
@@ -2230,6 +2240,7 @@ function corsHeaders() {
         gdriveUser: null,
         gdriveStatus: "Belum terhubung ke Google Drive. Isi Client ID OAuth Web lalu klik Masuk Google.",
         gdriveFiles: [],
+        gdriveAutoSave: localStorage.getItem(STORAGE_KEYS.GDRIVE_AUTO_SAVE) !== "false",
         directorProfile: localStorage.getItem(STORAGE_KEYS.DIRECTOR_PROFILE) || "AUTO",
         hollywoodMode: ["AUTO", "ON", "OFF"].includes(localStorage.getItem(STORAGE_KEYS.HOLLYWOOD_MODE)) ? localStorage.getItem(STORAGE_KEYS.HOLLYWOOD_MODE) : "AUTO",
         videoRenderOpts: { ...DEFAULT_VIDEO_RENDER_OPTS, ...(loadJson(STORAGE_KEYS.VIDEO_RENDER_OPTS, {}) || {}) },
@@ -2839,8 +2850,8 @@ function corsHeaders() {
               logDiag(`Key #${idx + 1} jeda ${bucketLabel(bucket)} (${cdLeft}d), lewati ke Key #${orderedIndices[attempt + 1] + 1}.`, "warn");
               continue;
             }
-            // Fast failover: 1x short retry per key when backup keys, fallback models, or external fallback exist
-            const retryDelays = (hasMoreKeys || hasFallbackModel || hasExternalFallback) ? [700] : [1500, 4000, 8000];
+            // Balanced failover: 1x 1.5s retry on 503 when backups exist, then rotate key/model quickly
+            const retryDelays = (hasMoreKeys || hasFallbackModel || hasExternalFallback) ? [1500] : [2000, 4500, 8500];
             const textTimeoutMs = hasExternalFallback ? 22000 : 28000;
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(curModel)}:generateContent?key=${encodeURIComponent(entry.key)}`;
             let moveNextKey = false;
@@ -3171,7 +3182,7 @@ function corsHeaders() {
         return { text, usedModel, provider: providerLabel };
       }
 
-      async function callOpenRouterChat({ sysText, userPrompt, responseSchema, timeoutMs = 45000 }) {
+      async function callOpenRouterChat({ sysText, userPrompt, responseSchema, timeoutMs = 22000 }) {
         const or = state.textFallback.openRouter || {};
         const key = String(or.apiKey || "").trim();
         if (!key) throw new Error("OpenRouter API Key belum diisi.");
@@ -4005,14 +4016,6 @@ function corsHeaders() {
         openModal("quickDnaModal");
       }
       function jumpToMotionRenderer() {
-        if (state.studioMode !== "MODE_C") {
-          state.studioMode = "MODE_C";
-          localStorage.setItem(STORAGE_KEYS.MODE, "MODE_C");
-          updateModeBadgesUI();
-          if (typeof renderModeModalLists === "function") renderModeModalLists();
-          renderStoryboardUI();
-          showToast("Mode beralih ke Opsi C (Motion Video) & menuju panel penggabungan.");
-        }
         requestAnimationFrame(() => {
           const target = document.getElementById("motionRenderBox");
           if (!target) return;
@@ -4627,6 +4630,7 @@ function corsHeaders() {
           logDiag(`Auto-Dracin selesai: "${concept.title}" (${allScenes.length} panel)`, "ok");
           recordActivity("AUTO-DRACIN", concept.title, `${allScenes.length} panel • ${blockCount} blok`);
           showToast(`Auto-Dracin selesai! ${allScenes.length} panel × 4 shot siap.`);
+          maybeAutoSaveStoryboardToDrive(state.currentStoryboard);
         } catch (err) {
           logDiag(`Auto-Dracin error: ${err.message}`, "error");
           if (allScenes.length && concept) {
@@ -4787,6 +4791,7 @@ function corsHeaders() {
           });
           renderStoryboardUI();
           showToast(`Storyboard ${allScenes.length} adegan × 4 shot selesai!`);
+          maybeAutoSaveStoryboardToDrive(state.currentStoryboard);
         } catch (err) {
           clearActiveLoadingTimer();
           if (allScenes.length) {
@@ -5940,9 +5945,9 @@ function corsHeaders() {
                 const payload = JSON.stringify(buildFullProjectPayload(sb), null, 2);
                 const blob = new Blob([payload], { type: "application/json" });
                 const url = URL.createObjectURL(blob);
-                const slug = String(sb.title || "proyek").toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 40);
-                const a = el("a", { href: url, download: `projek_${slug}.json` }); a.click(); URL.revokeObjectURL(url);
-                showToast("File JSON proyek penuh + seluruh setting diunduh ke komputer.");
+                const slug = String(sb.title || "proyek").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "storyboard";
+                const a = el("a", { href: url, download: `projek_${slug}_${APP_VERSION}.json` }); a.click(); URL.revokeObjectURL(url);
+                showToast(`File projek_${slug}_${APP_VERSION}.json diunduh ke komputer.`);
               }}),
               el("button", { className: "btn-outline", type: "button", text: "Simpan Teks", onClick: () => saveDraft("VIDEO_STORYBOARD", sb.title, sb.genre, sb.ratio, formatStoryboardText(sb), sb.synopsis) })
             )
@@ -6214,12 +6219,12 @@ function corsHeaders() {
         const readyShotImgCount = sb.scenes.reduce((acc, sc) => acc + (Array.isArray(sc.shots) ? sc.shots.filter(sh => !!state.shotImages[getShotKey(sc.sceneNumber, sh.shotNumber)]).length : 0), 0);
         const readySceneFullCount = sb.scenes.filter(sc => !!state.sceneAudios[sc.sceneNumber] && (!!state.sceneImages[sc.sceneNumber] || (Array.isArray(sc.shots) && sc.shots.some(sh => !!state.shotImages[getShotKey(sc.sceneNumber, sh.shotNumber)])))).length;
 
-        if (isMotionMode) {
+        {
           const canvas = el("canvas", { id: "motionCanvas", width: 720, height: 1280 });
           const ratioSpec = ASPECT_RATIOS.find(r => r.id === sb.ratio) || ASPECT_RATIOS[0];
           canvas.width = ratioSpec.w; canvas.height = ratioSpec.h;
           const progFill = el("div", { className: "progress-fill", id: "renderProgFill" });
-          const statusLbl = el("div", { className: "section-sub", id: "renderStatusLbl", text: `Siap merakit ${selSet.size}/${sb.scenes.length} adegan terpilih dengan preset "${(SUBTITLE_PRESETS.find(p => p.id === state.videoRenderOpts.subtitlePresetId) || SUBTITLE_PRESETS[0]).name}".` });
+          const statusLbl = el("div", { className: "section-sub", id: "renderStatusLbl", text: `Siap merakit ${selSet.size}/${sb.scenes.length} adegan terpilih menjadi video ringan (.webm) dengan preset "${(SUBTITLE_PRESETS.find(p => p.id === state.videoRenderOpts.subtitlePresetId) || SUBTITLE_PRESETS[0]).name}".` });
           const dlArea = el("div", { id: "renderDownloadArea", className: "row" });
           const renderBtn = el("button", {
             className: "btn-primary", type: "button", text: `🎥 Render & Unduh Video Motion (.webm • ${selSet.size} Sc)`,
@@ -6228,7 +6233,7 @@ function corsHeaders() {
           const proPanel = buildVideoRenderProPanel(sb, canvas);
           nodes.push(el("div", { className: "render-box", id: "motionRenderBox" },
             el("div", { className: "idea-head" },
-              el("span", { className: "badge accent", text: `Opsi C • Penggabungan Video Pro (${selSet.size}/${sb.scenes.length} Adegan)` }),
+              el("span", { className: "badge accent", text: `🎥 Penggabungan Video Ringan (.webm • ${selSet.size}/${sb.scenes.length} Adegan)` }),
               el("span", { className: "section-sub", text: `${ratioSpec.w}×${ratioSpec.h}` })
             ),
             canvas,
@@ -8021,11 +8026,20 @@ function corsHeaders() {
         // DNA Consistency Studio
         document.getElementById("dnaVoice").replaceChildren(...VOICE_PERSONAS.map(v => el("option", { value: v.id, text: `${v.name} (${v.genderLabel})` })));
         document.getElementById("btnToggleDna").addEventListener("click", () => {
-          const f = document.getElementById("dnaFormBox");
-          const open = f.style.display === "flex";
-          f.style.display = open ? "none" : "flex";
+          const wrap = document.getElementById("dnaBodyWrap");
+          const open = wrap.style.display !== "none";
+          wrap.style.display = open ? "none" : "flex";
           document.getElementById("dnaArrow").textContent = open ? "▼" : "▲";
         });
+        const btnToggleDnaForm = document.getElementById("btnToggleDnaForm");
+        if (btnToggleDnaForm) {
+          btnToggleDnaForm.addEventListener("click", () => {
+            const f = document.getElementById("dnaFormBox");
+            const open = f.style.display === "flex";
+            f.style.display = open ? "none" : "flex";
+            btnToggleDnaForm.textContent = open ? "+ Tambah Karakter DNA Baru" : "− Tutup Form Tambah DNA";
+          });
+        }
         document.getElementById("btnAddDna").addEventListener("click", () => {
           const name = document.getElementById("dnaName").value.trim();
           const role = document.getElementById("dnaRole").value.trim() || "Karakter / Objek";
@@ -8201,8 +8215,36 @@ function corsHeaders() {
         document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(b.dataset.close)));
         document.querySelectorAll(".modal-backdrop").forEach(m => m.addEventListener("click", (e) => { if (e.target === m) m.classList.remove("open"); }));
         document.getElementById("btnOpenModeModal").addEventListener("click", () => { renderModeModalLists(); openModal("modeModal"); });
+        const renderChannelSwitcher = async () => {
+          const box = document.getElementById("channelSwitcherBox");
+          if (!box) return;
+          const fallbackChannels = [
+            { id: "stable", label: "Stabil (Produksi)", version: "v2.16.0 / web", path: "../web/", note: "Jalur aman untuk produksi harian" },
+            { id: "beta", label: "Beta (Uji Coba)", version: APP_VERSION, path: "../beta/", note: "Versi terbaru untuk pengujian" }
+          ];
+          let channels = fallbackChannels;
+          try {
+            const r = await fetch("./versions.json", { cache: "no-store" });
+            if (r.ok) {
+              const j = await r.json();
+              if (Array.isArray(j?.channels) && j.channels.length) channels = j.channels;
+            }
+          } catch {}
+          box.replaceChildren(
+            el("div", { className: "section-title", style: "font-size:12.5px", text: `Channel Aktif: ${IS_BETA_CHANNEL ? "BETA (Uji Coba)" : "STABIL (Utama)"} • ${APP_VERSION}` }),
+            el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+              ...channels.map(ch => el("a", {
+                className: `chip ${(ch.id === "beta") === IS_BETA_CHANNEL ? "active" : ""}`,
+                href: ch.path || "./",
+                style: "text-decoration:none;display:inline-flex;align-items:center",
+                text: `${ch.id === "beta" ? "🧪 " : "🛡 "}${ch.label} (${ch.version || ""})`
+              }))
+            )
+          );
+        };
         document.getElementById("btnVersionInfo").addEventListener("click", () => {
           document.getElementById("changelogList").replaceChildren(...CHANGELOG.map(c => el("div", { className: "key-row", style: "flex-direction:column;align-items:flex-start;gap:4px" }, el("div", { className: "row" }, el("span", { className: "badge", text: c.version }), el("span", { className: "section-sub", text: c.date })), el("div", { style: "font-size:13px;line-height:1.45", text: c.summary }))));
+          renderChannelSwitcher();
           openModal("versionModal");
         });
 
@@ -8617,11 +8659,16 @@ function corsHeaders() {
         renderTopGoogleAccountBar();
         renderWebDriveSyncCard();
         renderProductionDashboard();
-        logDiag(`Dakwah Studio ${APP_VERSION} siap.`);
+        if (IS_BETA_CHANNEL) { const vp = document.getElementById("btnVersionInfo"); if (vp) vp.textContent = `BETA ${APP_VERSION}`; }
+        logDiag(`Dakwah Studio ${IS_BETA_CHANNEL ? "BETA " : ""}${APP_VERSION} siap.`);
       }
 
       const GDRIVE_FOLDER_NAME = "Dakwah Studio AI";
-      const GDRIVE_BACKUP_FILE = "dakwah-studio-backup.json";
+      const GDRIVE_BACKUP_FILE = `dakwah-studio-backup_${APP_VERSION}.json`;
+      function extractVersionBadge(fileName) {
+        const m = String(fileName || "").match(/_(v\d+\.\d+\.\d+)/i);
+        return m ? m[1] : "";
+      }
 
       function loadGisScript() {
         return new Promise((resolve, reject) => {
@@ -8901,24 +8948,31 @@ function corsHeaders() {
         renderWebDriveSyncCard();
       }
 
-      async function gdriveSaveFullProject(sb) {
-        if (!sb) return showToast("Belum ada proyek storyboard aktif.");
+      async function gdriveSaveFullProject(sb, options = {}) {
+        if (!sb) { if (!options.silent) showToast("Belum ada proyek storyboard aktif."); return; }
         try {
-          state.gdriveStatus = `Menyimpan '${sb.title}' ke My Drive / ${GDRIVE_FOLDER_NAME}...`;
+          state.gdriveStatus = `${options.silent ? "Auto-saving" : "Menyimpan"} '${sb.title}' ke My Drive / ${GDRIVE_FOLDER_NAME}...`;
           renderWebDriveSyncCard();
           const slug = String(sb.title || "proyek").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "storyboard";
-          const fileName = `projek_${slug}.json`;
+          const fileName = `projek_${slug}_${APP_VERSION}.json`;
           const payload = JSON.stringify(buildFullProjectPayload(sb), null, 2);
           const act = await gdriveUploadJson(fileName, payload);
           state.gdriveStatus = `✓ Proyek '${fileName}' (+ setting & DNA) berhasil ${act} di My Drive / ${GDRIVE_FOLDER_NAME}.`;
-          recordActivity("SIMPAN DRIVE", sb.title, `${fileName} (${sb.scenes?.length || 0} scene + setting)`);
-          showToast(`Tersimpan lengkap di Google Drive: ${GDRIVE_FOLDER_NAME}/${fileName}`);
+          recordActivity(options.silent ? "AUTO-SAVE DRIVE" : "SIMPAN DRIVE", sb.title, `${fileName} (${sb.scenes?.length || 0} scene + setting)`);
+          logDiag(`${options.silent ? "Auto-Save Drive" : "Simpan Drive"} OK: ${fileName}`, "ok");
+          showToast(options.silent ? `☁ Auto-saved ke Drive: ${fileName}` : `Tersimpan lengkap di Google Drive: ${GDRIVE_FOLDER_NAME}/${fileName}`);
         } catch (err) {
           state.gdriveStatus = "⚠ " + (err.message || String(err));
-          showToast(err.message || "Gagal simpan proyek ke Drive.");
+          logDiag(`Simpan Drive gagal: ${err.message || err}`, "warn");
+          if (!options.silent) showToast(err.message || "Gagal simpan proyek ke Drive.");
         }
         renderTopGoogleAccountBar();
         renderWebDriveSyncCard();
+      }
+
+      function maybeAutoSaveStoryboardToDrive(sb) {
+        if (!sb || !state.gdriveAutoSave || !isGdriveTokenFresh()) return;
+        gdriveSaveFullProject(sb, { silent: true });
       }
 
       function applyBackupPayload(p) {
@@ -8964,13 +9018,14 @@ function corsHeaders() {
         try {
           state.gdriveStatus = "Membaca semua file di My Drive / " + GDRIVE_FOLDER_NAME + "...";
           renderWebDriveSyncCard();
-          const q = encodeURIComponent(`mimeType = 'application/json' and trashed = false and (name = '${GDRIVE_BACKUP_FILE}' or name contains 'projek_')`);
+          const q = encodeURIComponent(`mimeType = 'application/json' and trashed = false and (name contains 'dakwah-studio-backup' or name contains 'projek_')`);
           const res = await gdriveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&pageSize=30`);
           if (!res.ok) throw new Error("Gagal membaca Drive (HTTP " + res.status + ").");
           const data = await res.json();
           const files = (data.files || []).map(f => ({
             ...f,
-            kind: f.name === GDRIVE_BACKUP_FILE ? "BACKUP" : "PROJECT"
+            verBadge: extractVersionBadge(f.name),
+            kind: /dakwah-studio-backup/i.test(f.name) ? "BACKUP" : "PROJECT"
           }));
           state.gdriveFiles = files;
           const bCount = files.filter(x => x.kind === "BACKUP").length;
@@ -8978,7 +9033,7 @@ function corsHeaders() {
           if (!files.length) {
             state.gdriveStatus = `Folder siap, belum ada file JSON di My Drive / ${GDRIVE_FOLDER_NAME}.`;
           } else {
-            state.gdriveStatus = `✓ Ditemukan ${bCount} Backup Penuh & ${pCount} Proyek Studio di Drive.` + (pCount === 0 ? " (Tips: klik '☁ Simpan ke Drive' di hasil Storyboard untuk menyimpan projek_*.json.)" : "");
+            state.gdriveStatus = `✓ Ditemukan ${bCount} Backup Penuh & ${pCount} Proyek Studio di Drive.` + (pCount === 0 ? " (Tips: aktifkan Auto-Save atau klik '☁ Simpan ke Drive' di hasil Storyboard.)" : "");
           }
         } catch (err) {
           state.gdriveStatus = "⚠ " + (err.message || String(err));
@@ -8988,7 +9043,7 @@ function corsHeaders() {
       }
 
       async function gdriveLoadProjectById(fileId, fileName, kind = "PROJECT") {
-        if (kind === "BACKUP" || fileName === GDRIVE_BACKUP_FILE) {
+        if (kind === "BACKUP" || /dakwah-studio-backup/i.test(fileName)) {
           return gdriveRestoreBackup(fileId);
         }
         try {
@@ -9017,8 +9072,8 @@ function corsHeaders() {
         const rawCid = String(state.gdriveClientId || "").trim();
         const looksLikeUrl = /^https?:\/\//i.test(rawCid);
         const validCid = rawCid.includes(".apps.googleusercontent.com");
-        const backupFiles = (state.gdriveFiles || []).filter(f => f.kind === "BACKUP" || f.name === GDRIVE_BACKUP_FILE);
-        const projectFiles = (state.gdriveFiles || []).filter(f => f.kind !== "BACKUP" && f.name !== GDRIVE_BACKUP_FILE);
+        const backupFiles = (state.gdriveFiles || []).filter(f => f.kind === "BACKUP" || /dakwah-studio-backup/i.test(f.name));
+        const projectFiles = (state.gdriveFiles || []).filter(f => f.kind !== "BACKUP" && !/dakwah-studio-backup/i.test(f.name));
         const accountRow = (user || hasFreshToken)
           ? el("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:8px 10px" },
               el("div", { className: "row", style: "align-items:center;gap:8px;min-width:0;flex:1" },
@@ -9038,15 +9093,29 @@ function corsHeaders() {
               el("button", { className: "btn-primary", type: "button", style: "min-height:34px;padding:5px 12px;font-size:12px", text: "🔑 Masuk Google", onClick: () => gdriveLogin(false) })
             );
 
+        const autoSaveToggleRow = el("label", { className: "row", style: "cursor:pointer;font-size:12.5px;background:var(--surface-low);border:1px solid var(--outline-var);border-radius:10px;padding:7px 10px;align-items:center;gap:8px" },
+          el("input", {
+            type: "checkbox",
+            checked: state.gdriveAutoSave,
+            onChange: (e) => {
+              state.gdriveAutoSave = !!e.target.checked;
+              localStorage.setItem(STORAGE_KEYS.GDRIVE_AUTO_SAVE, state.gdriveAutoSave ? "true" : "false");
+              showToast(state.gdriveAutoSave ? "Auto-Save ke Google Drive aktif!" : "Auto-Save Google Drive dimatikan.");
+            }
+          }),
+          el("span", { text: `Auto-Save proyek ke Drive setiap selesai produksi (${APP_VERSION})` })
+        );
+
         const children = [
           el("div", { className: "section-head" },
             el("div", {},
               el("div", { className: "section-title", text: `☁ Google Drive: Folder '${GDRIVE_FOLDER_NAME}'` }),
-              el("div", { className: "section-sub", text: `Backup Penuh (${GDRIVE_BACKUP_FILE}) & Proyek Studio (projek_*.json).` })
+              el("div", { className: "section-sub", text: `Backup Penuh (${GDRIVE_BACKUP_FILE}) & Proyek Studio (projek_*_${APP_VERSION}.json).` })
             ),
             el("span", { className: hasFreshToken ? "status-pill-on" : "status-pill-accent", text: hasFreshToken ? `✓ Aktif (${minsLeft}m)` : (validCid ? "Siap Login" : "○ Setup 1×") })
           ),
           accountRow,
+          autoSaveToggleRow,
           el("div", { className: "row", style: "gap:8px;align-items:center;flex-wrap:wrap" },
             el("input", {
               type: "text",
@@ -9077,11 +9146,11 @@ function corsHeaders() {
             el("div", { style: "display:flex;flex-direction:column;gap:5px;margin-top:4px" },
               el("div", { style: "font-size:11.5px;font-weight:800;color:var(--primary)", text: "BACKUP PENUH APLIKASI" }),
               ...backupFiles.map(f => el("button", {
-                className: "chip", type: "button", style: "text-align:left;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;border-color:var(--primary)",
+                className: "chip", type: "button", style: "text-align:left;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;border-color:var(--primary);gap:8px;flex-wrap:wrap",
                 onClick: () => gdriveLoadProjectById(f.id, f.name, "BACKUP")
               },
                 el("span", { style: "font-weight:700", text: `💾 ${f.name}` }),
-                el("span", { style: "font-size:11.5px;font-weight:700;color:var(--primary)", text: `${(f.modifiedTime || "").slice(0, 10)} • ↩ Pulihkan` })
+                el("span", { style: "font-size:11.5px;font-weight:700;color:var(--primary)", text: `${f.verBadge ? f.verBadge + " • " : ""}${(f.modifiedTime || "").slice(0, 10)} • ↩ Pulihkan` })
               ))
             )
           );
@@ -9091,11 +9160,11 @@ function corsHeaders() {
             el("div", { style: "display:flex;flex-direction:column;gap:5px;margin-top:6px" },
               el("div", { style: "font-size:11.5px;font-weight:800;color:var(--secondary)", text: `PROYEK STUDIO (${projectFiles.length} FILE)` }),
               ...projectFiles.map(f => el("button", {
-                className: "chip", type: "button", style: "text-align:left;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center",
+                className: "chip", type: "button", style: "text-align:left;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap",
                 onClick: () => gdriveLoadProjectById(f.id, f.name, "PROJECT")
               },
                 el("span", { style: "font-weight:700", text: `🎬 ${f.name}` }),
-                el("span", { className: "section-sub", text: `${(f.modifiedTime || "").slice(0, 10)} • ✎ Muat & Edit` })
+                el("span", { className: "section-sub", text: `${f.verBadge ? f.verBadge + " • " : ""}${(f.modifiedTime || "").slice(0, 10)} • ✎ Muat & Edit` })
               ))
             )
           );
