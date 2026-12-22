@@ -1,8 +1,8 @@
-# Dakwah Studio — Versi Web Statis (`v2.19.0`)
+# Dakwah Studio — Versi Web Statis (`v2.20.0`)
 
 File `index.html` ini tetap **single-file** (tanpa proses build maupun server backend) dan dilengkapi `manifest.json` + `sw.js` agar bisa dipasang sebagai aplikasi (**PWA / Install App**).
 
-## Fitur Utama (`v2.19.0`)
+## Fitur Utama (`v2.20.0`)
 - **AI Teks Cadangan 3-Lapis Anti-503 (`OpenRouter` + `Custom OpenAI-Compatible / Groq Proxy`)**:
   - **Tahap 1 — OpenRouter Auto-Fallback**: 1 API key (`sk-or-v1-...`) langsung dari browser (mendukung CORS tanpa proxy), preset cepat (`openrouter/free`, `gpt-4o-mini`, `deepseek-chat`), daftar model cadangan otomatis, tombol **`Tes OpenRouter`**, dan sakelar ON/OFF.
   - **Tahap 2 — Custom OpenAI-Compatible (Groq / Proxy)**: hubungkan endpoint `chat/completions` custom (mis. **Groq** lewat Cloudflare Worker Proxy), lengkap dengan tombol 1-klik **`Salin Kode Proxy Groq`** & **`Tes Custom Endpoint`**.
@@ -48,6 +48,7 @@ File `index.html` ini tetap **single-file** (tanpa proses build maupun server ba
 - **Paket SEO & Thumbnail YouTube**, **Dialog Turn-Taking**, **Shot-Reverse-Shot**, **Panduan Pemula**, **Render Video `.webm` (Opsi C)**, **Simpan/Muat Proyek Video**, **Pool 10 API Key**, & **Brand Kit White-Label**.
 
 ## Riwayat Versi
+- **`v2.20.0`**: **Audit & Fix 4 Bug Utama + Studio Kunci DNA Pro** — (1) Label tombol **`Generate Naskah`** kini langsung sinkron saat durasi episode diketik manual / Reset / Ide AI. (2) Fix **OpenRouter `"OK"` tapi 0 hasil** (bersihkan `<think>`, fallback field `reasoning`, tolak JSON kosong/echo schema, normalisasi alias ide/scenes, & tombol **Coba Ulang**). (3) **Studio Kunci DNA Pro** — tombol **`✎ Edit`**, prompt Turnaround Sheet **editable + `💾 Simpan Prompt`**, **`⬆ Upload / Ganti Foto`** profil/sheet + zoom klik, serta **Isolasi Cast** (toggle ON/OFF global & per-karakter, `Aktifkan / Matikan / Hapus Semua`, & banner tokoh aktif di atas tombol Generate agar karakter proyek lama tidak bocor ke video baru). (4) **Optimasi Kecepatan Gemini** — urutkan key sehat tercepat (`lastLatencyMs`), timeout teks adaptif `22–28 dtk`, dan jeda retry ringkas `0,7 dtk`.
 - **`v2.19.0`**: **Tahap 3 (Ide C) — Upgrade Penggabungan Video Pro (`.webm`)** — **15 Preset Subtitle sinematik** (*Zamrud Islami, Klasik Emas, Netflix Dokumenter, Hormozi Viral, TikTok Kapsul, Glassmorphism, Emas Arabesque, Berita Lower-Third*, dll. + animasi kata aktif), **Gerak Kamera & Partikel per klip** (7 gerak × 6 partikel), mode **`Cover / Blur Fit`**, **7 Filter Warna + Vignette**, **Watermark Teks & Logo PNG 4 sudut**, **Audio Mixer BGM MP3/WAV** (loop, fade-in/out, auto-ducking & volume), serta **Pratinjau Frame Live WYSIWYG**.
 - **`v2.18.0`**: **Tahap 2 (Ide B) — Kendali Produksi per Adegan & Shot** — **Matriks Checklist Adegan & Shot** (`[✓ VO] [✓ IMG] [✓ S1–S4]`, `Pilih 1`, filter *Semua / Terpilih / Belum Lengkap / Siap Gabung* & counter live), tombol **`↓ Lompat ke Penggabungan Video`**, **Rasio per Shot**, **Upload / Ganti Gambar & Generate per Shot**, tombol **`★ Ke Scene`** & **`🧬 Jadikan DNA`** (dengan thumbnail referensi), serta render `.webm` otomatis mengikuti adegan & shot yang dicentang.
 - **`v2.17.0`**: **Feature Flag Hollywood, Circuit Breaker API Key & Preset Groq Gratis** — tambah **Mode Sutradara Hollywood** (`AUTO` Auto-Degrade otomatis ke mode ringan saat sibuk / `ON` Penuh / `OFF` Ringan) di Pool API Key, tombol **`⚡ Tes Semua Key`** + **Circuit Breaker** pengurut key tercepat & sehat (`failCount`, `lastLatencyMs`), update preset model gratis **GroqCloud** (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`), dan perbaikan pemotongan judul thumbnail di batas kata (`smartTruncateTitle`).

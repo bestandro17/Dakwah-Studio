@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.19.0 — Studio Penggabungan Video Pro (15 Subtitle, Efek &amp; BGM)</title>
+  <title>Dakwah Studio v2.20.0 — Fix Durasi, OpenRouter JSON, Studio DNA Pro &amp; Rotasi Cepat</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -690,6 +690,38 @@
       display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .wm-logo-prev { width: 36px; height: 36px; object-fit: contain; border-radius: 6px; border: 1px solid var(--outline-var); background: #1A2B24; padding: 2px; }
+    /* v2.20.0 Studio Kunci DNA Pro & Cast Isolation */
+    .dna-toolbar {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between;
+      padding: 7px 9px; border-radius: 10px; background: var(--surface); border: 1px solid var(--outline-var);
+    }
+    .dna-active-banner {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      padding: 8px 11px; border-radius: 11px; font-size: 12px; font-weight: 600;
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--outline-var));
+      background: color-mix(in srgb, var(--primary-container) 35%, var(--surface));
+      color: var(--on-surface);
+    }
+    .dna-active-banner.is-off {
+      border-color: var(--outline-var); background: var(--surface-low); color: var(--muted);
+    }
+    .dna-card-inactive { opacity: 0.62; border-style: dashed; }
+    .dna-toggle-pill {
+      min-height: 28px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      cursor: pointer; border: 1px solid var(--outline-var); background: var(--surface-low); color: var(--muted);
+    }
+    .dna-toggle-pill.active {
+      background: var(--primary); border-color: var(--primary); color: var(--on-primary);
+    }
+    .dna-thumb-empty {
+      width: 52px; height: 52px; border-radius: 10px; border: 1px dashed var(--outline);
+      background: var(--surface-low); color: var(--muted); font-size: 18px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    textarea#taPromptBox {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; line-height: 1.48; min-height: 150px; max-height: 240px;
+    }
   </style>
 </head>
 <body>
@@ -704,7 +736,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.19.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Mode">v2.20.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -976,7 +1008,9 @@
                 <span id="dnaArrow">▼</span>
               </button>
               <div class="helper" id="dnaGuidanceText" style="color:var(--primary);font-weight:600"></div>
+              <div id="dnaGlobalControls" class="dna-toolbar"></div>
               <div id="dnaListBox" style="display:flex;flex-direction:column;gap:6px"></div>
+              <input type="file" id="dnaQuickPhotoInput" accept="image/*" style="display:none" />
               <div id="dnaFormBox" style="display:none;flex-direction:column;gap:8px">
                 <div class="row">
                   <input type="text" id="dnaName" placeholder="Nama tokoh / objek kunci" style="flex:1;min-width:140px" />
@@ -990,6 +1024,7 @@
 
             <!-- (globalProdControlsBox dipindahkan ke atas Target Durasi di v2.13.0) -->
 
+            <div id="dnaActiveBanner" class="dna-active-banner" style="display:none"></div>
             <button class="btn-primary" id="btnGenStoryboard" type="button">🎬 Generate Paket Prompt + 4 Shot/Adegan</button>
           </div>
 
@@ -1403,9 +1438,15 @@
       <div id="taImageWrap" style="display:none;text-align:center">
         <img id="taImage" class="modal-img-zoom" alt="Turnaround Visual Sheet 4 sudut" />
       </div>
-      <div class="quote-label">PROMPT TURNAROUND SHEET (EN • ADAPTIF TOGGLE MUSLIM)</div>
-      <div class="mono-box" id="taPromptBox" style="max-height:170px;overflow:auto"></div>
-      <div class="row" style="flex-wrap:wrap">
+      <div class="quote-label">PROMPT TURNAROUND SHEET (EN • BISA DIEDIT &amp; DISIMPAN)</div>
+      <textarea id="taPromptBox" placeholder="Edit prompt turnaround sheet di sini (mis: tambahkan hijab, ubah warna pakaian, gaya)..."></textarea>
+      <input type="file" id="taPhotoInput" accept="image/*" style="display:none" />
+      <div class="row" style="flex-wrap:wrap;gap:6px">
+        <button class="btn-outline" id="btnSaveTurnaroundPrompt" type="button">💾 Simpan Prompt</button>
+        <button class="btn-outline" id="btnResetTurnaroundPrompt" type="button">↺ Reset Otomatis</button>
+        <button class="btn-outline" id="btnUploadTurnaroundPhoto" type="button">⬆ Upload Foto Sheet</button>
+      </div>
+      <div class="row" style="flex-wrap:wrap;gap:6px">
         <button class="btn-primary" id="btnRenderTurnaround" type="button" style="flex:1">🖼 Render Sheet</button>
         <button class="btn-outline" id="btnCopyTurnaround" type="button">Salin Prompt</button>
         <button class="btn-outline" id="btnFlowTurnaround" type="button">↗ Flow</button>
@@ -1452,13 +1493,22 @@
   <div class="modal-backdrop" id="quickDnaModal">
     <div class="modal" style="max-width:520px">
       <div class="modal-head">
-        <span class="badge accent">🧬 Jadikan Acuan Karakter (DNA)</span>
+        <span class="badge accent" id="qdModalTitle">🧬 Jadikan Acuan Karakter (DNA)</span>
         <button class="icon-btn" type="button" data-close="quickDnaModal">✕</button>
       </div>
       <div class="helper" id="qdSourceLabel">Simpan ciri visual, suara, &amp; gambar referensi dari adegan/shot ini agar konsisten di seluruh episode.</div>
-      <div id="qdPreviewWrap" style="display:none;align-items:center;gap:10px;background:var(--surface-low);padding:8px;border-radius:10px;border:1px solid var(--outline-var)">
-        <img id="qdPreviewImg" style="width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--outline-var)" alt="Referensi DNA" />
-        <div class="section-sub" style="font-size:11.5px">Thumbnail referensi ini ikut tersimpan di daftar Studio Kunci DNA (dikompresi ringan agar aman di penyimpanan lokal).</div>
+      <div style="display:flex;align-items:center;gap:10px;background:var(--surface-low);padding:8px;border-radius:10px;border:1px solid var(--outline-var);flex-wrap:wrap">
+        <div id="qdPreviewWrap" style="display:none;align-items:center;gap:10px">
+          <img id="qdPreviewImg" style="width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--outline-var);cursor:zoom-in" alt="Referensi DNA" />
+        </div>
+        <div style="flex:1;min-width:170px;display:flex;flex-direction:column;gap:5px">
+          <div class="section-sub" style="font-size:11.5px">Upload/ganti foto profil atau lembar turnaround agar visual tokoh bisa dicek sebelum buat video.</div>
+          <div class="row" style="gap:6px">
+            <input type="file" id="qdPhotoInput" accept="image/*" style="display:none" />
+            <button class="btn-outline" id="btnQdUploadPhoto" type="button" style="min-height:30px;padding:3px 10px;font-size:11.5px">⬆ Upload / Ganti Foto</button>
+            <button class="btn-danger" id="btnQdRemovePhoto" type="button" style="display:none;min-height:30px;padding:3px 10px;font-size:11.5px">Hapus Foto</button>
+          </div>
+        </div>
       </div>
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <div style="flex:1;min-width:150px">
@@ -1507,7 +1557,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.19.0";
+      const APP_VERSION = "v2.20.0";
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
@@ -1626,6 +1676,7 @@ function corsHeaders() {
         DIRECTOR_PROFILE: "dakwah_studio_director_profile",
         HOLLYWOOD_MODE: "dakwah_studio_hollywood_mode",
         VIDEO_RENDER_OPTS: "dakwah_studio_video_render_opts",
+        USE_DNA: "dakwah_studio_use_dna",
         TEXT_FALLBACK: "dakwah_studio_text_fallback"
       };
 
@@ -1755,7 +1806,8 @@ function corsHeaders() {
       ];
 
       const CHANGELOG = [
-        { version: "v2.19.0", date: "Terbaru", summary: "Tahap 3 (Ide C) — Upgrade Penggabungan Video Pro (.webm): 15 Preset Subtitle sinematik (Zamrud Islami, Klasik Emas, Netflix Dokumenter, Hormozi Viral, TikTok Kapsul, Glassmorphism, Arabesque, dll.), Gerak Kamera & Partikel per klip, Mode Fit Cover / Blur Fit, 7 Filter Warna + Vignette, Watermark Teks & Logo PNG 4 sudut, Audio Mixer BGM MP3/WAV (loop, fade, auto-ducking & volume), serta Pratinjau Frame Live WYSIWYG." },
+        { version: "v2.20.0", date: "Terbaru", summary: "Audit & Fix 4 Bug Utama: (1) Tombol Generate Naskah kini ikut sinkron saat durasi episode diketik manual / Reset / Ide AI. (2) Fix OpenRouter 'OK tapi 0 hasil' — bersihkan blok <think>, dukung fallback reasoning, tolak JSON kosong/echo schema, normalisasi alias ide/scenes, & tampilkan tombol Coba Ulang jika hasil tetap kosong. (3) Studio Kunci DNA Pro — tombol Edit karakter & prompt Turnaround Sheet editable + Simpan, Upload/Ganti foto profil/sheet langsung dengan zoom klik, plus Isolasi Cast (toggle ON/OFF global & per-karakter + banner daftar tokoh aktif di atas tombol Generate agar karakter proyek lama tidak bocor ke video baru). (4) Optimasi kecepatan Gemini — urutkan key sehat tercepat (lastLatencyMs), timeout teks adaptif 22–28 dtk, dan jeda retry lebih ringkas." },
+        { version: "v2.19.0", date: "Sebelumnya", summary: "Tahap 3 (Ide C) — Upgrade Penggabungan Video Pro (.webm): 15 Preset Subtitle sinematik (Zamrud Islami, Klasik Emas, Netflix Dokumenter, Hormozi Viral, TikTok Kapsul, Glassmorphism, Arabesque, dll.), Gerak Kamera & Partikel per klip, Mode Fit Cover / Blur Fit, 7 Filter Warna + Vignette, Watermark Teks & Logo PNG 4 sudut, Audio Mixer BGM MP3/WAV (loop, fade, auto-ducking & volume), serta Pratinjau Frame Live WYSIWYG." },
         { version: "v2.18.0", date: "Sebelumnya", summary: "Tahap 2 (Ide B) — Kendali Produksi per Adegan & Shot: Matriks Checklist Adegan/Shot ([✓ VO] [✓ IMG] [✓ Shot 1–4], Pilih 1 Adegan, filter cepat & counter live), tombol ↓ Lompat ke Penggabungan Video, pilihan Rasio + Upload/Ganti Gambar + Generate per Shot, tombol Jadikan Acuan Karakter (DNA) dengan thumbnail referensi, serta render .webm otomatis mengikuti adegan & shot terpilih." },
         { version: "v2.17.0", date: "Sebelumnya", summary: "Tahap 1 — Standar Google/Meta (Ide A): sakelar Feature Flag Mode Sutradara Hollywood (Otomatis Auto-Degrade / ON Penuh / OFF Ringan), tombol ⚡ Tes Semua Key sekali klik + Circuit Breaker prioritas key sehat & cepat, preset model gratis GroqCloud terbaru (openai/gpt-oss-120b, openai/gpt-oss-20b, qwen3.8-27b), serta fix pemotongan judul di prompt thumbnail agar tidak terpotong di tengah kata." },
         { version: "v2.16.0", date: "Sebelumnya", summary: "Perbaikan Kritis Anti-Macet (Ide 1): timeout penuh melindungi pembacaan body JSON (res.text() + JSON.parse()) agar mustahil menggantung >1 jam, tombol Batal Proses + timer detik berjalan di kartu loading, BATCH_SIZE storyboard diperkecil (4→2) agar 2× lebih cepat & anti-timeout, rotasi cepat pada Timeout/503, deteksi & tombol Hapus Duplikat API Key, tombol ⚡ Tes per slot key, serta panduan 'Create API key in new project'." },
@@ -2098,6 +2150,9 @@ function corsHeaders() {
         seriesEpisodeCount: 10,
         seriesBible: null,
         characterDna: loadJson(STORAGE_KEYS.DNA_LIST, []),
+        useDnaInGenerate: localStorage.getItem(STORAGE_KEYS.USE_DNA) !== "false",
+        editingDnaId: null,
+        dnaPhotoUploadTargetId: null,
         currentStoryboard: null,
         sceneImages: {},
         shotImages: {},
@@ -2748,7 +2803,14 @@ function corsHeaders() {
             if ((it.failCount || 0) >= 2) return 1;
             return 0;
           };
-          orderedIndices.sort((a, b) => scoreKey(a) - scoreKey(b));
+          orderedIndices.sort((a, b) => {
+            const sa = scoreKey(a);
+            const sb = scoreKey(b);
+            if (sa !== sb) return sa - sb;
+            const la = ensureKeyMeta(state.apiKeys[a]).lastLatencyMs || 9999;
+            const lb = ensureKeyMeta(state.apiKeys[b]).lastLatencyMs || 9999;
+            return la - lb;
+          });
         }
         let lastErr = null;
 
@@ -2778,7 +2840,8 @@ function corsHeaders() {
               continue;
             }
             // Fast failover: 1x short retry per key when backup keys, fallback models, or external fallback exist
-            const retryDelays = (hasMoreKeys || hasFallbackModel || hasExternalFallback) ? [1200] : [2000, 5000, 10000];
+            const retryDelays = (hasMoreKeys || hasFallbackModel || hasExternalFallback) ? [700] : [1500, 4000, 8000];
+            const textTimeoutMs = hasExternalFallback ? 22000 : 28000;
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(curModel)}:generateContent?key=${encodeURIComponent(entry.key)}`;
             let moveNextKey = false;
 
@@ -2790,7 +2853,7 @@ function corsHeaders() {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify(payload)
-                }, bucket === "text" ? 35000 : 60000, extSignal);
+                }, bucket === "text" ? textTimeoutMs : 60000, extSignal);
                 if (res.ok) {
                   modelBusyUntil[curModel] = 0;
                   entry.authError = false;
@@ -2973,23 +3036,72 @@ function corsHeaders() {
       }
 
       function extractJsonObject(rawText) {
-        const cleaned = String(rawText || "").trim()
-          .replace(/^```(?:json)?\s*/i, "")
-          .replace(/\s*```$/i, "")
+        const cleaned = String(rawText || "")
+          .replace(/<think>[\s\S]*?<\/think>/gi, "")
+          .replace(/```(?:json)?\s*/gi, "")
+          .replace(/```/g, "")
           .trim();
         if (!cleaned) throw new Error("Respons JSON AI kosong.");
         try { return JSON.parse(cleaned); } catch {}
         const firstBrace = cleaned.indexOf("{");
         const lastBrace = cleaned.lastIndexOf("}");
         if (firstBrace !== -1 && lastBrace > firstBrace) {
-          return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+          try { return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1)); } catch {}
         }
         const firstBr = cleaned.indexOf("[");
         const lastBr = cleaned.lastIndexOf("]");
         if (firstBr !== -1 && lastBr > firstBr) {
-          return JSON.parse(cleaned.slice(firstBr, lastBr + 1));
+          try { return JSON.parse(cleaned.slice(firstBr, lastBr + 1)); } catch {}
         }
         throw new Error("Respons AI bukan JSON valid.");
+      }
+
+      function isEchoedSchemaObject(obj) {
+        return !!(obj && typeof obj === "object" && !Array.isArray(obj) && String(obj.type || "").toLowerCase() === "object" && obj.properties && typeof obj.properties === "object");
+      }
+
+      function normalizeIdeasPayload(json) {
+        if (!json) return [];
+        let list = null;
+        if (Array.isArray(json)) {
+          list = json;
+        } else if (typeof json === "object") {
+          for (const k of ["ideas", "ide", "items", "results", "data", "content", "list"]) {
+            if (Array.isArray(json[k])) { list = json[k]; break; }
+          }
+          if (!list) {
+            for (const v of Object.values(json)) {
+              if (Array.isArray(v) && v.length && typeof v[0] === "object") { list = v; break; }
+            }
+          }
+        }
+        if (!Array.isArray(list)) return [];
+        return list.map((it) => {
+          if (!it || typeof it !== "object") return null;
+          const title = String(it.title || it.judul || it.name || it.ide || "").trim();
+          const hook = String(it.hook || it.opening || it.pembuka || it.headline || "").trim();
+          const angle = String(it.angle || it.sudutPandang || it.sudut_pandang || it.category || "Edukasi").trim();
+          const suggestedFramework = String(it.suggestedFramework || it.framework || it.kerangka || "AIDA").trim();
+          const impactNote = String(it.impactNote || it.impact || it.description || it.deskripsi || it.note || it.catatan || "").trim();
+          if (!title && !hook) return null;
+          return { title: title || hook.slice(0, 60), angle, hook: hook || title, suggestedFramework, impactNote };
+        }).filter(Boolean);
+      }
+
+      function normalizeScenesPayload(json) {
+        if (!json) return [];
+        if (Array.isArray(json)) return json.filter(sc => sc && typeof sc === "object");
+        if (typeof json === "object") {
+          for (const k of ["scenes", "adegan", "storyboard", "items", "data", "results"]) {
+            if (Array.isArray(json[k])) return json[k].filter(sc => sc && typeof sc === "object");
+          }
+          for (const v of Object.values(json)) {
+            if (Array.isArray(v) && v.length && typeof v[0] === "object" && ("sceneNumber" in v[0] || "dialogue" in v[0] || "imagePromptEn" in v[0])) {
+              return v;
+            }
+          }
+        }
+        return [];
       }
 
       async function callOpenAiCompatibleChat({ endpoint, headers, model, modelsArray, sysText, userPrompt, responseSchema, providerLabel, timeoutMs = 45000, reasoningConfig = null }) {
@@ -3043,13 +3155,19 @@ function corsHeaders() {
           const msg = data?.error?.message || data?.message || `HTTP ${res.status}`;
           throw new Error(`${providerLabel} (${res.status}): ${msg}`);
         }
-        const rawContent = data?.choices?.[0]?.message?.content;
-        const text = Array.isArray(rawContent)
+        const msgObj = data?.choices?.[0]?.message || {};
+        const rawContent = msgObj.content;
+        let text = Array.isArray(rawContent)
           ? rawContent.map(p => (typeof p === "string" ? p : p?.text || "")).join("")
           : String(rawContent || "");
+        let sourceTag = "content";
+        if (!text.trim() && msgObj.reasoning && /[\[{]/.test(String(msgObj.reasoning))) {
+          text = String(msgObj.reasoning);
+          sourceTag = "reasoning";
+        }
         if (!text.trim()) throw new Error(`${providerLabel} mengembalikan respons kosong.`);
         const usedModel = data?.model || model;
-        logDiag(`OK via ${providerLabel} (${usedModel}).`, "ok");
+        logDiag(`Respons ${providerLabel} (${usedModel}, ${text.trim().length} kar, ${sourceTag}).`);
         return { text, usedModel, provider: providerLabel };
       }
 
@@ -3161,18 +3279,36 @@ function corsHeaders() {
 
       async function callGeminiJson(prompt, responseSchema, options = {}) {
         const sysText = buildDirectorSystemInstruction(options.genreName || "", !!options.lightMode);
+        const validateFn = typeof options.validate === "function" ? options.validate : null;
+        const parseAndCheck = (res) => {
+          const parsed = extractJsonObject(res.text);
+          if (isEchoedSchemaObject(parsed)) {
+            throw new Error("AI mengembalikan schema kosong, bukan data hasil.");
+          }
+          if (validateFn && !validateFn(parsed)) {
+            const keys = (parsed && typeof parsed === "object" && !Array.isArray(parsed))
+              ? Object.keys(parsed).slice(0, 6).join(", ") || "kosong {}"
+              : Array.isArray(parsed) ? `array(${parsed.length})` : typeof parsed;
+            throw new Error(`Struktur data tidak sesuai (key: ${keys}).`);
+          }
+          return parsed;
+        };
         const res = await callTextAiUnified({ sysText, userPrompt: prompt, responseSchema });
         try {
-          return extractJsonObject(res.text);
+          const ok = parseAndCheck(res);
+          logDiag(`OK JSON valid via ${res.provider}${res.usedModel ? ` (${res.usedModel})` : ""}.`, "ok");
+          return ok;
         } catch (parseErr) {
           if (isUserCancelError(parseErr)) throw parseErr;
-          logDiag(`JSON ${res.provider} kurang rapi, ulang 1×: ${parseErr.message}`, "warn");
+          logDiag(`Output ${res.provider} belum valid (${parseErr.message}), ulang 1×...`, "warn");
           const retryRes = await callTextAiUnified({
-            sysText: sysText + "\nPENTING: Kembalikan HANYA JSON murni yang valid tanpa teks apa pun di luar tanda kurung kurawal.",
+            sysText: sysText + "\nPENTING: Kembalikan HANYA JSON data hasil (BUKAN schema/definisi properties), tanpa teks pengantar dan tanpa blok <think>.",
             userPrompt: prompt,
             responseSchema
           });
-          return extractJsonObject(retryRes.text);
+          const ok2 = parseAndCheck(retryRes);
+          logDiag(`OK JSON valid via ${retryRes.provider} (percobaan ke-2).`, "ok");
+          return ok2;
         }
       }
 
@@ -3577,9 +3713,14 @@ function corsHeaders() {
           const tone = TONES.find(t => t.id === state.brand.defaultTone) || TONES[0];
           const json = await callGeminiJson(
             `Buatkan tepat 5 ide konten dakwah dalam Bahasa Indonesia.\nTopik: ${topic}\nSudut pandang: ${state.ideaAngle}\nGaya: ${tone.label}.`,
-            { type: "OBJECT", properties: { ideas: { type: "ARRAY", items: { type: "OBJECT", properties: { title: { type: "STRING" }, angle: { type: "STRING" }, hook: { type: "STRING" }, suggestedFramework: { type: "STRING" }, impactNote: { type: "STRING" } }, required: ["title", "angle", "hook", "suggestedFramework", "impactNote"] } } }, required: ["ideas"] }
+            { type: "OBJECT", properties: { ideas: { type: "ARRAY", items: { type: "OBJECT", properties: { title: { type: "STRING" }, angle: { type: "STRING" }, hook: { type: "STRING" }, suggestedFramework: { type: "STRING" }, impactNote: { type: "STRING" } }, required: ["title", "angle", "hook", "suggestedFramework", "impactNote"] } } }, required: ["ideas"] },
+            { validate: (j) => normalizeIdeasPayload(j).length > 0 }
           );
-          const ideas = json.ideas || [];
+          const ideas = normalizeIdeasPayload(json);
+          if (!ideas.length) {
+            renderError(box, "AI membalas tanpa daftar ide yang terbaca. Tekan Coba Ulang atau ganti model cadangan.", handleGenerateIdeas);
+            return;
+          }
           box.replaceChildren(
             el("div", { className: "section-title", text: `Hasil Ide Siap Pakai (${ideas.length})` }),
             ...ideas.map((idea, idx) => {
@@ -3665,10 +3806,41 @@ function corsHeaders() {
         return elStyle ? elStyle.value.trim() : "";
       }
 
+      function getActiveDnaList() {
+        if (!state.useDnaInGenerate) return [];
+        return (state.characterDna || []).filter(d => d && d.active !== false);
+      }
+
       function buildDnaBlockText() {
-        if (!state.characterDna.length) return "";
-        const lines = state.characterDna.map(d => `- ${d.name} (${d.role}, voice:${d.voiceId}): ${d.desc}`);
+        const activeList = getActiveDnaList();
+        if (!activeList.length) return "";
+        const lines = activeList.map(d => `- ${d.name} (${d.role}, voice:${d.voiceId}): ${d.desc}`);
         return `KUNCI DNA KONSISTENSI (${getDnaGuidanceText()}):\n${lines.join("\n")}`;
+      }
+
+      function compressImageFileToDataUrl(file, maxSide = 420, quality = 0.76) {
+        return new Promise((resolve, reject) => {
+          if (!file) return reject(new Error("File gambar kosong."));
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("Format gambar tidak didukung."));
+            img.onload = () => {
+              try {
+                const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                const w = Math.max(1, Math.round(img.width * scale));
+                const h = Math.max(1, Math.round(img.height * scale));
+                const c = document.createElement("canvas");
+                c.width = w; c.height = h;
+                c.getContext("2d").drawImage(img, 0, 0, w, h);
+                resolve(c.toDataURL("image/jpeg", quality));
+              } catch (err) { reject(err); }
+            };
+            img.src = String(reader.result || "");
+          };
+          reader.readAsDataURL(file);
+        });
       }
 
       function downloadImageUrl(url, filename) {
@@ -3682,7 +3854,10 @@ function corsHeaders() {
         showToast(`Mengunduh ${a.download}`);
       }
 
-      function buildTurnaroundPrompt(charObj) {
+      function buildTurnaroundPrompt(charObj, ignoreCustom = false) {
+        if (!ignoreCustom && charObj && String(charObj.customTurnaroundPrompt || "").trim()) {
+          return String(charObj.customTurnaroundPrompt).trim();
+        }
         const mod = state.modestyMode;
         const styleName = state.videoVisualStyle ? state.videoVisualStyle.name : "Cinematic";
         const base = `Character & costume turnaround visual reference sheet, 4 clean panels side by side on neutral studio light gray background: (1) Front view, (2) Side profile view, (3) Back view, (4) Close-up wardrobe & texture detail. Subject: ${charObj.name} — ${charObj.role}. Visual DNA: ${charObj.desc}. Art style: ${styleName}.`;
@@ -3711,14 +3886,16 @@ function corsHeaders() {
         state.activeTurnaroundChar = charObj;
         const prompt = buildTurnaroundPrompt(charObj);
         document.getElementById("taTitle").textContent = `${charObj.name} • ${charObj.role || "DNA"}`;
-        document.getElementById("taSubtitle").textContent = `Mode Wajah: ${getModestyObj().shortLabel} • Gaya: ${state.videoVisualStyle.name}`;
-        document.getElementById("taPromptBox").textContent = prompt;
-        const existing = state.turnaroundImages[charObj.id];
+        document.getElementById("taSubtitle").textContent = `Mode Wajah: ${getModestyObj().shortLabel} • Gaya: ${state.videoVisualStyle.name}${charObj.customTurnaroundPrompt ? " • Prompt Kustom" : ""}`;
+        document.getElementById("taPromptBox").value = prompt;
+        const existingUrl = state.turnaroundImages[charObj.id]?.url || charObj.refImageUrl || "";
         const wrap = document.getElementById("taImageWrap");
         const img = document.getElementById("taImage");
         const dlBtn = document.getElementById("btnDownloadTurnaround");
-        if (existing && existing.url) {
-          img.src = existing.url;
+        if (existingUrl) {
+          img.src = existingUrl;
+          img.style.cursor = "zoom-in";
+          img.onclick = () => openZoomModal(existingUrl, `Acuan Sheet: ${charObj.name}`, `turnaround-${String(charObj.name || "char").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.jpg`);
           wrap.style.display = "block";
           dlBtn.style.display = "inline-flex";
         } else {
@@ -3726,7 +3903,7 @@ function corsHeaders() {
           dlBtn.style.display = "none";
         }
         const renderBtn = document.getElementById("btnRenderTurnaround");
-        renderBtn.textContent = state.imageEngine === "GOOGLE_FLOW" ? "↗ Buka Prompt di Flow" : (existing ? "↻ Render Ulang Sheet" : "🖼 Render Sheet");
+        renderBtn.textContent = state.imageEngine === "GOOGLE_FLOW" ? "↗ Buka Prompt di Flow" : (existingUrl ? "↻ Render Ulang Sheet" : "🖼 Render Sheet");
         renderBtn.disabled = false;
         openModal("turnaroundModal");
       }
@@ -3787,23 +3964,44 @@ function corsHeaders() {
         }
         state.selectedSceneNums = state.selectedSceneNums.filter(n => validNums.includes(n));
       }
-      function openQuickDnaModal({ name = "", role = "Karakter Utama", voiceId = "", desc = "", imgEntry = null, sourceLabel = "" } = {}) {
-        const thumbDataUrl = imgEntry?.imgEl ? createCompressedThumbDataUrl(imgEntry.imgEl) : "";
+      function openQuickDnaModal({ name = "", role = "Karakter Utama", voiceId = "", desc = "", imgEntry = null, sourceLabel = "", editingDna = null } = {}) {
+        state.editingDnaId = editingDna ? editingDna.id : null;
+        const thumbDataUrl = editingDna
+          ? (editingDna.refImageUrl || "")
+          : (imgEntry?.imgEl ? createCompressedThumbDataUrl(imgEntry.imgEl, 360, 0.76) : "");
         const refImageUrl = thumbDataUrl || (imgEntry?.url || "");
         state.quickDnaDraft = { refImageUrl, thumbDataUrl, sourceLabel };
+        const titleEl = document.getElementById("qdModalTitle");
+        const saveBtn = document.getElementById("btnSaveQuickDna");
+        if (titleEl) titleEl.textContent = editingDna ? `✎ Edit DNA: ${editingDna.name}` : "🧬 Jadikan Acuan Karakter (DNA)";
+        if (saveBtn) saveBtn.textContent = editingDna ? "💾 Simpan Perubahan" : "🧬 Kunci ke DNA";
         const srcEl = document.getElementById("qdSourceLabel");
-        if (srcEl) srcEl.textContent = sourceLabel ? `Sumber: ${sourceLabel} — simpan agar visual & suara konsisten di seluruh episode.` : "Simpan ciri visual, suara, & gambar referensi agar konsisten di seluruh episode.";
+        if (srcEl) {
+          srcEl.textContent = editingDna
+            ? "Edit nama, peran, suara, ciri pakaian (mis: tambah jilbab), atau ganti foto profil karakter."
+            : (sourceLabel ? `Sumber: ${sourceLabel} — simpan agar visual & suara konsisten di seluruh episode.` : "Simpan ciri visual, suara, & gambar referensi agar konsisten di seluruh episode.");
+        }
         const wrap = document.getElementById("qdPreviewWrap");
         const prevImg = document.getElementById("qdPreviewImg");
+        const rmBtn = document.getElementById("btnQdRemovePhoto");
         if (wrap && prevImg) {
-          if (refImageUrl) { prevImg.src = refImageUrl; wrap.style.display = "flex"; }
-          else { prevImg.removeAttribute("src"); wrap.style.display = "none"; }
+          if (refImageUrl) {
+            prevImg.src = refImageUrl;
+            prevImg.onclick = () => openZoomModal(refImageUrl, `Foto DNA: ${editingDna?.name || name || "Karakter"}`, "dna-ref.jpg");
+            wrap.style.display = "flex";
+            if (rmBtn) rmBtn.style.display = "inline-flex";
+          } else {
+            prevImg.removeAttribute("src");
+            wrap.style.display = "none";
+            if (rmBtn) rmBtn.style.display = "none";
+          }
         }
-        document.getElementById("qdName").value = name || "";
-        document.getElementById("qdRole").value = role || "Karakter Utama";
+        document.getElementById("qdName").value = editingDna ? (editingDna.name || "") : (name || "");
+        document.getElementById("qdRole").value = editingDna ? (editingDna.role || "Karakter Utama") : (role || "Karakter Utama");
         const vSel = document.getElementById("qdVoice");
-        if (vSel) vSel.value = VOICE_PERSONAS.some(v => v.id === voiceId) ? voiceId : (VOICE_PERSONAS[0]?.id || "Charon");
-        document.getElementById("qdDesc").value = desc || "";
+        const targetVoice = editingDna ? editingDna.voiceId : voiceId;
+        if (vSel) vSel.value = VOICE_PERSONAS.some(v => v.id === targetVoice) ? targetVoice : (VOICE_PERSONAS[0]?.id || "Charon");
+        document.getElementById("qdDesc").value = editingDna ? (editingDna.desc || "") : (desc || "");
         openModal("quickDnaModal");
       }
       function jumpToMotionRenderer() {
@@ -3825,31 +4023,177 @@ function corsHeaders() {
         });
       }
 
+      function updateDnaActiveBanner() {
+        const banner = document.getElementById("dnaActiveBanner");
+        if (!banner) return;
+        const total = state.characterDna.length;
+        if (!total) {
+          banner.style.display = "none";
+          return;
+        }
+        banner.style.display = "flex";
+        const activeList = getActiveDnaList();
+        const isOn = state.useDnaInGenerate && activeList.length > 0;
+        banner.classList.toggle("is-off", !isOn);
+        const names = activeList.slice(0, 5).map(d => d.name).join(", ") + (activeList.length > 5 ? ` +${activeList.length - 5}` : "");
+        const msg = isOn
+          ? `🧬 Ikut ke naskah (${activeList.length}/${total}): ${names}`
+          : (!state.useDnaInGenerate
+              ? `🧬 Tanpa DNA — AI akan membuat tokoh baru (data ${total} DNA tetap tersimpan aman).`
+              : `🧬 Semua DNA nonaktif — AI akan membuat tokoh baru.`);
+        banner.replaceChildren(
+          el("span", { style: "flex:1;min-width:170px;line-height:1.35", text: msg }),
+          el("button", {
+            className: isOn ? "btn-outline" : "btn-primary",
+            type: "button",
+            style: "min-height:30px;padding:3px 10px;font-size:11.5px",
+            text: isOn ? "Matikan untuk Video Baru" : "Aktifkan DNA",
+            onClick: () => {
+              if (!state.useDnaInGenerate) {
+                state.useDnaInGenerate = true;
+                localStorage.setItem(STORAGE_KEYS.USE_DNA, "true");
+                if (!getActiveDnaList().length) {
+                  state.characterDna.forEach(d => { d.active = true; });
+                  saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+                }
+              } else if (isOn) {
+                state.useDnaInGenerate = false;
+                localStorage.setItem(STORAGE_KEYS.USE_DNA, "false");
+              } else {
+                state.characterDna.forEach(d => { d.active = true; });
+                saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+              }
+              renderDnaList();
+              showToast(state.useDnaInGenerate ? "DNA diaktifkan untuk Generate berikutnya." : "DNA dimatikan — video baru akan bebas dari tokoh lama.");
+            }
+          })
+        );
+      }
+
       function renderDnaList() {
         const hdr = document.getElementById("dnaHeaderLabel");
         const box = document.getElementById("dnaListBox");
-        if (hdr) hdr.textContent = `🧬 Studio Kunci DNA Konsistensi (${state.characterDna.length})`;
+        const ctrl = document.getElementById("dnaGlobalControls");
+        const total = state.characterDna.length;
+        const activeCount = getActiveDnaList().length;
+        if (hdr) hdr.textContent = `🧬 Studio Kunci DNA Konsistensi (${activeCount}/${total} Aktif)`;
+        updateDnaActiveBanner();
+        if (ctrl) {
+          if (!total) {
+            ctrl.style.display = "none";
+          } else {
+            ctrl.style.display = "flex";
+            ctrl.replaceChildren(
+              el("button", {
+                className: `dna-toggle-pill ${state.useDnaInGenerate ? "active" : ""}`,
+                type: "button",
+                text: state.useDnaInGenerate ? "✓ Sertakan DNA: ON" : "○ Sertakan DNA: OFF",
+                onClick: () => {
+                  state.useDnaInGenerate = !state.useDnaInGenerate;
+                  localStorage.setItem(STORAGE_KEYS.USE_DNA, state.useDnaInGenerate ? "true" : "false");
+                  renderDnaList();
+                }
+              }),
+              el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
+                el("button", {
+                  className: "btn-outline", type: "button", style: "min-height:28px;padding:2px 9px;font-size:11px",
+                  text: "Aktifkan Semua",
+                  onClick: () => {
+                    state.useDnaInGenerate = true;
+                    localStorage.setItem(STORAGE_KEYS.USE_DNA, "true");
+                    state.characterDna.forEach(x => { x.active = true; });
+                    saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+                    renderDnaList();
+                  }
+                }),
+                el("button", {
+                  className: "btn-outline", type: "button", style: "min-height:28px;padding:2px 9px;font-size:11px",
+                  text: "Matikan Semua",
+                  onClick: () => {
+                    state.characterDna.forEach(x => { x.active = false; });
+                    saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+                    renderDnaList();
+                  }
+                }),
+                el("button", {
+                  className: "btn-danger", type: "button", style: "min-height:28px;padding:2px 9px;font-size:11px",
+                  text: "Hapus Semua",
+                  onClick: () => {
+                    if (!confirm(`Hapus semua ${state.characterDna.length} karakter DNA?`)) return;
+                    state.characterDna = [];
+                    state.turnaroundImages = {};
+                    saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+                    renderDnaList();
+                    showToast("Semua kunci DNA telah dihapus.");
+                  }
+                })
+              )
+            );
+          }
+        }
         if (!box) return;
-        if (!state.characterDna.length) {
+        if (!total) {
           box.replaceChildren(el("div", { className: "helper", text: "Belum ada kunci DNA. Tambahkan karakter/objek atau tekan 'Jadikan DNA' dari adegan/shot." }));
           return;
         }
-        box.replaceChildren(...state.characterDna.map(d =>
-          el("div", { className: "key-row", style: "align-items:flex-start;flex-wrap:wrap;gap:8px" },
-            d.refImageUrl ? el("img", {
+        box.replaceChildren(...state.characterDna.map(d => {
+          const isCharActive = state.useDnaInGenerate && d.active !== false;
+          const thumbUrl = d.refImageUrl || state.turnaroundImages[d.id]?.url || "";
+          return el("div", { className: `key-row ${isCharActive ? "" : "dna-card-inactive"}`, style: "align-items:flex-start;flex-wrap:wrap;gap:8px" },
+            thumbUrl ? el("img", {
               className: "dna-thumb",
-              src: d.refImageUrl,
+              src: thumbUrl,
               alt: `Referensi DNA ${d.name}`,
-              onClick: () => openZoomModal(d.refImageUrl, `Acuan DNA: ${d.name}`, `dna-${String(d.name || "karakter").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.jpg`)
-            }) : null,
-            el("div", { className: "key-row-info", style: "min-width:150px" },
-              el("strong", { text: `${d.name} • ${d.role} (${d.voiceId})` }),
+              style: "cursor:zoom-in",
+              title: "Klik untuk memperbesar foto profil/sheet",
+              onClick: () => openZoomModal(thumbUrl, `Acuan DNA: ${d.name}`, `dna-${String(d.name || "karakter").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.jpg`)
+            }) : el("button", {
+              className: "dna-thumb-empty",
+              type: "button",
+              title: "Upload foto profil/sheet karakter",
+              text: "📷",
+              onClick: () => {
+                state.dnaPhotoUploadTargetId = d.id;
+                const inp = document.getElementById("dnaQuickPhotoInput");
+                if (inp) { inp.value = ""; inp.click(); }
+              }
+            }),
+            el("div", { className: "key-row-info", style: "min-width:150px;flex:1" },
+              el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:wrap" },
+                el("button", {
+                  className: `dna-toggle-pill ${d.active !== false ? "active" : ""}`,
+                  type: "button",
+                  text: d.active !== false ? "☑ Aktif" : "○ Nonaktif",
+                  onClick: () => {
+                    d.active = d.active === false;
+                    saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+                    renderDnaList();
+                  }
+                }),
+                el("strong", { text: `${d.name} • ${d.role} (${d.voiceId})` })
+              ),
               el("span", { style: "white-space:normal", text: d.desc }),
-              d.refImageUrl ? el("span", { className: "section-sub", style: "font-size:10.5px;color:var(--primary);font-weight:700", text: "📷 Foto acuan terpasang" }) : null
+              el("span", {
+                className: "section-sub",
+                style: `font-size:10.5px;color:${thumbUrl ? "var(--primary)" : "var(--muted)"};font-weight:700`,
+                text: `${thumbUrl ? "📷 Foto acuan terpasang (klik untuk zoom)" : "Belum ada foto acuan"}${d.customTurnaroundPrompt ? " • ✎ Prompt kustom tersimpan" : ""}`
+              })
             ),
-            el("div", { className: "row", style: "gap:5px" },
+            el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
               el("button", {
-                className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 9px;font-size:11.5px", text: state.turnaroundImages[d.id] ? "📐 Sheet ✓" : "📐 Sheet",
+                className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 9px;font-size:11.5px", text: "✎ Edit",
+                onClick: () => openQuickDnaModal({ editingDna: d })
+              }),
+              el("button", {
+                className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 9px;font-size:11.5px", text: thumbUrl ? "Ganti Foto" : "⬆ Foto",
+                onClick: () => {
+                  state.dnaPhotoUploadTargetId = d.id;
+                  const inp = document.getElementById("dnaQuickPhotoInput");
+                  if (inp) { inp.value = ""; inp.click(); }
+                }
+              }),
+              el("button", {
+                className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 9px;font-size:11.5px", text: (state.turnaroundImages[d.id] || d.customTurnaroundPrompt) ? "📐 Sheet ✓" : "📐 Sheet",
                 onClick: () => openTurnaroundModal(d)
               }),
               el("button", {
@@ -3862,8 +4206,8 @@ function corsHeaders() {
                 }
               })
             )
-          )
-        ));
+          );
+        }));
       }
 
       async function handleGenerateAngles() {
@@ -4254,9 +4598,9 @@ function corsHeaders() {
                 },
                 required: ["scenes"]
               },
-              { genreName: concept.genre }
+              { genreName: concept.genre, validate: (j) => normalizeScenesPayload(j).length > 0 }
             );
-            (json.scenes || []).forEach(sc => allScenes.push(ensureSceneMeta(sc, lockedDur)));
+            normalizeScenesPayload(json).forEach(sc => allScenes.push(ensureSceneMeta(sc, lockedDur)));
           }
 
           renderLoading(box, "Menyusun paket SEO & Prompt Thumbnail YouTube...");
@@ -4394,7 +4738,7 @@ function corsHeaders() {
                 },
                 required: ["title", "synopsis", "cta", "scenes"]
               },
-              { genreName: state.videoGenre.name, lightMode }
+              { genreName: state.videoGenre.name, lightMode, validate: (j) => normalizeScenesPayload(j).length > 0 }
             );
             const useLightFirst = state.hollywoodMode === "OFF";
             let json;
@@ -4408,7 +4752,7 @@ function corsHeaders() {
               json = await buildBatchCall(true);
             }
             if (bIdx === 0) meta = { title: json.title || title, synopsis: json.synopsis || meta.synopsis, cta: json.cta || state.brand.defaultCta };
-            (json.scenes || []).forEach(sc => allScenes.push(ensureSceneMeta(sc, lockedDur)));
+            normalizeScenesPayload(json).forEach(sc => allScenes.push(ensureSceneMeta(sc, lockedDur)));
           }
 
           renderLoading(box, "Menyusun paket SEO & Prompt Thumbnail YouTube...");
@@ -4528,8 +4872,8 @@ function corsHeaders() {
         const existing = sb?.seoPack?.heroImagePromptEn && String(sb.seoPack.heroImagePromptEn).trim();
         if (existing) return existing;
         const mod = getModestyObj();
-        const dnaList = Array.isArray(state.characterDna) ? state.characterDna : [];
-        const dnaText = dnaList.length ? ` Consistent subjects: ${dnaList.map(c => `${c.name} (${c.dna || c.dnaDescription || ""})`).join(", ")}.` : "";
+        const dnaList = getActiveDnaList();
+        const dnaText = dnaList.length ? ` Consistent subjects: ${dnaList.map(c => `${c.name} (${c.desc || c.dna || c.dnaDescription || ""})`).join(", ")}.` : "";
         const wardrobeText = sb?.dracinConcept?.wardrobeDna ? ` Wardrobe DNA: ${sb.dracinConcept.wardrobeDna}.` : "";
         return `Hero banner key visual (${sb.ratio}) for episode title "${sb.title}" (${sb.genre}). ${sb.synopsis}.${dnaText}${wardrobeText} ${getActiveStyleSuffix()}. ${mod.directive} Ultra-detailed cinematic hero composition, balanced negative space for episode title typography, dramatic rim lighting, refined color grading, no watermark.`;
       }
@@ -4594,7 +4938,7 @@ function corsHeaders() {
         const opts = s.options;
         const prevScene = scenes.find(x => x.sceneNumber === s.sceneNumber - 1);
         const nextScene = scenes.find(x => x.sceneNumber === s.sceneNumber + 1);
-        const dnaList = Array.isArray(state.characterDna) ? state.characterDna : [];
+        const dnaList = getActiveDnaList();
 
         const fmtLabel = sb.format === "MOVIE_STORYTELLING"
           ? "CINEMATIC MOTION STORYTELLING (Narrator-Led Movie Mode — NO 2-person ping-pong dialogue)"
@@ -5101,7 +5445,8 @@ function corsHeaders() {
         const dir = (state.posterDirector || "").trim() || state.brand.studioName || "STUDIO CREATOR";
         const rel = (state.posterReleaseTag || "COMING SOON • 4K CINEMATIC").trim();
         const epTag = sb.episodeNumber ? `EPISODE ${sb.episodeNumber}` : "FEATURE PRESENTATION";
-        const dna = (state.characterDna || []).length ? ` Main Subject DNA: ${state.characterDna.map(c => `${c.name} (${c.desc})`).join("; ")}.` : "";
+        const activeDnaForPoster = getActiveDnaList();
+        const dna = activeDnaForPoster.length ? ` Main Subject DNA: ${activeDnaForPoster.map(c => `${c.name} (${c.desc})`).join("; ")}.` : "";
         const refLine = state.posterRefDataUrl
           ? `REFERENCE IMAGE DIRECTIVE: Use the user's uploaded reference photo ("${state.posterRefName || "uploaded-photo"}") as the primary visual anchor — preserve its mood, silhouette, palette, architecture, or subject composition while elevating lighting, depth, and theatrical color grading${state.posterRefNote ? ` (${state.posterRefNote})` : ""}.\n`
           : "";
@@ -7357,6 +7702,7 @@ function corsHeaders() {
                     const lbl = cSec ? `${cSec} dtk` : state.videoDuration.label;
                     return `🎬 Generate Naskah (${lbl} • ${Math.min(48, sc)} Sc × ${ld} dtk)`;
                   })());
+          if (typeof updateDnaActiveBanner === "function") updateDnaActiveBanner();
         };
         document.getElementById("wfSingleBtn").addEventListener("click", () => { state.workflowMode = "SINGLE"; syncWorkflowUI(); });
         document.getElementById("wfSeriesBtn").addEventListener("click", () => { state.workflowMode = "SERIES"; syncWorkflowUI(); });
@@ -7395,18 +7741,60 @@ function corsHeaders() {
         document.getElementById("dracinAudience").addEventListener("input", (e) => { state.dracinAudience = e.target.value; });
         document.getElementById("dracinMood").addEventListener("input", (e) => { state.dracinMood = e.target.value; });
 
-        // Modal Turnaround Sheet, Zoom & Edit Prompt bindings (v2.6.0)
-        document.getElementById("btnCopyTurnaround").addEventListener("click", () => copyText(document.getElementById("taPromptBox").textContent, "Prompt Turnaround Sheet disalin!"));
-        document.getElementById("btnFlowTurnaround").addEventListener("click", () => openInGoogleFlow(document.getElementById("taPromptBox").textContent));
+        // Modal Turnaround Sheet, Zoom & Edit Prompt bindings (v2.6.0 / v2.20.0 editable + upload)
+        document.getElementById("btnCopyTurnaround").addEventListener("click", () => copyText(document.getElementById("taPromptBox").value, "Prompt Turnaround Sheet disalin!"));
+        document.getElementById("btnFlowTurnaround").addEventListener("click", () => openInGoogleFlow(document.getElementById("taPromptBox").value));
+        document.getElementById("btnSaveTurnaroundPrompt").addEventListener("click", () => {
+          const ch = state.activeTurnaroundChar;
+          if (!ch) return;
+          const val = document.getElementById("taPromptBox").value.trim();
+          if (!val) return showToast("Prompt tidak boleh kosong.");
+          ch.customTurnaroundPrompt = val;
+          saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+          document.getElementById("taSubtitle").textContent = `Mode Wajah: ${getModestyObj().shortLabel} • Gaya: ${state.videoVisualStyle.name} • Prompt Kustom`;
+          renderDnaList();
+          showToast(`Prompt Turnaround "${ch.name}" disimpan!`);
+        });
+        document.getElementById("btnResetTurnaroundPrompt").addEventListener("click", () => {
+          const ch = state.activeTurnaroundChar;
+          if (!ch) return;
+          delete ch.customTurnaroundPrompt;
+          const fresh = buildTurnaroundPrompt(ch, true);
+          document.getElementById("taPromptBox").value = fresh;
+          document.getElementById("taSubtitle").textContent = `Mode Wajah: ${getModestyObj().shortLabel} • Gaya: ${state.videoVisualStyle.name}`;
+          saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+          renderDnaList();
+          showToast("Prompt Turnaround dikembalikan ke otomatis.");
+        });
+        document.getElementById("btnUploadTurnaroundPhoto").addEventListener("click", () => {
+          const inp = document.getElementById("taPhotoInput");
+          if (inp) { inp.value = ""; inp.click(); }
+        });
+        document.getElementById("taPhotoInput").addEventListener("change", async (e) => {
+          const ch = state.activeTurnaroundChar;
+          const file = e.target.files?.[0];
+          if (!ch || !file) return;
+          try {
+            const dataUrl = await compressImageFileToDataUrl(file, 460, 0.78);
+            ch.refImageUrl = dataUrl;
+            state.turnaroundImages[ch.id] = { url: dataUrl };
+            try { saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna); } catch { showToast("Foto tampil di sesi ini (penyimpanan lokal penuh)."); }
+            document.getElementById("taImage").src = dataUrl;
+            document.getElementById("taImageWrap").style.display = "block";
+            document.getElementById("btnDownloadTurnaround").style.display = "inline-flex";
+            renderDnaList();
+            showToast(`Foto Turnaround "${ch.name}" dipasang!`);
+          } catch (err) { showToast(err.message); }
+        });
         document.getElementById("btnDownloadTurnaround").addEventListener("click", () => {
           const ch = state.activeTurnaroundChar;
-          const existing = ch && state.turnaroundImages[ch.id];
-          if (existing) downloadImageUrl(existing.url, `turnaround-${(ch.name || "char").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`);
+          const existingUrl = ch && (state.turnaroundImages[ch.id]?.url || ch.refImageUrl);
+          if (existingUrl) downloadImageUrl(existingUrl, `turnaround-${(ch.name || "char").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.jpg`);
         });
         document.getElementById("btnRenderTurnaround").addEventListener("click", async (e) => {
           const ch = state.activeTurnaroundChar;
           if (!ch) return;
-          const prompt = buildTurnaroundPrompt(ch);
+          const prompt = document.getElementById("taPromptBox").value.trim() || buildTurnaroundPrompt(ch);
           if (state.imageEngine === "GOOGLE_FLOW") { openInGoogleFlow(prompt); return; }
           const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Merender Sheet 4-Sudut...";
           try {
@@ -7573,6 +7961,7 @@ function corsHeaders() {
             const v = parseInt(e.target.value, 10);
             state.customEpisodeDurationSec = (Number.isFinite(v) && v >= 10 && v <= 600) ? v : null;
             refDuration();
+            syncWorkflowUI();
           });
         }
         const resetEpBtn = document.getElementById("btnResetEpDurPreset");
@@ -7581,6 +7970,7 @@ function corsHeaders() {
             state.customEpisodeDurationSec = null;
             if (customEpInp) customEpInp.value = "";
             refDuration();
+            syncWorkflowUI();
           });
         }
         const ideAiEpBtn = document.getElementById("btnEpDurationIdeAi");
@@ -7590,6 +7980,7 @@ function corsHeaders() {
             state.customEpisodeDurationSec = smart;
             if (customEpInp) customEpInp.value = String(smart);
             refDuration();
+            syncWorkflowUI();
             const ld = state.defaultSceneDurationSec || 10;
             showToast(`Ide AI: ${smart} dtk (${Math.ceil(smart / ld)} scene × ${ld} dtk)!`);
           });
@@ -7641,7 +8032,7 @@ function corsHeaders() {
           const voiceId = document.getElementById("dnaVoice").value;
           const desc = document.getElementById("dnaDesc").value.trim();
           if (!name || !desc) return showToast("Isi nama & ciri konsisten terlebih dahulu.");
-          state.characterDna.push({ id: `dna_${Date.now()}`, name, role, voiceId, desc });
+          state.characterDna.push({ id: `dna_${Date.now()}`, name, role, voiceId, desc, active: true });
           saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
           document.getElementById("dnaName").value = "";
           document.getElementById("dnaRole").value = "";
@@ -7649,10 +8040,54 @@ function corsHeaders() {
           renderDnaList();
           showToast(`DNA "${name}" dikunci.`);
         });
+        const dnaQuickPhotoInput = document.getElementById("dnaQuickPhotoInput");
+        if (dnaQuickPhotoInput) {
+          dnaQuickPhotoInput.addEventListener("change", async (e) => {
+            const file = e.target.files?.[0];
+            const target = state.characterDna.find(x => x.id === state.dnaPhotoUploadTargetId);
+            state.dnaPhotoUploadTargetId = null;
+            if (!file || !target) return;
+            try {
+              const dataUrl = await compressImageFileToDataUrl(file, 420, 0.76);
+              target.refImageUrl = dataUrl;
+              try {
+                saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+                showToast(`Foto acuan "${target.name}" tersimpan!`);
+              } catch {
+                showToast(`Foto "${target.name}" tampil sementara (penyimpanan lokal penuh).`);
+              }
+              renderDnaList();
+            } catch (err) { showToast(err.message); }
+          });
+        }
         const qdVoiceSel = document.getElementById("qdVoice");
         if (qdVoiceSel) {
           qdVoiceSel.replaceChildren(...VOICE_PERSONAS.map(v => el("option", { value: v.id, text: `${v.name} (${v.genderLabel})` })));
         }
+        document.getElementById("btnQdUploadPhoto").addEventListener("click", () => {
+          const inp = document.getElementById("qdPhotoInput");
+          if (inp) { inp.value = ""; inp.click(); }
+        });
+        document.getElementById("qdPhotoInput").addEventListener("change", async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const dataUrl = await compressImageFileToDataUrl(file, 420, 0.76);
+            state.quickDnaDraft = { ...(state.quickDnaDraft || {}), refImageUrl: dataUrl, thumbDataUrl: dataUrl };
+            const prevImg = document.getElementById("qdPreviewImg");
+            prevImg.src = dataUrl;
+            prevImg.onclick = () => openZoomModal(dataUrl, "Pratinjau Foto DNA", "dna-ref.jpg");
+            document.getElementById("qdPreviewWrap").style.display = "flex";
+            document.getElementById("btnQdRemovePhoto").style.display = "inline-flex";
+            showToast("Foto acuan siap — tekan Simpan untuk menerapkan.");
+          } catch (err) { showToast(err.message); }
+        });
+        document.getElementById("btnQdRemovePhoto").addEventListener("click", () => {
+          state.quickDnaDraft = { ...(state.quickDnaDraft || {}), refImageUrl: "", thumbDataUrl: "" };
+          document.getElementById("qdPreviewImg").removeAttribute("src");
+          document.getElementById("qdPreviewWrap").style.display = "none";
+          document.getElementById("btnQdRemovePhoto").style.display = "none";
+        });
         document.getElementById("btnSaveQuickDna").addEventListener("click", () => {
           const name = document.getElementById("qdName").value.trim();
           const role = document.getElementById("qdRole").value.trim() || "Karakter / Objek";
@@ -7660,20 +8095,41 @@ function corsHeaders() {
           const desc = document.getElementById("qdDesc").value.trim();
           if (!name || !desc) return showToast("Isi nama & ciri konsisten terlebih dahulu.");
           const refImageUrl = state.quickDnaDraft?.thumbDataUrl || "";
-          const dnaEntry = { id: `dna_${Date.now()}`, name, role, voiceId, desc };
-          if (refImageUrl) dnaEntry.refImageUrl = refImageUrl;
-          state.characterDna.push(dnaEntry);
-          try {
-            saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
-          } catch {
-            delete dnaEntry.refImageUrl;
-            saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
-            showToast("DNA disimpan tanpa foto (penyimpanan lokal penuh).");
+          if (state.editingDnaId) {
+            const existing = state.characterDna.find(x => x.id === state.editingDnaId);
+            if (existing) {
+              existing.name = name;
+              existing.role = role;
+              existing.voiceId = voiceId;
+              existing.desc = desc;
+              if (refImageUrl) existing.refImageUrl = refImageUrl;
+              else delete existing.refImageUrl;
+              try {
+                saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+              } catch {
+                delete existing.refImageUrl;
+                saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+                showToast("DNA diperbarui tanpa foto (penyimpanan lokal penuh).");
+              }
+              showToast(`DNA "${name}" berhasil diperbarui!`);
+            }
+          } else {
+            const dnaEntry = { id: `dna_${Date.now()}`, name, role, voiceId, desc, active: true };
+            if (refImageUrl) dnaEntry.refImageUrl = refImageUrl;
+            state.characterDna.push(dnaEntry);
+            try {
+              saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+            } catch {
+              delete dnaEntry.refImageUrl;
+              saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+              showToast("DNA disimpan tanpa foto (penyimpanan lokal penuh).");
+            }
+            showToast(`DNA "${name}" berhasil dikunci!`);
           }
+          state.editingDnaId = null;
           state.quickDnaDraft = null;
           closeModal("quickDnaModal");
           renderDnaList();
-          showToast(`DNA "${name}" berhasil dikunci!`);
         });
         renderDnaList();
 
