@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.23.0",
+      "version": "v2.24.0",
       "path": "../beta/",
-      "note": "Antrean 200 Judul (.txt/paste + deteksi kembar + 1-klik Produksi), Preset NJ 30 dtk (TKS Rules, #FBreels max 6, Kunci Wajah Saja) & rotasi key cepat <5 dtk."
+      "note": "Viral Short Creator (10–30 dtk, 3 Sosmed, Hook A/B), Language Guard, Tata Krama Sapaan, Cooldown Groq 429 & Nama Drive Rapi."
     }
   ]
 }

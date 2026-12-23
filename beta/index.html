@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio Beta v2.23.0 — Antrean 200 Judul NJ, Preset 30 dtk TKS &amp; Key Cepat</title>
+  <title>Dakwah Studio Beta v2.24.0 — Viral Short Creator, Language Guard, Tata Krama &amp; Drive Rapi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -736,7 +736,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.23.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.24.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -966,6 +966,9 @@
             <!-- v2.23.0 Antrean List Judul Seri (Import .txt / Paste 200 Judul NJ001-NJ200) -->
             <div id="njQueueBox" style="background:var(--surface-low);border:1.5px solid var(--outline-var);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
 
+            <!-- v2.24.0 Professional Content Creator (Viral Short 10-30 dtk • IG Reels / YT Shorts / FB Reels) -->
+            <div id="viralCreatorBox" style="background:var(--surface-low);border:1.5px solid var(--secondary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+
             <!-- v2.13.0 Standar Kunci Durasi & Toggle ON/OFF diletakkan SEBELUM Target Durasi & Generate -->
             <div id="globalProdControlsBox" style="background:var(--surface-low);border:1.5px solid var(--primary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px"></div>
 
@@ -1025,6 +1028,7 @@
                     <input type="text" id="dnaRole" placeholder="Peran (Protagonis/Narator)" style="flex:1;min-width:140px" />
                     <select id="dnaVoice" style="flex:1;min-width:130px"></select>
                   </div>
+                  <input type="text" id="dnaSalutation" placeholder="Sapaan / Tata Krama (opsional, mis: Ke Pak Budi panggil 'Pak', dilarang panggil 'Budi' langsung)" />
                   <textarea id="dnaDesc" style="min-height:60px" placeholder="Ciri konsisten (mis: gamis navy & selendang krem / arsitektur batu pasir hangat)..."></textarea>
                   <button class="btn-outline" id="btnAddDna" type="button">+ Kunci DNA Ini</button>
                 </div>
@@ -1538,12 +1542,32 @@
         <select id="qdVoice"></select>
       </div>
       <div>
+        <label class="quote-label" for="qdSalutation">ATURAN SAPAAN / TATA KRAMA (OPSIONAL)</label>
+        <input type="text" id="qdSalutation" placeholder="Mis: Panggil suami 'Pak'/'Bapak', dilarang memanggil nama 'Budi' langsung." />
+      </div>
+      <div>
         <label class="quote-label" for="qdDesc">CIRI VISUAL &amp; WARDROBE KONSISTEN</label>
         <textarea id="qdDesc" style="min-height:92px" placeholder="Deskripsikan warna pakaian, siluet, usia, properti, atau gaya visual yang harus selalu sama..."></textarea>
       </div>
       <div class="row" style="justify-content:flex-end">
         <button class="btn-outline" type="button" data-close="quickDnaModal">Batal</button>
         <button class="btn-primary" id="btnSaveQuickDna" type="button">🧬 Kunci ke DNA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v2.24.0 Pre-Flight Language Guard Modal -->
+  <div class="modal-backdrop" id="langGuardModal" role="dialog" aria-modal="true" aria-labelledby="langGuardTitle">
+    <div class="modal" style="max-width:440px">
+      <div class="section-head" style="margin:0">
+        <div class="section-title" id="langGuardTitle" style="color:var(--primary)">🌐 Cek Bahasa Sebelum Generate</div>
+        <button class="btn-ghost" type="button" id="btnLangGuardCancel" style="min-height:32px;padding:2px 8px">✕</button>
+      </div>
+      <div id="langGuardMessage" style="font-size:13px;line-height:1.5;color:var(--on-surface)"></div>
+      <div class="helper" style="font-size:11.5px">Tips: Memilih "Ganti ke Indonesia" otomatis mematikan Pakem Jawa, profil Sutradara Jawa, &amp; bahasa `jv-ID` agar dialog kembali Bahasa Indonesia bersih.</div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <button class="btn-primary" type="button" id="btnLangGuardSwitchId">🇮🇩 Ganti ke Bahasa Indonesia &amp; Lanjut</button>
+        <button class="btn-outline" type="button" id="btnLangGuardKeepJawa">🌾 Tetap Pakai Mode Jawa &amp; Lanjut</button>
       </div>
     </div>
   </div>
@@ -1570,7 +1594,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.23.0";
+      const APP_VERSION = "v2.24.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -1694,7 +1718,8 @@ function corsHeaders() {
         USE_DNA: "dakwah_studio_use_dna",
         TEXT_FALLBACK: "dakwah_studio_text_fallback",
         JAWA_PRO: "dakwah_studio_jawa_pro",
-        NJ_QUEUE: "dakwah_studio_nj_queue"
+        NJ_QUEUE: "dakwah_studio_nj_queue",
+        VIRAL_CREATOR: "dakwah_studio_viral_creator"
       };
 
       const SUBTITLE_PRESETS = [
@@ -1808,9 +1833,20 @@ function corsHeaders() {
         screenLeftChar: "",
         screenRightChar: "",
         keyPropNote: "",
+        salutationNote: "",
         panelOpen: false,
         reuseDnaInNewSeries: false,
         tksNjRules: false
+      };
+
+      const DEFAULT_VIRAL_CREATOR = {
+        panelOpen: false,
+        durationSec: 15,
+        platform: "ALL",
+        nicheStyle: "STORY_HOOK",
+        lastIdeas: [],
+        lastMultiPack: null,
+        lastHooksAb: []
       };
 
       const DEFAULT_TEXT_FALLBACK = {
@@ -1886,7 +1922,8 @@ function corsHeaders() {
       ];
 
       const CHANGELOG = [
-        { version: "v2.23.0", date: "Beta Terbaru", summary: "Antrean 200 Judul Seri (NJ001–NJ200) + Preset NJ 30 Detik (TKS Rules): (1) Panel baru 'Antrean List Judul Seri' — upload file .txt atau paste 200 baris judul, pencarian kode/judul, filter (Semua/Belum/Selesai/Kembar), deteksi otomatis judul kembar (mis. NJ003/NJ004), checklist tersimpan, dan tombol 1-klik 'Produksi Episode Ini' (otomatis mengisi judul, End-Card kode seri, durasi 3×10 dtk, 9:16, & mode Tunggal/Berdialog). (2) Preset 'NJ 30 Detik (TKS Rules)' — Kunci Wajah Saja (Wardrobe Lock OFF agar pakaian berganti sesuai tema), tanpa dalil (pepatah Jawa saja), sapaan 'Lur', label Google Flow Mode BAHAN, serta filter otomatis caption max 6 hashtag wajib #FBreels (hapus otomatis #TKS / kode episode / dalil). (3) Rotasi cepat Gemini diperketat (<5 dtk) agar 7 key tercepat (0,4–1,0 dtk) lebih diprioritaskan." },
+        { version: "v2.24.0", date: "Beta Terbaru", summary: "Suite Content Creator Viral (10–30 dtk) + Language Guard + Tata Krama + Drive Rapi: (1) Cooldown otomatis 35 dtk saat GroqCloud kena 429 Rate Limit agar batch besar lancar tanpa mengetuk ulang. (2) Tombol 1-klik 'Mode Indonesia (Non-Jawa)' + Pop-up Pre-Flight Cek Bahasa otomatis sebelum Generate jika Mode Jawa masih nyala pada proyek Indonesia. (3) Aturan Sapaan & Tata Krama tokoh (mis. istri → suami wajib 'Pak', bukan nama langsung) di kartu DNA & panel Budaya + Pemeriksa Cepat Voice Over & 1-klik perbaiki sapaan. (4) Nama file Backup Google Drive diperbaiki (tanpa ep__, ep0 kembar, atau potong tengah kata) + label Dashboard 'Belum' (bukan 'Terlewat'). (5) Panel baru 'Viral Short Creator (10–30 dtk)': Preset 1-klik 9:16 + Racik 3 Ide Viral AI + Paket Caption 3 Sosmed (IG Reels/YT Shorts/FB Reels) + Skor Hook & 3 Alternatif Hook A/B." },
+        { version: "v2.23.0", date: "Sebelumnya", summary: "Antrean 200 Judul Seri (NJ001–NJ200) + Preset NJ 30 Detik (TKS Rules): (1) Panel baru 'Antrean List Judul Seri' — upload file .txt atau paste 200 baris judul, pencarian kode/judul, filter (Semua/Belum/Selesai/Kembar), deteksi otomatis judul kembar (mis. NJ003/NJ004), checklist tersimpan, dan tombol 1-klik 'Produksi Episode Ini' (otomatis mengisi judul, End-Card kode seri, durasi 3×10 dtk, 9:16, & mode Tunggal/Berdialog). (2) Preset 'NJ 30 Detik (TKS Rules)' — Kunci Wajah Saja (Wardrobe Lock OFF agar pakaian berganti sesuai tema), tanpa dalil (pepatah Jawa saja), sapaan 'Lur', label Google Flow Mode BAHAN, serta filter otomatis caption max 6 hashtag wajib #FBreels (hapus otomatis #TKS / kode episode / dalil). (3) Rotasi cepat Gemini diperketat (<5 dtk) agar 7 key tercepat (0,4–1,0 dtk) lebih diprioritaskan." },
         { version: "v2.22.1", date: "Sebelumnya", summary: "Polish & Fix 5 Temuan Uji Produksi BETA: (1) Fix kebocoran pemeran antar Serial Baru — DNA lama tidak lagi tercampur ke Series Bible baru (ditambah sakelar 'Pakai DNA Lama di Serial Baru' default OFF, tag nama serial pada kartu DNA, serta injeksi otomatis Budaya Jawa Pro ke Series Bible). (2) Fix teks 'Belum ada foto acuan' yang menempel ke deskripsi di kartu DNA (kini rapi di baris baru). (3) Sinkron label 43 → 48 genre pada kotak cari & badge Otomatis Genre. (4) Grid Profil Sutradara lebih seimbang + tombol 'Preset Cepat: Nasihat Mbah (NJ)' kini otomatis menyorot kategori Jawa, kartu genre, & bahasa di layar. (5) Rotasi merata antar Gemini key sehat & cepat (<12 dtk) agar kuota RPM 10 key lebih awet." },
         { version: "v2.22.0", date: "Sebelumnya", summary: "Paket Budaya Jawa Pro + Continuity Lock (Beta terpisah, /web/ tetap beku di v2.21.0): (1) 2 Profil Sutradara baru (Sinema Jawa Puitis & Epik Box Office Nusantara) + 5 Sub-Genre Budaya Jawa (total 48 genre). (2) Panel Kontrol Budaya Jawa & Kontinuitas: pemilih Undhak-Usuk Basa (Unggah-Ungguh Otomatis, Ngoko, Krama Madya, Krama Inggil, Campuran ID), Ambience Khas Jawa, Era/Latar Visual, serta Kunci Kiri/Kanan (180° rule) & Properti Awal→Akhir anti-error seperti kasus pot/wajah tertukar. (3) Subtitle Ganda otomatis (baris 1 dialog asli/Jawa + baris 2 arti Indonesia) di video .webm & prompt. (4) Tab baru End-Card Seri Bernomor (ala NJ013) dengan 3 tema, pratinjau live, auto-append 2,8 dtk di .webm, & tombol Unduh Cover PNG." },
         { version: "v2.21.0", date: "Stabil", summary: "Stabilitas Produksi & Workflow Drive: (1) Panel Penggabungan Video Ringan (.webm) kini SELALU tampil di semua mode (Opsi A/B/C) tanpa perlu pindah mode manual. (2) Fix lipat/buka penuh Studio Kunci DNA Konsistensi (melipat daftar, toolbar, & form sekaligus) dengan tombol '+ Tambah Karakter DNA Baru' terpisah. (3) Nama file JSON bertanda versi (projek_<judul>_v2.21.0.json & dakwah-studio-backup_v2.21.0.json) + badge versi di daftar Google Drive. (4) Sakelar Auto-Save ke Google Drive otomatis tiap selesai produksi Storyboard / Auto-Dracin. (5) Timeout OpenRouter lebih responsif (22 dtk) + jeda retry 503 Gemini seimbang (1,5 dtk) + peringatan 'Utamakan Cadangan'. (6) Pemilih Channel Stabil / Beta (versions.json) di modal Info Versi." },
@@ -2330,6 +2367,8 @@ function corsHeaders() {
         njQueueSearch: "",
         njQueueFilter: "ALL",
         activeQueueItemId: null,
+        viralCreator: { ...DEFAULT_VIRAL_CREATOR, ...(loadJson(STORAGE_KEYS.VIRAL_CREATOR, {}) || {}) },
+        sbInspectorOpen: false,
         videoRenderOpts: { ...DEFAULT_VIDEO_RENDER_OPTS, ...(loadJson(STORAGE_KEYS.VIDEO_RENDER_OPTS, {}) || {}) },
         renderPanelTab: "SUBTITLE",
         endCardPreviewOn: false,
@@ -3120,6 +3159,11 @@ function corsHeaders() {
           lines.push("- Hindari bidikan statis monoton: kombinasikan Establishing → Over-The-Shoulder → Slow Push-In saat wejangan/klimaks → Macro Insert tangan/properti.");
           lines.push("- Isi field screenLeft, screenRight, propStateStart, dan propStateEnd di setiap scene secara eksplisit.");
         }
+        if (jp.salutationNote && jp.salutationNote.trim()) {
+          lines.push("ATURAN SAPAAN & TATA KRAMA KELUARGA (WAJIB DIPATUHI DI SEMUA DIALOG):");
+          lines.push(`- ${jp.salutationNote.trim()}`);
+          lines.push("- Pastikan istri/anak/yang lebih muda memanggil pasangan/orang tua dengan sapaan sopan (Pak/Bapak/Bu/Ibu/Mas/Mbak/Mbah), DILARANG memanggil nama depan langsung tanpa gelar.");
+        }
         if (jp.tksNjRules) {
           lines.push("ATURAN KHUSUS NJ 30 DETIK (TKS STUDIO RULES — WAJIB):");
           lines.push("- Format tepat 3 Scene × 10 detik (30 dtk total), rasio 9:16, photorealistic, siap Google Flow Mode BAHAN.");
@@ -3130,6 +3174,8 @@ function corsHeaders() {
         }
         return lines.join("\n");
       }
+
+      let customAiCooldownUntil = 0;
 
       function buildDirectorSystemInstruction(activeGenreName = "", lightMode = false) {
         const mod = getModestyObj();
@@ -3417,11 +3463,21 @@ function corsHeaders() {
               return await callOpenRouterChat({ sysText, userPrompt, responseSchema });
             }
             if (prov === "CUSTOM") {
+              if (hasNext && customAiCooldownUntil > Date.now()) {
+                const secLeft = Math.max(1, Math.ceil((customAiCooldownUntil - Date.now()) / 1000));
+                logDiag(`CUSTOM (Groq/Proxy) masih jeda rate-limit (${secLeft}d) → langsung pakai ${chain[i + 1]}!`, "warn");
+                lastErr = new Error("Custom AI (Groq) masih jeda rate-limit 429.");
+                continue;
+              }
               return await callCustomOpenAiChat({ sysText, userPrompt, responseSchema });
             }
           } catch (err) {
             if (isUserCancelError(err)) throw err;
             lastErr = err;
+            if (prov === "CUSTOM" && /429|rate.?limit|quota|too many/i.test(String(err?.message || err))) {
+              customAiCooldownUntil = Date.now() + 35000;
+              logDiag("CUSTOM (Groq/Proxy) kena 429 Rate Limit → jeda otomatis 35 dtk agar batch tetap lancar.", "warn");
+            }
             if (hasNext) {
               const nextProv = chain[i + 1];
               logDiag(`${prov} gagal (${String(err?.message || err).slice(0, 90)}) → auto-fallback ke ${nextProv}...`, "warn");
@@ -3969,7 +4025,7 @@ function corsHeaders() {
       function buildDnaBlockText() {
         const activeList = getActiveDnaList();
         if (!activeList.length) return "";
-        const lines = activeList.map(d => `- ${d.name} (${d.role}, voice:${d.voiceId}): ${d.desc}`);
+        const lines = activeList.map(d => `- ${d.name} (${d.role}, voice:${d.voiceId}): ${d.desc}${d.salutationRule ? ` | TATA KRAMA/SAPAAN: ${d.salutationRule}` : ""}`);
         return `KUNCI DNA KONSISTENSI (${getDnaGuidanceText()}):\n${lines.join("\n")}`;
       }
 
@@ -4156,9 +4212,12 @@ function corsHeaders() {
         const vSel = document.getElementById("qdVoice");
         const targetVoice = editingDna ? editingDna.voiceId : voiceId;
         if (vSel) vSel.value = VOICE_PERSONAS.some(v => v.id === targetVoice) ? targetVoice : (VOICE_PERSONAS[0]?.id || "Charon");
+        const qdSal = document.getElementById("qdSalutation");
+        if (qdSal) qdSal.value = editingDna ? (editingDna.salutationRule || "") : "";
         document.getElementById("qdDesc").value = editingDna ? (editingDna.desc || "") : (desc || "");
         openModal("quickDnaModal");
       }
+
       function jumpToMotionRenderer() {
         requestAnimationFrame(() => {
           const target = document.getElementById("motionRenderBox");
@@ -4334,6 +4393,7 @@ function corsHeaders() {
                 d.seriesTitle ? el("span", { className: "badge", style: "font-size:10px;padding:1px 6px", text: `📺 ${d.seriesTitle}` }) : null
               ),
               el("span", { style: "display:block;white-space:normal;margin-top:3px;line-height:1.45", text: d.desc }),
+              d.salutationRule ? el("span", { style: "display:block;margin-top:3px;font-size:11px;color:#8C5A12;font-weight:600", text: `🙏 Sapaan: ${d.salutationRule}` }) : null,
               el("span", {
                 className: "section-sub",
                 style: `display:block;margin-top:4px;font-size:10.5px;color:${thumbUrl ? "var(--primary)" : "var(--muted)"};font-weight:700`,
@@ -4430,6 +4490,8 @@ function corsHeaders() {
         const premise = titleEl.value.trim();
         if (!premise) { errEl.classList.add("show"); titleEl.focus(); return; }
         errEl.classList.remove("show");
+        const okLang = await checkLanguageGuardBeforeGenerate(premise);
+        if (!okLang) return;
         const box = document.getElementById("seriesBibleBox");
         const btn = document.getElementById("btnGenStoryboard");
         const safeCount = Math.max(1, Math.min(100, Number(state.seriesEpisodeCount) || 10));
@@ -4854,6 +4916,8 @@ function corsHeaders() {
         const title = (typeof overrideTitle === "string" && overrideTitle.trim()) ? overrideTitle.trim() : titleEl.value.trim();
         if (!title) { errEl.classList.add("show"); titleEl.focus(); return; }
         errEl.classList.remove("show");
+        const okLang = await checkLanguageGuardBeforeGenerate(title);
+        if (!okLang) return;
         const box = document.getElementById("videoResults");
         const btn = document.getElementById("btnGenStoryboard");
         btn.disabled = true;
@@ -5372,9 +5436,12 @@ function corsHeaders() {
         const epPct = Math.min(100, Math.round((doneCount / total) * 100));
         const chkDone = p.checklist.filter(c => c.done).length;
         const chkPct = p.checklist.length ? Math.round((chkDone / p.checklist.length) * 100) : 0;
-        const actualPct = Math.min(100, Math.round((epPct + chkPct) / 2));
+        const actualPct = (p.status === "COMPLETED" && doneCount >= total)
+          ? 100
+          : Math.min(100, Math.round((epPct + chkPct) / 2));
         return { doneCount, total, epPct, chkDone, chkPct, actualPct };
       }
+
       function renderProductionDashboard() {
         const box = document.getElementById("productionDashboardCard");
         if (!box) return;
@@ -5656,7 +5723,7 @@ function corsHeaders() {
           el("div", { className: "kpi-grid" },
             el("div", { className: "kpi-box" }, el("div", { className: "kpi-val", text: String(all.length) }), el("div", { className: "kpi-lbl", text: "Proyek" })),
             el("div", { className: "kpi-box" }, el("div", { className: "kpi-val", text: `${avgActual}%` }), el("div", { className: "kpi-lbl", text: "Aktual" })),
-            el("div", { className: `kpi-box ${totalMissing > 0 ? "warn" : ""}` }, el("div", { className: "kpi-val", text: String(totalMissing) }), el("div", { className: "kpi-lbl", text: "Terlewat" })),
+            el("div", { className: `kpi-box ${totalMissing > 0 ? "warn" : ""}` }, el("div", { className: "kpi-val", text: String(totalMissing) }), el("div", { className: "kpi-lbl", text: "Belum" })),
             el("div", { className: "kpi-box" }, el("div", { className: "kpi-val", text: String(actCount) }), el("div", { className: "kpi-lbl", text: "Aktivitas" }))
           ),
           el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
@@ -5814,10 +5881,22 @@ function corsHeaders() {
           style: "width:100%",
           onInput: (ev) => { jp.keyPropNote = ev.target.value; saveJawaPro(); }
         });
+        const salInp = el("input", {
+          type: "text", value: jp.salutationNote || "",
+          placeholder: "Aturan Sapaan Keluarga (mis: Mak Ijah ke Pak Budi wajib panggil 'Pak', dilarang panggil 'Budi' langsung)",
+          style: "width:100%",
+          onInput: (ev) => { jp.salutationNote = ev.target.value; saveJawaPro(); }
+        });
 
         box.replaceChildren(
           header,
           el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            el("button", {
+              className: "chip", type: "button",
+              style: (!activeJawa && state.selectedLanguage?.code === "id-ID") ? "border-color:var(--primary);color:var(--primary);font-weight:700" : "",
+              text: "🇮🇩 Mode Indonesia (Reset Jawa OFF)",
+              onClick: () => resetToIndonesianMode(false)
+            }),
             el("button", {
               className: `chip ${jp.enabled ? "active" : ""}`, type: "button",
               text: jp.enabled ? "✓ Pakem Budaya Jawa ON" : "○ Pakem Budaya Jawa (Auto/OFF)",
@@ -5873,11 +5952,456 @@ function corsHeaders() {
             el("div", { className: "render-field" }, el("label", { text: "Era & Latar Visual Jawa" }), eraSel),
             el("div", { className: "render-field" }, el("label", { text: "Ambience & Tata Suara Jawa" }), ambSel)
           ),
-          el("div", { className: "section-sub", style: "font-size:11.5px;font-weight:700;color:var(--primary)" }, "🔒 Kunci Posisi Karakter & Properti (Anti-Error 180° & Anti-Lompat Prop)"),
+          el("div", { className: "section-sub", style: "font-size:11.5px;font-weight:700;color:var(--primary)" }, "🔒 Kunci Posisi Karakter, Properti & Tata Krama Sapaan"),
           el("div", { className: "row", style: "gap:8px;flex-wrap:wrap" }, leftInp, rightInp),
           propInp,
-          el("div", { className: "helper", style: "font-size:11px", text: "Tips: Isi Kiri/Kanan Layar agar AI tidak menukar posisi tokoh di tengah adegan (seperti kasus NJ013). Aktifkan NJ 30 dtk (TKS Rules) untuk standar 3×10 dtk, tanpa dalil, sapaan Lur, & hashtag wajib #FBreels." })
+          salInp,
+          el("div", { className: "helper", style: "font-size:11px", text: "Tips: Klik 'Mode Indonesia' kapan saja agar 4 sakelar Jawa langsung mati bersamaan. Isi Aturan Sapaan (mis. Mak Ijah → Pak Budi panggil 'Pak') agar dialog sopan." })
         );
+      }
+
+      // v2.24.0: 1-Click Reset to Indonesian + Pre-Flight Language Guard
+      function resetToIndonesianMode(silent = false) {
+        const jp = getJawaPro();
+        jp.enabled = false;
+        jp.tksNjRules = false;
+        if (state.directorProfile === "JAWA_POETIC" || state.directorProfile === "JAWA_EPIC") {
+          state.directorProfile = "AUTO";
+          localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "AUTO");
+        }
+        if (state.videoGenre?.group === "JAWA" || state.genreGroup === "JAWA") {
+          const fallbackG = VIDEO_GENRES.find(g => g.group === "DRAMA") || VIDEO_GENRES[0];
+          if (fallbackG) { state.videoGenre = fallbackG; state.genreGroup = fallbackG.group || "DRAMA"; }
+        }
+        const idLang = VOICE_LANGUAGES.find(l => l.code === "id-ID");
+        if (idLang) state.selectedLanguage = idLang;
+        saveJawaPro();
+        if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+        else { renderDirectorProfiles(); renderJawaProPanel(); }
+        if (!silent) showToast("✓ Kembali ke Mode Bahasa Indonesia bersih (semua sakelar Jawa dimatikan).");
+      }
+
+      function checkLanguageGuardBeforeGenerate(titleText = "") {
+        const jawaOn = isJawaContextActive() || state.selectedLanguage?.code === "jv-ID";
+        if (!jawaOn) return Promise.resolve(true);
+        const t = String(titleText || "").toUpperCase();
+        const looksJawa = /\b(NJ\d{1,4}|OJO|PIYE|WONG|MBAH|JAWA|JAWI|PENDOPO|JOGLO|PITUTUR|WEDHARAN|KERATON|SEMAR|BASA|NGOKO|KRAMA|LEGI|PAHING|PON|WAGE|KLIWON)\b/i.test(t);
+        const genreIsJawa = state.videoGenre?.group === "JAWA";
+        if (genreIsJawa && (looksJawa || state.jawaPro?.tksNjRules)) return Promise.resolve(true);
+        if (genreIsJawa && !t) return Promise.resolve(true);
+        if (!looksJawa && genreIsJawa) {
+          // Genre Jawa dipilih tapi judul terlihat non-Jawa: tetap ingatkan lembut hanya jika benar-benar bernuansa Indonesia modern/komedi
+          const looksNonJawaModern = /\b(KOMEDI|ARISA|WIFI|WI-FI|DIET|PAKET|COD|KANTOR|PRANK|ALARM|KUCING|ROBOT|JAKARTA|KUBAH|BUDI|IJAH|RAKA)\b/i.test(t);
+          if (!looksNonJawaModern) return Promise.resolve(true);
+        }
+        const modal = document.getElementById("langGuardModal");
+        const msgEl = document.getElementById("langGuardMessage");
+        if (!modal || !msgEl) return Promise.resolve(true);
+        const activeReasons = [];
+        if (state.jawaPro?.enabled) activeReasons.push("Pakem Jawa Pro ON");
+        if (state.directorProfile === "JAWA_POETIC" || state.directorProfile === "JAWA_EPIC") activeReasons.push(`Sutradara ${state.directorProfile}`);
+        if (state.videoGenre?.group === "JAWA") activeReasons.push(`Genre ${state.videoGenre.name}`);
+        if (state.selectedLanguage?.code === "jv-ID") activeReasons.push("Bahasa Suara jv-ID");
+        msgEl.textContent = `Mode Bahasa Jawa masih aktif (${activeReasons.join(", ")}), tetapi judul "${String(titleText).slice(0, 70)}" tampak seperti Bahasa Indonesia. Pilih bahasa sebelum AI menyusun naskah:`;
+        modal.classList.add("open");
+        return new Promise((resolve) => {
+          const btnId = document.getElementById("btnLangGuardSwitchId");
+          const btnJv = document.getElementById("btnLangGuardKeepJawa");
+          const btnX = document.getElementById("btnLangGuardCancel");
+          const done = (val) => {
+            modal.classList.remove("open");
+            btnId.onclick = null; btnJv.onclick = null; btnX.onclick = null;
+            resolve(val);
+          };
+          btnId.onclick = () => { resetToIndonesianMode(true); showToast("Dialihkan ke Bahasa Indonesia — lanjut generate!"); done(true); };
+          btnJv.onclick = () => done(true);
+          btnX.onclick = () => done(false);
+        });
+      }
+
+      // v2.24.0: Smart Drive & Local JSON Filename Builder (no ep__, no ep0 collisions, word-boundary trim)
+      function slugWordSafe(str, maxLen = 28) {
+        const clean = String(str || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (!clean) return "";
+        const words = clean.split(" ");
+        const out = [];
+        let len = 0;
+        for (const w of words) {
+          const add = (out.length ? 1 : 0) + w.length;
+          if (len + add > maxLen && out.length > 0) break;
+          out.push(w);
+          len += add;
+          if (len >= maxLen) break;
+        }
+        return out.join("-").replace(/-+/g, "-").replace(/^-+|-+$/g, "");
+      }
+
+      function buildSmartProjectFileName(sb) {
+        const raw = String(sb?.title || "proyek").trim();
+        // Pattern 1: NJ014 - OJO LALI ASAL
+        const njMatch = raw.match(/^([A-Za-z]{1,6}\d{1,4})\s*[-:–—]\s*(.+)$/);
+        if (njMatch) {
+          const code = njMatch[1].toLowerCase();
+          const rest = slugWordSafe(njMatch[2], 30) || "episode";
+          return `projek_${code}_${rest}_${APP_VERSION}.json`;
+        }
+        // Pattern 2: Serial Komedi POV Keluarga Indonesia — Ep 2: Diet Kilat Berakhir Nyeleneh
+        const epMatch = raw.match(/^(.*?)\s*[—–\-:,]?\s*(?:ep(?:isode)?)\s*(\d+)\s*[:\-–—.]?\s*(.*)$/i);
+        if (epMatch) {
+          const seriesSlug = slugWordSafe(epMatch[1], 22) || "serial";
+          const epNumRaw = parseInt(epMatch[2], 10);
+          const epTag = Number.isFinite(epNumRaw) && epNumRaw > 0 ? `ep${String(epNumRaw).padStart(2, "0")}` : "";
+          const epTitleSlug = slugWordSafe(epMatch[3], 22);
+          const parts = ["projek", seriesSlug, epTag, epTitleSlug, APP_VERSION].filter(Boolean);
+          return `${parts.join("_")}.json`;
+        }
+        // Fallback: word-safe clean slug + optional sb.episodeNumber
+        const base = slugWordSafe(raw.replace(/\bep\s*[:\-–—_]*$/i, ""), 34) || "storyboard";
+        const epFallback = (Number.isFinite(Number(sb?.episodeNumber)) && Number(sb.episodeNumber) > 0)
+          ? `ep${String(Number(sb.episodeNumber)).padStart(2, "0")}`
+          : "";
+        return `${["projek", base, epFallback, APP_VERSION].filter(Boolean).join("_")}.json`;
+      }
+
+      // v2.24.0: Family Salutation / Tata Krama Checker & Auto-Fixer
+      function analyzeDialogueEtiquette(sb) {
+        const issues = [];
+        const rules = [];
+        const globalNote = String(state.jawaPro?.salutationNote || "");
+        const dnaList = Array.isArray(state.characterDna) ? state.characterDna : [];
+        const titleNames = [
+          { title: "Pak", name: "Budi" }
+        ];
+        // Discover respectful titles from DNA & global rule text
+        const respectRe = /\b(pak|bapak|bu|ibu|mas|mbak|mbah|kiai|kyai|ustadz|ustadzah|abi|umi|kak|kang|yu)\s+([A-Z][a-z]{2,14})/g;
+        const scanSources = [globalNote, sb?.title || "", sb?.synopsis || "", ...dnaList.map(d => `${d.name || ""} ${d.salutationRule || ""}`)];
+        const seenPairs = new Set();
+        scanSources.forEach(src => {
+          let m;
+          respectRe.lastIndex = 0;
+          while ((m = respectRe.exec(String(src || ""))) !== null) {
+            const key = `${m[1].toLowerCase()}|${m[2].toLowerCase()}`;
+            if (!seenPairs.has(key)) {
+              seenPairs.add(key);
+              rules.push({ title: m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase(), name: m[2] });
+            }
+          }
+        });
+        if (!rules.length) rules.push(...titleNames);
+
+        (sb?.scenes || []).forEach(sc => {
+          const texts = [];
+          if (sc.dialogue) texts.push({ ref: "dialogue", speaker: sc.speaker || "", text: String(sc.dialogue) });
+          if (Array.isArray(sc.dialogueLines)) {
+            sc.dialogueLines.forEach((dl, idx) => {
+              if (dl?.line) texts.push({ ref: `line_${idx}`, speaker: dl.speaker || "", text: String(dl.line) });
+            });
+          }
+          texts.forEach(entry => {
+            rules.forEach(r => {
+              const nmRe = new RegExp(`(?<!(?:pak|bapak|bu|ibu|mas|mbak|mbah|kiai|kyai|ustadz|ustadzah|abi|umi|kak|kang|om|tante|si|nama|bernama)\\s)\\b${r.name}\\b`, "gi");
+              // Avoid flagging when speaker IS that person referring to themselves or in narration-only title
+              if (entry.speaker && entry.speaker.toLowerCase().includes(r.name.toLowerCase())) return;
+              if (nmRe.test(entry.text)) {
+                issues.push({
+                  sceneNumber: sc.sceneNumber,
+                  speaker: entry.speaker || "Dialog",
+                  bareName: r.name,
+                  suggested: `${r.title} ${r.name}`,
+                  snippet: entry.text.slice(0, 120)
+                });
+              }
+            });
+          });
+        });
+        return { issues, rules };
+      }
+
+      function autoFixDialogueSalutations(sb) {
+        const { rules } = analyzeDialogueEtiquette(sb);
+        let fixed = 0;
+        const fixStr = (txt, speaker = "") => {
+          let out = String(txt || "");
+          rules.forEach(r => {
+            if (speaker && speaker.toLowerCase().includes(r.name.toLowerCase())) return;
+            const nmRe = new RegExp(`(?<!(?:pak|bapak|bu|ibu|mas|mbak|mbah|kiai|kyai|ustadz|ustadzah|abi|umi|kak|kang|om|tante|si|nama|bernama)\\s)\\b${r.name}\\b`, "gi");
+            if (nmRe.test(out)) {
+              out = out.replace(nmRe, `${r.title} ${r.name}`);
+              fixed++;
+            }
+          });
+          return out;
+        };
+        (sb?.scenes || []).forEach(sc => {
+          if (sc.dialogue) sc.dialogue = fixStr(sc.dialogue, sc.speaker || "");
+          if (Array.isArray(sc.dialogueLines)) {
+            sc.dialogueLines.forEach(dl => {
+              if (dl?.line) dl.line = fixStr(dl.line, dl.speaker || "");
+            });
+          }
+        });
+        return fixed;
+      }
+
+      // v2.24.0: Viral Short Hook & Retention Scorer
+      function scoreViralHook(sb) {
+        const sc1 = (sb?.scenes || [])[0];
+        const openTxt = String(sc1?.dialogue || "").trim();
+        const lastSc = (sb?.scenes || [])[(sb?.scenes || []).length - 1];
+        const closeTxt = String(lastSc?.dialogue || "").trim();
+        const tips = [];
+        let score = 55;
+        if (!openTxt) {
+          return { score: 20, grade: "Perlu Hook", tips: ["Scene 1 belum punya dialog/narasi pembuka."] };
+        }
+        const slowIntro = /^(halo|hai|hello|assalam|selamat (pagi|siang|sore|malam)|oke guys|kembali lagi|hari ini kita)/i.test(openTxt);
+        if (slowIntro) {
+          score -= 22;
+          tips.push("Pembuka dimulai dengan sapaan lambat — untuk Short 10–30 dtk langsung masuk konflik/pertanyaan di 0–2 detik.");
+        } else {
+          score += 18;
+        }
+        if (/[?!]/.test(openTxt)) {
+          score += 12;
+        } else {
+          tips.push("Tambahkan kalimat tanya, kontras, atau tanda seru pada kalimat pertama agar penonton berhenti scroll.");
+        }
+        const wordCount = openTxt.split(/\s+/).filter(Boolean).length;
+        if (wordCount <= 26 && wordCount >= 5) {
+          score += 10;
+        } else if (wordCount > 28) {
+          score -= 10;
+          tips.push(`Kalimat Scene 1 cukup panjang (${wordCount} kata) — pangkas agar padat di 10 detik pertama.`);
+        }
+        if (/(komentar|komen|share|bagikan|simpan|save|follow|ikuti|setuju|menurutmu|lur|kalian)/i.test(closeTxt) || /\?/.test(closeTxt)) {
+          score += 8;
+        } else {
+          tips.push("Tambahkan pemicu komentar / CTA singkat di akhir video agar algoritma IG/YT/FB mendorong jangkauan.");
+        }
+        score = Math.max(10, Math.min(100, score));
+        const grade = score >= 82 ? "Siap Viral" : score >= 62 ? "Cukup Kuat" : "Perlu Dipertajam";
+        return { score, grade, tips };
+      }
+
+      function saveViralCreator() {
+        saveJson(STORAGE_KEYS.VIRAL_CREATOR, {
+          panelOpen: !!state.viralCreator?.panelOpen,
+          durationSec: Number(state.viralCreator?.durationSec) || 15,
+          platform: state.viralCreator?.platform || "ALL",
+          nicheStyle: state.viralCreator?.nicheStyle || "STORY_HOOK",
+          lastIdeas: Array.isArray(state.viralCreator?.lastIdeas) ? state.viralCreator.lastIdeas.slice(0, 6) : [],
+          lastMultiPack: state.viralCreator?.lastMultiPack || null,
+          lastHooksAb: Array.isArray(state.viralCreator?.lastHooksAb) ? state.viralCreator.lastHooksAb.slice(0, 5) : []
+        });
+      }
+
+      function applyViralShortPreset(durSec = 15) {
+        const d = [10, 15, 20, 30].includes(Number(durSec)) ? Number(durSec) : 15;
+        state.viralCreator.durationSec = d;
+        state.workflowMode = "SINGLE";
+        state.videoRatio = "9:16";
+        state.directorProfile = "VIRAL";
+        localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "VIRAL");
+        state.customEpisodeDurationSec = d;
+        state.defaultSceneDurationSec = d <= 10 ? 10 : (d === 15 ? 5 : 10);
+        state.videoRenderOpts.subtitlePresetId = "hormozi_viral";
+        saveVideoRenderOpts();
+        saveViralCreator();
+        if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+        else renderDirectorProfiles();
+        showToast(`🚀 Viral Short Mode ON: ${d} dtk • 9:16 • Sutradara VIRAL • Subtitle Hormozi!`);
+      }
+
+      async function generateViralIdeasAi() {
+        const topic = (document.getElementById("videoTitle")?.value || "").trim() || "masalah sehari-hari keluarga Indonesia yang bikin penonton relate & tertawa";
+        const vc = state.viralCreator;
+        const platLabel = vc.platform === "ALL" ? "Instagram Reels, YouTube Shorts & Facebook Reels" : vc.platform;
+        const box = document.getElementById("viralIdeasOut");
+        if (box) renderLoading(box, `Meracik 3 ide konten viral ${vc.durationSec} dtk untuk ${platLabel}...`);
+        try {
+          const json = await callGeminiJson(
+            `Anda adalah Professional Short-Form Content Creator & Viral Strategist Indonesia.\nTopik/Benih Ide: ${topic}\nDurasi Target: ${vc.durationSec} detik (rasio 9:16).\nPlatform Fokus: ${platLabel}.\nBuatkan TEPAT 3 ide video viral retensi tinggi (TANPA pembuka lambat seperti "Halo guys"). Setiap ide wajib memiliki hook visual 0-2 detik, alur/twist cepat, ending loop/CTA komentar, dan skor potensi viral.`,
+            {
+              type: "OBJECT",
+              properties: {
+                ideas: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      title: { type: "STRING" },
+                      hook02s: { type: "STRING" },
+                      plotBeat: { type: "STRING" },
+                      ctaEnd: { type: "STRING" },
+                      viralReason: { type: "STRING" }
+                    },
+                    required: ["title", "hook02s", "plotBeat", "ctaEnd", "viralReason"]
+                  }
+                }
+              },
+              required: ["ideas"]
+            },
+            { validate: (d) => Array.isArray(d?.ideas) && d.ideas.length > 0 }
+          );
+          vc.lastIdeas = json.ideas.slice(0, 3);
+          saveViralCreator();
+          renderViralCreatorPanel();
+          showToast("3 Ide Viral Short siap! Klik 'Pakai Ide Ini' untuk langsung produksi.");
+        } catch (err) {
+          if (box) renderError(box, err.message || String(err), generateViralIdeasAi);
+        }
+      }
+
+      async function generateMultiPlatformViralPack(sb) {
+        if (!sb) return;
+        const outEl = document.getElementById("sbViralToolOut");
+        if (outEl) renderLoading(outEl, "Meracik Paket Caption & Hashtag 3 Sosmed (IG Reels • YT Shorts • FB Reels)...");
+        try {
+          const tksOn = !!state.jawaPro?.tksNjRules;
+          const fbRule = tksOn
+            ? "WAJIB sertakan #FBreels, maksimal 6 hashtag, DILARANG #TKS / kode episode / tag dalil."
+            : "Sertakan #FBreels + maksimal 5 hashtag relevan.";
+          const json = await callGeminiJson(
+            `Buat 3 variasi paket unggah sosmed berbeda dari video yang sama agar viral di algoritma masing-masing platform.\nJudul: ${sb.title}\nSinopsis: ${sb.synopsis}\nDialog pembuka: ${(sb.scenes?.[0]?.dialogue || "").slice(0, 220)}\nAturan FB Reels: ${fbRule}\nSetiap platform wajib punya title, screenHook (teks besar di layar 0-2 dtk, maks 7 kata), caption (ringkas + CTA komentar), dan hashtags (array string).`,
+            {
+              type: "OBJECT",
+              properties: {
+                igReels: { type: "OBJECT", properties: { title: { type: "STRING" }, screenHook: { type: "STRING" }, caption: { type: "STRING" }, hashtags: { type: "ARRAY", items: { type: "STRING" } } }, required: ["title", "screenHook", "caption", "hashtags"] },
+                ytShorts: { type: "OBJECT", properties: { title: { type: "STRING" }, screenHook: { type: "STRING" }, caption: { type: "STRING" }, hashtags: { type: "ARRAY", items: { type: "STRING" } } }, required: ["title", "screenHook", "caption", "hashtags"] },
+                fbReels: { type: "OBJECT", properties: { title: { type: "STRING" }, screenHook: { type: "STRING" }, caption: { type: "STRING" }, hashtags: { type: "ARRAY", items: { type: "STRING" } } }, required: ["title", "screenHook", "caption", "hashtags"] }
+              },
+              required: ["igReels", "ytShorts", "fbReels"]
+            },
+            { validate: (d) => !!(d?.igReels && d?.ytShorts && d?.fbReels) }
+          );
+          if (tksOn && Array.isArray(json.fbReels?.hashtags)) {
+            json.fbReels.hashtags = enforceTksHashtagRules(json.fbReels.hashtags, sb.title);
+          }
+          state.viralCreator.lastMultiPack = json;
+          saveViralCreator();
+          renderStoryboardUI();
+          showToast("Paket 3 Sosmed (IG Reels, YT Shorts & FB Reels) siap disalin!");
+        } catch (err) {
+          if (outEl) renderError(outEl, err.message || String(err), () => generateMultiPlatformViralPack(sb));
+        }
+      }
+
+      async function generateAbHooksForStoryboard(sb) {
+        if (!sb || !sb.scenes?.length) return;
+        const outEl = document.getElementById("sbViralToolOut");
+        if (outEl) renderLoading(outEl, "Membuat 3 alternatif Hook pembuka 0–2 detik (A/B Test)...");
+        try {
+          const curOpen = sb.scenes[0].dialogue || "";
+          const json = await callGeminiJson(
+            `Berikan TEPAT 3 alternatif kalimat pembuka (Hook 0–2 detik) yang JAUH lebih memancing rasa penasaran / stop-scroll dibanding pembuka saat ini.\nJudul: ${sb.title}\nSinopsis: ${sb.synopsis}\nPembuka lama: "${curOpen}"\nGunakan bahasa yang sama dengan pembuka lama dan patuhi tata krama sapaan keluarga (${state.jawaPro?.salutationNote || "sopan & natural"}).`,
+            {
+              type: "OBJECT",
+              properties: {
+                hooks: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: { angle: { type: "STRING" }, line: { type: "STRING" }, visualTip: { type: "STRING" } },
+                    required: ["angle", "line", "visualTip"]
+                  }
+                }
+              },
+              required: ["hooks"]
+            },
+            { validate: (d) => Array.isArray(d?.hooks) && d.hooks.length > 0 }
+          );
+          state.viralCreator.lastHooksAb = json.hooks.slice(0, 3);
+          saveViralCreator();
+          renderStoryboardUI();
+          showToast("3 Alternatif Hook A/B siap! Klik 'Pakai Hook Ini' untuk menukar Scene 1.");
+        } catch (err) {
+          if (outEl) renderError(outEl, err.message || String(err), () => generateAbHooksForStoryboard(sb));
+        }
+      }
+
+      function renderViralCreatorPanel() {
+        const box = document.getElementById("viralCreatorBox");
+        if (!box) return;
+        const vc = state.viralCreator || DEFAULT_VIRAL_CREATOR;
+        const isViralActive = state.directorProfile === "VIRAL";
+        const header = el("button", {
+          type: "button",
+          style: "background:none;border:none;color:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;width:100%;padding:0;text-align:left",
+          onClick: () => { vc.panelOpen = !vc.panelOpen; saveViralCreator(); renderViralCreatorPanel(); }
+        },
+          el("div", { style: "min-width:0;flex:1" },
+            el("div", { className: "section-title", style: "font-size:13.5px;color:var(--secondary)", text: "🚀 Content Creator Pro — Viral Short (10–30 dtk)" }),
+            el("div", { className: "section-sub", style: "font-size:11.5px", text: "Mode 1-klik IG Reels • YT Shorts • FB Reels + Racik Ide Viral AI + Hook A/B + Paket Caption 3 Sosmed." })
+          ),
+          el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:nowrap" },
+            el("span", { className: isViralActive ? "status-pill-on" : "badge", style: "white-space:nowrap", text: isViralActive ? `✓ Viral ${vc.durationSec}s` : "○ Standby" }),
+            el("span", { style: "font-size:12px;font-weight:700", text: vc.panelOpen ? "▲" : "▼" })
+          )
+        );
+        if (!vc.panelOpen) {
+          box.replaceChildren(header);
+          return;
+        }
+        const durRow = el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+          el("span", { className: "section-sub", style: "font-weight:700;font-size:11.5px", text: "Durasi Short:" }),
+          ...[10, 15, 20, 30].map(sec => el("button", {
+            className: `chip ${Number(vc.durationSec) === sec ? "active" : ""}`, type: "button",
+            style: "min-height:30px;padding:3px 10px;font-size:11.5px",
+            text: `${sec} dtk`,
+            onClick: () => { vc.durationSec = sec; saveViralCreator(); renderViralCreatorPanel(); }
+          }))
+        );
+        const platRow = el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+          el("span", { className: "section-sub", style: "font-weight:700;font-size:11.5px", text: "Target:" }),
+          ...[["ALL", "Semua 3 Sosmed"], ["IG Reels", "IG Reels"], ["YT Shorts", "YT Shorts"], ["FB Reels", "FB Reels"]].map(([id, lbl]) => el("button", {
+            className: `chip ${vc.platform === id ? "active" : ""}`, type: "button",
+            style: "min-height:30px;padding:3px 10px;font-size:11.5px",
+            text: lbl,
+            onClick: () => { vc.platform = id; saveViralCreator(); renderViralCreatorPanel(); }
+          }))
+        );
+        const actRow = el("div", { className: "row", style: "gap:8px;flex-wrap:wrap" },
+          el("button", {
+            className: "btn-primary", type: "button", style: "flex:1;min-width:190px;min-height:36px;font-size:12px",
+            text: `⚡ Aktifkan Viral Short ${vc.durationSec} dtk (9:16)`,
+            onClick: () => applyViralShortPreset(vc.durationSec)
+          }),
+          el("button", {
+            className: "btn-outline", type: "button", style: "flex:1;min-width:170px;min-height:36px;font-size:12px",
+            text: "💡 Racik 3 Ide Viral AI",
+            onClick: () => generateViralIdeasAi()
+          })
+        );
+        const ideasOut = el("div", { id: "viralIdeasOut", style: "display:flex;flex-direction:column;gap:7px" });
+        if (Array.isArray(vc.lastIdeas) && vc.lastIdeas.length) {
+          vc.lastIdeas.forEach((idObj, idx) => {
+            ideasOut.appendChild(el("div", { style: "background:var(--surface);border:1px solid var(--outline-var);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:4px" },
+              el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap" },
+                el("strong", { style: "font-size:12.5px;color:var(--primary)", text: `${idx + 1}. ${idObj.title}` }),
+                el("button", {
+                  className: "btn-outline", type: "button", style: "min-height:28px;padding:2px 10px;font-size:11px",
+                  text: "Pakai Ide Ini",
+                  onClick: () => {
+                    applyViralShortPreset(vc.durationSec);
+                    const vt = document.getElementById("videoTitle");
+                    if (vt) vt.value = `${idObj.title} — Hook: ${idObj.hook02s}`;
+                    const genBtn = document.getElementById("btnGenStoryboard");
+                    if (genBtn) genBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+                    showToast(`Ide "${idObj.title}" siap! Tekan Generate Storyboard.`);
+                  }
+                })
+              ),
+              el("div", { style: "font-size:11.5px", text: `🪝 Hook 0–2 dtk: "${idObj.hook02s}"` }),
+              el("div", { style: "font-size:11.5px;color:var(--muted)", text: `Alur: ${idObj.plotBeat}` }),
+              el("div", { style: "font-size:11px;color:#8C5A12;font-weight:600", text: `CTA: ${idObj.ctaEnd} • Alasan viral: ${idObj.viralReason}` })
+            ));
+          });
+        }
+        box.replaceChildren(header, durRow, platRow, actRow, ideasOut, el("div", { className: "helper", style: "font-size:11px", text: "Tips: Setelah storyboard jadi, gunakan tombol 'Cek Tata Krama & Hook', '3 Hook A/B', dan 'Paket 3 Sosmed' di bagian atas hasil storyboard." }));
       }
 
       function saveNjQueue() {
@@ -6558,14 +7082,127 @@ function corsHeaders() {
                 const payload = JSON.stringify(buildFullProjectPayload(sb), null, 2);
                 const blob = new Blob([payload], { type: "application/json" });
                 const url = URL.createObjectURL(blob);
-                const slug = String(sb.title || "proyek").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "storyboard";
-                const a = el("a", { href: url, download: `projek_${slug}_${APP_VERSION}.json` }); a.click(); URL.revokeObjectURL(url);
-                showToast(`File projek_${slug}_${APP_VERSION}.json diunduh ke komputer.`);
+                const fileName = buildSmartProjectFileName(sb);
+                const a = el("a", { href: url, download: fileName }); a.click(); URL.revokeObjectURL(url);
+                showToast(`File ${fileName} diunduh ke komputer.`);
               }}),
               el("button", { className: "btn-outline", type: "button", text: "Simpan Teks", onClick: () => saveDraft("VIDEO_STORYBOARD", sb.title, sb.genre, sb.ratio, formatStoryboardText(sb), sb.synopsis) })
             )
           )
         ];
+
+        // v2.24.0 Compact Pre-Flow Quality & Viral Creator Toolbar
+        const hookEval = scoreViralHook(sb);
+        const etqEval = analyzeDialogueEtiquette(sb);
+        const inspectorCard = el("div", { className: "card", style: "border-color:var(--outline-var);padding:12px;gap:8px" },
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between" },
+            el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+              el("span", { className: "badge accent", text: `🪝 Hook ${hookEval.score}/100 (${hookEval.grade})` }),
+              el("span", {
+                className: etqEval.issues.length ? "badge" : "status-pill-on",
+                style: etqEval.issues.length ? "background:#FEF3C7;color:#92400E" : "",
+                text: etqEval.issues.length ? `⚠ ${etqEval.issues.length} Sapaan Perlu Cek` : "✓ Sapaan Sopan"
+              })
+            ),
+            el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+              el("button", {
+                className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px",
+                text: state.sbInspectorOpen ? "▲ Tutup Cek" : "🔍 Cek Tata Krama & Hook",
+                onClick: () => { state.sbInspectorOpen = !state.sbInspectorOpen; renderStoryboardUI(); }
+              }),
+              el("button", {
+                className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px",
+                text: "🪝 3 Hook A/B",
+                onClick: () => generateAbHooksForStoryboard(sb)
+              }),
+              el("button", {
+                className: "btn-primary", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px",
+                text: "🚀 Paket 3 Sosmed",
+                onClick: () => generateMultiPlatformViralPack(sb)
+              })
+            )
+          )
+        );
+        if (state.sbInspectorOpen) {
+          const tipNodes = hookEval.tips.length
+            ? hookEval.tips.map(t => el("div", { style: "font-size:11.5px;color:var(--muted)", text: `• ${t}` }))
+            : [el("div", { style: "font-size:11.5px;color:var(--primary)", text: "✓ Hook pembuka dan penutup CTA sudah kuat untuk Short/Reels!" })];
+          inspectorCard.appendChild(el("div", { style: "background:var(--surface-low);border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:4px" },
+            el("strong", { style: "font-size:12px", text: "Analisis Retensi & Tata Krama Voice Over (Pre-Flow)" }),
+            ...tipNodes,
+            ...(etqEval.issues.length ? [
+              el("div", { style: "font-size:11.5px;color:#92400E;font-weight:700;margin-top:4px", text: `Temuan Sapaan (${etqEval.issues.length}):` }),
+              ...etqEval.issues.slice(0, 6).map(is => el("div", { style: "font-size:11.5px", text: `Sc ${is.sceneNumber} (${is.speaker}): "${is.bareName}" → disarankan "${is.suggested}"` })),
+              el("button", {
+                className: "btn-outline", type: "button", style: "align-self:flex-start;min-height:30px;padding:3px 10px;font-size:11.5px;margin-top:4px",
+                text: "✨ Perbaiki Sapaan Otomatis",
+                onClick: () => {
+                  const cnt = autoFixDialogueSalutations(sb);
+                  renderStoryboardUI();
+                  showToast(cnt ? `${cnt} panggilan nama diperbaiki menjadi lebih sopan!` : "Tidak ada perubahan yang diperlukan.");
+                }
+              })
+            ] : [el("div", { style: "font-size:11.5px;color:var(--primary);margin-top:2px", text: "✓ Tidak ditemukan panggilan nama depan langsung yang kurang sopan." })])
+          ));
+        }
+        const toolOut = el("div", { id: "sbViralToolOut", style: "display:flex;flex-direction:column;gap:8px" });
+        if (Array.isArray(state.viralCreator?.lastHooksAb) && state.viralCreator.lastHooksAb.length) {
+          toolOut.appendChild(el("div", { style: "background:var(--surface-low);border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:6px" },
+            el("div", { className: "row", style: "justify-content:space-between;align-items:center" },
+              el("strong", { style: "font-size:12px;color:var(--primary)", text: "🪝 3 Alternatif Hook Pembuka (A/B Test)" }),
+              el("button", { className: "btn-ghost", type: "button", style: "min-height:26px;padding:1px 7px;font-size:11px", text: "Tutup", onClick: () => { state.viralCreator.lastHooksAb = []; saveViralCreator(); renderStoryboardUI(); } })
+            ),
+            ...state.viralCreator.lastHooksAb.map(h => el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);padding:7px 9px;border-radius:8px;border:1px solid var(--outline-var)" },
+              el("div", { style: "flex:1;min-width:190px;display:flex;flex-direction:column;gap:2px" },
+                el("span", { style: "font-size:10.5px;font-weight:700;color:var(--secondary)", text: h.angle }),
+                el("span", { style: "font-size:12px", text: `"${h.line}"` }),
+                el("span", { style: "font-size:10.5px;color:var(--muted)", text: `Visual: ${h.visualTip}` })
+              ),
+              el("button", {
+                className: "btn-outline", type: "button", style: "min-height:28px;padding:2px 9px;font-size:11px",
+                text: "Pakai Hook Ini",
+                onClick: () => {
+                  if (sb.scenes?.[0]) {
+                    sb.scenes[0].dialogue = h.line;
+                    if (Array.isArray(sb.scenes[0].dialogueLines) && sb.scenes[0].dialogueLines[0]) {
+                      sb.scenes[0].dialogueLines[0].line = h.line;
+                    }
+                    state.viralCreator.lastHooksAb = [];
+                    saveViralCreator();
+                    renderStoryboardUI();
+                    showToast("Hook Scene 1 berhasil ditukar!");
+                  }
+                }
+              })
+            ))
+          ));
+        }
+        const mp = state.viralCreator?.lastMultiPack;
+        if (mp && mp.igReels && mp.ytShorts && mp.fbReels) {
+          const cards = [["Instagram Reels", mp.igReels], ["YouTube Shorts", mp.ytShorts], ["Facebook Reels", mp.fbReels]];
+          toolOut.appendChild(el("div", { style: "background:var(--surface-low);border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:6px" },
+            el("div", { className: "row", style: "justify-content:space-between;align-items:center" },
+              el("strong", { style: "font-size:12px;color:var(--primary)", text: "🚀 Paket 3 Sosmed (Siap Upload)" }),
+              el("button", { className: "btn-ghost", type: "button", style: "min-height:26px;padding:1px 7px;font-size:11px", text: "Tutup", onClick: () => { state.viralCreator.lastMultiPack = null; saveViralCreator(); renderStoryboardUI(); } })
+            ),
+            el("div", { className: "render-grid" }, ...cards.map(([plat, obj]) => {
+              const tagsStr = (obj.hashtags || []).map(t => t.startsWith("#") ? t : `#${t}`).join(" ");
+              const fullCopy = `${obj.title}\n\n${obj.caption}\n\n${tagsStr}`.trim();
+              return el("div", { style: "background:var(--surface);border:1px solid var(--outline-var);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px" },
+                el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:4px" },
+                  el("strong", { style: "font-size:11.5px;color:var(--secondary)", text: plat }),
+                  el("button", { className: "btn-ghost", type: "button", style: "min-height:26px;padding:1px 7px;font-size:10.5px", text: "Salin", onClick: () => copyText(fullCopy, `Caption ${plat} disalin!`) })
+                ),
+                el("div", { style: "font-size:11.5px;font-weight:700", text: obj.title }),
+                el("div", { style: "font-size:10.5px;color:#8C5A12", text: `Teks Layar: ${obj.screenHook}` }),
+                el("div", { style: "font-size:11px;color:var(--muted)", text: obj.caption }),
+                el("div", { style: "font-size:10.5px;color:var(--primary);font-weight:600", text: tagsStr })
+              );
+            }))
+          ));
+        }
+        inspectorCard.appendChild(toolOut);
+        nodes.push(inspectorCard);
 
         // Refresh global production controls so "Terapkan ke Semua" appears
         renderGlobalProdControls();
@@ -8892,17 +9529,22 @@ function corsHeaders() {
             btnToggleDnaForm.textContent = open ? "+ Tambah Karakter DNA Baru" : "− Tutup Form Tambah DNA";
           });
         }
+
         document.getElementById("btnAddDna").addEventListener("click", () => {
           const name = document.getElementById("dnaName").value.trim();
           const role = document.getElementById("dnaRole").value.trim() || "Karakter / Objek";
           const voiceId = document.getElementById("dnaVoice").value;
+          const salutationRule = (document.getElementById("dnaSalutation")?.value || "").trim();
           const desc = document.getElementById("dnaDesc").value.trim();
           if (!name || !desc) return showToast("Isi nama & ciri konsisten terlebih dahulu.");
-          state.characterDna.push({ id: `dna_${Date.now()}`, name, role, voiceId, desc, active: true });
+          const entry = { id: `dna_${Date.now()}`, name, role, voiceId, desc, active: true };
+          if (salutationRule) entry.salutationRule = salutationRule;
+          state.characterDna.push(entry);
           saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
           document.getElementById("dnaName").value = "";
           document.getElementById("dnaRole").value = "";
           document.getElementById("dnaDesc").value = "";
+          if (document.getElementById("dnaSalutation")) document.getElementById("dnaSalutation").value = "";
           renderDnaList();
           showToast(`DNA "${name}" dikunci.`);
         });
@@ -8958,6 +9600,7 @@ function corsHeaders() {
           const name = document.getElementById("qdName").value.trim();
           const role = document.getElementById("qdRole").value.trim() || "Karakter / Objek";
           const voiceId = document.getElementById("qdVoice").value;
+          const salutationRule = (document.getElementById("qdSalutation")?.value || "").trim();
           const desc = document.getElementById("qdDesc").value.trim();
           if (!name || !desc) return showToast("Isi nama & ciri konsisten terlebih dahulu.");
           const refImageUrl = state.quickDnaDraft?.thumbDataUrl || "";
@@ -8968,6 +9611,8 @@ function corsHeaders() {
               existing.role = role;
               existing.voiceId = voiceId;
               existing.desc = desc;
+              if (salutationRule) existing.salutationRule = salutationRule;
+              else delete existing.salutationRule;
               if (refImageUrl) existing.refImageUrl = refImageUrl;
               else delete existing.refImageUrl;
               try {
@@ -8981,6 +9626,7 @@ function corsHeaders() {
             }
           } else {
             const dnaEntry = { id: `dna_${Date.now()}`, name, role, voiceId, desc, active: true };
+            if (salutationRule) dnaEntry.salutationRule = salutationRule;
             if (refImageUrl) dnaEntry.refImageUrl = refImageUrl;
             state.characterDna.push(dnaEntry);
             try {
@@ -9032,7 +9678,7 @@ function corsHeaders() {
           refFormats(); refGenreGroups(); refGenres(); refDuration();
           if (customEpInp) customEpInp.value = state.customEpisodeDurationSec ? String(state.customEpisodeDurationSec) : "";
           refVStyles16(); refVRatio(); refEngines(); refLangs();
-          syncWorkflowUI(); renderDirectorProfiles(); renderJawaProPanel(); renderNjQueuePanel(); renderGlobalProdControls();
+          syncWorkflowUI(); renderDirectorProfiles(); renderJawaProPanel(); renderNjQueuePanel(); renderViralCreatorPanel(); renderGlobalProdControls();
           updateModeBadgesUI(); renderDnaList();
         };
 
@@ -9505,6 +10151,7 @@ function corsHeaders() {
         renderDirectorProfiles();
         renderJawaProPanel();
         renderNjQueuePanel();
+        renderViralCreatorPanel();
         renderGlobalProdControls();
         updateApiStatusUI();
         updateModeBadgesUI();
@@ -9807,8 +10454,7 @@ function corsHeaders() {
         try {
           state.gdriveStatus = `${options.silent ? "Auto-saving" : "Menyimpan"} '${sb.title}' ke My Drive / ${GDRIVE_FOLDER_NAME}...`;
           renderWebDriveSyncCard();
-          const slug = String(sb.title || "proyek").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "storyboard";
-          const fileName = `projek_${slug}_${APP_VERSION}.json`;
+          const fileName = buildSmartProjectFileName(sb);
           const payload = JSON.stringify(buildFullProjectPayload(sb), null, 2);
           const act = await gdriveUploadJson(fileName, payload);
           state.gdriveStatus = `✓ Proyek '${fileName}' (+ setting & DNA) berhasil ${act} di My Drive / ${GDRIVE_FOLDER_NAME}.`;
