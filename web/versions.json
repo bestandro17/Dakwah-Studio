@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.27.0",
+      "version": "v2.28.0",
       "path": "../beta/",
-      "note": "Panggung & Siaran Studio (Podcast Islami, Ceramah Pria/Wanita/Anak + Videotron/Jamaah, Stand-Up, TV News, Talkshow, Keynote), 52 Genre, 12 Sutradara, Smart AI Router (Groq ringan / Gemini berat + Multi-Key + Parallel Aman), & Teleprompter offline gratis."
+      "note": "Dalil Terverifikasi (EQuran.id v2 Kemenag RI & HadeethEnc ID anti-halusinasi), 5 Slot Provider Cepat (Groq/Cerebras/SambaNova + info kuota org & badge sumber), Mode 'Islami Beradab (Hero Syar'i)' + Alur Hijrah DNA, Perbaikan Orasi Langsung Orang Pertama (1 suara terkunci), Validator wajib 4 shot + '↺ Lengkapi 4 Shot', & preset durasi 15/20 dtk."
     }
   ]
 }

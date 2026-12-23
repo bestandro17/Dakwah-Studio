@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio Beta v2.27.0 — Panggung &amp; Siaran, Smart Router &amp; Teleprompter</title>
+  <title>Dakwah Studio Beta v2.28.0 — Dalil Terverifikasi, 5 Slot Cepat, Hero Syar'i &amp; Orasi Langsung</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -787,6 +787,30 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px; line-height: 1.48; min-height: 150px; max-height: 240px;
     }
+    .fast-slot-row {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center;
+      background: var(--surface-low); border: 1px solid var(--outline-var); border-radius: 10px; padding: 6px 8px;
+    }
+    .fast-slot-row.disabled { opacity: 0.6; }
+    .dalil-card {
+      background: var(--surface-container); border: 1px solid var(--outline-var); border-radius: 10px; padding: 9px 10px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .dalil-arab {
+      font-size: 19px; line-height: 1.9; text-align: right; direction: rtl; font-weight: 600; color: var(--on-surface);
+    }
+    .hijrah-pill {
+      display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px; background: #EDE9FE; color: #5B21B6; border: 1px solid #C4B5FD;
+    }
+    .prov-pill {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.16); color: #F6DFAB; border: 1px solid rgba(246,223,171,0.45);
+    }
+    .shot-warn-btn {
+      min-height: 28px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: #FEF3C7; color: #92400E; border: 1px solid #D97706; cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -801,7 +825,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.27.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.28.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -1041,6 +1065,9 @@
             <!-- v2.27.0 Panggung & Siaran Studio (Podcast Islami, Ceramah Akbar/Videotron, Stand-Up, TV News, Talkshow, Keynote) -->
             <div id="broadcastStudioBox" style="background:var(--surface-low);border:1.5px solid #1E3A8A;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
 
+            <!-- v2.28.0 Modul Dalil Al-Qur'an & Hadits Terverifikasi (Gratis: EQuran.id v2 & HadeethEnc ID) -->
+            <div id="dalilVerifyBox" style="background:var(--surface-low);border:1.5px solid #0B4232;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+
             <!-- v2.13.0 Standar Kunci Durasi & Toggle ON/OFF diletakkan SEBELUM Target Durasi & Generate -->
             <div id="globalProdControlsBox" style="background:var(--surface-low);border:1.5px solid var(--primary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px"></div>
 
@@ -1101,6 +1128,15 @@
                     <select id="dnaVoice" style="flex:1;min-width:130px"></select>
                   </div>
                   <input type="text" id="dnaSalutation" placeholder="Sapaan / Tata Krama (opsional, mis: Ke Pak Budi panggil 'Pak', dilarang panggil 'Budi' langsung)" />
+                  <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
+                    <select id="dnaHijrahArc" style="flex:1;min-width:190px;min-height:36px;font-size:12px">
+                      <option value="">Hijrah / Busana: Ikut Mode Global</option>
+                      <option value="SYARI_ALWAYS">🧕 Selalu Hijab Syar'i (Hero / Utama)</option>
+                      <option value="HIJRAH_PROGRESS">🔄 Alur Hijrah (berhijab mulai Ep X)</option>
+                      <option value="REALISTIC_SIDE">👥 Figuran / Non-Utama Realistis</option>
+                    </select>
+                    <input type="number" id="dnaHijrahEp" min="1" max="100" placeholder="Mulai Ep (mis. 3)" style="width:128px;min-height:36px;font-size:12px;display:none" />
+                  </div>
                   <textarea id="dnaDesc" style="min-height:60px" placeholder="Ciri konsisten (mis: gamis navy & selendang krem / arsitektur batu pasir hangat)..."></textarea>
                   <button class="btn-outline" id="btnAddDna" type="button">+ Kunci DNA Ini</button>
                 </div>
@@ -1391,15 +1427,18 @@
           <input type="checkbox" id="customAiEnabledToggle" />
           <span>Aktifkan Custom OpenAI-Compatible sebagai cadangan terakhir</span>
         </label>
-        <input type="text" id="customAiBaseUrlInput" placeholder="Base URL (mis. https://groq-proxy.namamu.workers.dev/v1)" autocomplete="off" />
-        <input type="password" id="customAiApiKeyInput" placeholder="API Key (boleh lebih dari 1, pisah koma untuk rotasi otomatis saat 429)" autocomplete="off" />
+        <input type="text" id="customAiBaseUrlInput" placeholder="Base URL default (mis. https://groq-proxy.namamu.workers.dev/v1)" autocomplete="off" />
+        <input type="password" id="customAiApiKeyInput" placeholder="API Key utama (opsional jika memakai 5 Slot di bawah)" autocomplete="off" />
+        <div id="customAiSlotsBox" style="display:flex;flex-direction:column;gap:6px"></div>
         <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
           <input type="text" id="customAiModelInput" placeholder="Model ID (mis. openai/gpt-oss-120b)" value="openai/gpt-oss-120b" style="flex:1;min-width:190px" autocomplete="off" />
           <button class="chip" type="button" id="btnGroqPreset120b">gpt-oss-120b</button>
           <button class="chip" type="button" id="btnGroqPreset20b">gpt-oss-20b</button>
           <button class="chip" type="button" id="btnGroqPresetQwen">qwen3.8-27b</button>
         </div>
-        <div style="font-size:11.5px;color:var(--muted)">Gratis GroqCloud: ±30 req/mnt • 1.000 req/hari (boleh pakai multi-key koma / Cerebras / SambaNova / Grok OpenAI-compatible).</div>
+        <div style="font-size:11.5px;color:#92400E;background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:7px 10px;line-height:1.45">
+          <strong>Info Jujur Kuota Gratis:</strong> Limit <strong>GroqCloud</strong> (±30 req/mnt • 1.000 req/hari) dihitung <strong>per Organisasi/Akun, BUKAN per API key</strong>. Mengisi 5 key dari akun/provider berbeda (mis. Groq Akun 1 + Akun 2 + Cerebras + SambaNova) baru benar-benar memperluas kuota paralel.
+        </div>
         <div class="row" style="gap:8px">
           <button class="btn-outline" id="btnTestCustomAi" type="button" style="flex:1;min-height:36px;font-size:12.5px">⚡ Tes Custom Endpoint</button>
         </div>
@@ -1654,6 +1693,21 @@
         <label class="quote-label" for="qdSalutation">ATURAN SAPAAN / TATA KRAMA (OPSIONAL)</label>
         <input type="text" id="qdSalutation" placeholder="Mis: Panggil suami 'Pak'/'Bapak', dilarang memanggil nama 'Budi' langsung." />
       </div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
+        <div style="flex:1;min-width:180px">
+          <label class="quote-label" for="qdHijrahArc">ATURAN HIJRAH / BUSANA TOKOH</label>
+          <select id="qdHijrahArc" style="min-height:36px;font-size:12px">
+            <option value="">Ikut Mode Kesopanan Global</option>
+            <option value="SYARI_ALWAYS">🧕 Selalu Hijab Syar'i (Hero / Utama)</option>
+            <option value="HIJRAH_PROGRESS">🔄 Alur Hijrah (berhijab mulai Ep X)</option>
+            <option value="REALISTIC_SIDE">👥 Figuran / Non-Utama Realistis</option>
+          </select>
+        </div>
+        <div id="qdHijrahEpWrap" style="width:120px;display:none">
+          <label class="quote-label" for="qdHijrahEp">MULAI EP</label>
+          <input type="number" id="qdHijrahEp" min="1" max="100" placeholder="mis. 3" style="min-height:36px;font-size:12px" />
+        </div>
+      </div>
       <div>
         <label class="quote-label" for="qdDesc">CIRI VISUAL &amp; WARDROBE KONSISTEN</label>
         <textarea id="qdDesc" style="min-height:92px" placeholder="Deskripsikan warna pakaian, siluet, usia, properti, atau gaya visual yang harus selalu sama..."></textarea>
@@ -1703,7 +1757,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.27.0";
+      const APP_VERSION = "v2.28.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -1831,7 +1885,8 @@ function corsHeaders() {
         VIRAL_CREATOR: "dakwah_studio_viral_creator",
         NATURE_STUDIO: "dakwah_studio_nature_studio",
         ACTIVE_HOUSE: "dakwah_studio_active_house",
-        BROADCAST_STUDIO: "dakwah_studio_broadcast_studio"
+        BROADCAST_STUDIO: "dakwah_studio_broadcast_studio",
+        DALIL_SETTINGS: "dakwah_studio_dalil_settings"
       };
 
       const SUBTITLE_PRESETS = [
@@ -2066,11 +2121,11 @@ function corsHeaders() {
 
       const BROADCAST_MODES = [
         { id: "PODCAST_ISLAMI", icon: "🎙️", label: "Podcast Islami", dir: "PODCAST_MCAM", genreId: "siaran_podcast_islami", format: "DIALOGUE", defaultVenue: "STUDIO_PODCAST", defaultSpeaker: "HOST_DUO", defaultReaction: "TANPA_PENONTON", desc: "Multi-cam Host + Tamu, mic boom, ruang akustik hangat & kutipan bawah layar." },
-        { id: "CERAMAH_ISLAMI", icon: "🕌", label: "Ceramah Islami", dir: "TABLIGH_LIVE", genreId: "siaran_ceramah_akbar", format: "MOVIE_STORYTELLING", defaultVenue: "PENGAJIAN_AKBAR", defaultSpeaker: "PRIA_USTADZ", defaultReaction: "KHIDMAT_AAMIIN", desc: "Penceramah Pria/Wanita/Anak di Studio, Masjid, Live TV, atau Pengajian Akbar + Videotron LED." },
-        { id: "STANDUP_COMEDY", icon: "🎤", label: "Stand-Up Comedy", dir: "STANDUP_STAGE", genreId: "siaran_standup_comedy", format: "MOVIE_STORYTELLING", defaultVenue: "COMEDY_CLUB", defaultSpeaker: "PRIA_USTADZ", defaultReaction: "TAWA_TEPUK", desc: "Spotlight panggung tunggal, ritme setup-punchline-pause, crowd work bersih & tawa penonton." },
+        { id: "CERAMAH_ISLAMI", icon: "🕌", label: "Ceramah Islami", dir: "TABLIGH_LIVE", genreId: "siaran_ceramah_akbar", format: "LIVE_STAGE_SPEECH", defaultVenue: "PENGAJIAN_AKBAR", defaultSpeaker: "PRIA_USTADZ", defaultReaction: "KHIDMAT_AAMIIN", desc: "Penceramah Pria/Wanita/Anak bicara langsung (orang pertama) di Studio, Masjid, Live TV, atau Pengajian Akbar + Videotron LED." },
+        { id: "STANDUP_COMEDY", icon: "🎤", label: "Stand-Up Comedy", dir: "STANDUP_STAGE", genreId: "siaran_standup_comedy", format: "LIVE_STAGE_SPEECH", defaultVenue: "COMEDY_CLUB", defaultSpeaker: "PRIA_USTADZ", defaultReaction: "TAWA_TEPUK", desc: "Spotlight panggung tunggal, bicara langsung ke penonton dengan ritme setup-punchline-pause & tawa penonton." },
         { id: "TV_NEWS", icon: "📺", label: "Wawancara TV / News", dir: "TV_NEWSROOM", genreId: "siaran_tv_news", format: "DIALOGUE", defaultVenue: "LIVE_TV", defaultSpeaker: "HOST_DUO", defaultReaction: "TANPA_PENONTON", desc: "Meja anchor/newsroom, lower-third nama & jabatan, cutaway B-roll & breaking banner." },
         { id: "TALKSHOW_PANEL", icon: "🪑", label: "Talkshow / Panel", dir: "PODCAST_MCAM", genreId: "siaran_podcast_islami", format: "DIALOGUE", defaultVenue: "LIVE_TV", defaultSpeaker: "HOST_DUO", defaultReaction: "DISKUSI_AKTIF", desc: "Moderator + 2–3 narasumber diskusi/debat sehat beradab ala acara TV." },
-        { id: "KEYNOTE_MC", icon: "🎯", label: "Keynote / MC Event", dir: "TABLIGH_LIVE", genreId: "siaran_ceramah_akbar", format: "MOVIE_STORYTELLING", defaultVenue: "PENGAJIAN_AKBAR", defaultSpeaker: "PRIA_USTADZ", defaultReaction: "KHIDMAT_AAMIIN", desc: "Pembicara seminar/TED-style atau MC pembukaan acara resmi dengan layar LED besar." }
+        { id: "KEYNOTE_MC", icon: "🎯", label: "Keynote / MC Event", dir: "TABLIGH_LIVE", genreId: "siaran_ceramah_akbar", format: "LIVE_STAGE_SPEECH", defaultVenue: "PENGAJIAN_AKBAR", defaultSpeaker: "PRIA_USTADZ", defaultReaction: "KHIDMAT_AAMIIN", desc: "Pembicara seminar/TED-style atau MC pembukaan acara resmi bicara langsung dengan layar LED besar." }
       ];
       const SPEAKER_TYPES = [
         { id: "PRIA_USTADZ", icon: "🧔", label: "Pria / Ustadz", prompt: "Indonesian Muslim male speaker/ustadz wearing neat modest koko/gamis/suit and optional songkok/peci, calm dignified posture, warm expressive delivery." },
@@ -2122,12 +2177,19 @@ function corsHeaders() {
         lastAiCaptions: []
       };
 
+      const DEFAULT_CUSTOM_SLOTS = [
+        { label: "Groq #1", key: "", enabled: true, baseUrl: "" },
+        { label: "Groq #2 / Akun B", key: "", enabled: true, baseUrl: "" },
+        { label: "Cerebras", key: "", enabled: true, baseUrl: "https://api.cerebras.ai/v1" },
+        { label: "SambaNova", key: "", enabled: true, baseUrl: "https://api.sambanova.ai/v1" },
+        { label: "Cadangan #5", key: "", enabled: true, baseUrl: "" }
+      ];
       const DEFAULT_TEXT_FALLBACK = {
         routerMode: "SMART",
         parallelSafe: true,
         preferFallbackFirst: false,
         openRouter: { enabled: false, apiKey: "", model: "openrouter/free", fallbackModels: "" },
-        customOpenAi: { enabled: false, baseUrl: "", apiKey: "", model: "openai/gpt-oss-120b" }
+        customOpenAi: { enabled: false, baseUrl: "", apiKey: "", model: "openai/gpt-oss-120b", slots: DEFAULT_CUSTOM_SLOTS.map(s => ({ ...s })) }
       };
 
       const DIRECTOR_PROFILES = [
@@ -2242,7 +2304,8 @@ function corsHeaders() {
       ];
 
       const CHANGELOG = [
-        { version: "v2.27.0", date: "Beta Terbaru", summary: "Ide 1 + 2 + 3 Lengkap — Panggung & Siaran Studio + Smart AI Router + Teleprompter: (1) Rumah Produksi ke-6 '🎙️ Panggung & Siaran' (Podcast Islami, Ceramah Pria/Wanita/Anak di Studio/Masjid/Live TV/Pengajian Akbar + Videotron LED + Jamaah, Stand-Up Comedy bersih, Wawancara TV/News, Talkshow Panel, & Keynote/MC) + 4 Profil Sutradara Broadcast (grid 4×3 rapi) + 4 Genre Siaran (total 52 genre) + 5 Preset Gaya PH + Safe-Zone Preview Lower-Third/Videotron + tag Drive 'projek_siaran_...'. (2) Smart AI Router otomatis (Tugas ringan → Groq/Custom, Tugas berat → Gemini Flash, auto-fallback 2 arah) + Multi-Key Custom AI (pisah koma, rotasi saat 429) + Auto-Trim konteks hemat token ±30–40% + Parallel Aman (SEO/Hook bersamaan di luar batch adegan). (3) Teleprompter & Cue Card gratis offline (Play/Pause, kecepatan, ukuran huruf, mode cermin, & ambil langsung dari Storyboard)." },
+        { version: "v2.28.0", date: "Beta Terbaru", summary: "Dalil Terverifikasi, 5 Slot Provider Cepat, Hero Syar'i & Perbaikan Ceramah: (1) 5 Slot Cepat Groq/Cerebras/SambaNova + catatan jujur kuota per akun/organisasi + badge sumber (⚡ Groq / ✨ Gemini). (2) Modul Dalil Al-Qur'an (EQuran.id v2 Kemenag RI) & Hadits (HadeethEnc ID) gratis anti-halusinasi + sakelar Wajib Verifikasi Dalil & status pill. (3) Mode Kesopanan 'Islami Beradab (Hero Syar'i)' sebagai default baru + toggle Alur Hijrah per tokoh DNA. (4) Perbaikan Ceramah/Stand-Up/Keynote menjadi Orasi Langsung Orang Pertama (1 suara pembicara terkunci, bebas storytelling 'Ustadz menekankan...'). (5) Validator wajib 4 shot per scene + perbaikan otomatis / tombol '↺ Lengkapi 4 Shot' di Matriks & kartu scene. (6) Preset durasi 15 & 20 dtk untuk ceramah mengalir + perbaikan placeholder durasi kustom." },
+        { version: "v2.27.0", date: "Beta Sebelumnya", summary: "Ide 1 + 2 + 3 Lengkap — Panggung & Siaran Studio + Smart AI Router + Teleprompter: (1) Rumah Produksi ke-6 '🎙️ Panggung & Siaran' (Podcast Islami, Ceramah Pria/Wanita/Anak di Studio/Masjid/Live TV/Pengajian Akbar + Videotron LED + Jamaah, Stand-Up Comedy bersih, Wawancara TV/News, Talkshow Panel, & Keynote/MC) + 4 Profil Sutradara Broadcast (grid 4×3 rapi) + 4 Genre Siaran (total 52 genre) + 5 Preset Gaya PH + Safe-Zone Preview Lower-Third/Videotron + tag Drive 'projek_siaran_...'. (2) Smart AI Router otomatis (Tugas ringan → Groq/Custom, Tugas berat → Gemini Flash, auto-fallback 2 arah) + Multi-Key Custom AI (pisah koma, rotasi saat 429) + Auto-Trim konteks hemat token ±30–40% + Parallel Aman (SEO/Hook bersamaan di luar batch adegan). (3) Teleprompter & Cue Card gratis offline (Play/Pause, kecepatan, ukuran huruf, mode cermin, & ambil langsung dari Storyboard)." },
         { version: "v2.26.0", date: "Sebelumnya", summary: "Tahap 2 — Multi-Production House Switcher + 8 Perbaikan Hasil Audit 16 Screenshot + JSON Drive Terlabel House: (1) Bar 5 Rumah Produksi 1-klik (Dakwah, Jawa NJ/TKS, Drama Keluarga, Viral Short, Nature & Desa) + tombol 'Tampilkan Semua Panel' agar layar ringkas & bebas salah setting. (2) Grid simetris di layar lebar: Format Video 2×2, Profil Sutradara 4×2, Gaya Visual 4×4. (3) Label DNA konsisten saat Global OFF ('Siap (Global OFF)') + bersihkan tanda bintang '*' markdown di deskripsi tokoh. (4) Selaraskan default audio layer tema Hutan Hujan Tropis ('Angin Daun / Bambu'). (5) Masking privasi '👁' pada OAuth Client ID di Pustaka. (6) Dashboard rapi (hapus versi lama v2.12, perjelas 'Checklist Upload (Opsional)') + pindahkan tombol 'Bersihkan Riwayat' ke dalam panel lipat. (7) Nama file proyek JSON bertag House (projek_<house>_<judul>_...) + filter per House, pencarian, & tombol hapus file duplikat di daftar Google Drive." },
         { version: "v2.25.0", date: "Sebelumnya", summary: "Tahap 1 — Nature & Village Healing Studio (100% Gratis & Ringan): (1) Profil Sutradara ke-8 'Nature & ASMR Slow-Cinema' + Format Video ke-4 'Pure Ambient / Zero-VO' (otomatis matikan Voice Over & Wardrobe Lock, fokus tripod stabil, fisika hujan/sungai/kabut, anti-flicker, & seamless loop). (2) Panel lipat 'Nature & Village Healing Studio': 6 tema (Hutan Hujan, Sungai Pakis, Pagi Desa, Teras Bambu, Hujan Malam, Pegunungan Kabut), Soundscape Layer Builder 10 lapisan audio alam, & Generator Caption Puitis 1 baris EN/ID + paket hashtag alam (opsional Variasi AI). (3) Multi-Duration Loop Planner: 10 dtk Seamless Loop, 1 mnt Journey (6 klip), & 5 mnt Healing/Sleep (8 Master Loop × 10 dtk — hemat ±73% kuota AI) lengkap dengan panduan susun crossfade. (4) Penilai otomatis di hasil storyboard berubah ke 'Visual & Loop Score' + status 'Zero-VO (Ambient)' untuk video alam." },
         { version: "v2.24.1", date: "Sebelumnya", summary: "Perbaikan Minor Hasil Review 15 Screenshot Produksi: (1) Cap waktu lokal lengkap (YYYYMMDD-HHmmss) di nama file Backup/Proyek JSON + jam:menit (YYYY-MM-DD HH:mm) di daftar Google Drive agar urutan file langsung jelas. (2) Deteksi otomatis pasangan Istri ↔ Suami dari DNA (mis. Mak Ijah & Pak Budi) — otomatis melarang AI memanggil 'Nak' ke pasangan, dan tombol 'Cek Tata Krama & Hook' + 'Perbaiki Sapaan Otomatis' kini langsung menangkap & mengganti salah panggilan 'Nak' menjadi 'Pak'. (3) Fix rasio gambar preview Gemini agar mengikuti target rasio proyek (mis. 9:16 portrait). (4) Sinkron label tab 43 → 48 Genre + perapian grid kartu ke-7 Profil Sutradara & bar tombol Paket 3 Sosmed." },
@@ -2322,10 +2385,18 @@ function corsHeaders() {
           negative: "detailed face, front-facing portrait, eyes, close-up human face, revealing clothing, text, watermark, low quality"
         },
         {
+          id: "MUSLIM_DRAMATIC",
+          label: "Islami Beradab (Hero Syar'i)",
+          shortLabel: "Hero Syar'i",
+          desc: "Tokoh utama wanita (remaja–nenek) wajib jilbab syar'i; figuran realistis sesuai cerita & dukung Alur Hijrah.",
+          directive: "ISLAMIC MODEST DRAMATIC RULE (HERO SYAR'I): Every main/hero female character (from teenager to elderly grandmother) MUST wear a loose modest syar'i hijab/khimar covering hair, neck, and chest with loose abaya/gamis/modest long dress. Supporting/minor background characters or crowd may wear realistic modest everyday Indonesian social clothing fitting the story context (unless marked syar'i in Character DNA or after their Hijrah Arc episode). Male characters dress neatly and modestly. Respectful expressive faces are allowed.",
+          negative: "revealing clothing, tight outfit on female hero, uncovered hair on Muslim female hero, nsfw, text, watermark, distorted face, extra limbs, low quality, blurry"
+        },
+        {
           id: "OPEN_GENERAL",
           label: "Bebas / Umum",
           shortLabel: "Bebas",
-          desc: "Boleh menampilkan wajah & karakter untuk konten umum.",
+          desc: "Boleh menampilkan wajah & karakter untuk konten umum / non-Islami.",
           directive: "General cinematic storytelling framing: expressive characters and faces are allowed when suitable for the scene, kept respectful, well-lit, and tasteful.",
           negative: "text, watermark, signature, distorted face, extra limbs, low quality, blurry, nsfw"
         }
@@ -2430,6 +2501,7 @@ function corsHeaders() {
       ];
 
       const VIDEO_FORMATS = [
+        { id: "LIVE_STAGE_SPEECH", icon: "🎤", bg: "linear-gradient(135deg,#1E3A8A,#0F766E)", label: "Orasi / Ceramah Langsung", desc: "Orang pertama langsung ke jamaah/penonton (1 suara terkunci)" },
         { id: "MOVIE_STORYTELLING", icon: "🎥", bg: "linear-gradient(135deg,#0B4232,#1F6E54)", label: "Film Storytelling", desc: "Video bergerak + narator sinematik (bukan dialog 2 orang)" },
         { id: "DIALOGUE", icon: "🗣️", bg: "linear-gradient(135deg,#7C2D12,#D97706)", label: "Video Berdialog", desc: "Multi-karakter & ganti suara otomatis" },
         { id: "CAROUSEL_MOTION", icon: "🎞️", bg: "linear-gradient(135deg,#1E3A8A,#3B82F6)", label: "Video Carousel", desc: "Narasi slide-by-slide bergerak" },
@@ -2584,7 +2656,7 @@ function corsHeaders() {
         tab: "idea",
         visualSub: "video",
         studioMode: localStorage.getItem(STORAGE_KEYS.MODE) || "MODE_B",
-        modestyMode: localStorage.getItem(STORAGE_KEYS.MODESTY) || "STRICT_FACELESS",
+        modestyMode: localStorage.getItem(STORAGE_KEYS.MODESTY) || "MUSLIM_DRAMATIC",
         imageEngine: localStorage.getItem(STORAGE_KEYS.IMAGE_ENGINE) || "CLOUDFLARE_WORKER",
         cfWorkersText: localStorage.getItem(STORAGE_KEYS.CF_WORKERS) || "",
         cfPoolIdx: 0,
@@ -2650,9 +2722,20 @@ function corsHeaders() {
             parallelSafe: saved?.parallelSafe !== false,
             preferFallbackFirst: inferredMode === "FALLBACK_FIRST",
             openRouter: { ...DEFAULT_TEXT_FALLBACK.openRouter, ...(saved?.openRouter || {}) },
-            customOpenAi: { ...DEFAULT_TEXT_FALLBACK.customOpenAi, ...(saved?.customOpenAi || {}) }
+            customOpenAi: {
+              ...DEFAULT_TEXT_FALLBACK.customOpenAi,
+              ...(saved?.customOpenAi || {}),
+              slots: Array.isArray(saved?.customOpenAi?.slots) && saved.customOpenAi.slots.length === 5
+                ? saved.customOpenAi.slots.map((sl, idx) => ({ ...DEFAULT_CUSTOM_SLOTS[idx], ...sl }))
+                : DEFAULT_CUSTOM_SLOTS.map(s => ({ ...s }))
+            }
           };
         })(),
+        dalilSettings: (() => {
+          const d = loadJson(STORAGE_KEYS.DALIL_SETTINGS, null);
+          return { panelOpen: false, strictVerify: d ? d.strictVerify !== false : true, activeTab: "QURAN", pinnedDalils: Array.isArray(d?.pinnedDalils) ? d.pinnedDalils : [] };
+        })(),
+        lastBatchProviders: [],
         dracinGenre: DRAMA_GENRES[0],
         dracinBlockCount: 4,
         dracinPanelsPerBlock: 4,
@@ -2922,7 +3005,10 @@ function corsHeaders() {
       }
       function isCustomOpenAiReady() {
         const cu = state.textFallback?.customOpenAi;
-        return !!(cu && cu.enabled && String(cu.baseUrl || "").trim() && String(cu.model || "").trim());
+        if (!cu || !cu.enabled || !String(cu.model || "").trim()) return false;
+        const slotReady = Array.isArray(cu.slots) && cu.slots.some(s => s && s.enabled !== false && String(s.key || "").trim() && String(s.baseUrl || cu.baseUrl || "").trim());
+        const baseReady = !!String(cu.baseUrl || "").trim();
+        return slotReady || baseReady;
       }
       function updateApiStatusUI() {
         const count = state.apiKeys.length;
@@ -2938,6 +3024,7 @@ function corsHeaders() {
       function getDnaGuidanceText() {
         if (state.modestyMode === "STRICT_FACELESS") return "Mode Faceless: Kunci Arsitektur, Objek, Properti & Palet Warna (tanpa wajah/sosok manusia).";
         if (state.modestyMode === "MODEST_SILHOUETTE") return "Mode Moderat: Kunci Busana Syar'i, Jilbab/Pakaian & Siluet (tanpa detail wajah).";
+        if (state.modestyMode === "MUSLIM_DRAMATIC") return "Mode Hero Syar'i: Tokoh utama wanita (remaja–nenek) wajib hijab syar'i; figuran realistis sesuai cerita & dukung Alur Hijrah.";
         return "Mode Bebas: Kunci Wajah, Usia, Ekspresi, Busana & Postur Karakter.";
       }
       function parseCfWorkers(overrideText) {
@@ -3565,6 +3652,60 @@ function corsHeaders() {
           || ["PODCAST_MCAM", "TABLIGH_LIVE", "STANDUP_STAGE", "TV_NEWSROOM"].includes(dirId)
           || g.group === "SIARAN";
       }
+      function isLiveStageSpeechActive() {
+        if (state.videoFormat === "PURE_AMBIENT" || state.directorProfile === "NATURE_SLOW") return false;
+        if (state.videoFormat === "LIVE_STAGE_SPEECH") return true;
+        return isBroadcastContextActive()
+          && ["CERAMAH_ISLAMI", "STANDUP_COMEDY", "KEYNOTE_MC"].includes(getBroadcastModeObj().id)
+          && state.videoFormat !== "DIALOGUE";
+      }
+      function getLockedLiveSpeakerSpec() {
+        const sp = getSpeakerTypeObj();
+        const bm = getBroadcastModeObj();
+        if (sp.id === "WANITA_USTADZAH") return { speaker: bm.id === "STANDUP_COMEDY" ? "Komika" : "Ustadzah", voiceId: "Aoede" };
+        if (sp.id === "ANAK_DAI") return { speaker: "Da'i Cilik", voiceId: "Puck" };
+        if (bm.id === "STANDUP_COMEDY") return { speaker: "Komika", voiceId: "Orus" };
+        if (bm.id === "KEYNOTE_MC") return { speaker: "Pembicara", voiceId: "Charon" };
+        return { speaker: "Ustadz", voiceId: "Charon" };
+      }
+      function getDalilSettings() {
+        if (!state.dalilSettings || typeof state.dalilSettings !== "object") {
+          state.dalilSettings = { panelOpen: false, strictVerify: true, activeTab: "QURAN", pinnedDalils: [] };
+        }
+        return state.dalilSettings;
+      }
+      function saveDalilSettings() {
+        const ds = getDalilSettings();
+        saveJson(STORAGE_KEYS.DALIL_SETTINGS, { strictVerify: ds.strictVerify !== false, pinnedDalils: (ds.pinnedDalils || []).slice(0, 12) });
+      }
+      function buildPinnedDalilDirectiveBlock() {
+        const ds = getDalilSettings();
+        const pinned = Array.isArray(ds.pinnedDalils) ? ds.pinnedDalils : [];
+        if (pinned.length) {
+          const rows = pinned.map((d, i) => `${i + 1}. [${d.sourceLabel}] ${d.refTitle}\n   Arab: ${d.arab}\n   Terjemah Resmi: "${d.translation}"`);
+          return `DALIL RESMI TERVERIFIKASI (WAJIB IKUTI PERSIS, DILARANG MENGUBAH ARTI/NOMOR):\n${rows.join("\n")}\n- Sisipkan secara alami pada adegan yang paling relevan. Jangan pernah mengarang nomor ayat/hadits lain di luar daftar ini.`;
+        }
+        if (ds.strictVerify !== false && (isBroadcastContextActive() || state.videoGenre?.id === "islamic" || state.videoGenre?.group === "SIARAN")) {
+          return "ATURAN ANTI-HALUSINASI DALIL KETAT: Karena belum ada dalil resmi yang disematkan, DILARANG menulis nomor surah/ayat Al-Qur'an, nomor hadits, atau teks Arab. Cukup sampaikan pesan hikmah/prinsip umum yang benar tanpa klaim nomor ayat/hadits.";
+        }
+        return "";
+      }
+      function analyzeDalilVerification(sb) {
+        const pinned = Array.isArray(sb?.verifiedDalils) ? sb.verifiedDalils : (getDalilSettings().pinnedDalils || []);
+        const fullText = (sb?.scenes || []).map(sc => [sc.dialogue || "", ...(Array.isArray(sc.dialogueLines) ? sc.dialogueLines.map(dl => dl.line || "") : [])].join(" ")).join(" ");
+        const mentionsDalil = /\b(QS\.?|Q\.S\.?|surah|surat\s+[a-z\-]+|ayat\s+\d+|HR\.?|hadits|hadis|rasulullah bersabda|allah berfirman|al-?bukhari|muslim\s+no)\b/i.test(fullText);
+        if (pinned.length && mentionsDalil) {
+          return { status: "VERIFIED", label: `✓ ${pinned.length} Dalil Terverifikasi (${pinned.map(d => d.apiShort || "Resmi").filter((v, i, a) => a.indexOf(v) === i).join(" + ")})`, count: pinned.length };
+        }
+        if (pinned.length) {
+          return { status: "VERIFIED", label: `✓ ${pinned.length} Dalil Resmi Siap`, count: pinned.length };
+        }
+        if (mentionsDalil) {
+          return { status: "WARN", label: "⚠ Dalil Perlu Cek Manual Kitab/Ustadz", count: 0 };
+        }
+        return { status: "NONE", label: "○ Tanpa Kutipan Dalil Spesifik", count: 0 };
+      }
+
       function buildBroadcastDirectiveBlock() {
         if (!isBroadcastContextActive()) return "";
         const bs = getBroadcastStudio();
@@ -3581,6 +3722,10 @@ function corsHeaders() {
           `- Gaya Produksi PH (${ph.label}): ${ph.prompt}`,
           "- Checklist Pra-Flow Audio & Kamera: jaga eyeline akurat, reserve 20% bawah untuk lower-third aman, hindari teks acak/typo di layar LED videotron (gunakan motif geometris Islami bersih atau teks judul sangat singkat), dan sesuaikan gema ruang (masjid/aula bergema halus vs studio kedap)."
         ];
+        if (isLiveStageSpeechActive()) {
+          const lk = getLockedLiveSpeakerSpec();
+          lines.push(`- ORASI LANGSUNG ORANG PERTAMA (WAJIB): Pembicara "${lk.speaker}" (suara terkunci: ${lk.voiceId}) BERBICARA LANGSUNG kepada hadirin/jamaah/penonton (contoh: "Hadirin yang dirahmati Allah...", "Bapak-Ibu sekalian...", "Mari kita renungkan bersama..."). DILARANG KERAS menulis narasi orang ketiga seperti "Ustadz menekankan...", "Di tengah cahaya LED, Ustadz...", atau mengganti nama speaker ke nama narator (Charon/Orus)!`);
+        }
         if (bs.videotronText && vn.id === "PENGAJIAN_AKBAR") {
           lines.push(`- Teks Layar Videotron LED (ringkas, bersih): "${bs.videotronText.trim()}"`);
         }
@@ -3601,6 +3746,7 @@ function corsHeaders() {
         const isNatureOnly = state.videoFormat === "PURE_AMBIENT" || state.directorProfile === "NATURE_SLOW";
         const jawaBlock = (!isNatureOnly && isJawaContextActive()) ? buildJawaProDirectiveBlock() : "";
         const broadcastBlock = (!isNatureOnly && isBroadcastContextActive()) ? buildBroadcastDirectiveBlock() : "";
+        const dalilBlock = (!isNatureOnly) ? buildPinnedDalilDirectiveBlock() : "";
         if (lightMode || state.hollywoodMode === "OFF") {
           return [
             "Anda adalah penulis naskah & pembuat prompt video AI Indonesia yang rapi, cepat, ringkas, dan beradab.",
@@ -3609,6 +3755,7 @@ function corsHeaders() {
             `GENRE AKTIF: ${genreLabel}.`,
             jawaBlock,
             broadcastBlock,
+            dalilBlock,
             "Tulis prompt gambar/video yang konkret, padat, dan siap pakai tanpa teks pengantar."
           ].filter(Boolean).join("\n");
         }
@@ -3620,6 +3767,7 @@ function corsHeaders() {
           `PROFIL SUTRADARA AKTIF — ${dir.label} (${dir.badge}): ${dir.instruction}`,
           jawaBlock,
           broadcastBlock,
+          dalilBlock,
           "STANDAR TEKNIS HOLLYWOOD WAJIB DI SETIAP SCENE/SHOT:",
           "- Spesifikasikan focal length lensa (24mm/35mm/50mm/85mm/macro) & depth-of-field.",
           "- Tentukan camera rig & movement yang bermakna emosional (dolly-in, tracking gimbal, jib reveal, handheld breath, static lock-off, rack focus).",
@@ -3827,14 +3975,39 @@ function corsHeaders() {
         return `${clean}/chat/completions`;
       }
 
+      function collectCustomSlotTargets() {
+        const cu = state.textFallback.customOpenAi || {};
+        const model = String(cu.model || "").trim();
+        const defaultEp = normalizeChatEndpoint(cu.baseUrl);
+        const targets = [];
+        if (Array.isArray(cu.slots)) {
+          cu.slots.forEach((sl, idx) => {
+            if (!sl || sl.enabled === false) return;
+            const k = String(sl.key || "").trim();
+            if (!k) return;
+            const ep = normalizeChatEndpoint(sl.baseUrl || cu.baseUrl);
+            if (!ep) return;
+            targets.push({ key: k, endpoint: ep, label: sl.label || `Slot #${idx + 1}`, model });
+          });
+        }
+        const legacyKeys = parseCustomApiKeys(cu.apiKey);
+        legacyKeys.forEach((k, idx) => {
+          if (!defaultEp) return;
+          if (!targets.some(t => t.key === k && t.endpoint === defaultEp)) {
+            targets.push({ key: k, endpoint: defaultEp, label: legacyKeys.length > 1 ? `Custom AI #${idx + 1}` : "Custom AI", model });
+          }
+        });
+        return targets;
+      }
+
       async function callCustomOpenAiChat({ sysText, userPrompt, responseSchema, timeoutMs = 45000 }) {
         const cu = state.textFallback.customOpenAi || {};
-        const endpoint = normalizeChatEndpoint(cu.baseUrl);
-        if (!endpoint) throw new Error("Base URL Custom OpenAI-Compatible belum diisi.");
         const model = String(cu.model || "").trim();
         if (!model) throw new Error("Model ID Custom OpenAI-Compatible belum diisi.");
-        const keys = parseCustomApiKeys(cu.apiKey);
-        if (!keys.length) {
+        const targets = collectCustomSlotTargets();
+        if (!targets.length) {
+          const endpoint = normalizeChatEndpoint(cu.baseUrl);
+          if (!endpoint) throw new Error("Base URL / 5 Slot Provider Cepat belum diisi.");
           return callOpenAiCompatibleChat({
             endpoint, headers: {}, model, sysText, userPrompt, responseSchema,
             providerLabel: "Custom AI", timeoutMs
@@ -3843,35 +4016,40 @@ function corsHeaders() {
         let lastErr = null;
         const now = Date.now();
         const ordered = [
-          ...keys.filter(k => (customKeyCooldownMap[k] || 0) <= now),
-          ...keys.filter(k => (customKeyCooldownMap[k] || 0) > now)
+          ...targets.filter(t => (customKeyCooldownMap[`${t.endpoint}|${t.key}`] || 0) <= now),
+          ...targets.filter(t => (customKeyCooldownMap[`${t.endpoint}|${t.key}`] || 0) > now)
         ];
         for (let i = 0; i < ordered.length; i++) {
-          const k = ordered[i];
-          const isCooling = (customKeyCooldownMap[k] || 0) > Date.now();
+          const t = ordered[i];
+          const cdKey = `${t.endpoint}|${t.key}`;
+          const isCooling = (customKeyCooldownMap[cdKey] || 0) > Date.now();
           if (isCooling && ordered.length > 1) continue;
           try {
             return await callOpenAiCompatibleChat({
-              endpoint,
-              headers: { "Authorization": `Bearer ${k}` },
-              model, sysText, userPrompt, responseSchema,
-              providerLabel: keys.length > 1 ? `Custom AI #${keys.indexOf(k) + 1}` : "Custom AI",
+              endpoint: t.endpoint,
+              headers: { "Authorization": `Bearer ${t.key}` },
+              model: t.model, sysText, userPrompt, responseSchema,
+              providerLabel: t.label,
               timeoutMs
             });
           } catch (err) {
             if (isUserCancelError(err)) throw err;
             lastErr = err;
             if (/429|rate.?limit|quota|too many/i.test(String(err?.message || err))) {
-              customKeyCooldownMap[k] = Date.now() + 35000;
+              customKeyCooldownMap[cdKey] = Date.now() + 35000;
               if (i + 1 < ordered.length) {
-                logDiag(`Custom Key #${keys.indexOf(k) + 1} kena 429 → rotasi otomatis ke key berikutnya...`, "warn");
+                logDiag(`${t.label} kena 429 → rotasi otomatis ke ${ordered[i + 1].label}...`, "warn");
                 continue;
               }
+            }
+            if (i + 1 < ordered.length) {
+              logDiag(`${t.label} gagal (${String(err?.message || err).slice(0, 60)}) → coba ${ordered[i + 1].label}...`, "warn");
+              continue;
             }
             throw err;
           }
         }
-        throw lastErr || new Error("Semua Custom AI key sedang jeda 429.");
+        throw lastErr || new Error("Semua slot provider cepat sedang jeda 429.");
       }
 
       function resolveAiRouteOrder(taskTier = "AUTO", { responseSchema = null, userPrompt = "" } = {}) {
@@ -3967,6 +4145,7 @@ function corsHeaders() {
         const res = await callTextAiUnified({ sysText, userPrompt: prompt, responseSchema, taskTier: options.taskTier || "AUTO" });
         try {
           const ok = parseAndCheck(res);
+          if (typeof options.onProvider === "function") options.onProvider(res.provider || "AI");
           logDiag(`OK JSON valid via ${res.provider}${res.usedModel ? ` (${res.usedModel})` : ""}.`, "ok");
           return ok;
         } catch (parseErr) {
@@ -3979,6 +4158,7 @@ function corsHeaders() {
             taskTier: options.taskTier || "AUTO"
           });
           const ok2 = parseAndCheck(retryRes);
+          if (typeof options.onProvider === "function") options.onProvider(retryRes.provider || "AI");
           logDiag(`OK JSON valid via ${retryRes.provider} (percobaan ke-2).`, "ok");
           return ok2;
         }
@@ -4511,10 +4691,30 @@ function corsHeaders() {
         return pairs;
       }
 
-      function buildDnaBlockText() {
+      function formatHijrahBadgeText(d) {
+        if (!d || !d.hijrahArc) return "";
+        if (d.hijrahArc === "SYARI_ALWAYS") return "🧕 Selalu Hijab Syar'i";
+        if (d.hijrahArc === "HIJRAH_PROGRESS") return `🔄 Hijrah mulai Ep ${d.hijrahEp || 1}`;
+        if (d.hijrahArc === "REALISTIC_SIDE") return "👥 Figuran Realistis";
+        return "";
+      }
+      function buildDnaBlockText(episodeNum = null) {
         const activeList = getActiveDnaList();
         if (!activeList.length) return "";
-        const lines = activeList.map(d => `- ${d.name} (${d.role}, voice:${d.voiceId}): ${d.desc}${d.salutationRule ? ` | TATA KRAMA/SAPAAN: ${d.salutationRule}` : ""}`);
+        const ep = Number(episodeNum) || 0;
+        const lines = activeList.map(d => {
+          let arcNote = "";
+          if (d.hijrahArc === "SYARI_ALWAYS") arcNote = " | BUSANA WAJIB: selalu jilbab syar'i & gamis longgar";
+          else if (d.hijrahArc === "HIJRAH_PROGRESS") {
+            const hEp = Number(d.hijrahEp) || 1;
+            arcNote = ep > 0
+              ? (ep >= hEp ? ` | STATUS HIJRAH Ep ${ep}: SUDAH BERHIJAB SYAR'I (kunci jilbab longgar!)` : ` | STATUS HIJRAH Ep ${ep}: belum berhijab (sopan realistis, transisi ke Ep ${hEp})`)
+              : ` | ALUR HIJRAH: berhijab syar'i mulai Episode ${hEp}`;
+          } else if (d.hijrahArc === "REALISTIC_SIDE") {
+            arcNote = " | PERAN: tokoh pendukung/figuran realistis (busana sopan sesuai konteks cerita)";
+          }
+          return `- ${d.name} (${d.role}, voice:${d.voiceId}): ${d.desc}${d.salutationRule ? ` | TATA KRAMA/SAPAAN: ${d.salutationRule}` : ""}${arcNote}`;
+        });
         const spousePairs = detectSpousePairsFromDna();
         const spouseRuleLines = spousePairs.map(p => `- WAJIB: ${p.wife} adalah ISTRI dari ${p.husband}. Saat ${p.wife} berbicara kepada ${p.husband}, WAJIB memanggil "Pak" atau "Mas", DILARANG memanggil "Nak", "Anakku", atau nama depan langsung!`);
         return `KUNCI DNA KONSISTENSI (${getDnaGuidanceText()}):\n${lines.join("\n")}${spouseRuleLines.length ? `\nATURAN SAPAAN PASANGAN OTOMATIS:\n${spouseRuleLines.join("\n")}` : ""}`;
@@ -4705,6 +4905,12 @@ function corsHeaders() {
         if (vSel) vSel.value = VOICE_PERSONAS.some(v => v.id === targetVoice) ? targetVoice : (VOICE_PERSONAS[0]?.id || "Charon");
         const qdSal = document.getElementById("qdSalutation");
         if (qdSal) qdSal.value = editingDna ? (editingDna.salutationRule || "") : "";
+        const qdArc = document.getElementById("qdHijrahArc");
+        const qdEp = document.getElementById("qdHijrahEp");
+        const qdEpWrap = document.getElementById("qdHijrahEpWrap");
+        if (qdArc) qdArc.value = editingDna ? (editingDna.hijrahArc || "") : "";
+        if (qdEp) qdEp.value = editingDna?.hijrahEp ? String(editingDna.hijrahEp) : "";
+        if (qdEpWrap) qdEpWrap.style.display = (editingDna?.hijrahArc === "HIJRAH_PROGRESS") ? "block" : "none";
         document.getElementById("qdDesc").value = editingDna ? (editingDna.desc || "") : (desc || "");
         openModal("quickDnaModal");
       }
@@ -4882,6 +5088,7 @@ function corsHeaders() {
                   }
                 }),
                 el("strong", { text: `${d.name} • ${d.role} (${d.voiceId})` }),
+                d.hijrahArc ? el("span", { className: "hijrah-pill", text: formatHijrahBadgeText(d) }) : null,
                 d.seriesTitle ? el("span", { className: "badge", style: "font-size:10px;padding:1px 6px", text: `📺 ${d.seriesTitle}` }) : null
               ),
               el("span", { style: "display:block;white-space:normal;margin-top:3px;line-height:1.45", text: String(d.desc || "").replace(/\*\*?/g, "").replace(/\s{2,}/g, " ").trim() }),
@@ -5417,6 +5624,8 @@ function corsHeaders() {
         resetStoryboardMediaState();
 
         const isAmbientRun = state.videoFormat === "PURE_AMBIENT" || state.directorProfile === "NATURE_SLOW";
+        const isLiveSpeechRun = !isAmbientRun && isLiveStageSpeechActive();
+        const lockedSpeaker = isLiveSpeechRun ? getLockedLiveSpeakerSpec() : null;
         const nsObj = getNatureStudio();
         const nsTheme = getNatureThemeObj();
         const nsPlan = getNatureLoopPlanObj();
@@ -5433,18 +5642,28 @@ function corsHeaders() {
         const BATCH_SIZE = 2; // Compact 2-scene batches cut output tokens in half to prevent Gemini/OpenRouter timeouts
         activeAiAbortCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
         const mod = getModestyObj();
-        const dnaBlock = isAmbientRun ? "TANPA KARAKTER MANUSIA BERBICARA (Pure Ambient Nature/Village Scene — abaikan Character DNA)." : buildDnaBlockText();
+        const dnaBlock = isAmbientRun ? "TANPA KARAKTER MANUSIA BERBICARA (Pure Ambient Nature/Village Scene — abaikan Character DNA)." : buildDnaBlockText(episodeNum);
+        const dalilDirectiveTxt = isAmbientRun ? "" : buildPinnedDalilDirectiveBlock();
         const styleSpec = state.videoVisualStyle;
         const langLabel = state.selectedLanguage.label;
         const voiceNames = VOICE_PERSONAS.map(v => `${v.id}(${v.genderLabel})`).join(", ");
         const fmtRule = isAmbientRun
           ? `Format PURE AMBIENT SLOW-CINEMA (ZERO-VO / TANPA DIALOG): DILARANG menulis dialog manusia, narasi VO, atau lip-sync! Fokus 100% pada visual alam/hujan/sungai/desa tenang fotorealistik, kamera tripod terkunci atau micro-dolly sangat lambat, fisika air & kabut realistis, dan seamless loop (frame akhir menyatu halus dengan awal).\n- Tema Alam Aktif: ${nsTheme.label} (${nsTheme.visualHint}).\n- Lapisan Audio/Soundscape Wajib (isi di sfxCue tiap scene): ${nsSoundPrompt}.\n- Isi speaker = "AMBIENT", suggestedVoiceId = "", dialogueLines = [], dialogue = 1 kalimat puitis pendek opsional untuk caption layar/sosmed (BUKAN untuk dibacakan!).`
-          : state.videoFormat === "MOVIE_STORYTELLING"
-            ? `Format FILM STORYTELLING (Movie Maker): BUKAN dialog 2 orang! Gunakan 1 narator sinematik yang bercerita mendalam (dialogueLines cukup 1 baris narator konsisten per scene dari ${voiceNames}) sementara visualnya adalah video film bergerak dinamis (tracking shot, dolly in, aerial/wide establishing, close-up atmosferik) pada imagePromptEn & videoPromptEn.`
-            : state.videoFormat === "DIALOGUE"
-              ? `Format DIALOG TURN-TAKING ala drama/film: tiap scene wajib punya minimal 2 baris dialogueLines bergantian speaker & voiceId berbeda dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder pada videoPromptEn.`
-              : `Format VIDEO CAROUSEL NARASI padat: 1 narator konsisten + 4 visual shot dinamis per scene.`;
+          : isLiveSpeechRun
+            ? `Format ORASI / CERAMAH LANGSUNG ORANG PERTAMA (WAJIB): Pembicara "${lockedSpeaker.speaker}" (suara terkunci: ${lockedSpeaker.voiceId}) BERBICARA LANGSUNG ke hadirin/jamaah/penonton dari atas panggung/mimbar.\n- SUDUT PANDANG: Wajib ORANG PERTAMA ("Hadirin yang dirahmati Allah...", "Bapak-Ibu sekalian...", "Mari kita jaga hati kita..."). DILARANG KERAS gaya narator orang ketiga ("Ustadz menekankan...", "Di tengah cahaya LED...", "Sang penceramah berkata...").\n- KONSISTENSI SUARA: Isi speaker = "${lockedSpeaker.speaker}" dan suggestedVoiceId = "${lockedSpeaker.voiceId}" di SEMUA scene (dialogueLines tepat 1 baris dengan speaker & voiceId yang SAMA, JANGAN diganti ke Charon/Orus!).\n- RITME MENGALIR: Antar-scene harus terasa sebagai 1 pidato/ceramah yang menyambung utuh (tidak mengulang pembukaan tiap scene).`
+            : state.videoFormat === "MOVIE_STORYTELLING"
+              ? `Format FILM STORYTELLING (Movie Maker): BUKAN dialog 2 orang! Gunakan 1 narator sinematik yang bercerita mendalam (dialogueLines cukup 1 baris narator konsisten per scene dari ${voiceNames}) sementara visualnya adalah video film bergerak dinamis (tracking shot, dolly in, aerial/wide establishing, close-up atmosferik) pada imagePromptEn & videoPromptEn.`
+              : state.videoFormat === "DIALOGUE"
+                ? `Format DIALOG TURN-TAKING ala drama/film: tiap scene wajib punya minimal 2 baris dialogueLines bergantian speaker & voiceId berbeda dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder pada videoPromptEn.`
+                : `Format VIDEO CAROUSEL NARASI padat: 1 narator konsisten + 4 visual shot dinamis per scene.`;
         const allScenes = [];
+        state.lastBatchProviders = [];
+        const recordProvider = (pLabel) => {
+          const clean = String(pLabel || "").trim();
+          if (clean && !state.lastBatchProviders.includes(clean)) state.lastBatchProviders.push(clean);
+        };
+        const minWords = Math.round(lockedDur * (isLiveSpeechRun ? 2.0 : 1.8));
+        const maxWords = Math.round(lockedDur * (isLiveSpeechRun ? 2.6 : 2.5));
         let meta = { title, synopsis: hookContext || (isAmbientRun ? `Video ambient ${targetDurLabel} bertema ${nsTheme.label} (Zero-VO, seamless loop).` : `Video ${targetDurLabel} bergenre ${state.videoGenre.name}.`), cta: isAmbientRun ? "" : state.brand.defaultCta };
 
         try {
@@ -5456,7 +5675,7 @@ function corsHeaders() {
             const continuity = isAmbientRun
               ? (allScenes.length ? `Lanjutkan atmosfer & pencahayaan dari Scene ${allScenes[allScenes.length - 1].sceneNumber} secara harmonis, dengan sudut kamera atau jarak makro berbeda namun warna & cuaca seragam agar cocok di-crossfade.` : `Buka dengan komposisi alam paling menenangkan & jernih (tripod stabil, gerak air/hujan langsung terasa di detik 0).`)
               : (allScenes.length
-                ? `Adegan sebelumnya berakhir pada: "${allScenes[allScenes.length - 1].dialogue.slice(0, 140)}". Lanjutkan cerita secara mulus.`
+                ? `Adegan sebelumnya berakhir pada: "${allScenes[allScenes.length - 1].dialogue.slice(0, 140)}". ${isLiveSpeechRun ? "Lanjutkan kalimat ceramah/orasi secara langsung & menyambung (JANGAN mengulang salam atau pembukaan baru!)." : "Lanjutkan cerita secara mulus."}`
                 : (hookContext ? `Buka dengan hook/konteks berikut: "${hookContext}".` : `Buka dengan hook ${lockedDur} detik pertama yang kuat.`));
             const dirProf = getDirectorProfileObj();
             const jawaDirectiveTxt = isAmbientRun ? "" : buildJawaProDirectiveBlock();
@@ -5465,8 +5684,8 @@ function corsHeaders() {
               : "";
             const buildBatchCall = (lightMode) => callGeminiJson(
               lightMode
-                ? `Buatkan storyboard video AI (Mode Ringan & Cepat).\nJudul: ${title}\nGenre: ${state.videoGenre.name}\n${isAmbientRun ? "Audio: PURE AMBIENT / ZERO-VO" : `Bahasa Dialog Wajib: ${langLabel}`}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL: ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\n${jawaDirectiveTxt}\nATURAN VISUAL WAJIB: ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene wajib: durationSec tepat ${lockedDur}, ${isAmbientRun ? 'dialogue berupa 1 kalimat puitis tenang (caption saja, bukan VO), speaker="AMBIENT", suggestedVoiceId="", dialogueLines=[], sfxCue detail audio alam,' : `dialogue pas ${lockedDur} dtk (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata),`} subtitleTranslation, screenLeft, screenRight, propStateStart, propStateEnd, imagePromptEn, imagePromptId, videoPromptEn, negativePrompt, tepat 4 shots (shotNumber 1..4), dan dialogueLines.${ambientHintLine}`
-                : `Buatkan storyboard film/video AI.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\nProfil Sutradara: ${dirProf.label} (${dirProf.badge})\n${isAmbientRun ? "Audio: PURE AMBIENT / ZERO-VO (TANPA BICARA)" : `Bahasa Dialog Wajib: ${langLabel}`}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan ke semua prompt EN): ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\n${jawaDirectiveTxt}\nATURAN VISUAL WAJIB (SYARIAT/WAJAH): ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene WAJIB memiliki:\n- durationSec: WAJIB tepat ${lockedDur} detik per scene (DILARANG mengubah ke 20 atau angka lain).\n- ${isAmbientRun ? `dialogue: 1 kalimat puitis tenang untuk caption (BUKAN Voice Over!). speaker="AMBIENT", suggestedVoiceId="", dialogueLines=[].` : `panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata).`}\n- subtitleTranslation: ${isAmbientRun ? "boleh kosong atau versi EN singkat dari caption puitis" : "terjemahan Bahasa Indonesia natural (wajib jika dialog berbahasa Jawa/asing; boleh kosong jika sudah Indonesia)"}.\n- screenLeft & screenRight: ${isAmbientRun ? "komposisi elemen alam kiri/kanan frame (mis. pakis basah / batu lumut)" : "kunci posisi karakter kiri/kanan layar (aturan 180° — konsisten di semua scene!)"}.\n- propStateStart & propStateEnd: ${isAmbientRun ? "kondisi cuaca/air/kabut awal dan akhir clip (konsisten untuk seamless loop)" : "kondisi properti utama di awal dan akhir scene (cegah lompatan logika seperti pot kosong langsung bertunas!)"}.\n- imagePromptEn (bahasa Inggris) dan imagePromptId (bahasa Indonesia deskriptif)\n- Spesifikasi Sinematografi singkat (EN): cameraRig (lensa mm + tripod/rig tenang), lightingMood (diffused overcast / dawn mist + temp warna), colorGrade (LUT/palet), sfxCue (foley/ambience alam spesifik), actingSubtext (${isAmbientRun ? "atmosfer ketenangan / stillness mood" : "beat emosi/micro-expression"}), matchCutTransition (crossfade / seamless loop ke scene berikut).\n- tepat 4 shots (shotNumber 1..4) dengan imagePromptEn & videoPromptEn (camera movement, framing, ${isAmbientRun ? "physics of rain/water/mist & loop hint" : "lip-sync/action hint"}).${ambientHintLine}`,
+                ? `Buatkan storyboard video AI (Mode Ringan & Cepat).\nJudul: ${title}\nGenre: ${state.videoGenre.name}\n${isAmbientRun ? "Audio: PURE AMBIENT / ZERO-VO" : `Bahasa Dialog Wajib: ${langLabel}`}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL: ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\n${dalilDirectiveTxt}\n${jawaDirectiveTxt}\nATURAN VISUAL WAJIB: ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene wajib: durationSec tepat ${lockedDur}, ${isAmbientRun ? 'dialogue berupa 1 kalimat puitis tenang (caption saja, bukan VO), speaker="AMBIENT", suggestedVoiceId="", dialogueLines=[], sfxCue detail audio alam,' : `dialogue pas ${lockedDur} dtk (±${minWords}–${maxWords} kata),`} subtitleTranslation, screenLeft, screenRight, propStateStart, propStateEnd, imagePromptEn, imagePromptId, videoPromptEn, negativePrompt, WAJIB TEPAT 4 shots (shotNumber 1, 2, 3, 4 — jangan kurang dari 4!), dan dialogueLines.${ambientHintLine}`
+                : `Buatkan storyboard film/video AI.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\nProfil Sutradara: ${dirProf.label} (${dirProf.badge})\n${isAmbientRun ? "Audio: PURE AMBIENT / ZERO-VO (TANPA BICARA)" : `Bahasa Dialog Wajib: ${langLabel}`}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan ke semua prompt EN): ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\n${dalilDirectiveTxt}\n${jawaDirectiveTxt}\nATURAN VISUAL WAJIB (SYARIAT/WAJAH): ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene WAJIB memiliki:\n- durationSec: WAJIB tepat ${lockedDur} detik per scene (DILARANG mengubah ke 20 atau angka lain).\n- ${isAmbientRun ? `dialogue: 1 kalimat puitis tenang untuk caption (BUKAN Voice Over!). speaker="AMBIENT", suggestedVoiceId="", dialogueLines=[].` : `panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${minWords}–${maxWords} kata).`}\n- subtitleTranslation: ${isAmbientRun ? "boleh kosong atau versi EN singkat dari caption puitis" : "terjemahan Bahasa Indonesia natural (wajib jika dialog berbahasa Jawa/asing; boleh kosong jika sudah Indonesia)"}.\n- screenLeft & screenRight: ${isAmbientRun ? "komposisi elemen alam kiri/kanan frame (mis. pakis basah / batu lumut)" : "kunci posisi karakter kiri/kanan layar (aturan 180° — konsisten di semua scene!)"}.\n- propStateStart & propStateEnd: ${isAmbientRun ? "kondisi cuaca/air/kabut awal dan akhir clip (konsisten untuk seamless loop)" : "kondisi properti utama di awal dan akhir scene (cegah lompatan logika seperti pot kosong langsung bertunas!)"}.\n- imagePromptEn (bahasa Inggris) dan imagePromptId (bahasa Indonesia deskriptif)\n- Spesifikasi Sinematografi singkat (EN): cameraRig (lensa mm + tripod/rig tenang), lightingMood (diffused overcast / dawn mist + temp warna), colorGrade (LUT/palet), sfxCue (foley/ambience alam spesifik), actingSubtext (${isAmbientRun ? "atmosfer ketenangan / stillness mood" : "beat emosi/micro-expression"}), matchCutTransition (crossfade / seamless loop ke scene berikut).\n- WAJIB tepat 4 shots (shotNumber 1, 2, 3, 4 — dilarang kosong/kurang dari 4!) dengan imagePromptEn & videoPromptEn (camera movement, framing, ${isAmbientRun ? "physics of rain/water/mist & loop hint" : "lip-sync/action hint"}).${ambientHintLine}`,
               {
                 type: "OBJECT",
                 properties: {
@@ -5511,7 +5730,15 @@ function corsHeaders() {
                 },
                 required: ["title", "synopsis", "cta", "scenes"]
               },
-              { genreName: state.videoGenre.name, lightMode, validate: (j) => normalizeScenesPayload(j).length > 0 }
+              {
+                genreName: state.videoGenre.name,
+                lightMode,
+                onProvider: recordProvider,
+                validate: (j) => {
+                  const arr = normalizeScenesPayload(j);
+                  return arr.length > 0 && arr.every(s => Array.isArray(s.shots) && s.shots.length >= 4);
+                }
+              }
             );
             const useLightFirst = state.hollywoodMode === "OFF";
             let json;
@@ -5537,9 +5764,32 @@ function corsHeaders() {
                 norm.options.ambienceSfx = true;
                 norm.options.overlayText = !!nsObj.poeticOverlayOnScreen;
                 norm.options.kineticTypography = false;
+              } else if (isLiveSpeechRun && lockedSpeaker) {
+                norm.speaker = lockedSpeaker.speaker;
+                norm.suggestedVoiceId = lockedSpeaker.voiceId;
+                norm.dialogueLines = [{
+                  speaker: lockedSpeaker.speaker,
+                  voiceId: lockedSpeaker.voiceId,
+                  line: String((Array.isArray(norm.dialogueLines) && norm.dialogueLines[0]?.line) || norm.dialogue || "").trim(),
+                  emotion: String((Array.isArray(norm.dialogueLines) && norm.dialogueLines[0]?.emotion) || "sincere, natural Indonesian delivery").trim()
+                }];
               }
               allScenes.push(norm);
             });
+          }
+
+          // v2.28.0 Auto-Repair bila masih ada scene dengan < 4 shot (mis. akibat auto-degrade fallback)
+          const incompleteScenes = allScenes.filter(sc => !Array.isArray(sc.shots) || sc.shots.length < 4);
+          if (incompleteScenes.length > 0) {
+            logDiag(`Validator Shot: ${incompleteScenes.length} scene kurang dari 4 shot (${incompleteScenes.map(x => `Sc ${x.sceneNumber}`).join(", ")}) → perbaikan otomatis...`, "warn");
+            for (const badSc of incompleteScenes) {
+              renderLoading(box, `Melengkapi 4 shot untuk Scene ${badSc.sceneNumber}...`);
+              try {
+                await repairMissingShotsForScene(badSc, { title: meta.title, genre: state.videoGenre.name, styleName: styleSpec.name, ratio: state.videoRatio }, true);
+              } catch (repErr) {
+                logDiag(`Auto-repair shot Scene ${badSc.sceneNumber} tertunda: ${String(repErr?.message || repErr).slice(0, 60)}`, "warn");
+              }
+            }
           }
 
           renderLoading(box, isAmbientRun ? "Menyiapkan paket caption & soundscape alam..." : (state.textFallback?.parallelSafe !== false ? "Parallel Aman: menyusun SEO YouTube & Ringkasan Broadcast..." : "Menyusun paket SEO & Prompt Thumbnail YouTube..."));
@@ -5599,6 +5849,8 @@ function corsHeaders() {
             seoPack,
             ambientMeta,
             broadcastMeta,
+            aiProviders: [...(state.lastBatchProviders || [])],
+            verifiedDalils: [...(getDalilSettings().pinnedDalils || [])],
             createdAt: Date.now()
           };
           state.activeSceneNum = allScenes[0]?.sceneNumber || 1;
@@ -5786,11 +6038,13 @@ function corsHeaders() {
         const isAmbientSb = sb.format === "PURE_AMBIENT" || sb.directorProfile === "NATURE_SLOW" || !!sb?.ambientMeta?.isAmbient;
         const fmtLabel = isAmbientSb
           ? "PURE AMBIENT SLOW-CINEMA (Zero-VO / Natural Soundscape / Seamless Loop)"
-          : sb.format === "MOVIE_STORYTELLING"
-            ? "CINEMATIC MOTION STORYTELLING (Narrator-Led Movie Mode — NO 2-person ping-pong dialogue)"
-            : sb.format === "DIALOGUE"
-              ? "MULTI-CHARACTER DIALOGUE (Shot-Reverse-Shot)"
-              : "CAROUSEL MOTION (Narrated Slides)";
+          : sb.format === "LIVE_STAGE_SPEECH"
+            ? "LIVE STAGE ADDRESS (First-Person Direct Speech — Single Locked Speaker Voice)"
+            : sb.format === "MOVIE_STORYTELLING"
+              ? "CINEMATIC MOTION STORYTELLING (Narrator-Led Movie Mode — NO 2-person ping-pong dialogue)"
+              : sb.format === "DIALOGUE"
+                ? "MULTI-CHARACTER DIALOGUE (Shot-Reverse-Shot)"
+                : "CAROUSEL MOTION (Narrated Slides)";
         const out = [
           `=== GOOGLE FLOW ALL-IN-ONE MASTER PROMPT — SCENE ${s.sceneNumber}/${totalScenes} (${dur}s) ===`,
           `Format Mode: ${fmtLabel}${getJawaPro().tksNjRules && !isAmbientSb ? " | Google Flow Mode: BAHAN (Face-Only Lock, Outfit Adapts to Theme)" : ""}`,
@@ -6686,6 +6940,11 @@ function corsHeaders() {
           const node = document.getElementById(pid);
           if (node) node.style.display = (showAll || activePanels.has(pid)) ? "flex" : "none";
         }
+        const dalilNode = document.getElementById("dalilVerifyBox");
+        if (dalilNode) {
+          const showDalil = showAll || ["DAKWAH", "SIARAN"].includes(state.activeHouse) || (getDalilSettings().pinnedDalils || []).length > 0;
+          dalilNode.style.display = showDalil ? "flex" : "none";
+        }
       }
       function switchProductionHouse(houseId, applyDefaults = true) {
         const h = getHouseObj(houseId);
@@ -7473,6 +7732,250 @@ function corsHeaders() {
           showToast(err.message || "Gagal meracik ide siaran.");
         }
       }
+      async function repairMissingShotsForScene(sc, sbCtx = {}, silentUi = false) {
+        if (!sc) return;
+        const title = sbCtx.title || state.currentStoryboard?.title || "Video Dakwah";
+        const genre = sbCtx.genre || state.currentStoryboard?.genre || state.videoGenre.name;
+        const styleName = sbCtx.styleName || state.currentStoryboard?.visualStyleName || state.videoVisualStyle.name;
+        const ratio = sbCtx.ratio || state.currentStoryboard?.ratio || state.videoRatio;
+        const res = await callGeminiJson(
+          `Buatkan TEPAT 4 shot visual (shotNumber 1, 2, 3, 4) untuk MELENGKAPI Scene ${sc.sceneNumber} berikut.\nJudul: ${title} | Genre: ${genre} | Rasio: ${ratio} | Gaya: ${styleName}\nDialog/Narasi Scene ${sc.sceneNumber}: "${String(sc.dialogue || "").slice(0, 260)}"\nVisual Utama: ${String(sc.imagePromptEn || "").slice(0, 260)}\nAturan Modesty: ${getModestyObj().directive}\nWajib kembalikan array shots berisi tepat 4 objek berurutan (1..4) dengan framing berbeda (Wide, Medium, Close-Up/Reaction, Detail/Cutaway).`,
+          {
+            type: "OBJECT",
+            properties: {
+              shots: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: { shotNumber: { type: "INTEGER" }, framing: { type: "STRING" }, imagePromptEn: { type: "STRING" }, videoPromptEn: { type: "STRING" } },
+                  required: ["shotNumber", "framing", "imagePromptEn", "videoPromptEn"]
+                }
+              }
+            },
+            required: ["shots"]
+          },
+          {
+            genreName: genre,
+            lightMode: true,
+            taskTier: "LIGHT",
+            validate: (j) => Array.isArray(j?.shots) && j.shots.length >= 4
+          }
+        );
+        const fixedShots = (res.shots || []).slice(0, 4).map((sh, i) => ({
+          shotNumber: i + 1,
+          framing: String(sh.framing || `Shot ${i + 1}`).trim(),
+          imagePromptEn: String(sh.imagePromptEn || sc.imagePromptEn || "").trim(),
+          videoPromptEn: String(sh.videoPromptEn || sc.videoPromptEn || "").trim()
+        }));
+        sc.shots = fixedShots;
+        if (!silentUi) {
+          renderStoryboardUI();
+          showToast(`✓ Scene ${sc.sceneNumber} dilengkapi (${fixedShots.length}/4 shot)!`);
+        }
+      }
+
+      const equranCache = new Map();
+      const HADEETHENC_CATS = [
+        { id: "1", label: "Al-Qur'an & Ilmu" },
+        { id: "2", label: "Hadits & Sunnah" },
+        { id: "3", label: "Aqidah" },
+        { id: "4", label: "Fiqih & Ibadah" },
+        { id: "5", label: "Keutamaan & Adab" },
+        { id: "6", label: "Dakwah & Muamalah" }
+      ];
+      let dalilLookupState = { surahNum: "1", ayatNum: "1", quranPreview: null, quranLoading: false, quranErr: "", hadithCatId: "5", hadithList: [], hadithPreview: null, hadithLoading: false, hadithErr: "" };
+
+      function renderDalilVerifyPanel() {
+        const box = document.getElementById("dalilVerifyBox");
+        if (!box) return;
+        const ds = getDalilSettings();
+        const pinned = Array.isArray(ds.pinnedDalils) ? ds.pinnedDalils : [];
+        const header = el("button", {
+          type: "button",
+          style: "background:none;border:none;color:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;width:100%;padding:0;text-align:left",
+          onClick: () => { ds.panelOpen = !ds.panelOpen; renderDalilVerifyPanel(); }
+        },
+          el("div", { style: "min-width:0;flex:1" },
+            el("div", { className: "section-title", style: "font-size:13.5px;color:#0B4232", text: "📖 Dalil Al-Qur'an & Hadits Terverifikasi (Anti-Halusinasi)" }),
+            el("div", { className: "section-sub", style: "font-size:11.5px", text: "100% gratis tanpa API key: EQuran.id v2 (Kemenag RI) & HadeethEnc Open API (Bahasa Indonesia)." })
+          ),
+          el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:nowrap" },
+            el("span", {
+              className: pinned.length ? "status-pill-on" : "badge",
+              style: "white-space:nowrap",
+              text: pinned.length ? `✓ ${pinned.length} Tersemat` : (ds.strictVerify !== false ? "🔒 Ketat ON" : "○ Bebas")
+            }),
+            el("span", { style: "font-size:12px;font-weight:700", text: ds.panelOpen ? "▲" : "▼" })
+          )
+        );
+        if (!ds.panelOpen) {
+          box.replaceChildren(header);
+          return;
+        }
+        const pinDalil = (item) => {
+          if (!ds.pinnedDalils.some(x => x.id === item.id)) {
+            ds.pinnedDalils.push(item);
+            saveDalilSettings();
+            showToast(`✓ Dalil disematkan: ${item.refTitle}`);
+            renderDalilVerifyPanel();
+          } else {
+            showToast("Dalil ini sudah tersemat.");
+          }
+        };
+        const fetchQuranAyat = async () => {
+          const sNum = Math.min(114, Math.max(1, parseInt(dalilLookupState.surahNum, 10) || 1));
+          const aNum = Math.max(1, parseInt(dalilLookupState.ayatNum, 10) || 1);
+          dalilLookupState.quranLoading = true; dalilLookupState.quranErr = ""; dalilLookupState.quranPreview = null;
+          renderDalilVerifyPanel();
+          try {
+            let surah = equranCache.get(sNum);
+            if (!surah) {
+              const res = await fetch(`https://equran.id/api/v2/surat/${sNum}`);
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const j = await res.json();
+              surah = j?.data;
+              if (!surah || !Array.isArray(surah.ayat)) throw new Error("Data surat tidak valid.");
+              equranCache.set(sNum, surah);
+            }
+            const ayatObj = surah.ayat.find(a => Number(a.nomorAyat) === aNum) || surah.ayat[0];
+            dalilLookupState.quranPreview = {
+              id: `quran_${sNum}_${ayatObj.nomorAyat}`,
+              sourceLabel: "Al-Qur'an • EQuran.id v2 (Kemenag RI)",
+              apiShort: "Kemenag",
+              refTitle: `QS. ${surah.namaLatin} (${sNum}): ${ayatObj.nomorAyat}`,
+              arab: ayatObj.teksArab || "",
+              latin: ayatObj.teksLatin || "",
+              translation: ayatObj.teksIndonesia || ""
+            };
+          } catch (err) {
+            dalilLookupState.quranErr = `Gagal mengambil ayat dari EQuran.id: ${err.message || err}`;
+          } finally {
+            dalilLookupState.quranLoading = false;
+            renderDalilVerifyPanel();
+          }
+        };
+        const fetchHadithList = async () => {
+          dalilLookupState.hadithLoading = true; dalilLookupState.hadithErr = ""; dalilLookupState.hadithPreview = null;
+          renderDalilVerifyPanel();
+          try {
+            const res = await fetch(`https://hadeethenc.com/api/v1/hadeeths/list/?language=id&category_id=${encodeURIComponent(dalilLookupState.hadithCatId)}&page=1&per_page=10`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const j = await res.json();
+            dalilLookupState.hadithList = Array.isArray(j?.data) ? j.data : [];
+            if (!dalilLookupState.hadithList.length) dalilLookupState.hadithErr = "Belum ada hadits di kategori ini.";
+          } catch (err) {
+            dalilLookupState.hadithErr = `Gagal memuat daftar HadeethEnc: ${err.message || err}`;
+          } finally {
+            dalilLookupState.hadithLoading = false;
+            renderDalilVerifyPanel();
+          }
+        };
+        const fetchHadithOne = async (hid) => {
+          dalilLookupState.hadithLoading = true; dalilLookupState.hadithErr = "";
+          renderDalilVerifyPanel();
+          try {
+            const res = await fetch(`https://hadeethenc.com/api/v1/hadeeths/one/?language=id&id=${encodeURIComponent(hid)}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const h = await res.json();
+            dalilLookupState.hadithPreview = {
+              id: `hadith_${hid}`,
+              sourceLabel: "Hadits • HadeethEnc ID (Terkurasi)",
+              apiShort: "HadeethEnc",
+              refTitle: `${h.title || "Hadits Pilihan"}${h.attribution ? ` — ${h.attribution}` : ""}`,
+              arab: h.hadeeth_ar || h.hadeeth || "",
+              latin: "",
+              translation: h.hadeeth || ""
+            };
+          } catch (err) {
+            dalilLookupState.hadithErr = `Gagal memuat detail hadits: ${err.message || err}`;
+          } finally {
+            dalilLookupState.hadithLoading = false;
+            renderDalilVerifyPanel();
+          }
+        };
+
+        const bodyKids = [
+          header,
+          el("label", { className: "row", style: "cursor:pointer;font-size:12px;align-items:center;gap:6px;background:rgba(11,66,50,0.06);padding:7px 9px;border-radius:10px" },
+            el("input", { type: "checkbox", checked: ds.strictVerify !== false, onChange: (e) => { ds.strictVerify = !!e.target.checked; saveDalilSettings(); renderDalilVerifyPanel(); } }),
+            el("span", { text: "🔒 Wajib Verifikasi Dalil (larang AI mengarang nomor ayat/hadits di luar daftar resmi di bawah)" })
+          ),
+          el("div", { className: "row", style: "gap:6px" },
+            el("button", { className: `chip ${ds.activeTab !== "HADITH" ? "active" : ""}`, type: "button", text: "📗 Al-Qur'an (EQuran.id v2)", onClick: () => { ds.activeTab = "QURAN"; renderDalilVerifyPanel(); } }),
+            el("button", { className: `chip ${ds.activeTab === "HADITH" ? "active" : ""}`, type: "button", text: "📜 Hadits (HadeethEnc ID)", onClick: () => { ds.activeTab = "HADITH"; renderDalilVerifyPanel(); } })
+          )
+        ];
+
+        if (ds.activeTab !== "HADITH") {
+          bodyKids.push(
+            el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+              el("input", { type: "number", min: "1", max: "114", value: dalilLookupState.surahNum, placeholder: "No. Surat (1–114)", style: "width:125px;min-height:36px;font-size:12px", onInput: (e) => { dalilLookupState.surahNum = e.target.value; } }),
+              el("input", { type: "number", min: "1", max: "286", value: dalilLookupState.ayatNum, placeholder: "No. Ayat", style: "width:105px;min-height:36px;font-size:12px", onInput: (e) => { dalilLookupState.ayatNum = e.target.value; } }),
+              el("button", { className: "btn-primary", type: "button", style: "width:auto;min-height:36px;padding:4px 12px;font-size:12px", text: dalilLookupState.quranLoading ? "⏳ Mengambil..." : "🔍 Ambil Ayat Resmi", onClick: fetchQuranAyat })
+            ),
+            el("div", { style: "font-size:11px;color:var(--muted)", text: "Contoh cepat: Surat 13 (Ar-Ra'd) Ayat 28 • Surat 94 (Al-Insyirah) Ayat 5 • Surat 2 (Al-Baqarah) Ayat 286." })
+          );
+          if (dalilLookupState.quranErr) bodyKids.push(el("div", { className: "inline-warn show", text: dalilLookupState.quranErr }));
+          if (dalilLookupState.quranPreview) {
+            const qp = dalilLookupState.quranPreview;
+            bodyKids.push(el("div", { className: "dalil-card" },
+              el("div", { className: "row", style: "justify-content:space-between;align-items:center;flex-wrap:wrap" },
+                el("strong", { style: "font-size:12.5px;color:#0B4232", text: qp.refTitle }),
+                el("button", { className: "btn-primary", type: "button", style: "width:auto;min-height:30px;padding:3px 10px;font-size:11.5px", text: "➕ Sematkan ke Naskah", onClick: () => pinDalil(qp) })
+              ),
+              el("div", { className: "dalil-arab", text: qp.arab }),
+              el("div", { style: "font-size:12px;line-height:1.45", text: `"${qp.translation}"` })
+            ));
+          }
+        } else {
+          bodyKids.push(
+            el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+              el("select", { style: "flex:1;min-width:170px;min-height:36px;font-size:12px", onChange: (e) => { dalilLookupState.hadithCatId = e.target.value; } },
+                ...HADEETHENC_CATS.map(c => el("option", { value: c.id, text: c.label, ...(dalilLookupState.hadithCatId === c.id ? { selected: "" } : {}) }))
+              ),
+              el("button", { className: "btn-primary", type: "button", style: "width:auto;min-height:36px;padding:4px 12px;font-size:12px", text: dalilLookupState.hadithLoading ? "⏳ Memuat..." : "🔍 Muat Daftar Hadits", onClick: fetchHadithList })
+            )
+          );
+          if (dalilLookupState.hadithErr) bodyKids.push(el("div", { className: "inline-warn show", text: dalilLookupState.hadithErr }));
+          if (dalilLookupState.hadithList.length) {
+            bodyKids.push(el("div", { style: "display:flex;flex-direction:column;gap:4px;max-height:150px;overflow:auto" },
+              ...dalilLookupState.hadithList.map(h => el("button", {
+                className: "chip", type: "button", style: "text-align:left;border-radius:8px;padding:6px 9px;font-size:11.5px;justify-content:flex-start",
+                text: `📜 ${String(h.title || "").slice(0, 95)}`,
+                onClick: () => fetchHadithOne(h.id)
+              }))
+            ));
+          }
+          if (dalilLookupState.hadithPreview) {
+            const hp = dalilLookupState.hadithPreview;
+            bodyKids.push(el("div", { className: "dalil-card" },
+              el("div", { className: "row", style: "justify-content:space-between;align-items:center;flex-wrap:wrap" },
+                el("strong", { style: "font-size:12px;color:#0B4232;flex:1", text: hp.refTitle }),
+                el("button", { className: "btn-primary", type: "button", style: "width:auto;min-height:30px;padding:3px 10px;font-size:11.5px", text: "➕ Sematkan ke Naskah", onClick: () => pinDalil(hp) })
+              ),
+              hp.arab ? el("div", { className: "dalil-arab", style: "font-size:16px", text: hp.arab.slice(0, 260) }) : null,
+              el("div", { style: "font-size:12px;line-height:1.45", text: hp.translation.slice(0, 320) })
+            ));
+          }
+        }
+
+        if (pinned.length) {
+          bodyKids.push(
+            el("div", { style: "display:flex;flex-direction:column;gap:5px;border-top:1px dashed var(--outline-var);padding-top:7px" },
+              el("span", { style: "font-size:11.5px;font-weight:800;color:#0B4232", text: `DALIL TERSEMAT (${pinned.length}) — Masuk Otomatis ke Naskah:` }),
+              ...pinned.map(d => el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;background:var(--surface-container);border:1px solid var(--outline-var);border-radius:8px;padding:5px 8px" },
+                el("div", { style: "min-width:0;flex:1;font-size:11.5px" },
+                  el("strong", { text: `✓ ${d.refTitle}` }),
+                  el("span", { className: "section-sub", style: "margin-left:5px", text: `[${d.apiShort || "Resmi"}]` })
+                ),
+                el("button", { className: "btn-danger", type: "button", style: "min-height:26px;padding:2px 8px;font-size:11px", text: "Hapus", onClick: () => { ds.pinnedDalils = ds.pinnedDalils.filter(x => x.id !== d.id); saveDalilSettings(); renderDalilVerifyPanel(); } })
+              ))
+            )
+          );
+        }
+        box.replaceChildren(...bodyKids);
+      }
+
       function renderBroadcastStudioPanel() {
         const box = document.getElementById("broadcastStudioBox");
         if (!box) return;
@@ -8008,13 +8511,14 @@ function corsHeaders() {
       function renderGlobalProdControls() {
         const box = document.getElementById("globalProdControlsBox");
         if (!box) return;
-        const presets = [5, 8, 10];
+        const presets = [5, 8, 10, 15, 20];
         const curDur = state.defaultSceneDurationSec || 10;
         const customInput = el("input", {
           type: "number",
           min: "1",
           max: "120",
-          placeholder: "15",
+          placeholder: "Kustom",
+          title: "Isi durasi kustom per scene (1–120 dtk)",
           value: presets.includes(curDur) ? "" : String(curDur),
           style: "width:78px;min-height:32px;padding:4px 8px;font-size:12.5px",
           onInput: (e) => {
@@ -8428,9 +8932,15 @@ function corsHeaders() {
             );
 
         const dirBannerObj = DIRECTOR_PROFILES.find(d => d.id === (sb.directorProfile || state.directorProfile)) || getDirectorProfileObj();
+        const provTags = Array.isArray(sb.aiProviders) && sb.aiProviders.length
+          ? sb.aiProviders.map(p => (/gemini/i.test(p) ? "✨ Gemini" : (/groq|custom|cerebras|samba/i.test(p) ? `⚡ ${p}` : p))).filter((v, i, a) => a.indexOf(v) === i).join(" + ")
+          : "";
         const nodes = [
           el("div", { className: "script-banner" },
-            el("div", { style: "font-size:11px;font-weight:700;color:#F6DFAB", text: `${sb.genre.toUpperCase()} • ${sb.durationLabel || ""} • ${sb.visualStyleName || ""} • ${sb.ratio} • ${dirBannerObj.icon} ${dirBannerObj.label}` }),
+            el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:wrap" },
+              el("div", { style: "font-size:11px;font-weight:700;color:#F6DFAB", text: `${sb.genre.toUpperCase()} • ${sb.durationLabel || ""} • ${sb.visualStyleName || ""} • ${sb.ratio} • ${dirBannerObj.icon} ${dirBannerObj.label}` }),
+              provTags ? el("span", { className: "prov-pill", text: `Sumber: ${provTags}` }) : null
+            ),
             titleBlock,
             el("div", { style: "font-size:13.5px;opacity:0.9", text: sb.synopsis }),
             el("div", { className: "row" },
@@ -8450,10 +8960,12 @@ function corsHeaders() {
           )
         ];
 
-        // v2.24.0 + v2.25.0 Compact Pre-Flow Quality, Ambient Loop & Viral Creator Toolbar
+        // v2.24.0 + v2.25.0 + v2.28.0 Compact Pre-Flow Quality, Dalil Verification & Shot Integrity Toolbar
         const isAmbientSbUi = sb.format === "PURE_AMBIENT" || sb.directorProfile === "NATURE_SLOW" || !!sb?.ambientMeta?.isAmbient;
         const hookEval = scoreViralHook(sb);
         const etqEval = isAmbientSbUi ? { issues: [] } : analyzeDialogueEtiquette(sb);
+        const dalilEval = isAmbientSbUi ? { status: "NONE", label: "" } : analyzeDalilVerification(sb);
+        const missingShotScenesCount = sb.scenes.filter(sc => !Array.isArray(sc.shots) || sc.shots.length < 4).length;
         const inspectorCard = el("div", { className: "card", style: "border-color:var(--outline-var);padding:12px;gap:8px" },
           el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between" },
             el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
@@ -8462,7 +8974,17 @@ function corsHeaders() {
                 className: etqEval.issues.length ? "badge" : "status-pill-on",
                 style: etqEval.issues.length ? "background:#FEF3C7;color:#92400E" : "",
                 text: isAmbientSbUi ? "✓ Zero-VO (Ambient)" : (etqEval.issues.length ? `⚠ ${etqEval.issues.length} Sapaan Perlu Cek` : "✓ Sapaan Sopan")
-              })
+              }),
+              dalilEval.status !== "NONE" ? el("span", {
+                className: dalilEval.status === "VERIFIED" ? "status-pill-on" : "badge",
+                style: dalilEval.status === "WARN" ? "background:#FEE2E2;color:#991B1B;border-color:#FCA5A5" : "",
+                text: dalilEval.label
+              }) : null,
+              missingShotScenesCount > 0 ? el("span", {
+                className: "badge",
+                style: "background:#FEF3C7;color:#92400E;border-color:#D97706",
+                text: `⚠ ${missingShotScenesCount} Scene < 4 Shot`
+              }) : null
             ),
             el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
               el("button", {
@@ -8974,6 +9496,17 @@ function corsHeaders() {
                         }
                       });
                     }),
+                    shotsArr.length < 4 ? el("button", {
+                      className: "shot-warn-btn", type: "button",
+                      title: `Scene ${sc.sceneNumber} hanya punya ${shotsArr.length}/4 shot — klik untuk lengkapi otomatis`,
+                      text: `↺ Lengkapi 4 Shot (${shotsArr.length}/4)`,
+                      onClick: async (ev) => {
+                        const btn = ev.currentTarget;
+                        btn.disabled = true; btn.textContent = "⏳ Melengkapi...";
+                        try { await repairMissingShotsForScene(sc, { title: sb.title, genre: sb.genre, styleName: sb.visualStyleName, ratio: sb.ratio }); }
+                        catch (err) { showToast(`Gagal melengkapi shot: ${err.message || err}`); btn.disabled = false; btn.textContent = `↺ Lengkapi 4 Shot (${shotsArr.length}/4)`; }
+                      }
+                    }) : null,
                     el("div", { className: "row", style: "gap:4px;margin-left:auto" },
                       el("button", {
                         className: "matrix-pill", type: "button",
@@ -9262,7 +9795,19 @@ function corsHeaders() {
                   })
                 )
               )
-            : null;
+            : el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:8px;background:#FEF3C7;border:1px solid #D97706;border-radius:10px;padding:8px 10px" },
+                el("span", { style: "font-size:12px;font-weight:700;color:#92400E", text: `⚠ Shot Scene ${s.sceneNumber} belum lengkap (${allShots.length}/4 shot).` }),
+                el("button", {
+                  className: "shot-warn-btn", type: "button",
+                  text: "↺ Lengkapi 4 Shot",
+                  onClick: async (ev) => {
+                    const btn = ev.currentTarget;
+                    btn.disabled = true; btn.textContent = "⏳ Melengkapi...";
+                    try { await repairMissingShotsForScene(s, { title: sb.title, genre: sb.genre, styleName: sb.visualStyleName, ratio: sb.ratio }); }
+                    catch (err) { showToast(`Gagal melengkapi shot: ${err.message || err}`); btn.disabled = false; btn.textContent = "↺ Lengkapi 4 Shot"; }
+                  }
+                })
+              );
 
           const displayedPrompt = (state.promptLangMode === "ID" && s.imagePromptId) ? s.imagePromptId : s.imagePromptEn;
           const promptLabel = (state.promptLangMode === "ID" && s.imagePromptId) ? "Image Prompt Utama (ID)" : "Image Prompt Utama (EN)";
@@ -9307,9 +9852,10 @@ function corsHeaders() {
             flowPreEl.textContent = updated;
             durBadgeEl.textContent = `SCENE ${metaScene.sceneNumber} • ${metaScene.durationSec} dtk`;
           };
-          const scenePresets = [5, 8, 10];
+          const scenePresets = [5, 8, 10, 15, 20];
           const customDurEl = el("input", {
-            type: "number", min: "1", max: "120", placeholder: "15",
+            type: "number", min: "1", max: "120", placeholder: "Kustom",
+            title: "Isi durasi kustom scene ini (1–120 dtk)",
             value: scenePresets.includes(metaScene.durationSec) ? "" : String(metaScene.durationSec),
             style: "width:68px;min-height:28px;padding:2px 6px;font-size:12px",
             onInput: (ev) => {
@@ -10923,21 +11469,36 @@ function corsHeaders() {
           });
         }
 
+        const dnaHijrahArcEl = document.getElementById("dnaHijrahArc");
+        const dnaHijrahEpEl = document.getElementById("dnaHijrahEp");
+        if (dnaHijrahArcEl && dnaHijrahEpEl) {
+          dnaHijrahArcEl.addEventListener("change", () => { dnaHijrahEpEl.style.display = dnaHijrahArcEl.value === "HIJRAH_PROGRESS" ? "block" : "none"; });
+        }
+        const qdHijrahArcEl = document.getElementById("qdHijrahArc");
+        const qdHijrahEpWrapEl = document.getElementById("qdHijrahEpWrap");
+        if (qdHijrahArcEl && qdHijrahEpWrapEl) {
+          qdHijrahArcEl.addEventListener("change", () => { qdHijrahEpWrapEl.style.display = qdHijrahArcEl.value === "HIJRAH_PROGRESS" ? "block" : "none"; });
+        }
         document.getElementById("btnAddDna").addEventListener("click", () => {
           const name = document.getElementById("dnaName").value.trim();
           const role = document.getElementById("dnaRole").value.trim() || "Karakter / Objek";
           const voiceId = document.getElementById("dnaVoice").value;
           const salutationRule = (document.getElementById("dnaSalutation")?.value || "").trim();
+          const hijrahArc = (document.getElementById("dnaHijrahArc")?.value || "").trim();
+          const hijrahEp = parseInt(document.getElementById("dnaHijrahEp")?.value || "", 10) || 1;
           const desc = document.getElementById("dnaDesc").value.trim();
           if (!name || !desc) return showToast("Isi nama & ciri konsisten terlebih dahulu.");
           const entry = { id: `dna_${Date.now()}`, name, role, voiceId, desc, active: true };
           if (salutationRule) entry.salutationRule = salutationRule;
+          if (hijrahArc) { entry.hijrahArc = hijrahArc; if (hijrahArc === "HIJRAH_PROGRESS") entry.hijrahEp = hijrahEp; }
           state.characterDna.push(entry);
           saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
           document.getElementById("dnaName").value = "";
           document.getElementById("dnaRole").value = "";
           document.getElementById("dnaDesc").value = "";
           if (document.getElementById("dnaSalutation")) document.getElementById("dnaSalutation").value = "";
+          if (document.getElementById("dnaHijrahArc")) document.getElementById("dnaHijrahArc").value = "";
+          if (document.getElementById("dnaHijrahEp")) { document.getElementById("dnaHijrahEp").value = ""; document.getElementById("dnaHijrahEp").style.display = "none"; }
           renderDnaList();
           showToast(`DNA "${name}" dikunci.`);
         });
@@ -10994,6 +11555,8 @@ function corsHeaders() {
           const role = document.getElementById("qdRole").value.trim() || "Karakter / Objek";
           const voiceId = document.getElementById("qdVoice").value;
           const salutationRule = (document.getElementById("qdSalutation")?.value || "").trim();
+          const hijrahArc = (document.getElementById("qdHijrahArc")?.value || "").trim();
+          const hijrahEp = parseInt(document.getElementById("qdHijrahEp")?.value || "", 10) || 1;
           const desc = document.getElementById("qdDesc").value.trim();
           if (!name || !desc) return showToast("Isi nama & ciri konsisten terlebih dahulu.");
           const refImageUrl = state.quickDnaDraft?.thumbDataUrl || "";
@@ -11006,6 +11569,8 @@ function corsHeaders() {
               existing.desc = desc;
               if (salutationRule) existing.salutationRule = salutationRule;
               else delete existing.salutationRule;
+              if (hijrahArc) { existing.hijrahArc = hijrahArc; if (hijrahArc === "HIJRAH_PROGRESS") existing.hijrahEp = hijrahEp; else delete existing.hijrahEp; }
+              else { delete existing.hijrahArc; delete existing.hijrahEp; }
               if (refImageUrl) existing.refImageUrl = refImageUrl;
               else delete existing.refImageUrl;
               try {
@@ -11020,6 +11585,7 @@ function corsHeaders() {
           } else {
             const dnaEntry = { id: `dna_${Date.now()}`, name, role, voiceId, desc, active: true };
             if (salutationRule) dnaEntry.salutationRule = salutationRule;
+            if (hijrahArc) { dnaEntry.hijrahArc = hijrahArc; if (hijrahArc === "HIJRAH_PROGRESS") dnaEntry.hijrahEp = hijrahEp; }
             if (refImageUrl) dnaEntry.refImageUrl = refImageUrl;
             state.characterDna.push(dnaEntry);
             try {
@@ -11071,7 +11637,7 @@ function corsHeaders() {
           refFormats(); refGenreGroups(); refGenres(); refDuration();
           if (customEpInp) customEpInp.value = state.customEpisodeDurationSec ? String(state.customEpisodeDurationSec) : "";
           refVStyles16(); refVRatio(); refEngines(); refLangs();
-          syncWorkflowUI(); renderProductionHouseBar(); renderDirectorProfiles(); renderJawaProPanel(); renderNjQueuePanel(); renderViralCreatorPanel(); renderNatureStudioPanel(); renderBroadcastStudioPanel(); renderGlobalProdControls();
+          syncWorkflowUI(); renderProductionHouseBar(); renderDirectorProfiles(); renderJawaProPanel(); renderNjQueuePanel(); renderViralCreatorPanel(); renderNatureStudioPanel(); renderBroadcastStudioPanel(); renderDalilVerifyPanel(); renderGlobalProdControls();
           updateModeBadgesUI(); renderDnaList();
         };
 
@@ -11140,6 +11706,47 @@ function corsHeaders() {
         });
 
         // Multi API key + Cloudflare Workers AI 10-Account modal (v2.7.0)
+        function renderCustomAiSlotsUI(slots) {
+          const box = document.getElementById("customAiSlotsBox");
+          if (!box) return;
+          const list = Array.isArray(slots) && slots.length === 5 ? slots : DEFAULT_CUSTOM_SLOTS.map(s => ({ ...s }));
+          box.replaceChildren(
+            el("div", { style: "font-size:11.5px;font-weight:700;color:var(--primary)", text: "5 Slot Provider Cepat (Groq / Cerebras / SambaNova — rotasi otomatis saat 429):" }),
+            ...list.map((sl, idx) => {
+              const row = el("div", { className: `fast-slot-row ${sl.enabled === false ? "disabled" : ""}`, "data-slot-idx": String(idx) });
+              const chk = el("input", {
+                type: "checkbox", checked: sl.enabled !== false, id: `customSlotEn_${idx}`,
+                title: `Aktifkan slot ${idx + 1}`,
+                onChange: () => row.classList.toggle("disabled", !chk.checked)
+              });
+              const mid = el("div", { style: "display:flex;flex-direction:column;gap:4px;min-width:0" },
+                el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
+                  el("input", { type: "text", id: `customSlotLbl_${idx}`, value: sl.label || DEFAULT_CUSTOM_SLOTS[idx].label, placeholder: `Label Slot ${idx + 1}`, style: "width:125px;min-height:28px;padding:2px 6px;font-size:11.5px;font-weight:700" }),
+                  el("input", { type: "text", id: `customSlotUrl_${idx}`, value: sl.baseUrl || "", placeholder: "URL opsional (kosong = pakai Base URL default)", style: "flex:1;min-width:160px;min-height:28px;padding:2px 6px;font-size:11px" })
+                ),
+                el("input", { type: "password", id: `customSlotKey_${idx}`, value: sl.key || "", placeholder: `API Key ${sl.label || `Slot #${idx + 1}`}`, autocomplete: "off", style: "min-height:30px;padding:3px 7px;font-size:11.5px" })
+              );
+              const eyeBtn = el("button", {
+                className: "chip", type: "button", style: "min-height:28px;padding:2px 7px;font-size:11px",
+                text: "👁", title: "Tampilkan / sembunyikan key",
+                onClick: () => {
+                  const kInp = document.getElementById(`customSlotKey_${idx}`);
+                  if (kInp) kInp.type = kInp.type === "password" ? "text" : "password";
+                }
+              });
+              row.replaceChildren(chk, mid, eyeBtn);
+              return row;
+            })
+          );
+        }
+        function collectCustomAiSlotsFromDOM() {
+          return DEFAULT_CUSTOM_SLOTS.map((def, idx) => ({
+            label: (document.getElementById(`customSlotLbl_${idx}`)?.value || "").trim() || def.label,
+            baseUrl: (document.getElementById(`customSlotUrl_${idx}`)?.value || "").trim(),
+            key: (document.getElementById(`customSlotKey_${idx}`)?.value || "").trim(),
+            enabled: document.getElementById(`customSlotEn_${idx}`) ? !!document.getElementById(`customSlotEn_${idx}`).checked : true
+          }));
+        }
         function syncFallbackModalUI() {
           const tf = state.textFallback || DEFAULT_TEXT_FALLBACK;
           const or = tf.openRouter || DEFAULT_TEXT_FALLBACK.openRouter;
@@ -11152,6 +11759,7 @@ function corsHeaders() {
           document.getElementById("customAiBaseUrlInput").value = cu.baseUrl || "";
           document.getElementById("customAiApiKeyInput").value = cu.apiKey || "";
           document.getElementById("customAiModelInput").value = cu.model || "openai/gpt-oss-120b";
+          renderCustomAiSlotsUI(cu.slots);
           document.getElementById("preferFallbackFirstToggle").checked = !!tf.preferFallbackFirst;
           const rmSel = document.getElementById("aiRouterModeSelect");
           if (rmSel) rmSel.value = tf.routerMode || (tf.preferFallbackFirst ? "FALLBACK_FIRST" : "SMART");
@@ -11162,10 +11770,14 @@ function corsHeaders() {
           const orBadge = document.getElementById("orStatusBadge");
           if (orBadge) orBadge.textContent = isOpenRouterReady() ? "✓ ON" : "OFF";
           const cxBadge = document.getElementById("customAiStatusBadge");
-          if (cxBadge) cxBadge.textContent = isCustomOpenAiReady() ? "✓ ON" : "OFF";
+          if (cxBadge) {
+            const activeSlotCount = collectCustomSlotTargets().length;
+            cxBadge.textContent = isCustomOpenAiReady() ? (activeSlotCount > 0 ? `✓ ON (${activeSlotCount} slot)` : "✓ ON") : "OFF";
+          }
         }
         function saveFallbackFromModal() {
           const rmVal = document.getElementById("aiRouterModeSelect")?.value || (document.getElementById("preferFallbackFirstToggle").checked ? "FALLBACK_FIRST" : "SMART");
+          const slots = document.getElementById("customSlotLbl_0") ? collectCustomAiSlotsFromDOM() : (state.textFallback?.customOpenAi?.slots || DEFAULT_CUSTOM_SLOTS.map(s => ({ ...s })));
           state.textFallback = {
             routerMode: rmVal,
             parallelSafe: document.getElementById("parallelSafeToggle") ? !!document.getElementById("parallelSafeToggle").checked : true,
@@ -11180,7 +11792,8 @@ function corsHeaders() {
               enabled: document.getElementById("customAiEnabledToggle").checked,
               baseUrl: document.getElementById("customAiBaseUrlInput").value.trim(),
               apiKey: document.getElementById("customAiApiKeyInput").value.trim(),
-              model: document.getElementById("customAiModelInput").value.trim() || "openai/gpt-oss-120b"
+              model: document.getElementById("customAiModelInput").value.trim() || "openai/gpt-oss-120b",
+              slots
             }
           };
           saveJson(STORAGE_KEYS.TEXT_FALLBACK, state.textFallback);
@@ -11555,6 +12168,7 @@ function corsHeaders() {
         renderViralCreatorPanel();
         renderNatureStudioPanel();
         renderBroadcastStudioPanel();
+        renderDalilVerifyPanel();
         // v2.27.0 Teleprompter modal bindings
         const tpPlayBtn = document.getElementById("btnTpPlayPause");
         const tpResetBtn = document.getElementById("btnTpReset");
