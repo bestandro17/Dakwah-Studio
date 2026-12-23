@@ -4,16 +4,16 @@
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.16.0 / v2.21.0",
+      "version": "v2.21.0",
       "path": "../web/",
-      "note": "Jalur utama produksi harian."
+      "note": "Jalur utama produksi harian (beku & aman, tidak diubah)."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.21.0",
+      "version": "v2.22.0",
       "path": "../beta/",
-      "note": "Jalur upgrade terbaru (channel ini) dengan PWA & cache terpisah."
+      "note": "Budaya Jawa Pro, Continuity Lock 180°, Subtitle Ganda & End-Card Seri (PWA & cache terpisah)."
     }
   ]
 }

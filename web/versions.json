@@ -4,16 +4,16 @@
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.16.0 / v2.21.0",
+      "version": "v2.21.0",
       "path": "../web/",
-      "note": "Jalur utama produksi harian. Anda dapat menempatkan salinan v2.16.0 dari riwayat GitHub di folder /web/ bila ingin versi beku terpisah."
+      "note": "Jalur utama produksi harian (tetap beku di v2.21.0 sampai Beta lulus uji)."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.21.0",
+      "version": "v2.22.0",
       "path": "../beta/",
-      "note": "Jalur upgrade terbaru dengan PWA & cache Service Worker terpisah agar tidak mengganggu produksi."
+      "note": "Budaya Jawa Pro, Continuity Lock 180°, Subtitle Ganda & End-Card Seri (PWA & cache terpisah)."
     }
   ]
 }

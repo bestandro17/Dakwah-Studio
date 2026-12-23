@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio v2.21.0 — Auto-Save Drive, Video .webm Semua Mode &amp; Channel Beta</title>
+  <title>Dakwah Studio Beta v2.22.0 — Budaya Jawa Pro, Continuity Lock &amp; End-Card Seri</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -736,7 +736,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.21.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.22.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -959,6 +959,9 @@
 
             <!-- v2.14.0 Profil Sutradara Hollywood Multi-Genre -->
             <div id="directorProfileBox" style="background:var(--surface-low);border:1.5px solid var(--secondary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+
+            <!-- v2.22.0 Budaya Jawa Pro & Continuity Lock (180° Axis / Prop State / Undhak-Usuk) -->
+            <div id="jawaProBox" style="background:var(--surface-low);border:1.5px solid #9E7427;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
 
             <!-- v2.13.0 Standar Kunci Durasi & Toggle ON/OFF diletakkan SEBELUM Target Durasi & Generate -->
             <div id="globalProdControlsBox" style="background:var(--surface-low);border:1.5px solid var(--primary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px"></div>
@@ -1564,7 +1567,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.21.0";
+      const APP_VERSION = "v2.22.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -1686,7 +1689,8 @@ function corsHeaders() {
         HOLLYWOOD_MODE: "dakwah_studio_hollywood_mode",
         VIDEO_RENDER_OPTS: "dakwah_studio_video_render_opts",
         USE_DNA: "dakwah_studio_use_dna",
-        TEXT_FALLBACK: "dakwah_studio_text_fallback"
+        TEXT_FALLBACK: "dakwah_studio_text_fallback",
+        JAWA_PRO: "dakwah_studio_jawa_pro"
       };
 
       const SUBTITLE_PRESETS = [
@@ -1757,7 +1761,50 @@ function corsHeaders() {
         logoOpacityPct: 80,
         bgmVolumePct: 22,
         voVolumePct: 100,
-        bgmAutoDuck: true
+        bgmAutoDuck: true,
+        dualSubtitleEnabled: true,
+        endCardEnabled: false,
+        endCardDurationSec: 2.8,
+        endCardCode: "NJ014",
+        endCardTitle: "",
+        endCardSubtitle: "",
+        endCardFooter: "",
+        endCardTheme: "JAWA_WARM",
+        endCardBgMode: "LAST_SCENE"
+      };
+
+      const JAWA_DIALECTS = [
+        { id: "OFF", label: "Standar (Sesuai Bahasa)", prompt: "" },
+        { id: "MIX_RESPECT", label: "Unggah-Ungguh Otomatis (Mbah: Ngoko, Cucu: Krama)", prompt: "Apply authentic Javanese speech levels (undhak-usuk basa): elders/parents speaking warmly to youth use natural Ngoko (e.g. le, ndhuk, kowe, aja, kudu); younger characters speaking to elders MUST use polite Krama Madya/Inggil (e.g. Mbah/Bapak/Ibu, kula, panjenengan, nyuwun pangapunten, matur nuwun sanget). Keep Javanese idiomatic and natural, never stiff textbook translation." },
+        { id: "NGOKO", label: "Ngoko (Akrab / Sehari-hari)", prompt: "Write spoken dialogue in natural everyday Javanese Ngoko (warm, relatable, conversational East/Central Java tone)." },
+        { id: "KRAMA_MADYA", label: "Krama Madya (Sopan Umum)", prompt: "Write spoken dialogue in polite conversational Javanese Krama Madya suitable for neighbors, colleagues, and respectful daily life." },
+        { id: "KRAMA_INGGIL", label: "Krama Inggil (Halus / Sesepuh / Keraton)", prompt: "Write spoken dialogue in refined Javanese Krama Inggil with noble diction, respectful phrasing, and poetic wisdom." },
+        { id: "CAMPURAN_ID", label: "Campuran Jawa + Indonesia", prompt: "Write dialogue blending approachable Indonesian with key authentic Javanese phrases/proverbs (pitutur luhur), immediately understandable by nationwide Indonesian audiences." }
+      ];
+      const JAWA_AMBIENCES = [
+        { id: "AUTO", label: "Otomatis Adegan", cue: "Authentic Javanese environmental ambience matched to scene time and location." },
+        { id: "PAGI_DESA", label: "Pagi Desa (Burung & Bambu)", cue: "Crisp morning village birdsong, gentle bamboo leaves rustling, distant rooster, warm earthy breeze, quiet acoustic foley." },
+        { id: "GAMELAN_SOFT", label: "Gamelan & Suling Halus", cue: "Soft distant Javanese bamboo flute (suling) and sparse gentle metallophone/gender notes underneath dialogue at -20dB." },
+        { id: "MALAM_ANGKRINGAN", label: "Malam Jangkrik & Angkringan", cue: "Quiet Javanese night crickets, distant motor passing softly, faint kettle boiling hiss, warm intimate porch ambience." },
+        { id: "KERATON_EPIC", label: "Kolosal Keraton (Kendang & Gong)", cue: "Cinematic Javanese orchestral hybrid score with deep soft gong resonance, restrained kendang pulse, echoing pendopo acoustics." }
+      ];
+      const JAWA_ERAS = [
+        { id: "DESA_MODERN", label: "Desa Modern Hangat", prompt: "Contemporary rural Javanese home (wooden/gedhek terrace, bamboo bench 'lincak', terracotta pots, banana trees, authentic modest batik/t-shirt/sarong/blangkon wardrobe)." },
+        { id: "JOGLO_TRAD", label: "Joglo & Pendopo Tradisional", prompt: "Traditional Javanese Joglo house with carved teakwood pillars, warm brass oil/hanging lanterns, clay courtyard, lurik/kebaya/batik tulis wardrobe, classic earthenware props." },
+        { id: "KLASIK_80_90", label: "Nostalgia Jawa 1980–90an", prompt: "Nostalgic 1980s-1990s Java: vintage painted wooden windows, enamel teapots, woven bamboo fans, classic bicycle, muted warm Kodak film color palette, humble retro Indonesian clothing." },
+        { id: "KOLOSAL_NUSANTARA", label: "Kolosal Kerajaan Nusantara", prompt: "Grand historical Javanese kingdom (Majapahit/Mataram era) theatrical box-office production: terracotta temple gates, grand stone pendopo, flickering torches, intricate beskap/jarik/keris royal attire, misty volcanic mountain horizon." }
+      ];
+      const DEFAULT_JAWA_PRO = {
+        enabled: false,
+        dialect: "MIX_RESPECT",
+        ambience: "PAGI_DESA",
+        era: "DESA_MODERN",
+        continuityLock: true,
+        dualSubtitle: true,
+        screenLeftChar: "",
+        screenRightChar: "",
+        keyPropNote: "",
+        panelOpen: false
       };
 
       const DEFAULT_TEXT_FALLBACK = {
@@ -1811,11 +1858,30 @@ function corsHeaders() {
           badge: "Shorts / Reels",
           desc: "Hook visual kuat 0–2 dtk, pergantian sudut cepat, kontras tajam & payoff emosional tinggi.",
           instruction: "Direct for peak short-form retention (Reels/Shorts/TikTok cinema): explosive visual hook in the first 0-2 seconds, dynamic framing variety every 2-3 seconds, punchy foreground-background parallax, bold contrast and crisp readability, kinetic editorial cuts, tactile riser/whoosh SFX cues synced to story beats."
+        },
+        {
+          id: "JAWA_POETIC",
+          icon: "🌾",
+          grad: "linear-gradient(135deg,#6B4B1A,#C99846)",
+          label: "Sinema Jawa Puitis",
+          badge: "Joglo / Golden Hour",
+          desc: "Nasihat & drama Jawa hangat: cahaya fajar desa, push-in halus saat wejangan, macro insert tangan/properti & ambience gamelan/burung.",
+          instruction: "Direct like an acclaimed Javanese cinema auteur: warm golden-hour rural sunlight filtering through bamboo and teakwood Joglo eaves, organic earthy palettes (terracotta, deep batik brown, olive green, warm amber). Open with tactile macro prop insert (soil, seeds, ceramic teacup, weathered hands), disciplined 180-degree locked screen positions, Over-The-Shoulder shot-reverse-shot dialogue, slow intimate dolly push-in on pivotal Javanese proverb ('pitutur luhur'), natural unhurried micro-expressions, and diegetic village birdsong/breeze/soft suling ambience."
+        },
+        {
+          id: "JAWA_EPIC",
+          icon: "👑",
+          grad: "linear-gradient(135deg,#3E2414,#A66E2E)",
+          label: "Epik Box Office Nusantara",
+          badge: "Keraton / 35mm",
+          desc: "Drama kolosal & film bioskop Jawa: kabut pegunungan, pendopo obor, chiaroscuro dramatis, dolly/crane epik & skor gamelan orkestra.",
+          instruction: "Direct like a theatrical Indonesian Box Office historical/drama director (35mm anamorphic IMAX benchmark): sweeping crane/aerial reveals over misty Javanese volcanoes, grand terracotta temple gates and carved teakwood pendopo, chiaroscuro oil-lamp and torchlight balanced against cool dawn fog, authentic Javanese royal/traditional wardrobe textures (batik tulis, lurik, kebaya, beskap, blangkon), heroic dolly tracking shots, strict 180-degree blocking continuity, match-cut transitions, and layered orchestral gamelan/gong hybrid sound design."
         }
       ];
 
       const CHANGELOG = [
-        { version: "v2.21.0", date: "Terbaru", summary: "Stabilitas Produksi & Workflow Drive: (1) Panel Penggabungan Video Ringan (.webm) kini SELALU tampil di semua mode (Opsi A/B/C) tanpa perlu pindah mode manual. (2) Fix lipat/buka penuh Studio Kunci DNA Konsistensi (melipat daftar, toolbar, & form sekaligus) dengan tombol '+ Tambah Karakter DNA Baru' terpisah. (3) Nama file JSON bertanda versi (projek_<judul>_v2.21.0.json & dakwah-studio-backup_v2.21.0.json) + badge versi di daftar Google Drive. (4) Sakelar Auto-Save ke Google Drive otomatis tiap selesai produksi Storyboard / Auto-Dracin. (5) Timeout OpenRouter lebih responsif (22 dtk) + jeda retry 503 Gemini seimbang (1,5 dtk) + peringatan 'Utamakan Cadangan'. (6) Pemilih Channel Stabil / Beta (versions.json) di modal Info Versi." },
+        { version: "v2.22.0", date: "Beta Terbaru", summary: "Paket Budaya Jawa Pro + Continuity Lock (Beta terpisah, /web/ tetap beku di v2.21.0): (1) 2 Profil Sutradara baru (Sinema Jawa Puitis & Epik Box Office Nusantara) + 5 Sub-Genre Budaya Jawa (total 48 genre). (2) Panel Kontrol Budaya Jawa & Kontinuitas: pemilih Undhak-Usuk Basa (Unggah-Ungguh Otomatis, Ngoko, Krama Madya, Krama Inggil, Campuran ID), Ambience Khas Jawa, Era/Latar Visual, serta Kunci Kiri/Kanan (180° rule) & Properti Awal→Akhir anti-error seperti kasus pot/wajah tertukar. (3) Subtitle Ganda otomatis (baris 1 dialog asli/Jawa + baris 2 arti Indonesia) di video .webm & prompt. (4) Tab baru End-Card Seri Bernomor (ala NJ013) dengan 3 tema, pratinjau live, auto-append 2,8 dtk di .webm, & tombol Unduh Cover PNG." },
+        { version: "v2.21.0", date: "Stabil", summary: "Stabilitas Produksi & Workflow Drive: (1) Panel Penggabungan Video Ringan (.webm) kini SELALU tampil di semua mode (Opsi A/B/C) tanpa perlu pindah mode manual. (2) Fix lipat/buka penuh Studio Kunci DNA Konsistensi (melipat daftar, toolbar, & form sekaligus) dengan tombol '+ Tambah Karakter DNA Baru' terpisah. (3) Nama file JSON bertanda versi (projek_<judul>_v2.21.0.json & dakwah-studio-backup_v2.21.0.json) + badge versi di daftar Google Drive. (4) Sakelar Auto-Save ke Google Drive otomatis tiap selesai produksi Storyboard / Auto-Dracin. (5) Timeout OpenRouter lebih responsif (22 dtk) + jeda retry 503 Gemini seimbang (1,5 dtk) + peringatan 'Utamakan Cadangan'. (6) Pemilih Channel Stabil / Beta (versions.json) di modal Info Versi." },
         { version: "v2.20.0", date: "Sebelumnya", summary: "Audit & Fix 4 Bug Utama: (1) Tombol Generate Naskah kini ikut sinkron saat durasi episode diketik manual / Reset / Ide AI. (2) Fix OpenRouter 'OK tapi 0 hasil' — bersihkan blok <think>, dukung fallback reasoning, tolak JSON kosong/echo schema, normalisasi alias ide/scenes, & tampilkan tombol Coba Ulang jika hasil tetap kosong. (3) Studio Kunci DNA Pro — tombol Edit karakter & prompt Turnaround Sheet editable + Simpan, Upload/Ganti foto profil/sheet langsung dengan zoom klik, plus Isolasi Cast (toggle ON/OFF global & per-karakter + banner daftar tokoh aktif di atas tombol Generate agar karakter proyek lama tidak bocor ke video baru). (4) Optimasi kecepatan Gemini — urutkan key sehat tercepat (lastLatencyMs), timeout teks adaptif 22–28 dtk, dan jeda retry lebih ringkas." },
         { version: "v2.19.0", date: "Sebelumnya", summary: "Tahap 3 (Ide C) — Upgrade Penggabungan Video Pro (.webm): 15 Preset Subtitle sinematik (Zamrud Islami, Klasik Emas, Netflix Dokumenter, Hormozi Viral, TikTok Kapsul, Glassmorphism, Arabesque, dll.), Gerak Kamera & Partikel per klip, Mode Fit Cover / Blur Fit, 7 Filter Warna + Vignette, Watermark Teks & Logo PNG 4 sudut, Audio Mixer BGM MP3/WAV (loop, fade, auto-ducking & volume), serta Pratinjau Frame Live WYSIWYG." },
         { version: "v2.18.0", date: "Sebelumnya", summary: "Tahap 2 (Ide B) — Kendali Produksi per Adegan & Shot: Matriks Checklist Adegan/Shot ([✓ VO] [✓ IMG] [✓ Shot 1–4], Pilih 1 Adegan, filter cepat & counter live), tombol ↓ Lompat ke Penggabungan Video, pilihan Rasio + Upload/Ganti Gambar + Generate per Shot, tombol Jadikan Acuan Karakter (DNA) dengan thumbnail referensi, serta render .webm otomatis mengikuti adegan & shot terpilih." },
@@ -1978,7 +2044,14 @@ function corsHeaders() {
         { id: "asmr_sleep_stories", name: "ASMR & Sleep Stories", badge: "RETENSI TINGGI", desc: "Cerita malam damai, hujan & pengantar tidur", icon: "🌙", group: "LIFESTYLE", bg: "linear-gradient(135deg,#1E1B4B,#6366F1)" },
         { id: "architecture_luxury", name: "Architecture & Luxury Tour", badge: "HIGH RPM", desc: "Tur masjid ikonik, arsitektur estetik & vila", icon: "🏛️", group: "LIFESTYLE", bg: "linear-gradient(135deg,#44403C,#A8A29E)" },
         { id: "diy_craft_restore", name: "DIY, Craft & Restoration", badge: "MEMUASKAN", desc: "Kerajinan tangan, restorasi & proses kreatif", icon: "🛠️", group: "LIFESTYLE", bg: "linear-gradient(135deg,#7C2D12,#FB923C)" },
-        { id: "tech_future_innovation", name: "Tech & Future Innovation", badge: "HIGH RPM • TREND", desc: "Gadget masa depan, robotika, AI & penemuan unik", icon: "🤖", group: "LIFESTYLE", bg: "linear-gradient(135deg,#0C4A6E,#22D3EE)" }
+        { id: "tech_future_innovation", name: "Tech & Future Innovation", badge: "HIGH RPM • TREND", desc: "Gadget masa depan, robotika, AI & penemuan unik", icon: "🤖", group: "LIFESTYLE", bg: "linear-gradient(135deg,#0C4A6E,#22D3EE)" },
+
+        // 5 Sub-Genre Budaya Jawa Pro (v2.22.0 Beta)
+        { id: "jawa_nasihat", name: "Nasihat Jawa & Pitutur Luhur", badge: "JAWA • HIT", desc: "Filosofi Jawa, pepatah, & wejangan Mbah hangat", icon: "🌾", group: "JAWA", bg: "linear-gradient(135deg,#6B4B1A,#C99846)" },
+        { id: "jawa_keluarga_desa", name: "Drama Keluarga Desa Jawa", badge: "JAWA • HARU", desc: "Kisah keseharian hangat di rumah joglo & gedhek", icon: "🏡", group: "JAWA", bg: "linear-gradient(135deg,#713F12,#D97706)" },
+        { id: "jawa_guyon_maton", name: "Komedi Guyon Maton", badge: "JAWA • VIRAL", desc: "Humor ringan logat Jawa, akrab & sindiran halus", icon: "😄", group: "JAWA", bg: "linear-gradient(135deg,#854D0E,#EAB308)" },
+        { id: "jawa_mitologi_misteri", name: "Misteri & Mitologi Jawa", badge: "JAWA • TEGANG", desc: "Legenda malam, pusaka, sejarah & twist beradab", icon: "🕯️", group: "JAWA", bg: "linear-gradient(135deg,#3E2414,#7C2D12)" },
+        { id: "jawa_epik_kerajaan", name: "Epik Kerajaan Nusantara", badge: "JAWA • BIOSKOP", desc: "Drama kolosal Majapahit/Mataram skala layar lebar", icon: "👑", group: "JAWA", bg: "linear-gradient(135deg,#451A03,#B45309)" }
       ];
 
       const VIDEO_FORMATS = [
@@ -2243,8 +2316,10 @@ function corsHeaders() {
         gdriveAutoSave: localStorage.getItem(STORAGE_KEYS.GDRIVE_AUTO_SAVE) !== "false",
         directorProfile: localStorage.getItem(STORAGE_KEYS.DIRECTOR_PROFILE) || "AUTO",
         hollywoodMode: ["AUTO", "ON", "OFF"].includes(localStorage.getItem(STORAGE_KEYS.HOLLYWOOD_MODE)) ? localStorage.getItem(STORAGE_KEYS.HOLLYWOOD_MODE) : "AUTO",
+        jawaPro: { ...DEFAULT_JAWA_PRO, ...(loadJson(STORAGE_KEYS.JAWA_PRO, {}) || {}) },
         videoRenderOpts: { ...DEFAULT_VIDEO_RENDER_OPTS, ...(loadJson(STORAGE_KEYS.VIDEO_RENDER_OPTS, {}) || {}) },
         renderPanelTab: "SUBTITLE",
+        endCardPreviewOn: false,
         renderLogo: null,
         renderBgm: null,
         sceneShotTabMap: {},
@@ -2990,33 +3065,77 @@ function corsHeaders() {
         return DIRECTOR_PROFILES.find(d => d.id === state.directorProfile) || DIRECTOR_PROFILES[0];
       }
 
+      function getJawaPro() {
+        if (!state.jawaPro || typeof state.jawaPro !== "object") state.jawaPro = { ...DEFAULT_JAWA_PRO };
+        return state.jawaPro;
+      }
+      function saveJawaPro() {
+        saveJson(STORAGE_KEYS.JAWA_PRO, getJawaPro());
+      }
+      function isJawaContextActive() {
+        const jp = getJawaPro();
+        const dirId = state.directorProfile || "AUTO";
+        const g = state.videoGenre || {};
+        return !!(jp.enabled || dirId === "JAWA_POETIC" || dirId === "JAWA_EPIC" || g.group === "JAWA");
+      }
+      function buildJawaProDirectiveBlock() {
+        const jp = getJawaPro();
+        const lines = [];
+        if (isJawaContextActive()) {
+          const dial = JAWA_DIALECTS.find(x => x.id === jp.dialect) || JAWA_DIALECTS[0];
+          const amb = JAWA_AMBIENCES.find(x => x.id === jp.ambience) || JAWA_AMBIENCES[0];
+          const era = JAWA_ERAS.find(x => x.id === jp.era) || JAWA_ERAS[0];
+          lines.push("PAKEM BUDAYA JAWA PRO (WAJIB DIPATUHI):");
+          lines.push(`- Era & Latar Visual: ${era.prompt}`);
+          if (dial.prompt) lines.push(`- Undhak-Usuk Basa Jawa: ${dial.prompt}`);
+          lines.push(`- Tata Suara / Ambience Jawa: ${amb.cue}`);
+          lines.push("- Detail Busana & Etika: Jaga keautentikan batik tulis, lurik, kebaya, beskap, blangkon Jogja/Solo, sopan santun gesture (menunduk/salam), dan arsitektur rumah Joglo/gedhek/pendopo.");
+          if (jp.dualSubtitle) {
+            lines.push("- SUBTITLE GANDA WAJIB: Isi field 'subtitleTranslation' dengan terjemahan Bahasa Indonesia yang natural dan puitis dari isi 'dialogue' di setiap scene (jika dialog sudah full Bahasa Indonesia, tulis ringkasan makna singkat atau kosongkan).");
+          }
+        }
+        if (jp.continuityLock) {
+          lines.push("KUNCI KONTINUITAS FILM ANTI-ERROR (180° RULE & PROP STATE):");
+          if (jp.screenLeftChar.trim()) lines.push(`- WAJIB KIRI LAYAR (screenLeft): ${jp.screenLeftChar.trim()} — DILARANG berpindah ke kanan antar cut/shot!`);
+          if (jp.screenRightChar.trim()) lines.push(`- WAJIB KANAN LAYAR (screenRight): ${jp.screenRightChar.trim()} — DILARANG berpindah ke kiri antar cut/shot!`);
+          if (jp.keyPropNote.trim()) lines.push(`- PROGRESI PROPERTI UTAMA: ${jp.keyPropNote.trim()} — DILARANG melompat kondisi (mis. pot kosong tidak boleh langsung bertunas tanpa adegan menanam/time-lapse).`);
+          lines.push("- Jaga wajah, model rambut, usia, dan warna baju tiap tokoh 100% konsisten di seluruh scene & shot (anti face-drift).");
+          lines.push("- Hindari bidikan statis monoton: kombinasikan Establishing → Over-The-Shoulder → Slow Push-In saat wejangan/klimaks → Macro Insert tangan/properti.");
+          lines.push("- Isi field screenLeft, screenRight, propStateStart, dan propStateEnd di setiap scene secara eksplisit.");
+        }
+        return lines.join("\n");
+      }
+
       function buildDirectorSystemInstruction(activeGenreName = "", lightMode = false) {
         const mod = getModestyObj();
         const dir = getDirectorProfileObj();
         const genreLabel = String(activeGenreName || state.videoGenre?.name || "Islami & Edukasi").trim();
+        const jawaBlock = buildJawaProDirectiveBlock();
         if (lightMode || state.hollywoodMode === "OFF") {
           return [
             "Anda adalah penulis naskah & pembuat prompt video AI Indonesia yang rapi, cepat, ringkas, dan beradab.",
             "ETIKA & AKURASI: Jangan pernah mengarang nomor ayat Al-Qur'an, nomor hadits, atau kutipan sejarah fiktif.",
             `ATURAN VISUAL WAJIB (SYARIAT/MODESTY): ${mod.directive}`,
             `GENRE AKTIF: ${genreLabel}.`,
+            jawaBlock,
             "Tulis prompt gambar/video yang konkret, padat, dan siap pakai tanpa teks pengantar."
-          ].join("\n");
+          ].filter(Boolean).join("\n");
         }
         return [
-          "Anda adalah MULTI-GENRE STORYBOARD DIRECTOR, CINEMATOGRAPHER (DoP), & AI VIDEO PRODUCTION SPECIALIST berstandar produksi film Hollywood sekaligus pengarah kreatif dakwah/edukasi Indonesia yang beradab, hangat, dan empatik.",
+          "Anda adalah MULTI-GENRE STORYBOARD DIRECTOR, CINEMATOGRAPHER (DoP), & AI VIDEO PRODUCTION SPECIALIST berstandar produksi film Hollywood sekaligus pengarah kreatif dakwah/edukasi/budaya Nusantara Indonesia yang beradab, hangat, dan empatik.",
           "ETIKA & AKURASI: Jangan pernah mengarang nomor ayat Al-Qur'an, nomor hadits, atau kutipan sejarah fiktif.",
           `ATURAN VISUAL WAJIB (SYARIAT/MODESTY): ${mod.directive}`,
           `GENRE AKTIF: ${genreLabel}. Terapkan playbook visual, pacing dramatik, dan bahasa audio terbaik untuk genre tersebut.`,
           `PROFIL SUTRADARA AKTIF — ${dir.label} (${dir.badge}): ${dir.instruction}`,
+          jawaBlock,
           "STANDAR TEKNIS HOLLYWOOD WAJIB DI SETIAP SCENE/SHOT:",
           "- Spesifikasikan focal length lensa (24mm/35mm/50mm/85mm/macro) & depth-of-field.",
           "- Tentukan camera rig & movement yang bermakna emosional (dolly-in, tracking gimbal, jib reveal, handheld breath, static lock-off, rack focus).",
           "- Gunakan pencahayaan termotivasi (key/fill/rim, arah & temperatur warna) serta palet color grading/LUT yang konsisten antar scene.",
-          "- Jaga kontinuitas 180-degree rule, eye-line match, wardrobe DNA, dan arah gerak antar shot/scene.",
+          "- Jaga kontinuitas 180-degree rule, eye-line match, wardrobe DNA, wajah/rambut, posisi layar kiri/kanan, dan status properti awal→akhir antar shot/scene.",
           "- Tambahkan transisi sinematik (match-cut, J-cut, L-cut, whip-pan/dissolve halus), acting subtext/micro-expression yang natural (tetap patuh aturan modesty), serta foley/SFX diegetik & ambience berlapis.",
           "- Tulis prompt gambar/video dalam bahasa visual konkret yang siap dijalankan di Google Flow / Veo / Kling / FLUX (hindari kata abstrak kosong seperti 'very nice' atau 'amazing')."
-        ].join("\n");
+        ].filter(Boolean).join("\n");
       }
 
       function convertGeminiSchemaToJsonSchema(schema) {
@@ -4563,7 +4682,7 @@ function corsHeaders() {
             const lockedDur = Math.min(120, Math.max(1, parseInt(state.defaultSceneDurationSec, 10) || 10));
             const dirProf = getDirectorProfileObj();
             const json = await callGeminiJson(
-              `Tulis panel storyboard Auto-Dracin siap produksi dalam BAHASA DIALOG: ${langLabel}.\nJUDUL: ${concept.title}\nGENRE: ${concept.genre}\nPROFIL SUTRADARA: ${dirProf.label} (${dirProf.badge})\nWARDROBE & BUDAYA DNA: ${concept.wardrobeDna}\nPEMERAN TETAP:\n${charPlan}\nALUR BLOK:\n${blockPlan}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan di imagePromptEn): ${styleSpec.name} — ${styleSpec.suffix}\nATURAN WAJAH/SYARIAT: ${mod.directive}\nSUARA RESMI: ${voiceNames}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum} (total ${totalScenes} panel). Tiap panel wajib berisi:\n- durationSec: WAJIB tepat ${lockedDur} detik per panel (DILARANG mengubah ke 20 atau angka lain).\n- panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata).\n- dialogueLines (minimal 2 giliran bicara berbeda karakter bila memungkinkan, bahasa ${langLabel})\n- imagePromptEn (EN) & imagePromptId (Bahasa Indonesia deskriptif)\n- videoPromptEn (gerakan kamera, shot-reverse-shot, ekspresi/aksi)\n- Spesifikasi Sinematografi Hollywood singkat (EN): cameraRig (lensa mm + rig/gerakan), lightingMood (key/fill/rim + temp warna), colorGrade (LUT/palet), sfxCue (foley/ambience spesifik), actingSubtext (beat emosi/micro-expression), matchCutTransition (match-cut/J-cut/L-cut ke panel berikut).\n- tepat 4 shots (shotNumber 1..4).`,
+              `Tulis panel storyboard Auto-Dracin siap produksi dalam BAHASA DIALOG: ${langLabel}.\nJUDUL: ${concept.title}\nGENRE: ${concept.genre}\nPROFIL SUTRADARA: ${dirProf.label} (${dirProf.badge})\nWARDROBE & BUDAYA DNA: ${concept.wardrobeDna}\nPEMERAN TETAP:\n${charPlan}\nALUR BLOK:\n${blockPlan}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan di imagePromptEn): ${styleSpec.name} — ${styleSpec.suffix}\nATURAN WAJAH/SYARIAT: ${mod.directive}\nSUARA RESMI: ${voiceNames}\n${buildJawaProDirectiveBlock()}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum} (total ${totalScenes} panel). Tiap panel wajib berisi:\n- durationSec: WAJIB tepat ${lockedDur} detik per panel (DILARANG mengubah ke 20 atau angka lain).\n- panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata).\n- dialogueLines (minimal 2 giliran bicara berbeda karakter bila memungkinkan, bahasa ${langLabel})\n- subtitleTranslation (arti Bahasa Indonesia ringkas jika dialog berbahasa daerah/asing; jika sudah Bahasa Indonesia penuh, kosongkan atau tulis inti makna)\n- screenLeft & screenRight (kunci posisi 180° karakter di kiri/kanan layar), propStateStart & propStateEnd (kondisi awal→akhir properti utama agar tidak melompat)\n- imagePromptEn (EN) & imagePromptId (Bahasa Indonesia deskriptif)\n- videoPromptEn (gerakan kamera, shot-reverse-shot, ekspresi/aksi)\n- Spesifikasi Sinematografi Hollywood singkat (EN): cameraRig (lensa mm + rig/gerakan), lightingMood (key/fill/rim + temp warna), colorGrade (LUT/palet), sfxCue (foley/ambience spesifik), actingSubtext (beat emosi/micro-expression), matchCutTransition (match-cut/J-cut/L-cut ke panel berikut).\n- tepat 4 shots (shotNumber 1..4).`,
               {
                 type: "OBJECT",
                 properties: {
@@ -4573,7 +4692,9 @@ function corsHeaders() {
                       type: "OBJECT",
                       properties: {
                         sceneNumber: { type: "INTEGER" }, durationSec: { type: "INTEGER" },
-                        speaker: { type: "STRING" }, dialogue: { type: "STRING" }, suggestedVoiceId: { type: "STRING" },
+                        speaker: { type: "STRING" }, dialogue: { type: "STRING" }, subtitleTranslation: { type: "STRING" }, suggestedVoiceId: { type: "STRING" },
+                        screenLeft: { type: "STRING" }, screenRight: { type: "STRING" },
+                        propStateStart: { type: "STRING" }, propStateEnd: { type: "STRING" },
                         imagePromptEn: { type: "STRING" }, imagePromptId: { type: "STRING" },
                         videoPromptEn: { type: "STRING" }, negativePrompt: { type: "STRING" },
                         cameraRig: { type: "STRING" }, lightingMood: { type: "STRING" }, colorGrade: { type: "STRING" },
@@ -4696,10 +4817,11 @@ function corsHeaders() {
               ? `Adegan sebelumnya berakhir pada: "${allScenes[allScenes.length - 1].dialogue.slice(0, 140)}". Lanjutkan cerita secara mulus.`
               : (hookContext ? `Buka dengan hook/konteks berikut: "${hookContext}".` : `Buka dengan hook ${lockedDur} detik pertama yang kuat.`);
             const dirProf = getDirectorProfileObj();
+            const jawaDirectiveTxt = buildJawaProDirectiveBlock();
             const buildBatchCall = (lightMode) => callGeminiJson(
               lightMode
-                ? `Buatkan storyboard video AI (Mode Ringan & Cepat).\nJudul: ${title}\nGenre: ${state.videoGenre.name}\nBahasa Dialog Wajib: ${langLabel}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL: ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\nATURAN VISUAL WAJIB: ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene wajib: durationSec tepat ${lockedDur}, dialogue pas ${lockedDur} dtk (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata), imagePromptEn, imagePromptId, videoPromptEn, negativePrompt, tepat 4 shots (shotNumber 1..4), dan dialogueLines.`
-                : `Buatkan storyboard film/video AI.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\nProfil Sutradara: ${dirProf.label} (${dirProf.badge})\nBahasa Dialog Wajib: ${langLabel}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan ke semua prompt EN): ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\nATURAN VISUAL WAJIB (SYARIAT/WAJAH): ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene WAJIB memiliki:\n- durationSec: WAJIB tepat ${lockedDur} detik per scene (DILARANG mengubah ke 20 atau angka lain).\n- panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata).\n- imagePromptEn (bahasa Inggris) dan imagePromptId (bahasa Indonesia deskriptif)\n- Spesifikasi Sinematografi Hollywood singkat (EN): cameraRig (lensa mm + rig/gerakan), lightingMood (key/fill/rim + temp warna), colorGrade (LUT/palet), sfxCue (foley/ambience spesifik), actingSubtext (beat emosi/micro-expression), matchCutTransition (match-cut/J-cut/L-cut ke scene berikut).\n- tepat 4 shots (shotNumber 1..4) dengan imagePromptEn & videoPromptEn (camera movement, framing, lip-sync/action hint).\n- dialogueLines (array speaker, voiceId, line dalam ${langLabel}, emotion).`,
+                ? `Buatkan storyboard video AI (Mode Ringan & Cepat).\nJudul: ${title}\nGenre: ${state.videoGenre.name}\nBahasa Dialog Wajib: ${langLabel}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL: ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\n${jawaDirectiveTxt}\nATURAN VISUAL WAJIB: ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene wajib: durationSec tepat ${lockedDur}, dialogue pas ${lockedDur} dtk (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata), subtitleTranslation (arti ID jika dialog Jawa/asing), screenLeft, screenRight, propStateStart, propStateEnd, imagePromptEn, imagePromptId, videoPromptEn, negativePrompt, tepat 4 shots (shotNumber 1..4), dan dialogueLines.`
+                : `Buatkan storyboard film/video AI.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\nProfil Sutradara: ${dirProf.label} (${dirProf.badge})\nBahasa Dialog Wajib: ${langLabel}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan ke semua prompt EN): ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\n${jawaDirectiveTxt}\nATURAN VISUAL WAJIB (SYARIAT/WAJAH): ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene WAJIB memiliki:\n- durationSec: WAJIB tepat ${lockedDur} detik per scene (DILARANG mengubah ke 20 atau angka lain).\n- panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata).\n- subtitleTranslation: terjemahan Bahasa Indonesia natural (wajib jika dialog berbahasa Jawa/asing; boleh kosong jika sudah Indonesia).\n- screenLeft & screenRight: kunci posisi karakter kiri/kanan layar (aturan 180° — konsisten di semua scene!).\n- propStateStart & propStateEnd: kondisi properti utama di awal dan akhir scene (cegah lompatan logika seperti pot kosong langsung bertunas!).\n- imagePromptEn (bahasa Inggris) dan imagePromptId (bahasa Indonesia deskriptif)\n- Spesifikasi Sinematografi Hollywood singkat (EN): cameraRig (lensa mm + rig/gerakan), lightingMood (key/fill/rim + temp warna), colorGrade (LUT/palet), sfxCue (foley/ambience spesifik), actingSubtext (beat emosi/micro-expression), matchCutTransition (match-cut/J-cut/L-cut ke scene berikut).\n- tepat 4 shots (shotNumber 1..4) dengan imagePromptEn & videoPromptEn (camera movement, framing, lip-sync/action hint).\n- dialogueLines (array speaker, voiceId, line dalam ${langLabel}, emotion).`,
               {
                 type: "OBJECT",
                 properties: {
@@ -4710,7 +4832,9 @@ function corsHeaders() {
                       type: "OBJECT",
                       properties: {
                         sceneNumber: { type: "INTEGER" }, durationSec: { type: "INTEGER" },
-                        speaker: { type: "STRING" }, dialogue: { type: "STRING" }, suggestedVoiceId: { type: "STRING" },
+                        speaker: { type: "STRING" }, dialogue: { type: "STRING" }, subtitleTranslation: { type: "STRING" }, suggestedVoiceId: { type: "STRING" },
+                        screenLeft: { type: "STRING" }, screenRight: { type: "STRING" },
+                        propStateStart: { type: "STRING" }, propStateEnd: { type: "STRING" },
                         imagePromptEn: { type: "STRING" }, imagePromptId: { type: "STRING" },
                         videoPromptEn: { type: "STRING" }, negativePrompt: { type: "STRING" },
                         ...(lightMode ? {} : {
@@ -4846,6 +4970,11 @@ function corsHeaders() {
         if (typeof s.matchCutTransition !== "string") s.matchCutTransition = "";
         if (typeof s.motionPreset !== "string") s.motionPreset = "";
         if (typeof s.particlePreset !== "string") s.particlePreset = "";
+        if (typeof s.screenLeft !== "string") s.screenLeft = "";
+        if (typeof s.screenRight !== "string") s.screenRight = "";
+        if (typeof s.propStateStart !== "string") s.propStateStart = "";
+        if (typeof s.propStateEnd !== "string") s.propStateEnd = "";
+        if (typeof s.subtitleTranslation !== "string") s.subtitleTranslation = "";
         return s;
       }
       function buildShotTimeRanges(durationSec, shotCount) {
@@ -4988,8 +5117,34 @@ function corsHeaders() {
         if (s.matchCutTransition) out.push(`- Transition Out: ${s.matchCutTransition}`);
         if (s.sfxCue && opts.ambienceSfx) out.push(`- Specific Foley / SFX Cue: ${s.sfxCue}`);
         if (!hasCineSheet) out.push(`- Direction: ${dirObj.instruction}`);
-        out.push("- Continuity Guard: Respect 180-degree rule, eye-line match, directional motion continuity, and consistent wardrobe across cuts.");
+        out.push("- Continuity Guard: Respect 180-degree rule, eye-line match, directional motion continuity, IDENTICAL face/hair/age across all cuts, and consistent wardrobe.");
         out.push("");
+
+        const jp = getJawaPro();
+        const lockLeft = (s.screenLeft || jp.screenLeftChar || "").trim();
+        const lockRight = (s.screenRight || jp.screenRightChar || "").trim();
+        const propStart = (s.propStateStart || "").trim();
+        const propEnd = (s.propStateEnd || "").trim();
+        if (jp.continuityLock || lockLeft || lockRight || propStart || propEnd) {
+          out.push("[BLOCKING, 180° AXIS & PROP STATE LOCK — ANTI-ERROR]");
+          if (lockLeft) out.push(`- Screen LEFT (FIXED): ${lockLeft}. NEVER swap to the right side across cuts!`);
+          if (lockRight) out.push(`- Screen RIGHT (FIXED): ${lockRight}. NEVER swap to the left side across cuts!`);
+          if (propStart || propEnd) out.push(`- Key Prop State: START = "${propStart || "same as previous scene end"}" -> END = "${propEnd || "unchanged unless visibly acted on camera"}". NO magic instant prop jumps!`);
+          else if (jp.keyPropNote.trim()) out.push(`- Key Prop Continuity: ${jp.keyPropNote.trim()}`);
+          out.push("- Face & Identity Lock: Keep exact facial features, hairstyle, age, and skin tone identical from first frame to last frame.");
+          out.push("");
+        }
+        if (isJawaContextActive()) {
+          const dial = JAWA_DIALECTS.find(x => x.id === jp.dialect) || JAWA_DIALECTS[0];
+          const amb = JAWA_AMBIENCES.find(x => x.id === jp.ambience) || JAWA_AMBIENCES[0];
+          const era = JAWA_ERAS.find(x => x.id === jp.era) || JAWA_ERAS[0];
+          out.push(`[BUDAYA JAWA PRO — ${era.label.toUpperCase()}]`);
+          out.push(`- Cultural Set & Wardrobe: ${era.prompt}`);
+          if (dial.prompt) out.push(`- Speech Level (Undhak-Usuk): ${dial.label}`);
+          out.push(`- Javanese Ambience & Foley: ${amb.cue}`);
+          if (s.subtitleTranslation) out.push(`- Dual Subtitle (Arti ID): "${s.subtitleTranslation}"`);
+          out.push("");
+        }
 
         out.push(`[VISUAL TIMELINE & CAMERA CHOREOGRAPHY (0s–${dur}s)]`);
         if (Array.isArray(s.shots) && s.shots.length) {
@@ -5507,6 +5662,124 @@ function corsHeaders() {
               );
             })
           )
+        );
+      }
+
+      function renderJawaProPanel() {
+        const box = document.getElementById("jawaProBox");
+        if (!box) return;
+        const jp = getJawaPro();
+        const activeJawa = isJawaContextActive();
+        const statusTxt = activeJawa
+          ? (jp.continuityLock ? "✓ Jawa Pro + Lock 180°" : "✓ Jawa Pro ON")
+          : (jp.continuityLock ? "✓ Lock 180° ON" : "○ Standby");
+
+        const header = el("button", {
+          type: "button",
+          style: "background:none;border:none;color:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;width:100%;padding:0;text-align:left",
+          onClick: () => { jp.panelOpen = !jp.panelOpen; saveJawaPro(); renderJawaProPanel(); }
+        },
+          el("div", { style: "min-width:0;flex:1" },
+            el("div", { className: "section-title", style: "font-size:13.5px;color:#8C5A12", text: "🌾 Budaya Jawa Pro & Kunci Kontinuitas 180°" }),
+            el("div", { className: "section-sub", style: "font-size:11.5px", text: "Undhak-usuk basa (Ngoko/Krama), ambience gamelan/desa, kunci posisi Kiri/Kanan & anti-lompat properti (fix kasus NJ013)." })
+          ),
+          el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:nowrap" },
+            el("span", { className: activeJawa || jp.continuityLock ? "status-pill-on" : "badge", style: "white-space:nowrap", text: statusTxt }),
+            el("span", { style: "font-size:12px;font-weight:700", text: jp.panelOpen ? "▲" : "▼" })
+          )
+        );
+
+        if (!jp.panelOpen) {
+          box.replaceChildren(header);
+          return;
+        }
+
+        const dialSel = el("select", {
+          style: "flex:1;min-width:200px",
+          onChange: (ev) => { jp.dialect = ev.target.value; saveJawaPro(); showToast("Undhak-usuk basa Jawa disimpan."); }
+        }, ...JAWA_DIALECTS.map(d => el("option", { value: d.id, text: d.label, ...(jp.dialect === d.id ? { selected: "" } : {}) })));
+
+        const eraSel = el("select", {
+          style: "flex:1;min-width:190px",
+          onChange: (ev) => { jp.era = ev.target.value; saveJawaPro(); showToast("Era visual Jawa disimpan."); }
+        }, ...JAWA_ERAS.map(e => el("option", { value: e.id, text: e.label, ...(jp.era === e.id ? { selected: "" } : {}) })));
+
+        const ambSel = el("select", {
+          style: "flex:1;min-width:190px",
+          onChange: (ev) => { jp.ambience = ev.target.value; saveJawaPro(); showToast("Ambience Jawa disimpan."); }
+        }, ...JAWA_AMBIENCES.map(a => el("option", { value: a.id, text: a.label, ...(jp.ambience === a.id ? { selected: "" } : {}) })));
+
+        const leftInp = el("input", {
+          type: "text", value: jp.screenLeftChar || "",
+          placeholder: "Kunci Kiri Layar (mis: Le / pemuda kaos biru, rambut pendek)",
+          style: "flex:1;min-width:200px",
+          onInput: (ev) => { jp.screenLeftChar = ev.target.value; saveJawaPro(); }
+        });
+        const rightInp = el("input", {
+          type: "text", value: jp.screenRightChar || "",
+          placeholder: "Kunci Kanan Layar (mis: Mbah / batik coklat & blangkon)",
+          style: "flex:1;min-width:200px",
+          onInput: (ev) => { jp.screenRightChar = ev.target.value; saveJawaPro(); }
+        });
+        const propInp = el("input", {
+          type: "text", value: jp.keyPropNote || "",
+          placeholder: "Progresi Properti Utama (mis: Pot kosong → benih ditanam → tunas tumbuh time-lapse → disiram)",
+          style: "width:100%",
+          onInput: (ev) => { jp.keyPropNote = ev.target.value; saveJawaPro(); }
+        });
+
+        box.replaceChildren(
+          header,
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            el("button", {
+              className: `chip ${jp.enabled ? "active" : ""}`, type: "button",
+              text: jp.enabled ? "✓ Pakem Budaya Jawa ON" : "○ Pakem Budaya Jawa (Auto/OFF)",
+              onClick: () => { jp.enabled = !jp.enabled; saveJawaPro(); renderJawaProPanel(); showToast(jp.enabled ? "Pakem Budaya Jawa Pro aktif!" : "Pakem Jawa kembali ke mode otomatis (aktif saat genre/sutradara Jawa dipilih)."); }
+            }),
+            el("button", {
+              className: `chip ${jp.continuityLock ? "active" : ""}`, type: "button",
+              text: jp.continuityLock ? "✓ Kunci 180° & Properti ON" : "○ Kunci 180° OFF",
+              onClick: () => { jp.continuityLock = !jp.continuityLock; saveJawaPro(); renderJawaProPanel(); }
+            }),
+            el("button", {
+              className: `chip ${jp.dualSubtitle ? "active" : ""}`, type: "button",
+              text: jp.dualSubtitle ? "✓ Auto Arti Indonesia (Subtitle Ganda)" : "○ Arti Indonesia OFF",
+              onClick: () => { jp.dualSubtitle = !jp.dualSubtitle; saveJawaPro(); renderJawaProPanel(); }
+            }),
+            el("button", {
+              className: "chip accent", type: "button",
+              text: "⚡ Preset Cepat: Nasihat Mbah (NJ)",
+              onClick: () => {
+                jp.enabled = true;
+                jp.dialect = "MIX_RESPECT";
+                jp.era = "DESA_MODERN";
+                jp.ambience = "PAGI_DESA";
+                jp.continuityLock = true;
+                jp.dualSubtitle = true;
+                state.directorProfile = "JAWA_POETIC";
+                localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "JAWA_POETIC");
+                const nj = VIDEO_GENRES.find(g => g.id === "jawa_nasihat");
+                if (nj) state.videoGenre = nj;
+                const javLang = VOICE_LANGUAGES.find(l => l.code === "jv-ID");
+                if (javLang) state.selectedLanguage = javLang;
+                state.videoRenderOpts.dualSubtitleEnabled = true;
+                saveVideoRenderOpts();
+                saveJawaPro();
+                renderDirectorProfiles();
+                renderJawaProPanel();
+                showToast("Preset Nasihat Mbah (Jawa Poetic + Unggah-Ungguh + Lock 180° + Subtitle Ganda) aktif!");
+              }
+            })
+          ),
+          el("div", { className: "render-grid" },
+            el("div", { className: "render-field" }, el("label", { text: "Undhak-Usuk Basa Jawa" }), dialSel),
+            el("div", { className: "render-field" }, el("label", { text: "Era & Latar Visual Jawa" }), eraSel),
+            el("div", { className: "render-field" }, el("label", { text: "Ambience & Tata Suara Jawa" }), ambSel)
+          ),
+          el("div", { className: "section-sub", style: "font-size:11.5px;font-weight:700;color:var(--primary)" }, "🔒 Kunci Posisi Karakter & Properti (Anti-Error 180° & Anti-Lompat Prop)"),
+          el("div", { className: "row", style: "gap:8px;flex-wrap:wrap" }, leftInp, rightInp),
+          propInp,
+          el("div", { className: "helper", style: "font-size:11px", text: "Tips: Isi Kiri/Kanan Layar agar AI tidak menukar posisi tokoh di tengah adegan (seperti kasus NJ013). Kosongkan bila ingin AI mengunci otomatis dari karakter DNA." })
         );
       }
 
@@ -6777,14 +7050,18 @@ function corsHeaders() {
               ? el("div", { className: "section-sub", style: "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer", text: `"${s.dialogue}"`, onClick: () => { state.expandAllScenes = false; state.activeSceneNum = s.sceneNumber; renderStoryboardUI(); } })
               : el("div", { style: "display:flex;flex-direction:column;gap:10px;margin-top:4px" },
                   el("div", { className: "idea-head" }, el("span", { className: "quote-label", text: `Pengisi Suara Scene ${s.sceneNumber}` }), voiceSel),
-                  (metaScene.cameraRig || metaScene.lightingMood || metaScene.colorGrade || metaScene.sfxCue || metaScene.matchCutTransition || metaScene.actingSubtext)
+                  (metaScene.cameraRig || metaScene.lightingMood || metaScene.colorGrade || metaScene.sfxCue || metaScene.matchCutTransition || metaScene.actingSubtext || metaScene.screenLeft || metaScene.screenRight || metaScene.propStateStart || metaScene.propStateEnd || metaScene.subtitleTranslation)
                     ? el("div", { className: "cine-badges" },
                         metaScene.cameraRig ? el("span", { className: "cine-pill", text: `🎥 ${metaScene.cameraRig}` }) : null,
                         metaScene.lightingMood ? el("span", { className: "cine-pill", text: `💡 ${metaScene.lightingMood}` }) : null,
                         metaScene.colorGrade ? el("span", { className: "cine-pill", text: `🎨 ${metaScene.colorGrade}` }) : null,
                         metaScene.actingSubtext ? el("span", { className: "cine-pill", text: `🎭 ${metaScene.actingSubtext}` }) : null,
                         metaScene.matchCutTransition ? el("span", { className: "cine-pill", text: `✂ ${metaScene.matchCutTransition}` }) : null,
-                        metaScene.sfxCue ? el("span", { className: "cine-pill", text: `🔊 ${metaScene.sfxCue}` }) : null
+                        metaScene.sfxCue ? el("span", { className: "cine-pill", text: `🔊 ${metaScene.sfxCue}` }) : null,
+                        metaScene.screenLeft ? el("span", { className: "cine-pill", text: `⬅ Kiri: ${metaScene.screenLeft}` }) : null,
+                        metaScene.screenRight ? el("span", { className: "cine-pill", text: `➡ Kanan: ${metaScene.screenRight}` }) : null,
+                        (metaScene.propStateStart || metaScene.propStateEnd) ? el("span", { className: "cine-pill", text: `🪴 Prop: ${metaScene.propStateStart || "-"} → ${metaScene.propStateEnd || "-"}` }) : null,
+                        metaScene.subtitleTranslation ? el("span", { className: "cine-pill", text: `🇮🇩 Arti: ${metaScene.subtitleTranslation}` }) : null
                       )
                     : null,
                   sceneControlsBox,
@@ -7111,6 +7388,148 @@ function corsHeaders() {
             }
           });
         }
+
+        // v2.22.0 Subtitle Ganda (Baris 2: Arti Bahasa Indonesia untuk dialog Jawa / asing)
+        const transRaw = String(s.subtitleTranslation || "").trim();
+        if (opts.dualSubtitleEnabled && transRaw && transRaw.toLowerCase() !== rawText.toLowerCase()) {
+          const transFontSize = Math.round(fontSize * 0.68);
+          const transLineH = transFontSize * 1.28;
+          ctx.font = `italic 600 ${transFontSize}px "Plus Jakarta Sans", sans-serif`;
+          const transLines = wrapCanvasText(ctx, transRaw, W * 0.84).slice(0, 2);
+          let ty = baseY + blockH + transFontSize * 0.35;
+          if (opts.subtitlePosition === "BOTTOM" && ty + (transLines.length - 1) * transLineH > H * 0.94) {
+            ty = H * 0.94 - (transLines.length - 1) * transLineH;
+          }
+          ctx.textAlign = isCentered ? "center" : "left";
+          const tx = isCentered ? W / 2 : anchorX;
+          transLines.forEach((tl, ti) => {
+            const ly = ty + ti * transLineH;
+            ctx.lineWidth = Math.max(3, transFontSize * 0.14);
+            ctx.strokeStyle = "rgba(0,0,0,0.88)";
+            ctx.lineJoin = "round";
+            ctx.strokeText(tl, tx, ly);
+            ctx.fillStyle = "#F6DFAB";
+            ctx.fillText(tl, tx, ly);
+          });
+        }
+        ctx.restore();
+      }
+
+      const ENDCARD_THEMES = {
+        JAWA_WARM: { id: "JAWA_WARM", label: "Klasik Jawa (Krem & Batik)", bgTop: "#2B1E12", bgBot: "#4A321C", codeBg: "#8C5A12", codeFg: "#FFF8EB", titleFg: "#FFF5DC", subFg: "#F6DFAB", accent: "#D4A44C", footerFg: "#E7D5B4" },
+        ZAMRUD_GOLD: { id: "ZAMRUD_GOLD", label: "Zamrud & Emas", bgTop: "#06291F", bgBot: "#0F4E3B", codeBg: "#B6842F", codeFg: "#FFFDF8", titleFg: "#FBF8F1", subFg: "#F6DFAB", accent: "#E0B96B", footerFg: "#D3E8DF" },
+        KERATON_DARK: { id: "KERATON_DARK", label: "Malam Keraton (Noir Emas)", bgTop: "#14100C", bgBot: "#2C1D13", codeBg: "#C99846", codeFg: "#1A120A", titleFg: "#FFF6E0", subFg: "#E5C170", accent: "#C99846", footerFg: "#C9B99B" }
+      };
+
+      function drawSeriesEndCard(ctx, W, H, sb, opts, bgImgEl = null, fadeP = 1) {
+        const theme = ENDCARD_THEMES[opts.endCardTheme] || ENDCARD_THEMES.JAWA_WARM;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, fadeP));
+
+        // Background
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, theme.bgTop);
+        grad.addColorStop(1, theme.bgBot);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        if (opts.endCardBgMode !== "SOLID_BATIK" && bgImgEl) {
+          const iw = bgImgEl.naturalWidth || bgImgEl.width || W;
+          const ih = bgImgEl.naturalHeight || bgImgEl.height || H;
+          const scale = Math.max(W / iw, H / ih);
+          const dw = iw * scale, dh = ih * scale;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, fadeP)) * 0.42;
+          ctx.drawImage(bgImgEl, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          ctx.restore();
+          const scrim = ctx.createLinearGradient(0, 0, 0, H);
+          scrim.addColorStop(0, "rgba(18,12,6,0.58)");
+          scrim.addColorStop(0.5, "rgba(18,12,6,0.68)");
+          scrim.addColorStop(1, "rgba(14,10,5,0.88)");
+          ctx.fillStyle = scrim;
+          ctx.fillRect(0, 0, W, H);
+        } else {
+          // Subtle geometric Kawung-inspired motif
+          ctx.save();
+          ctx.strokeStyle = theme.accent;
+          ctx.globalAlpha = Math.max(0, Math.min(1, fadeP)) * 0.1;
+          ctx.lineWidth = Math.max(1, W * 0.0022);
+          const step = Math.round(W * 0.14);
+          for (let y = 0; y <= H + step; y += step) {
+            for (let x = 0; x <= W + step; x += step) {
+              ctx.beginPath();
+              ctx.arc(x, y, step * 0.34, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        // Outer ornamental frame
+        const pad = W * 0.065;
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = Math.max(2, W * 0.0038);
+        drawRoundRect(ctx, pad, pad, W - pad * 2, H - pad * 2, Math.round(W * 0.03));
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        const codeTxt = String(opts.endCardCode || (sb?.episodeNumber ? `EP${String(sb.episodeNumber).padStart(2, "0")}` : "SERI")).trim().toUpperCase();
+        const titleTxt = String(opts.endCardTitle || sb?.title || "Judul Episode").trim().toUpperCase();
+        const subTxt = String(opts.endCardSubtitle || sb?.cta || "Pesan Hikmah & Nilai Kehidupan").trim();
+        const footerTxt = String(opts.endCardFooter || `${(state.brand.studioName || "TKS STUDIO").toUpperCase()}${state.brand.accountHandle ? " • " + state.brand.accountHandle.toUpperCase() : ""}`).trim();
+
+        // Series Code Pill
+        if (codeTxt) {
+          const cf = Math.round(W * 0.036);
+          ctx.font = `800 ${cf}px "Plus Jakarta Sans", sans-serif`;
+          const ctw = ctx.measureText(codeTxt).width + W * 0.09;
+          const cy = H * 0.31;
+          drawRoundRect(ctx, W / 2 - ctw / 2, cy - cf * 1.05, ctw, cf * 1.6, 999);
+          ctx.fillStyle = theme.codeBg;
+          ctx.fill();
+          ctx.fillStyle = theme.codeFg;
+          ctx.fillText(codeTxt, W / 2, cy + cf * 0.08);
+        }
+
+        // Headline (Playfair Display serif like NJ013)
+        const tf = Math.round(W * 0.072);
+        ctx.font = `700 ${tf}px "Playfair Display", Georgia, serif`;
+        const tLines = wrapCanvasText(ctx, titleTxt, W * 0.78).slice(0, 3);
+        const tLineH = tf * 1.18;
+        let ty = H * 0.44 - ((tLines.length - 1) * tLineH) / 2;
+        ctx.fillStyle = theme.titleFg;
+        ctx.shadowColor = "rgba(0,0,0,0.6)";
+        ctx.shadowBlur = 12;
+        tLines.forEach((ln, i) => ctx.fillText(ln, W / 2, ty + i * tLineH));
+        ctx.shadowBlur = 0;
+
+        // Ornamental divider
+        const divY = ty + tLines.length * tLineH + H * 0.015;
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = Math.max(2, W * 0.004);
+        ctx.beginPath();
+        ctx.moveTo(W * 0.32, divY);
+        ctx.lineTo(W * 0.68, divY);
+        ctx.stroke();
+
+        // Subtitle / Meaning
+        if (subTxt) {
+          const sf = Math.round(W * 0.038);
+          ctx.font = `italic 600 ${sf}px "Plus Jakarta Sans", sans-serif`;
+          const sLines = wrapCanvasText(ctx, subTxt, W * 0.76).slice(0, 3);
+          const sLineH = sf * 1.3;
+          ctx.fillStyle = theme.subFg;
+          sLines.forEach((ln, i) => ctx.fillText(ln, W / 2, divY + sf * 1.55 + i * sLineH));
+        }
+
+        // Footer Brand Tag
+        if (footerTxt) {
+          const ff = Math.round(W * 0.029);
+          ctx.font = `700 ${ff}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillStyle = theme.footerFg;
+          ctx.fillText(footerTxt, W / 2, H - pad - ff * 1.35);
+        }
+
         ctx.restore();
       }
 
@@ -7180,6 +7599,12 @@ function corsHeaders() {
           })
           .find(Boolean);
         const imgEl = firstShotImg || state.sceneImages[s.sceneNumber]?.imgEl || null;
+        if (state.endCardPreviewOn) {
+          const lastSc = sb.scenes[sb.scenes.length - 1] || s;
+          const lastImg = state.sceneImages[lastSc.sceneNumber]?.imgEl || imgEl;
+          drawSeriesEndCard(ctx, W, H, sb, state.videoRenderOpts, lastImg, 1);
+          return;
+        }
         drawMotionFrame(ctx, W, H, s, activeIdx, sb.scenes.length, imgEl, 0.38, 2.4);
       }
 
@@ -7191,7 +7616,8 @@ function corsHeaders() {
           ["SUBTITLE", "💬 Subtitle (15)"],
           ["MOTION", "🎬 Gerak & Filter"],
           ["WATERMARK", "🏷 Watermark & Logo"],
-          ["BGM", "🎵 Musik BGM"]
+          ["BGM", "🎵 Musik BGM"],
+          ["ENDCARD", "🎴 End-Card Seri"]
         ];
         const tabsBar = el("div", { className: "render-tabs" });
         const bodyBox = el("div", { style: "display:flex;flex-direction:column;gap:8px" });
@@ -7207,10 +7633,22 @@ function corsHeaders() {
             const cur = SUBTITLE_PRESETS.find(p => p.id === opts.subtitlePresetId) || SUBTITLE_PRESETS[0];
             bodyBox.replaceChildren(
               el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
-                el("button", { className: `chip ${opts.subtitleEnabled ? "active" : ""}`, type: "button", text: opts.subtitleEnabled ? "✓ Subtitle ON" : "○ Subtitle OFF", onClick: () => { opts.subtitleEnabled = !opts.subtitleEnabled; liveRefresh(); renderTabBody(); } }),
-                el("button", { className: `chip ${opts.speakerEnabled ? "active" : ""}`, type: "button", text: opts.speakerEnabled ? "✓ Pembicara ON" : "○ Pembicara OFF", onClick: () => { opts.speakerEnabled = !opts.speakerEnabled; liveRefresh(); renderTabBody(); } }),
-                el("button", { className: `chip ${opts.sceneBadgeEnabled ? "active" : ""}`, type: "button", text: opts.sceneBadgeEnabled ? "✓ Badge Sc ON" : "○ Badge Sc OFF", onClick: () => { opts.sceneBadgeEnabled = !opts.sceneBadgeEnabled; liveRefresh(); renderTabBody(); } })
+                el("button", { className: `chip ${opts.subtitleEnabled ? "active" : ""}`, type: "button", text: opts.subtitleEnabled ? "✓ Subtitle ON" : "○ Subtitle OFF", onClick: () => { opts.subtitleEnabled = !opts.subtitleEnabled; state.endCardPreviewOn = false; liveRefresh(); renderTabBody(); } }),
+                el("button", { className: `chip ${opts.dualSubtitleEnabled ? "active" : ""}`, type: "button", text: opts.dualSubtitleEnabled ? "✓ Subtitle Ganda (Arti ID) ON" : "○ Subtitle Ganda OFF", onClick: () => { opts.dualSubtitleEnabled = !opts.dualSubtitleEnabled; state.endCardPreviewOn = false; liveRefresh(); renderTabBody(); } }),
+                el("button", { className: `chip ${opts.speakerEnabled ? "active" : ""}`, type: "button", text: opts.speakerEnabled ? "✓ Pembicara ON" : "○ Pembicara OFF", onClick: () => { opts.speakerEnabled = !opts.speakerEnabled; state.endCardPreviewOn = false; liveRefresh(); renderTabBody(); } }),
+                el("button", { className: `chip ${opts.sceneBadgeEnabled ? "active" : ""}`, type: "button", text: opts.sceneBadgeEnabled ? "✓ Badge Sc ON" : "○ Badge Sc OFF", onClick: () => { opts.sceneBadgeEnabled = !opts.sceneBadgeEnabled; state.endCardPreviewOn = false; liveRefresh(); renderTabBody(); } })
               ),
+              (() => {
+                const actSc = (sb.scenes || []).find(x => x.sceneNumber === state.activeSceneNum) || sb.scenes?.[0];
+                if (!actSc || !opts.dualSubtitleEnabled) return null;
+                return el("input", {
+                  type: "text",
+                  value: actSc.subtitleTranslation || "",
+                  placeholder: `Arti Indonesia (baris 2) untuk Scene ${actSc.sceneNumber} — otomatis terisi jika generated AI`,
+                  style: "width:100%;font-size:12px",
+                  onInput: (ev) => { actSc.subtitleTranslation = ev.target.value; state.endCardPreviewOn = false; drawRenderPreview(sb, canvas); }
+                });
+              })(),
               el("div", { className: "section-sub", style: "font-size:11px", text: `Preset Aktif: ${cur.name}` }),
               el("div", { className: "sub-preset-grid" },
                 ...SUBTITLE_PRESETS.map(p => el("button", {
@@ -7323,7 +7761,7 @@ function corsHeaders() {
                 )
               )
             );
-          } else {
+          } else if (state.renderPanelTab === "BGM") {
             const bgmInput = el("input", {
               type: "file", accept: "audio/*", hidden: "",
               onChange: async (ev) => {
@@ -7363,6 +7801,67 @@ function corsHeaders() {
                 el("button", { className: `chip ${opts.bgmAutoDuck ? "active" : ""}`, type: "button", text: opts.bgmAutoDuck ? "✓ Auto-Ducking saat VO ON" : "○ Auto-Ducking OFF", onClick: () => { opts.bgmAutoDuck = !opts.bgmAutoDuck; saveVideoRenderOpts(); renderTabBody(); } })
               ),
               el("div", { className: "helper", style: "font-size:11px", text: "BGM otomatis loop sepanjang video dengan fade-in 1 dtk & fade-out 1,5 dtk. Saat Auto-Ducking aktif, BGM turun halus ketika narasi VO berjalan." })
+            );
+          } else if (state.renderPanelTab === "ENDCARD") {
+            const downloadEndCardPng = () => {
+              const c = document.createElement("canvas");
+              const isVert = sb.ratio === "9:16";
+              c.width = isVert ? 1080 : sb.ratio === "1:1" ? 1080 : 1280;
+              c.height = isVert ? 1920 : sb.ratio === "1:1" ? 1080 : 720;
+              const lastSc = sb.scenes?.[sb.scenes.length - 1];
+              const lastImg = (lastSc && state.sceneImages[lastSc.sceneNumber]?.imgEl) || null;
+              drawSeriesEndCard(c.getContext("2d"), c.width, c.height, sb, opts, lastImg, 1);
+              const slug = String(opts.endCardCode || "endcard").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+              const a = document.createElement("a");
+              a.href = c.toDataURL("image/png");
+              a.download = `cover-${slug}-${APP_VERSION}.png`;
+              a.click();
+              showToast(`Cover / End-Card "${opts.endCardCode || "seri"}" berhasil diunduh (.png)!`);
+            };
+            bodyBox.replaceChildren(
+              el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+                el("button", { className: `chip ${opts.endCardEnabled ? "active" : ""}`, type: "button", text: opts.endCardEnabled ? "✓ Tempel di Akhir .webm ON" : "○ Tempel di Akhir .webm OFF", onClick: () => { opts.endCardEnabled = !opts.endCardEnabled; liveRefresh(); renderTabBody(); } }),
+                el("button", { className: `chip ${state.endCardPreviewOn ? "active" : ""}`, type: "button", text: state.endCardPreviewOn ? "✓ Pratinjau End-Card AKTIF" : "👁 Pratinjau End-Card", onClick: () => { state.endCardPreviewOn = !state.endCardPreviewOn; drawRenderPreview(sb, canvas); renderTabBody(); } }),
+                el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 12px;font-size:11.5px", text: "⬇ Unduh Cover / End-Card (.png)", onClick: downloadEndCardPng })
+              ),
+              el("div", { className: "render-grid" },
+                el("div", { className: "render-field" },
+                  el("label", { text: "Kode Seri (mis: NJ014)" }),
+                  el("input", { type: "text", value: opts.endCardCode || "", placeholder: "NJ014", onInput: (ev) => { opts.endCardCode = ev.target.value; state.endCardPreviewOn = true; liveRefresh(); } })
+                ),
+                el("div", { className: "render-field" },
+                  el("label", { text: "Tema Warna" }),
+                  el("select", { onChange: (ev) => { opts.endCardTheme = ev.target.value; state.endCardPreviewOn = true; liveRefresh(); } },
+                    ...Object.values(ENDCARD_THEMES).map(t => el("option", { value: t.id, text: t.label, ...(opts.endCardTheme === t.id ? { selected: "" } : {}) }))
+                  )
+                ),
+                el("div", { className: "render-field" },
+                  el("label", { text: "Latar Belakang" }),
+                  el("select", { onChange: (ev) => { opts.endCardBgMode = ev.target.value; state.endCardPreviewOn = true; liveRefresh(); } },
+                    ...[["LAST_SCENE", "Foto Adegan Terakhir + Gradasi"], ["SOLID_BATIK", "Pola Batik Kawung Halus"]].map(([v, l]) => el("option", { value: v, text: l, ...(opts.endCardBgMode === v ? { selected: "" } : {}) }))
+                  )
+                ),
+                el("div", { className: "render-field" },
+                  el("label", { text: `Durasi End-Card (${Number(opts.endCardDurationSec || 2.8).toFixed(1)} dtk)` }),
+                  el("input", {
+                    type: "range", min: "1.5", max: "5.0", step: "0.1", value: String(opts.endCardDurationSec || 2.8),
+                    onInput: (ev) => { opts.endCardDurationSec = Number(ev.target.value); saveVideoRenderOpts(); ev.target.previousSibling.textContent = `Durasi End-Card (${opts.endCardDurationSec.toFixed(1)} dtk)`; }
+                  })
+                )
+              ),
+              el("div", { className: "render-field" },
+                el("label", { text: "Judul / Pepatah Utama (kosong = Judul Video)" }),
+                el("input", { type: "text", value: opts.endCardTitle || "", placeholder: sb.title || "JER BASUKI MAWA BEYA", onInput: (ev) => { opts.endCardTitle = ev.target.value; state.endCardPreviewOn = true; liveRefresh(); } })
+              ),
+              el("div", { className: "render-field" },
+                el("label", { text: "Subjudul / Arti Singkat" }),
+                el("input", { type: "text", value: opts.endCardSubtitle || "", placeholder: "Pengin Panen, Kudu Ragat", onInput: (ev) => { opts.endCardSubtitle = ev.target.value; state.endCardPreviewOn = true; liveRefresh(); } })
+              ),
+              el("div", { className: "render-field" },
+                el("label", { text: "Footer Brand (kosong = Nama Studio & Handle)" }),
+                el("input", { type: "text", value: opts.endCardFooter || "", placeholder: "NASIHAT JAWA • TKS STUDIO", onInput: (ev) => { opts.endCardFooter = ev.target.value; state.endCardPreviewOn = true; liveRefresh(); } })
+              ),
+              el("div", { className: "helper", style: "font-size:11px", text: "Gaya terinspirasi dari cover NJ013. Bisa dipakai ganda: tempel otomatis di akhir video .webm dan unduh terpisah sebagai cover Reels/Shorts (.png)." })
             );
           }
         };
@@ -7419,6 +7918,13 @@ function corsHeaders() {
           sceneMeta.push({ scene: s, start: totalDur, dur, audioBuf: buf, shotPool });
           totalDur += dur;
         }
+        const scenesDur = totalDur;
+        const endCardDur = opts.endCardEnabled ? Math.max(1.5, Math.min(5, Number(opts.endCardDurationSec) || 2.8)) : 0;
+        totalDur += endCardDur;
+        const lastMeta = sceneMeta[sceneMeta.length - 1];
+        const endCardBgImg = lastMeta
+          ? ((lastMeta.shotPool && lastMeta.shotPool.length ? lastMeta.shotPool[lastMeta.shotPool.length - 1].imgEl : null) || state.sceneImages[lastMeta.scene.sceneNumber]?.imgEl || null)
+          : null;
 
         let bgmBuf = null;
         if (state.renderBgm?.arrayBuffer) {
@@ -7483,16 +7989,21 @@ function corsHeaders() {
             progFill.style.width = `${pct.toFixed(1)}%`;
             statusLbl.textContent = `Merender video Pro... ${pct.toFixed(0)}% (${elapsed.toFixed(1)} / ${totalDur.toFixed(1)} dtk)`;
 
-            const activeIdx = Math.max(0, sceneMeta.findIndex(m => elapsed >= m.start && elapsed < m.start + m.dur));
-            const active = sceneMeta[activeIdx] || sceneMeta[sceneMeta.length - 1];
-            const localP = Math.min(1, Math.max(0, (elapsed - active.start) / active.dur));
-            const s = active.scene;
+            if (elapsed >= scenesDur && endCardDur > 0) {
+              const fadeP = Math.min(1, (elapsed - scenesDur) / 0.45);
+              drawSeriesEndCard(ctx, W, H, sb, opts, endCardBgImg, fadeP);
+            } else {
+              const activeIdx = Math.max(0, sceneMeta.findIndex(m => elapsed >= m.start && elapsed < m.start + m.dur));
+              const active = sceneMeta[activeIdx] || sceneMeta[sceneMeta.length - 1];
+              const localP = Math.min(1, Math.max(0, (elapsed - active.start) / active.dur));
+              const s = active.scene;
 
-            const shotImgEntry = active.shotPool && active.shotPool.length
-              ? active.shotPool[Math.min(active.shotPool.length - 1, Math.floor(localP * active.shotPool.length))]
-              : null;
-            const imgEntry = shotImgEntry || state.sceneImages[s.sceneNumber];
-            drawMotionFrame(ctx, W, H, s, activeIdx, sb.scenes.length, imgEntry?.imgEl || null, localP, elapsed);
+              const shotImgEntry = active.shotPool && active.shotPool.length
+                ? active.shotPool[Math.min(active.shotPool.length - 1, Math.floor(localP * active.shotPool.length))]
+                : null;
+              const imgEntry = shotImgEntry || state.sceneImages[s.sceneNumber];
+              drawMotionFrame(ctx, W, H, s, activeIdx, sb.scenes.length, imgEntry?.imgEl || null, localP, elapsed);
+            }
 
             if (elapsed >= totalDur) { resolve(); return; }
             requestAnimationFrame(drawFrame);
@@ -7892,7 +8403,8 @@ function corsHeaders() {
         refFormats();
 
         const GENRE_GROUPS = [
-          { id: "ALL", label: "📚 Semua (43)" },
+          { id: "ALL", label: `📚 Semua (${VIDEO_GENRES.length})` },
+          { id: "JAWA", label: "🌾 Budaya Jawa (5)" },
           { id: "DRAMA", label: "🎭 Drama & Film (19)" },
           { id: "LIFESTYLE", label: "🌲 Wisata & Gaya (8)" },
           { id: "CORE", label: "🕌 Umum & Dakwah (16)" }
@@ -7913,7 +8425,7 @@ function corsHeaders() {
           if (agEl) agEl.textContent = `✓ ${state.videoGenre.icon || "🎬"} ${state.videoGenre.name}`;
           document.getElementById("videoGenreGrid").replaceChildren(...list.map(g => {
             const active = g.id === state.videoGenre.id;
-            return el("button", { className: `fw-card ${active ? "active" : ""}`, type: "button", onClick: () => { state.videoGenre = g; refGenres(); renderDirectorProfiles(); } },
+            return el("button", { className: `fw-card ${active ? "active" : ""}`, type: "button", onClick: () => { state.videoGenre = g; refGenres(); renderDirectorProfiles(); renderJawaProPanel(); } },
               el("div", { className: "genre-card-head" },
                 el("span", { className: "menu-thumb", style: `background:${g.bg || "linear-gradient(135deg,#0B4232,#1F6E54)"}`, text: g.icon || "🎬" }),
                 el("div", { style: "min-width:0;text-align:left;flex:1" },
@@ -8180,7 +8692,7 @@ function corsHeaders() {
           refFormats(); refGenreGroups(); refGenres(); refDuration();
           if (customEpInp) customEpInp.value = state.customEpisodeDurationSec ? String(state.customEpisodeDurationSec) : "";
           refVStyles16(); refVRatio(); refEngines(); refLangs();
-          syncWorkflowUI(); renderDirectorProfiles(); renderGlobalProdControls();
+          syncWorkflowUI(); renderDirectorProfiles(); renderJawaProPanel(); renderGlobalProdControls();
           updateModeBadgesUI(); renderDnaList();
         };
 
@@ -8651,6 +9163,7 @@ function corsHeaders() {
         loadGdriveSession();
         renderBrandUI();
         renderDirectorProfiles();
+        renderJawaProPanel();
         renderGlobalProdControls();
         updateApiStatusUI();
         updateModeBadgesUI();
