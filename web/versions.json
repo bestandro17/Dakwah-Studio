@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.22.1",
+      "version": "v2.23.0",
       "path": "../beta/",
-      "note": "Budaya Jawa Pro, Continuity Lock 180°, Subtitle Ganda & End-Card Seri (PWA & cache terpisah)."
+      "note": "Antrean 200 Judul (.txt/paste + deteksi kembar + 1-klik Produksi), Preset NJ 30 dtk (TKS Rules, #FBreels max 6, Kunci Wajah Saja) & rotasi key cepat <5 dtk."
     }
   ]
 }
