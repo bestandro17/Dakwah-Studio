@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-23",
   "channels": [
     {
       "id": "stable",
@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.24.0",
+      "version": "v2.25.0",
       "path": "../beta/",
-      "note": "Viral Short Creator (10–30 dtk, 3 Sosmed, Hook A/B), Language Guard, Tata Krama Sapaan, Cooldown Groq 429 & Nama Drive Rapi."
+      "note": "Nature & Village Healing Studio (Zero-VO): Sutradara Slow-Cinema, Soundscape 10 layer, Caption puitis EN/ID + hashtag alam, & Loop Planner 10 dtk / 1 mnt / 5 mnt hemat kuota."
     }
   ]
 }

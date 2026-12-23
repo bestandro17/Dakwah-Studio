@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio Beta v2.24.0 — Viral Short Creator, Language Guard, Tata Krama &amp; Drive Rapi</title>
+  <title>Dakwah Studio Beta v2.25.0 — Nature &amp; Healing Slow-Cinema, Soundscape &amp; Loop Planner</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -134,6 +134,9 @@
     }
     .director-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 9px;
+    }
+    .director-card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
     .director-card {
       text-align: left; border: 1.2px solid var(--outline-var); background: var(--surface);
@@ -736,7 +739,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.24.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.25.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -854,7 +857,7 @@
       <!-- TAB 3: VISUAL & VIDEO STUDIO -->
       <section class="tab-panel" id="panel-visual">
         <div class="seg-bar">
-          <button class="seg-btn active" id="subTabVideo" type="button">🎬 Studio Film AI &amp; Drama Berseri (43 Genre)</button>
+          <button class="seg-btn active" id="subTabVideo" type="button">🎬 Studio Film AI &amp; Drama Berseri (48 Genre)</button>
           <button class="seg-btn" id="subTabPrompt" type="button">🖼 Prompt Gambar Tunggal</button>
         </div>
 
@@ -968,6 +971,9 @@
 
             <!-- v2.24.0 Professional Content Creator (Viral Short 10-30 dtk • IG Reels / YT Shorts / FB Reels) -->
             <div id="viralCreatorBox" style="background:var(--surface-low);border:1.5px solid var(--secondary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+
+            <!-- v2.25.0 Nature & Village Healing Studio (Zero-VO Slow-Cinema, Soundscape & Loop Planner) -->
+            <div id="natureStudioBox" style="background:var(--surface-low);border:1.5px solid #2D6A4F;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
 
             <!-- v2.13.0 Standar Kunci Durasi & Toggle ON/OFF diletakkan SEBELUM Target Durasi & Generate -->
             <div id="globalProdControlsBox" style="background:var(--surface-low);border:1.5px solid var(--primary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px"></div>
@@ -1594,7 +1600,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.24.0";
+      const APP_VERSION = "v2.25.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -1719,7 +1725,8 @@ function corsHeaders() {
         TEXT_FALLBACK: "dakwah_studio_text_fallback",
         JAWA_PRO: "dakwah_studio_jawa_pro",
         NJ_QUEUE: "dakwah_studio_nj_queue",
-        VIRAL_CREATOR: "dakwah_studio_viral_creator"
+        VIRAL_CREATOR: "dakwah_studio_viral_creator",
+        NATURE_STUDIO: "dakwah_studio_nature_studio"
       };
 
       const SUBTITLE_PRESETS = [
@@ -1849,6 +1856,112 @@ function corsHeaders() {
         lastHooksAb: []
       };
 
+      const NATURE_LOOP_PLANS = [
+        { id: "LOOP_10S", label: "10 dtk Loop", shortTag: "1 Klip Seamless", scenes: 1, durSec: 10, targetLabel: "10 dtk Seamless Loop (1 klip × 10 dtk)", savingsPct: 0, assemblyGuide: "Putar klip 10 dtk ini berulang (seamless loop) untuk Reels/Shorts/Status — pastikan awal & akhir gerak air/hujan menyatu mulus." },
+        { id: "JOURNEY_1M", label: "1 mnt Journey", shortTag: "6 Klip Progres", scenes: 6, durSec: 10, targetLabel: "1 Menit Ambient Journey (6 klip × 10 dtk)", savingsPct: 0, assemblyGuide: "Susun 6 klip berurutan (embun awal → rintik hujan → sungai/daun makro → kabut → reda) dengan crossfade lembut 1 dtk & 1 bed audio hujan." },
+        { id: "HEALING_5M", label: "5 mnt Healing", shortTag: "8 Master Loop (Hemat!)", scenes: 8, durSec: 10, targetLabel: "5 Menit Healing/Sleep (8 Master Loop × 10 dtk • Hemat 73% kuota)", savingsPct: 73, assemblyGuide: "Ulangi 8 Master Loop (mis. 1→2→3→4→5→6→7→8 lalu putar perlahan/mirror variasi 4×) dengan crossfade 1,5 dtk + audio hujan kontinu untuk mencapai tepat 5:00 tanpa menguras kuota AI!" }
+      ];
+
+      const SOUNDSCAPE_LAYERS = [
+        { id: "rain_soft", label: "Hujan Rintik", cue: "gentle steady tropical drizzle pattering softly on wide jungle leaves" },
+        { id: "rain_heavy", label: "Hujan Deras", cue: "lush heavy monsoon rain drumming organically on lush rainforest canopy and mossy rocks" },
+        { id: "forest_stream", label: "Gemericik Sungai", cue: "clear shallow forest brook babbling and trickling smoothly over wet mossy stones" },
+        { id: "waterfall", label: "Air Terjun Kecil", cue: "soft miniature rainforest cascade rushing gently into a misty green pool" },
+        { id: "distant_birds", label: "Burung Hutan Jauh", cue: "subtle distant tropical songbirds calling peacefully through damp canopy" },
+        { id: "wind_leaves", label: "Angin Daun / Bambu", cue: "calm breeze rustling fern fronds and swaying tall green bamboo stalks" },
+        { id: "soft_thunder", label: "Guntur Jauh Lembut", cue: "very faint distant rolling thunder echoing softly far beyond the hills" },
+        { id: "night_crickets", label: "Jangkrik & Katak", cue: "tranquil evening crickets and soft tree frogs chirping in humid forest air" },
+        { id: "village_rooster", label: "Suasana Desa Pagi", cue: "serene rural Indonesian village dawn ambience, gentle distant rooster and breeze through rice fields" },
+        { id: "wood_eaves_drip", label: "Tetes Atap Kayu", cue: "rhythmic soothing raindrops dripping slowly off bamboo and wooden Joglo eaves into wet soil" }
+      ];
+
+      const NATURE_THEMES = [
+        {
+          id: "RAINY_FOREST",
+          label: "Hutan Hujan Tropis",
+          icon: "🌧️",
+          genreId: "relaxation_meditation",
+          titleSample: "Hutan Hujan Tropis Tenang — Suara Rintik & Kabut Pagi",
+          defaultLayers: ["rain_soft", "wind_leaves", "distant_birds"],
+          visualHint: "lush tropical rainforest in gentle rain, glistening wet emerald ferns, drifting mist between tall trees, dark moody natural green color grade, slow locked-off tripod cinema",
+          captionEn: "Let the rain wash away the noise, while the forest whispers its peaceful song. 🌧️🌿",
+          captionId: "Biarkan rintik hujan membasuh bising hari ini, sementara hutan berbisik tenang. 🌧️🌿",
+          hashtags: ["#RainyForest", "#NatureLovers", "#ForestVibes", "#RainSounds", "#NatureHealing", "#PeacefulNature", "#RainyDay", "#ExploreNature", "#EarthBeauty", "#NaturePhotography", "#NatureSound"]
+        },
+        {
+          id: "FOREST_STREAM",
+          label: "Sungai Hutan & Pakis",
+          icon: "💧",
+          genreId: "natural_exploration",
+          titleSample: "Aliran Sungai Hutan Berlumut — Tenang di Balik Rintik",
+          defaultLayers: ["forest_stream", "rain_soft", "distant_birds"],
+          visualHint: "crystal-clear rainforest stream flowing gently over mossy volcanic boulders, lush hanging ferns framing vertical foreground, silky water droplets, overcast diffused lighting, locked tripod seamless loop",
+          captionEn: "Calm beneath the drizzle, blooming in silence. Flowing gently, healing without a sound. 🌿💧",
+          captionId: "Tenang di balik rintik, mekar dalam sunyi. Mengalir pelan, menyembuhkan tanpa suara. 🌿💧",
+          hashtags: ["#ForestStream", "#GreenEscape", "#NatureHealing", "#RainSounds", "#PeacefulNature", "#RainyForest", "#WaterSounds", "#NatureSound", "#ForestVibes", "#CalmMind"]
+        },
+        {
+          id: "RURAL_VILLAGE_MORNING",
+          label: "Pagi Desa & Sawah",
+          icon: "🌾",
+          genreId: "jawa_keluarga_desa",
+          titleSample: "Pagi Tenang di Desa Jawa — Kabut Sawah & Embun Bambu",
+          defaultLayers: ["village_rooster", "wind_leaves", "distant_birds"],
+          visualHint: "peaceful misty Indonesian rural village at golden dawn, dewy terraced green rice paddies, wooden Joglo porch with gentle steam from morning tea, warm natural sunlight filtering through bamboo grove, calm slow cinema",
+          captionEn: "Slow mornings in the village, where mist rests on the rice fields and the heart finally exhales. 🌾☕",
+          captionId: "Pagi pelan di desa, saat kabut menyelimuti sawah dan hati akhirnya bisa bernapas lega. 🌾☕",
+          hashtags: ["#VillageLife", "#KehidupanDesa", "#SuasanaDesa", "#MorningMist", "#PeacefulNature", "#NatureHealing", "#RuralVibes", "#SawahPadi", "#HealingAlam", "#CalmMorning"]
+        },
+        {
+          id: "BAMBOO_RAIN",
+          label: "Hujan di Teras Bambu",
+          icon: "🎋",
+          genreId: "relaxation_meditation",
+          titleSample: "Hujan di Rumpun Bambu & Tetes Air Teras Kayu",
+          defaultLayers: ["rain_soft", "wood_eaves_drip", "wind_leaves"],
+          visualHint: "cozy traditional Indonesian wooden terrace overlooking a dense green bamboo forest in steady rain, rainwater glistening and dripping from curved clay tile eaves, warm subtle tungsten lantern glow, tranquil ASMR mood",
+          captionEn: "Just rain on bamboo leaves, dripping eaves, and a quiet corner to rest your mind. 🎋🌧️",
+          captionId: "Hanya hujan di daun bambu, tetes air dari atap kayu, dan sudut tenang untuk mengistirahatkan pikiran. 🎋🌧️",
+          hashtags: ["#RainOnBamboo", "#RainSounds", "#VillageRain", "#CozyRain", "#NatureHealing", "#PeacefulNature", "#SuaraHujan", "#ASMRRain", "#GreenEscape", "#RainyDay"]
+        },
+        {
+          id: "NIGHT_RAIN_WINDOW",
+          label: "Hujan Malam & Jendela",
+          icon: "🌙",
+          genreId: "asmr_sleep_stories",
+          titleSample: "Hujan Malam Pengantar Tidur — Tetes Air di Kaca Jendela",
+          defaultLayers: ["rain_heavy", "soft_thunder", "night_crickets"],
+          visualHint: "moody peaceful night rain streaming down a rustic wooden cottage windowpane, blurred warm lamp bokeh reflected on wet glass, lush dark tropical foliage swaying faintly outside, cozy sleep ASMR atmosphere",
+          captionEn: "Heavy rain outside, warm stillness inside. Close your eyes and let the night heal you. 🌙🌧️",
+          captionId: "Hujan deras di luar, hangat sunyi di dalam. Pejamkan mata dan biarkan malam menenangkanmu. 🌙🌧️",
+          hashtags: ["#SleepSounds", "#NightRain", "#RainSounds", "#DeepSleep", "#ASMRSleep", "#NatureSound", "#PeacefulNight", "#SuaraHujanMalam", "#Relaxation", "#HealingVibes"]
+        },
+        {
+          id: "MISTY_MOUNTAIN",
+          label: "Pegunungan Berkabut",
+          icon: "🏔️",
+          genreId: "natural_exploration",
+          titleSample: "Pegunungan Pinus Berkabut — Angin Lembut & Kedamaian Alam",
+          defaultLayers: ["wind_leaves", "distant_birds", "waterfall"],
+          visualHint: "serene misty tropical highland pine valley at dawn, slow-moving clouds drifting through tall mossy trees, soft silver-blue overcast lighting with warm faint sunrise break, expansive tranquil slow-cinema composition",
+          captionEn: "Above the noise, where low clouds drift softly through the pines and silence feels like home. 🏔️🌫️",
+          captionId: "Di atas hiruk pikuk dunia, tempat kabut berjalan pelan di antara pinus dan sunyi terasa seperti rumah. 🏔️🌫️",
+          hashtags: ["#MistyMountain", "#NatureLovers", "#EarthBeauty", "#PeacefulNature", "#NatureHealing", "#ExploreNature", "#ForestVibes", "#MorningFog", "#CalmNature", "#GreenEscape"]
+        }
+      ];
+
+      const DEFAULT_NATURE_STUDIO = {
+        panelOpen: false,
+        themeId: "RAINY_FOREST",
+        loopPlanId: "LOOP_10S",
+        selectedLayers: ["rain_soft", "forest_stream", "distant_birds"],
+        poeticLang: "DUAL",
+        poeticOverlayOnScreen: false,
+        customCaptionEn: "",
+        customCaptionId: "",
+        lastAiCaptions: []
+      };
+
       const DEFAULT_TEXT_FALLBACK = {
         preferFallbackFirst: false,
         openRouter: { enabled: false, apiKey: "", model: "openrouter/free", fallbackModels: "" },
@@ -1918,11 +2031,22 @@ function corsHeaders() {
           badge: "Keraton / 35mm",
           desc: "Drama kolosal & film bioskop Jawa: kabut pegunungan, pendopo obor, chiaroscuro dramatis, dolly/crane epik & skor gamelan orkestra.",
           instruction: "Direct like a theatrical Indonesian Box Office historical/drama director (35mm anamorphic IMAX benchmark): sweeping crane/aerial reveals over misty Javanese volcanoes, grand terracotta temple gates and carved teakwood pendopo, chiaroscuro oil-lamp and torchlight balanced against cool dawn fog, authentic Javanese royal/traditional wardrobe textures (batik tulis, lurik, kebaya, beskap, blangkon), heroic dolly tracking shots, strict 180-degree blocking continuity, match-cut transitions, and layered orchestral gamelan/gong hybrid sound design."
+        },
+        {
+          id: "NATURE_SLOW",
+          icon: "🌧️",
+          grad: "linear-gradient(135deg,#1B4332,#40916C)",
+          label: "Nature & ASMR Slow-Cinema",
+          badge: "Zero-VO / Loop",
+          desc: "Film alam, hujan hutan & desa tenang: tripod terkunci, gerak air/kabut mulus, makro embun, zero dialog & seamless loop.",
+          instruction: "Direct like an award-winning BBC Earth / Nature Healing slow-cinema filmmaker (ZERO human speech, ZERO lip-sync, ZERO abrupt cuts): prioritize rock-steady locked-off tripod or ultra-slow imperceptible micro-dolly frames, crisp realistic raindrop physics splashing on wet ferns and moss, silky natural forest stream motion, drifting volumetric mist through tall canopy, authentic overcast diffused daylight or cozy golden village dawn light, rich earthy emerald/moss color grade, micro-macro textures, seamless loopable end-to-start motion continuity, zero strobe flicker, and deeply layered diegetic nature/ASMR soundscapes."
         }
       ];
 
       const CHANGELOG = [
-        { version: "v2.24.0", date: "Beta Terbaru", summary: "Suite Content Creator Viral (10–30 dtk) + Language Guard + Tata Krama + Drive Rapi: (1) Cooldown otomatis 35 dtk saat GroqCloud kena 429 Rate Limit agar batch besar lancar tanpa mengetuk ulang. (2) Tombol 1-klik 'Mode Indonesia (Non-Jawa)' + Pop-up Pre-Flight Cek Bahasa otomatis sebelum Generate jika Mode Jawa masih nyala pada proyek Indonesia. (3) Aturan Sapaan & Tata Krama tokoh (mis. istri → suami wajib 'Pak', bukan nama langsung) di kartu DNA & panel Budaya + Pemeriksa Cepat Voice Over & 1-klik perbaiki sapaan. (4) Nama file Backup Google Drive diperbaiki (tanpa ep__, ep0 kembar, atau potong tengah kata) + label Dashboard 'Belum' (bukan 'Terlewat'). (5) Panel baru 'Viral Short Creator (10–30 dtk)': Preset 1-klik 9:16 + Racik 3 Ide Viral AI + Paket Caption 3 Sosmed (IG Reels/YT Shorts/FB Reels) + Skor Hook & 3 Alternatif Hook A/B." },
+        { version: "v2.25.0", date: "Beta Terbaru", summary: "Tahap 1 — Nature & Village Healing Studio (100% Gratis & Ringan): (1) Profil Sutradara ke-8 'Nature & ASMR Slow-Cinema' + Format Video ke-4 'Pure Ambient / Zero-VO' (otomatis matikan Voice Over & Wardrobe Lock, fokus tripod stabil, fisika hujan/sungai/kabut, anti-flicker, & seamless loop). (2) Panel lipat 'Nature & Village Healing Studio': 6 tema (Hutan Hujan, Sungai Pakis, Pagi Desa, Teras Bambu, Hujan Malam, Pegunungan Kabut), Soundscape Layer Builder 10 lapisan audio alam, & Generator Caption Puitis 1 baris EN/ID + paket hashtag alam (opsional Variasi AI). (3) Multi-Duration Loop Planner: 10 dtk Seamless Loop, 1 mnt Journey (6 klip), & 5 mnt Healing/Sleep (8 Master Loop × 10 dtk — hemat ±73% kuota AI) lengkap dengan panduan susun crossfade. (4) Penilai otomatis di hasil storyboard berubah ke 'Visual & Loop Score' + status 'Zero-VO (Ambient)' untuk video alam." },
+        { version: "v2.24.1", date: "Sebelumnya", summary: "Perbaikan Minor Hasil Review 15 Screenshot Produksi: (1) Cap waktu lokal lengkap (YYYYMMDD-HHmmss) di nama file Backup/Proyek JSON + jam:menit (YYYY-MM-DD HH:mm) di daftar Google Drive agar urutan file langsung jelas. (2) Deteksi otomatis pasangan Istri ↔ Suami dari DNA (mis. Mak Ijah & Pak Budi) — otomatis melarang AI memanggil 'Nak' ke pasangan, dan tombol 'Cek Tata Krama & Hook' + 'Perbaiki Sapaan Otomatis' kini langsung menangkap & mengganti salah panggilan 'Nak' menjadi 'Pak'. (3) Fix rasio gambar preview Gemini agar mengikuti target rasio proyek (mis. 9:16 portrait). (4) Sinkron label tab 43 → 48 Genre + perapian grid kartu ke-7 Profil Sutradara & bar tombol Paket 3 Sosmed." },
+        { version: "v2.24.0", date: "Sebelumnya", summary: "Suite Content Creator Viral (10–30 dtk) + Language Guard + Tata Krama + Drive Rapi: (1) Cooldown otomatis 35 dtk saat GroqCloud kena 429 Rate Limit agar batch besar lancar tanpa mengetuk ulang. (2) Tombol 1-klik 'Mode Indonesia (Non-Jawa)' + Pop-up Pre-Flight Cek Bahasa otomatis sebelum Generate jika Mode Jawa masih nyala pada proyek Indonesia. (3) Aturan Sapaan & Tata Krama tokoh (mis. istri → suami wajib 'Pak', bukan nama langsung) di kartu DNA & panel Budaya + Pemeriksa Cepat Voice Over & 1-klik perbaiki sapaan. (4) Nama file Backup Google Drive diperbaiki (tanpa ep__, ep0 kembar, atau potong tengah kata) + label Dashboard 'Belum' (bukan 'Terlewat'). (5) Panel baru 'Viral Short Creator (10–30 dtk)': Preset 1-klik 9:16 + Racik 3 Ide Viral AI + Paket Caption 3 Sosmed (IG Reels/YT Shorts/FB Reels) + Skor Hook & 3 Alternatif Hook A/B." },
         { version: "v2.23.0", date: "Sebelumnya", summary: "Antrean 200 Judul Seri (NJ001–NJ200) + Preset NJ 30 Detik (TKS Rules): (1) Panel baru 'Antrean List Judul Seri' — upload file .txt atau paste 200 baris judul, pencarian kode/judul, filter (Semua/Belum/Selesai/Kembar), deteksi otomatis judul kembar (mis. NJ003/NJ004), checklist tersimpan, dan tombol 1-klik 'Produksi Episode Ini' (otomatis mengisi judul, End-Card kode seri, durasi 3×10 dtk, 9:16, & mode Tunggal/Berdialog). (2) Preset 'NJ 30 Detik (TKS Rules)' — Kunci Wajah Saja (Wardrobe Lock OFF agar pakaian berganti sesuai tema), tanpa dalil (pepatah Jawa saja), sapaan 'Lur', label Google Flow Mode BAHAN, serta filter otomatis caption max 6 hashtag wajib #FBreels (hapus otomatis #TKS / kode episode / dalil). (3) Rotasi cepat Gemini diperketat (<5 dtk) agar 7 key tercepat (0,4–1,0 dtk) lebih diprioritaskan." },
         { version: "v2.22.1", date: "Sebelumnya", summary: "Polish & Fix 5 Temuan Uji Produksi BETA: (1) Fix kebocoran pemeran antar Serial Baru — DNA lama tidak lagi tercampur ke Series Bible baru (ditambah sakelar 'Pakai DNA Lama di Serial Baru' default OFF, tag nama serial pada kartu DNA, serta injeksi otomatis Budaya Jawa Pro ke Series Bible). (2) Fix teks 'Belum ada foto acuan' yang menempel ke deskripsi di kartu DNA (kini rapi di baris baru). (3) Sinkron label 43 → 48 genre pada kotak cari & badge Otomatis Genre. (4) Grid Profil Sutradara lebih seimbang + tombol 'Preset Cepat: Nasihat Mbah (NJ)' kini otomatis menyorot kategori Jawa, kartu genre, & bahasa di layar. (5) Rotasi merata antar Gemini key sehat & cepat (<12 dtk) agar kuota RPM 10 key lebih awet." },
         { version: "v2.22.0", date: "Sebelumnya", summary: "Paket Budaya Jawa Pro + Continuity Lock (Beta terpisah, /web/ tetap beku di v2.21.0): (1) 2 Profil Sutradara baru (Sinema Jawa Puitis & Epik Box Office Nusantara) + 5 Sub-Genre Budaya Jawa (total 48 genre). (2) Panel Kontrol Budaya Jawa & Kontinuitas: pemilih Undhak-Usuk Basa (Unggah-Ungguh Otomatis, Ngoko, Krama Madya, Krama Inggil, Campuran ID), Ambience Khas Jawa, Era/Latar Visual, serta Kunci Kiri/Kanan (180° rule) & Properti Awal→Akhir anti-error seperti kasus pot/wajah tertukar. (3) Subtitle Ganda otomatis (baris 1 dialog asli/Jawa + baris 2 arti Indonesia) di video .webm & prompt. (4) Tab baru End-Card Seri Bernomor (ala NJ013) dengan 3 tema, pratinjau live, auto-append 2,8 dtk di .webm, & tombol Unduh Cover PNG." },
@@ -2102,7 +2226,8 @@ function corsHeaders() {
       const VIDEO_FORMATS = [
         { id: "MOVIE_STORYTELLING", icon: "🎥", bg: "linear-gradient(135deg,#0B4232,#1F6E54)", label: "Film Storytelling", desc: "Video bergerak + narator sinematik (bukan dialog 2 orang)" },
         { id: "DIALOGUE", icon: "🗣️", bg: "linear-gradient(135deg,#7C2D12,#D97706)", label: "Video Berdialog", desc: "Multi-karakter & ganti suara otomatis" },
-        { id: "CAROUSEL_MOTION", icon: "🎞️", bg: "linear-gradient(135deg,#1E3A8A,#3B82F6)", label: "Video Carousel", desc: "Narasi slide-by-slide bergerak" }
+        { id: "CAROUSEL_MOTION", icon: "🎞️", bg: "linear-gradient(135deg,#1E3A8A,#3B82F6)", label: "Video Carousel", desc: "Narasi slide-by-slide bergerak" },
+        { id: "PURE_AMBIENT", icon: "🌧️", bg: "linear-gradient(135deg,#1B4332,#40916C)", label: "Pure Ambient / Zero-VO", desc: "Alam, hujan & desa tenang tanpa dialog — ambience & loop mulus" }
       ];
 
       const IDEA_ANGLES = ["Storytelling", "Kalender Hijriyah", "Bantahan Miskonsepsi", "Muhasabah Harian", "Fiqih Praktis", "Adab & Keluarga"];
@@ -2368,6 +2493,7 @@ function corsHeaders() {
         njQueueFilter: "ALL",
         activeQueueItemId: null,
         viralCreator: { ...DEFAULT_VIRAL_CREATOR, ...(loadJson(STORAGE_KEYS.VIRAL_CREATOR, {}) || {}) },
+        natureStudio: { ...DEFAULT_NATURE_STUDIO, ...(loadJson(STORAGE_KEYS.NATURE_STUDIO, {}) || {}) },
         sbInspectorOpen: false,
         videoRenderOpts: { ...DEFAULT_VIDEO_RENDER_OPTS, ...(loadJson(STORAGE_KEYS.VIDEO_RENDER_OPTS, {}) || {}) },
         renderPanelTab: "SUBTITLE",
@@ -3722,7 +3848,7 @@ function corsHeaders() {
 
       async function generateImageBySelectedEngine(englishPrompt, negativePrompt, aspectRatio) {
         if (state.imageEngine === "CLOUDFLARE_WORKER") return callCloudflareWorkerImage(englishPrompt, negativePrompt, aspectRatio);
-        if (state.imageEngine === "GEMINI_API") return callGeminiImage(englishPrompt, negativePrompt);
+        if (state.imageEngine === "GEMINI_API") return callGeminiImage(englishPrompt, negativePrompt, aspectRatio);
         throw new Error("Engine Google Flow menggunakan tombol 'Buka di Flow' untuk salin prompt & buat video bergerak.");
       }
 
@@ -3791,11 +3917,15 @@ function corsHeaders() {
         };
       }
 
-      async function callGeminiImage(englishPrompt, negativePrompt) {
-        const prompt = negativePrompt ? `${englishPrompt}. Avoid completely: ${negativePrompt}.` : englishPrompt;
+      async function callGeminiImage(englishPrompt, negativePrompt, aspectRatio = "") {
+        const ar = String(aspectRatio || state.videoRatio || "9:16").trim();
+        const arHint = ar ? ` Compose strictly in ${ar} aspect ratio framing with full head/subject visibility and balanced headroom.` : "";
+        const prompt = `${englishPrompt}${arHint}${negativePrompt ? ` Avoid completely: ${negativePrompt}.` : ""}`;
+        const genCfg = { responseModalities: ["IMAGE"] };
+        if (["9:16", "16:9", "1:1", "3:4", "4:3"].includes(ar)) genCfg.imageConfig = { aspectRatio: ar };
         const data = await fetchGeminiWithRotation(IMAGE_MODEL, {
           contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { responseModalities: ["IMAGE"] }
+          generationConfig: genCfg
         });
         const parts = data?.candidates?.[0]?.content?.parts || [];
         const imgPart = parts.find(p => p.inlineData?.data || p.inline_data?.data);
@@ -4022,11 +4152,26 @@ function corsHeaders() {
         return (state.characterDna || []).filter(d => d && d.active !== false);
       }
 
+      function detectSpousePairsFromDna() {
+        const list = (state.characterDna || []).filter(d => d && d.active !== false);
+        const wives = list.filter(d => /\b(istri|isteri|bunda|emak)\b/i.test(`${d.role || ""} ${d.name || ""}`));
+        const husbands = list.filter(d => /\b(suami|kepala keluarga|bapak|ayah)\b/i.test(`${d.role || ""} ${d.name || ""}`) || /^pak\s+/i.test(String(d.name || "").trim()));
+        const pairs = [];
+        wives.forEach(w => {
+          husbands.forEach(h => {
+            if (w.id !== h.id) pairs.push({ wife: w.name, husband: h.name });
+          });
+        });
+        return pairs;
+      }
+
       function buildDnaBlockText() {
         const activeList = getActiveDnaList();
         if (!activeList.length) return "";
         const lines = activeList.map(d => `- ${d.name} (${d.role}, voice:${d.voiceId}): ${d.desc}${d.salutationRule ? ` | TATA KRAMA/SAPAAN: ${d.salutationRule}` : ""}`);
-        return `KUNCI DNA KONSISTENSI (${getDnaGuidanceText()}):\n${lines.join("\n")}`;
+        const spousePairs = detectSpousePairsFromDna();
+        const spouseRuleLines = spousePairs.map(p => `- WAJIB: ${p.wife} adalah ISTRI dari ${p.husband}. Saat ${p.wife} berbicara kepada ${p.husband}, WAJIB memanggil "Pak" atau "Mas", DILARANG memanggil "Nak", "Anakku", atau nama depan langsung!`);
+        return `KUNCI DNA KONSISTENSI (${getDnaGuidanceText()}):\n${lines.join("\n")}${spouseRuleLines.length ? `\nATURAN SAPAAN PASANGAN OTOMATIS:\n${spouseRuleLines.join("\n")}` : ""}`;
       }
 
       function compressImageFileToDataUrl(file, maxSide = 420, quality = 0.76) {
@@ -4924,25 +5069,36 @@ function corsHeaders() {
         stopBatchQueue();
         resetStoryboardMediaState();
 
-        const lockedDur = Math.min(120, Math.max(1, parseInt(state.defaultSceneDurationSec, 10) || 10));
+        const isAmbientRun = state.videoFormat === "PURE_AMBIENT" || state.directorProfile === "NATURE_SLOW";
+        const nsObj = getNatureStudio();
+        const nsTheme = getNatureThemeObj();
+        const nsPlan = getNatureLoopPlanObj();
+        const nsSoundPrompt = buildNatureSoundscapePrompt();
+        const lockedDur = isAmbientRun ? nsPlan.durSec : Math.min(120, Math.max(1, parseInt(state.defaultSceneDurationSec, 10) || 10));
         const customEpSec = state.customEpisodeDurationSec && state.customEpisodeDurationSec >= 10 ? state.customEpisodeDurationSec : null;
-        const rawTotalScenes = customEpSec ? Math.ceil(customEpSec / lockedDur) : Math.ceil((state.videoDuration.minutes * 60) / lockedDur);
+        const rawTotalScenes = isAmbientRun
+          ? (customEpSec ? Math.ceil(customEpSec / lockedDur) : nsPlan.scenes)
+          : (customEpSec ? Math.ceil(customEpSec / lockedDur) : Math.ceil((state.videoDuration.minutes * 60) / lockedDur));
         const totalScenes = Math.min(48, Math.max(1, rawTotalScenes));
-        const targetDurLabel = customEpSec ? `${customEpSec} dtk (${totalScenes} scene × ${lockedDur} dtk)` : `${state.videoDuration.label} (${totalScenes} scene × ${lockedDur} dtk${rawTotalScenes > 48 ? ", maks 48 scene/run" : ""})`;
+        const targetDurLabel = isAmbientRun
+          ? nsPlan.targetLabel
+          : (customEpSec ? `${customEpSec} dtk (${totalScenes} scene × ${lockedDur} dtk)` : `${state.videoDuration.label} (${totalScenes} scene × ${lockedDur} dtk${rawTotalScenes > 48 ? ", maks 48 scene/run" : ""})`);
         const BATCH_SIZE = 2; // Compact 2-scene batches cut output tokens in half to prevent Gemini/OpenRouter timeouts
         activeAiAbortCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
         const mod = getModestyObj();
-        const dnaBlock = buildDnaBlockText();
+        const dnaBlock = isAmbientRun ? "TANPA KARAKTER MANUSIA BERBICARA (Pure Ambient Nature/Village Scene — abaikan Character DNA)." : buildDnaBlockText();
         const styleSpec = state.videoVisualStyle;
         const langLabel = state.selectedLanguage.label;
         const voiceNames = VOICE_PERSONAS.map(v => `${v.id}(${v.genderLabel})`).join(", ");
-        const fmtRule = state.videoFormat === "MOVIE_STORYTELLING"
-          ? `Format FILM STORYTELLING (Movie Maker): BUKAN dialog 2 orang! Gunakan 1 narator sinematik yang bercerita mendalam (dialogueLines cukup 1 baris narator konsisten per scene dari ${voiceNames}) sementara visualnya adalah video film bergerak dinamis (tracking shot, dolly in, aerial/wide establishing, close-up atmosferik) pada imagePromptEn & videoPromptEn.`
-          : state.videoFormat === "DIALOGUE"
-            ? `Format DIALOG TURN-TAKING ala drama/film: tiap scene wajib punya minimal 2 baris dialogueLines bergantian speaker & voiceId berbeda dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder pada videoPromptEn.`
-            : `Format VIDEO CAROUSEL NARASI padat: 1 narator konsisten + 4 visual shot dinamis per scene.`;
+        const fmtRule = isAmbientRun
+          ? `Format PURE AMBIENT SLOW-CINEMA (ZERO-VO / TANPA DIALOG): DILARANG menulis dialog manusia, narasi VO, atau lip-sync! Fokus 100% pada visual alam/hujan/sungai/desa tenang fotorealistik, kamera tripod terkunci atau micro-dolly sangat lambat, fisika air & kabut realistis, dan seamless loop (frame akhir menyatu halus dengan awal).\n- Tema Alam Aktif: ${nsTheme.label} (${nsTheme.visualHint}).\n- Lapisan Audio/Soundscape Wajib (isi di sfxCue tiap scene): ${nsSoundPrompt}.\n- Isi speaker = "AMBIENT", suggestedVoiceId = "", dialogueLines = [], dialogue = 1 kalimat puitis pendek opsional untuk caption layar/sosmed (BUKAN untuk dibacakan!).`
+          : state.videoFormat === "MOVIE_STORYTELLING"
+            ? `Format FILM STORYTELLING (Movie Maker): BUKAN dialog 2 orang! Gunakan 1 narator sinematik yang bercerita mendalam (dialogueLines cukup 1 baris narator konsisten per scene dari ${voiceNames}) sementara visualnya adalah video film bergerak dinamis (tracking shot, dolly in, aerial/wide establishing, close-up atmosferik) pada imagePromptEn & videoPromptEn.`
+            : state.videoFormat === "DIALOGUE"
+              ? `Format DIALOG TURN-TAKING ala drama/film: tiap scene wajib punya minimal 2 baris dialogueLines bergantian speaker & voiceId berbeda dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder pada videoPromptEn.`
+              : `Format VIDEO CAROUSEL NARASI padat: 1 narator konsisten + 4 visual shot dinamis per scene.`;
         const allScenes = [];
-        let meta = { title, synopsis: hookContext || `Video ${targetDurLabel} bergenre ${state.videoGenre.name}.`, cta: state.brand.defaultCta };
+        let meta = { title, synopsis: hookContext || (isAmbientRun ? `Video ambient ${targetDurLabel} bertema ${nsTheme.label} (Zero-VO, seamless loop).` : `Video ${targetDurLabel} bergenre ${state.videoGenre.name}.`), cta: isAmbientRun ? "" : state.brand.defaultCta };
 
         try {
           const totalBatches = Math.ceil(totalScenes / BATCH_SIZE);
@@ -4950,15 +5106,20 @@ function corsHeaders() {
             const startNum = bIdx * BATCH_SIZE + 1;
             const endNum = Math.min(totalScenes, startNum + BATCH_SIZE - 1);
             renderLoading(box, `Menyusun batch ${bIdx + 1}/${totalBatches} (Adegan ${startNum}–${endNum} dari ${totalScenes}) × ${lockedDur} dtk...`);
-            const continuity = allScenes.length
-              ? `Adegan sebelumnya berakhir pada: "${allScenes[allScenes.length - 1].dialogue.slice(0, 140)}". Lanjutkan cerita secara mulus.`
-              : (hookContext ? `Buka dengan hook/konteks berikut: "${hookContext}".` : `Buka dengan hook ${lockedDur} detik pertama yang kuat.`);
+            const continuity = isAmbientRun
+              ? (allScenes.length ? `Lanjutkan atmosfer & pencahayaan dari Scene ${allScenes[allScenes.length - 1].sceneNumber} secara harmonis, dengan sudut kamera atau jarak makro berbeda namun warna & cuaca seragam agar cocok di-crossfade.` : `Buka dengan komposisi alam paling menenangkan & jernih (tripod stabil, gerak air/hujan langsung terasa di detik 0).`)
+              : (allScenes.length
+                ? `Adegan sebelumnya berakhir pada: "${allScenes[allScenes.length - 1].dialogue.slice(0, 140)}". Lanjutkan cerita secara mulus.`
+                : (hookContext ? `Buka dengan hook/konteks berikut: "${hookContext}".` : `Buka dengan hook ${lockedDur} detik pertama yang kuat.`));
             const dirProf = getDirectorProfileObj();
-            const jawaDirectiveTxt = buildJawaProDirectiveBlock();
+            const jawaDirectiveTxt = isAmbientRun ? "" : buildJawaProDirectiveBlock();
+            const ambientHintLine = isAmbientRun
+              ? `\n- Karena PURE AMBIENT: speaker="AMBIENT", suggestedVoiceId="", dialogueLines=[], sfxCue wajib merinci lapisan suara (${nsSoundPrompt}), dan videoPromptEn wajib menyertakan "seamless loop, locked-off tripod or ultra-slow micro-dolly, zero flicker, no human speech".`
+              : "";
             const buildBatchCall = (lightMode) => callGeminiJson(
               lightMode
-                ? `Buatkan storyboard video AI (Mode Ringan & Cepat).\nJudul: ${title}\nGenre: ${state.videoGenre.name}\nBahasa Dialog Wajib: ${langLabel}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL: ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\n${jawaDirectiveTxt}\nATURAN VISUAL WAJIB: ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene wajib: durationSec tepat ${lockedDur}, dialogue pas ${lockedDur} dtk (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata), subtitleTranslation (arti ID jika dialog Jawa/asing), screenLeft, screenRight, propStateStart, propStateEnd, imagePromptEn, imagePromptId, videoPromptEn, negativePrompt, tepat 4 shots (shotNumber 1..4), dan dialogueLines.`
-                : `Buatkan storyboard film/video AI.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\nProfil Sutradara: ${dirProf.label} (${dirProf.badge})\nBahasa Dialog Wajib: ${langLabel}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan ke semua prompt EN): ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\n${jawaDirectiveTxt}\nATURAN VISUAL WAJIB (SYARIAT/WAJAH): ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene WAJIB memiliki:\n- durationSec: WAJIB tepat ${lockedDur} detik per scene (DILARANG mengubah ke 20 atau angka lain).\n- panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata).\n- subtitleTranslation: terjemahan Bahasa Indonesia natural (wajib jika dialog berbahasa Jawa/asing; boleh kosong jika sudah Indonesia).\n- screenLeft & screenRight: kunci posisi karakter kiri/kanan layar (aturan 180° — konsisten di semua scene!).\n- propStateStart & propStateEnd: kondisi properti utama di awal dan akhir scene (cegah lompatan logika seperti pot kosong langsung bertunas!).\n- imagePromptEn (bahasa Inggris) dan imagePromptId (bahasa Indonesia deskriptif)\n- Spesifikasi Sinematografi Hollywood singkat (EN): cameraRig (lensa mm + rig/gerakan), lightingMood (key/fill/rim + temp warna), colorGrade (LUT/palet), sfxCue (foley/ambience spesifik), actingSubtext (beat emosi/micro-expression), matchCutTransition (match-cut/J-cut/L-cut ke scene berikut).\n- tepat 4 shots (shotNumber 1..4) dengan imagePromptEn & videoPromptEn (camera movement, framing, lip-sync/action hint).\n- dialogueLines (array speaker, voiceId, line dalam ${langLabel}, emotion).`,
+                ? `Buatkan storyboard video AI (Mode Ringan & Cepat).\nJudul: ${title}\nGenre: ${state.videoGenre.name}\n${isAmbientRun ? "Audio: PURE AMBIENT / ZERO-VO" : `Bahasa Dialog Wajib: ${langLabel}`}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL: ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\n${jawaDirectiveTxt}\nATURAN VISUAL WAJIB: ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene wajib: durationSec tepat ${lockedDur}, ${isAmbientRun ? 'dialogue berupa 1 kalimat puitis tenang (caption saja, bukan VO), speaker="AMBIENT", suggestedVoiceId="", dialogueLines=[], sfxCue detail audio alam,' : `dialogue pas ${lockedDur} dtk (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata),`} subtitleTranslation, screenLeft, screenRight, propStateStart, propStateEnd, imagePromptEn, imagePromptId, videoPromptEn, negativePrompt, tepat 4 shots (shotNumber 1..4), dan dialogueLines.${ambientHintLine}`
+                : `Buatkan storyboard film/video AI.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\nProfil Sutradara: ${dirProf.label} (${dirProf.badge})\n${isAmbientRun ? "Audio: PURE AMBIENT / ZERO-VO (TANPA BICARA)" : `Bahasa Dialog Wajib: ${langLabel}`}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan ke semua prompt EN): ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\n${jawaDirectiveTxt}\nATURAN VISUAL WAJIB (SYARIAT/WAJAH): ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene WAJIB memiliki:\n- durationSec: WAJIB tepat ${lockedDur} detik per scene (DILARANG mengubah ke 20 atau angka lain).\n- ${isAmbientRun ? `dialogue: 1 kalimat puitis tenang untuk caption (BUKAN Voice Over!). speaker="AMBIENT", suggestedVoiceId="", dialogueLines=[].` : `panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${Math.round(lockedDur * 1.8)}–${Math.round(lockedDur * 2.5)} kata).`}\n- subtitleTranslation: ${isAmbientRun ? "boleh kosong atau versi EN singkat dari caption puitis" : "terjemahan Bahasa Indonesia natural (wajib jika dialog berbahasa Jawa/asing; boleh kosong jika sudah Indonesia)"}.\n- screenLeft & screenRight: ${isAmbientRun ? "komposisi elemen alam kiri/kanan frame (mis. pakis basah / batu lumut)" : "kunci posisi karakter kiri/kanan layar (aturan 180° — konsisten di semua scene!)"}.\n- propStateStart & propStateEnd: ${isAmbientRun ? "kondisi cuaca/air/kabut awal dan akhir clip (konsisten untuk seamless loop)" : "kondisi properti utama di awal dan akhir scene (cegah lompatan logika seperti pot kosong langsung bertunas!)"}.\n- imagePromptEn (bahasa Inggris) dan imagePromptId (bahasa Indonesia deskriptif)\n- Spesifikasi Sinematografi singkat (EN): cameraRig (lensa mm + tripod/rig tenang), lightingMood (diffused overcast / dawn mist + temp warna), colorGrade (LUT/palet), sfxCue (foley/ambience alam spesifik), actingSubtext (${isAmbientRun ? "atmosfer ketenangan / stillness mood" : "beat emosi/micro-expression"}), matchCutTransition (crossfade / seamless loop ke scene berikut).\n- tepat 4 shots (shotNumber 1..4) dengan imagePromptEn & videoPromptEn (camera movement, framing, ${isAmbientRun ? "physics of rain/water/mist & loop hint" : "lip-sync/action hint"}).${ambientHintLine}`,
               {
                 type: "OBJECT",
                 properties: {
@@ -5016,13 +5177,42 @@ function corsHeaders() {
               renderLoading(box, `Auto-Degrade: menyusun ulang batch ${bIdx + 1}/${totalBatches} (Mode Ringan & Cepat)...`);
               json = await buildBatchCall(true);
             }
-            if (bIdx === 0) meta = { title: json.title || title, synopsis: json.synopsis || meta.synopsis, cta: json.cta || state.brand.defaultCta };
-            normalizeScenesPayload(json).forEach(sc => allScenes.push(ensureSceneMeta(sc, lockedDur)));
+            if (bIdx === 0) meta = { title: json.title || title, synopsis: json.synopsis || meta.synopsis, cta: json.cta || (isAmbientRun ? "" : state.brand.defaultCta) };
+            normalizeScenesPayload(json).forEach(sc => {
+              const norm = ensureSceneMeta(sc, lockedDur);
+              if (isAmbientRun) {
+                norm.speaker = "AMBIENT";
+                norm.suggestedVoiceId = "";
+                norm.dialogueLines = [];
+                if (!norm.sfxCue) norm.sfxCue = nsSoundPrompt;
+                norm.options.voiceOver = false;
+                norm.options.wardrobeLock = false;
+                norm.options.ambienceSfx = true;
+                norm.options.overlayText = !!nsObj.poeticOverlayOnScreen;
+                norm.options.kineticTypography = false;
+              }
+              allScenes.push(norm);
+            });
           }
 
-          renderLoading(box, "Menyusun paket SEO & Prompt Thumbnail YouTube...");
+          renderLoading(box, isAmbientRun ? "Menyiapkan paket caption & soundscape alam..." : "Menyusun paket SEO & Prompt Thumbnail YouTube...");
           let seoPack = null;
-          try { seoPack = await generateSeoPackForVideo(meta.title, meta.synopsis); } catch { seoPack = null; }
+          if (!isAmbientRun) {
+            try { seoPack = await generateSeoPackForVideo(meta.title, meta.synopsis); } catch { seoPack = null; }
+          }
+
+          const ambientMeta = isAmbientRun ? {
+            isAmbient: true,
+            themeId: nsTheme.id,
+            themeLabel: nsTheme.label,
+            loopPlanId: nsPlan.id,
+            loopPlanLabel: nsPlan.label,
+            assemblyGuide: nsPlan.assemblyGuide,
+            soundscapePrompt: nsSoundPrompt,
+            captionEn: (nsObj.customCaptionEn || "").trim() || nsTheme.captionEn,
+            captionId: (nsObj.customCaptionId || "").trim() || nsTheme.captionId,
+            hashtags: nsTheme.hashtags
+          } : null;
 
           state.currentStoryboard = {
             ...meta,
@@ -5035,6 +5225,7 @@ function corsHeaders() {
             directorProfile: getDirectorProfileObj().id,
             episodeNumber: episodeNum,
             seoPack,
+            ambientMeta,
             createdAt: Date.now()
           };
           state.activeSceneNum = allScenes[0]?.sceneNumber || 1;
@@ -5219,19 +5410,31 @@ function corsHeaders() {
         const nextScene = scenes.find(x => x.sceneNumber === s.sceneNumber + 1);
         const dnaList = getActiveDnaList();
 
-        const fmtLabel = sb.format === "MOVIE_STORYTELLING"
-          ? "CINEMATIC MOTION STORYTELLING (Narrator-Led Movie Mode — NO 2-person ping-pong dialogue)"
-          : sb.format === "DIALOGUE"
-            ? "MULTI-CHARACTER DIALOGUE (Shot-Reverse-Shot)"
-            : "CAROUSEL MOTION (Narrated Slides)";
+        const isAmbientSb = sb.format === "PURE_AMBIENT" || sb.directorProfile === "NATURE_SLOW" || !!sb?.ambientMeta?.isAmbient;
+        const fmtLabel = isAmbientSb
+          ? "PURE AMBIENT SLOW-CINEMA (Zero-VO / Natural Soundscape / Seamless Loop)"
+          : sb.format === "MOVIE_STORYTELLING"
+            ? "CINEMATIC MOTION STORYTELLING (Narrator-Led Movie Mode — NO 2-person ping-pong dialogue)"
+            : sb.format === "DIALOGUE"
+              ? "MULTI-CHARACTER DIALOGUE (Shot-Reverse-Shot)"
+              : "CAROUSEL MOTION (Narrated Slides)";
         const out = [
           `=== GOOGLE FLOW ALL-IN-ONE MASTER PROMPT — SCENE ${s.sceneNumber}/${totalScenes} (${dur}s) ===`,
-          `Format Mode: ${fmtLabel}${getJawaPro().tksNjRules ? " | Google Flow Mode: BAHAN (Face-Only Lock, Outfit Adapts to Theme)" : ""}`,
-          `Specs: Exact duration ${dur} seconds | Aspect ratio ${sb.ratio} | Style: ${sb.visualStyleName || ""} (${getActiveStyleSuffix()}) | 24fps cinematic motion, crisp focus, professional color grading.`,
-          `Continuity Link: ${prevScene ? `Continues seamlessly from Scene ${prevScene.sceneNumber} lighting/wardrobe/tone.` : `Opening establishing scene for episode "${sb.title}".`} ${nextScene ? `End frame transitions smoothly (match-cut/gentle pan) into Scene ${nextScene.sceneNumber}.` : "Closing hold frame suitable for ending CTA."}`,
+          `Format Mode: ${fmtLabel}${getJawaPro().tksNjRules && !isAmbientSb ? " | Google Flow Mode: BAHAN (Face-Only Lock, Outfit Adapts to Theme)" : ""}`,
+          `Specs: Exact duration ${dur} seconds | Aspect ratio ${sb.ratio} | Style: ${sb.visualStyleName || ""} (${getActiveStyleSuffix()}) | 24fps cinematic motion, crisp focus, natural color grading.`,
+          `Continuity Link: ${isAmbientSb ? (totalScenes === 1 ? "SEAMLESS LOOP: match ending rain/water/mist motion smoothly back into frame 0." : (prevScene ? `Smooth atmospheric continuation from Scene ${prevScene.sceneNumber} weather/lighting.` : `Tranquil opening nature still frame for "${sb.title}".`)) : `${prevScene ? `Continues seamlessly from Scene ${prevScene.sceneNumber} lighting/wardrobe/tone.` : `Opening establishing scene for episode "${sb.title}".`} ${nextScene ? `End frame transitions smoothly (match-cut/gentle pan) into Scene ${nextScene.sceneNumber}.` : "Closing hold frame suitable for ending CTA."}`}`,
           `Modesty & Safety: ${mod.directive}`,
           ""
         ];
+        if (isAmbientSb) {
+          const soundTxt = s.sfxCue || sb?.ambientMeta?.soundscapePrompt || buildNatureSoundscapePrompt();
+          out.push("[AMBIENT NATURE & SOUNDSCAPE LAYER — ZERO-VO]");
+          out.push(`- Camera Stability: Rock-steady locked-off tripod or ultra-slow imperceptible micro-dolly. NO whip pans, NO handheld shake, NO sudden cuts.`);
+          out.push(`- Natural Physics: Realistic raindrop splashes on mossy leaves/ferns, silky organic water flow, soft drifting mist, subtle breathing foliage.`);
+          out.push(`- Layered Soundscape Prompt (EN): ${soundTxt}`);
+          out.push(`- Loop Guidance: Maintain consistent exposure & weather density from 0s to ${dur}s so clip loops seamlessly or crossfades smoothly.`);
+          out.push("");
+        }
 
         if (opts.wardrobeLock) {
           out.push("[CHARACTER & WARDROBE LOCK]");
@@ -5357,6 +5560,9 @@ function corsHeaders() {
         const negParts = [s.negativePrompt || mod.negative || ""];
         if (!opts.overlayText && !opts.kineticTypography) {
           negParts.push("text, subtitles, captions, typography, letters, words, logo");
+        }
+        if (isAmbientSb) {
+          negParts.push("human speech, talking, voice over, lip sync, sudden zoom, abrupt cut, strobe flicker, shaky camera, neon artificial glow, cartoonish oversaturation");
         }
         negParts.push("flicker, morphing face, inconsistent wardrobe, deformed hands, watermark, low resolution, jittery camera");
         out.push(`[NEGATIVE / AVOID]: ${negParts.filter(Boolean).join(", ")}`);
@@ -5801,6 +6007,7 @@ function corsHeaders() {
                   state.directorProfile = d.id;
                   localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, d.id);
                   renderDirectorProfiles();
+                  if (typeof renderNatureStudioPanel === "function") renderNatureStudioPanel();
                   if (state.currentStoryboard) renderStoryboardUI();
                   showToast(`Profil sutradara aktif: ${d.label}`);
                 }
@@ -6040,14 +6247,28 @@ function corsHeaders() {
         return out.join("-").replace(/-+/g, "-").replace(/^-+|-+$/g, "");
       }
 
+      function formatLocalFileTimestamp(dateObj = new Date()) {
+        const p = (n) => String(n).padStart(2, "0");
+        return `${dateObj.getFullYear()}${p(dateObj.getMonth() + 1)}${p(dateObj.getDate())}-${p(dateObj.getHours())}${p(dateObj.getMinutes())}${p(dateObj.getSeconds())}`;
+      }
+
+      function formatDriveDisplayTime(isoStr) {
+        if (!isoStr) return "";
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return String(isoStr).slice(0, 16).replace("T", " ");
+        const p = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+      }
+
       function buildSmartProjectFileName(sb) {
         const raw = String(sb?.title || "proyek").trim();
+        const ts = formatLocalFileTimestamp(new Date());
         // Pattern 1: NJ014 - OJO LALI ASAL
         const njMatch = raw.match(/^([A-Za-z]{1,6}\d{1,4})\s*[-:–—]\s*(.+)$/);
         if (njMatch) {
           const code = njMatch[1].toLowerCase();
-          const rest = slugWordSafe(njMatch[2], 30) || "episode";
-          return `projek_${code}_${rest}_${APP_VERSION}.json`;
+          const rest = slugWordSafe(njMatch[2], 28) || "episode";
+          return `projek_${code}_${rest}_${ts}_${APP_VERSION}.json`;
         }
         // Pattern 2: Serial Komedi POV Keluarga Indonesia — Ep 2: Diet Kilat Berakhir Nyeleneh
         const epMatch = raw.match(/^(.*?)\s*[—–\-:,]?\s*(?:ep(?:isode)?)\s*(\d+)\s*[:\-–—.]?\s*(.*)$/i);
@@ -6056,27 +6277,31 @@ function corsHeaders() {
           const epNumRaw = parseInt(epMatch[2], 10);
           const epTag = Number.isFinite(epNumRaw) && epNumRaw > 0 ? `ep${String(epNumRaw).padStart(2, "0")}` : "";
           const epTitleSlug = slugWordSafe(epMatch[3], 22);
-          const parts = ["projek", seriesSlug, epTag, epTitleSlug, APP_VERSION].filter(Boolean);
+          const parts = ["projek", seriesSlug, epTag, epTitleSlug, ts, APP_VERSION].filter(Boolean);
           return `${parts.join("_")}.json`;
         }
         // Fallback: word-safe clean slug + optional sb.episodeNumber
-        const base = slugWordSafe(raw.replace(/\bep\s*[:\-–—_]*$/i, ""), 34) || "storyboard";
+        const base = slugWordSafe(raw.replace(/\bep\s*[:\-–—_]*$/i, ""), 30) || "storyboard";
         const epFallback = (Number.isFinite(Number(sb?.episodeNumber)) && Number(sb.episodeNumber) > 0)
           ? `ep${String(Number(sb.episodeNumber)).padStart(2, "0")}`
           : "";
-        return `${["projek", base, epFallback, APP_VERSION].filter(Boolean).join("_")}.json`;
+        return `${["projek", base, epFallback, ts, APP_VERSION].filter(Boolean).join("_")}.json`;
       }
 
-      // v2.24.0: Family Salutation / Tata Krama Checker & Auto-Fixer
+      // v2.24.1: Family & Spouse Salutation / Tata Krama Checker & Auto-Fixer
       function analyzeDialogueEtiquette(sb) {
         const issues = [];
         const rules = [];
         const globalNote = String(state.jawaPro?.salutationNote || "");
         const dnaList = Array.isArray(state.characterDna) ? state.characterDna : [];
-        const titleNames = [
-          { title: "Pak", name: "Budi" }
-        ];
-        // Discover respectful titles from DNA & global rule text
+        const spousePairs = detectSpousePairsFromDna();
+        const wifeNames = new Set(spousePairs.map(p => p.wife.toLowerCase()));
+        const husbandNames = new Set(spousePairs.map(p => p.husband.toLowerCase()));
+        const childNames = new Set(
+          dnaList.filter(d => /\b(anak|putra|putri|bungsu|sulung)\b/i.test(d.role || "")).map(d => String(d.name || "").toLowerCase()).filter(Boolean)
+        );
+        // Fallback default for Mak Ijah ↔ Pak Budi if present in script
+        const titleNames = [{ title: "Pak", name: "Budi" }];
         const respectRe = /\b(pak|bapak|bu|ibu|mas|mbak|mbah|kiai|kyai|ustadz|ustadzah|abi|umi|kak|kang|yu)\s+([A-Z][a-z]{2,14})/g;
         const scanSources = [globalNote, sb?.title || "", sb?.synopsis || "", ...dnaList.map(d => `${d.name || ""} ${d.salutationRule || ""}`)];
         const seenPairs = new Set();
@@ -6101,13 +6326,20 @@ function corsHeaders() {
               if (dl?.line) texts.push({ ref: `line_${idx}`, speaker: dl.speaker || "", text: String(dl.line) });
             });
           }
+          const sceneSpeakers = texts.map(t => String(t.speaker || "").toLowerCase());
+          const sceneHasHusband = sceneSpeakers.some(s => husbandNames.has(s) || /\b(pak|bapak|suami|budi)\b/i.test(s));
+          const sceneHasChild = sceneSpeakers.some(s => childNames.has(s) || /\b(raka|sinta|anak)\b/i.test(s));
+          const isChildMentionedInLine = (txt) => [...childNames, "raka", "sinta", "adik", "kakak"].some(cn => cn && txt.toLowerCase().includes(cn));
+
           texts.forEach(entry => {
+            const spLow = String(entry.speaker || "").toLowerCase();
+            // 1. Check bare first name calls (e.g. "Budi" without "Pak")
             rules.forEach(r => {
               const nmRe = new RegExp(`(?<!(?:pak|bapak|bu|ibu|mas|mbak|mbah|kiai|kyai|ustadz|ustadzah|abi|umi|kak|kang|om|tante|si|nama|bernama)\\s)\\b${r.name}\\b`, "gi");
-              // Avoid flagging when speaker IS that person referring to themselves or in narration-only title
-              if (entry.speaker && entry.speaker.toLowerCase().includes(r.name.toLowerCase())) return;
+              if (spLow && spLow.includes(r.name.toLowerCase())) return;
               if (nmRe.test(entry.text)) {
                 issues.push({
+                  type: "BARE_NAME",
                   sceneNumber: sc.sceneNumber,
                   speaker: entry.speaker || "Dialog",
                   bareName: r.name,
@@ -6116,47 +6348,98 @@ function corsHeaders() {
                 });
               }
             });
+            // 2. Check wrong "Nak" / "Anakku" spoken by wife to husband
+            const speakerIsWife = wifeNames.has(spLow) || /\b(mak\s+ijah|istri|isteri|bu\s+budi)\b/i.test(spLow);
+            if (speakerIsWife && sceneHasHusband && !sceneHasChild && !isChildMentionedInLine(entry.text)) {
+              if (/\b(nak|anakku)\b/i.test(entry.text)) {
+                issues.push({
+                  type: "WRONG_SPOUSE_CALL",
+                  sceneNumber: sc.sceneNumber,
+                  speaker: entry.speaker || "Istri",
+                  bareName: "Nak",
+                  suggested: "Pak",
+                  snippet: entry.text.slice(0, 120)
+                });
+              }
+            }
           });
         });
-        return { issues, rules };
+        return { issues, rules, spousePairs };
       }
 
       function autoFixDialogueSalutations(sb) {
-        const { rules } = analyzeDialogueEtiquette(sb);
+        const { rules, spousePairs } = analyzeDialogueEtiquette(sb);
+        const wifeNames = new Set(spousePairs.map(p => p.wife.toLowerCase()));
+        const husbandNames = new Set(spousePairs.map(p => p.husband.toLowerCase()));
+        const dnaList = Array.isArray(state.characterDna) ? state.characterDna : [];
+        const childNames = new Set(
+          dnaList.filter(d => /\b(anak|putra|putri|bungsu|sulung)\b/i.test(d.role || "")).map(d => String(d.name || "").toLowerCase()).filter(Boolean)
+        );
         let fixed = 0;
-        const fixStr = (txt, speaker = "") => {
+        const fixStr = (txt, speaker = "", sceneHasHusband = false, sceneHasChild = false) => {
           let out = String(txt || "");
+          const spLow = String(speaker || "").toLowerCase();
           rules.forEach(r => {
-            if (speaker && speaker.toLowerCase().includes(r.name.toLowerCase())) return;
+            if (spLow && spLow.includes(r.name.toLowerCase())) return;
             const nmRe = new RegExp(`(?<!(?:pak|bapak|bu|ibu|mas|mbak|mbah|kiai|kyai|ustadz|ustadzah|abi|umi|kak|kang|om|tante|si|nama|bernama)\\s)\\b${r.name}\\b`, "gi");
             if (nmRe.test(out)) {
               out = out.replace(nmRe, `${r.title} ${r.name}`);
               fixed++;
             }
           });
+          const speakerIsWife = wifeNames.has(spLow) || /\b(mak\s+ijah|istri|isteri|bu\s+budi)\b/i.test(spLow);
+          const childInText = [...childNames, "raka", "sinta", "adik", "kakak"].some(cn => cn && out.toLowerCase().includes(cn));
+          if (speakerIsWife && sceneHasHusband && !sceneHasChild && !childInText) {
+            if (/\b(nak|anakku)\b/i.test(out)) {
+              out = out.replace(/\b(nak|anakku)\b/gi, "Pak");
+              fixed++;
+            }
+          }
           return out;
         };
         (sb?.scenes || []).forEach(sc => {
-          if (sc.dialogue) sc.dialogue = fixStr(sc.dialogue, sc.speaker || "");
+          const allSp = [sc.speaker || "", ...(Array.isArray(sc.dialogueLines) ? sc.dialogueLines.map(d => d.speaker || "") : [])].map(s => s.toLowerCase());
+          const sceneHasHusband = allSp.some(s => husbandNames.has(s) || /\b(pak|bapak|suami|budi)\b/i.test(s));
+          const sceneHasChild = allSp.some(s => childNames.has(s) || /\b(raka|sinta|anak)\b/i.test(s));
+          if (sc.dialogue) sc.dialogue = fixStr(sc.dialogue, sc.speaker || "", sceneHasHusband, sceneHasChild);
           if (Array.isArray(sc.dialogueLines)) {
             sc.dialogueLines.forEach(dl => {
-              if (dl?.line) dl.line = fixStr(dl.line, dl.speaker || "");
+              if (dl?.line) dl.line = fixStr(dl.line, dl.speaker || "", sceneHasHusband, sceneHasChild);
             });
           }
         });
         return fixed;
       }
 
-      // v2.24.0: Viral Short Hook & Retention Scorer
+      // v2.24.0 + v2.25.0: Viral Short Hook & Ambient Visual/Loop Scorer
       function scoreViralHook(sb) {
-        const sc1 = (sb?.scenes || [])[0];
+        const isAmbient = sb?.format === "PURE_AMBIENT" || sb?.directorProfile === "NATURE_SLOW" || !!sb?.ambientMeta?.isAmbient;
+        const scenes = sb?.scenes || [];
+        const sc1 = scenes[0];
+        if (isAmbient) {
+          let score = 52;
+          const tips = [];
+          const vis = String(sc1?.imagePromptEn || "") + " " + String(sc1?.videoPromptEn || "");
+          const sfx = String(sc1?.sfxCue || sb?.ambientMeta?.soundscapePrompt || "");
+          if (vis.trim().length >= 60) score += 16;
+          else tips.push("Perkaya deskripsi visual alam (tekstur lumut, tetes air, kabut, pencahayaan lembut).");
+          if (/(rain|stream|water|mist|fog|fern|moss|bamboo|village|forest|leaf|drop|pine|dawn)/i.test(vis)) score += 12;
+          else tips.push("Tambahkan kata kunci atmosfer alam spesifik (rain, stream, mist, moss, ferns, bamboo).");
+          if (/(tripod|locked|slow|micro-dolly|seamless|loop|still)/i.test(vis)) score += 10;
+          else tips.push("Tambahkan arahan kamera stabil (locked-off tripod / seamless loop) agar video tidak goyang.");
+          if (sfx.trim().length >= 20) score += 10;
+          else tips.push("Lengkapi Soundscape/SFX alam (rain, brook, birds, breeze) agar audio terasa menyembuhkan.");
+          score = Math.max(10, Math.min(100, score));
+          const grade = score >= 82 ? "Siap Loop" : score >= 62 ? "Cukup Tenang" : "Perlu Detail Alam";
+          return { score, grade, mode: "AMBIENT", tips };
+        }
         const openTxt = String(sc1?.dialogue || "").trim();
-        const lastSc = (sb?.scenes || [])[(sb?.scenes || []).length - 1];
+        const lastSc = scenes[scenes.length - 1];
         const closeTxt = String(lastSc?.dialogue || "").trim();
         const tips = [];
         let score = 55;
         if (!openTxt) {
-          return { score: 20, grade: "Perlu Hook", tips: ["Scene 1 belum punya dialog/narasi pembuka."] };
+          return { score: 20, grade: "Perlu Hook", mode: "DIALOG", tips: ["Scene 1 belum punya dialog/narasi pembuka."] };
         }
         const slowIntro = /^(halo|hai|hello|assalam|selamat (pagi|siang|sore|malam)|oke guys|kembali lagi|hari ini kita)/i.test(openTxt);
         if (slowIntro) {
@@ -6184,7 +6467,7 @@ function corsHeaders() {
         }
         score = Math.max(10, Math.min(100, score));
         const grade = score >= 82 ? "Siap Viral" : score >= 62 ? "Cukup Kuat" : "Perlu Dipertajam";
-        return { score, grade, tips };
+        return { score, grade, mode: "DIALOG", tips };
       }
 
       function saveViralCreator() {
@@ -6402,6 +6685,286 @@ function corsHeaders() {
           });
         }
         box.replaceChildren(header, durRow, platRow, actRow, ideasOut, el("div", { className: "helper", style: "font-size:11px", text: "Tips: Setelah storyboard jadi, gunakan tombol 'Cek Tata Krama & Hook', '3 Hook A/B', dan 'Paket 3 Sosmed' di bagian atas hasil storyboard." }));
+      }
+
+      // v2.25.0: Nature & Village Healing Studio (Ide 1 + 2 + 3)
+      function getNatureStudio() {
+        if (!state.natureStudio || typeof state.natureStudio !== "object") {
+          state.natureStudio = { ...DEFAULT_NATURE_STUDIO };
+        }
+        return state.natureStudio;
+      }
+      function saveNatureStudio() {
+        const ns = getNatureStudio();
+        saveJson(STORAGE_KEYS.NATURE_STUDIO, {
+          panelOpen: !!ns.panelOpen,
+          themeId: ns.themeId || "RAINY_FOREST",
+          loopPlanId: ns.loopPlanId || "LOOP_10S",
+          selectedLayers: Array.isArray(ns.selectedLayers) ? ns.selectedLayers : ["rain_soft", "forest_stream"],
+          poeticLang: ns.poeticLang || "DUAL",
+          poeticOverlayOnScreen: !!ns.poeticOverlayOnScreen,
+          customCaptionEn: String(ns.customCaptionEn || "").slice(0, 320),
+          customCaptionId: String(ns.customCaptionId || "").slice(0, 320),
+          lastAiCaptions: Array.isArray(ns.lastAiCaptions) ? ns.lastAiCaptions.slice(0, 6) : []
+        });
+      }
+      function getNatureThemeObj(id = null) {
+        const tid = id || getNatureStudio().themeId;
+        return NATURE_THEMES.find(t => t.id === tid) || NATURE_THEMES[0];
+      }
+      function getNatureLoopPlanObj(id = null) {
+        const pid = id || getNatureStudio().loopPlanId;
+        return NATURE_LOOP_PLANS.find(p => p.id === pid) || NATURE_LOOP_PLANS[0];
+      }
+      function buildNatureSoundscapePrompt(layerIds = null) {
+        const ids = Array.isArray(layerIds) ? layerIds : (getNatureStudio().selectedLayers || []);
+        const cues = ids.map(lid => SOUNDSCAPE_LAYERS.find(l => l.id === lid)?.cue).filter(Boolean);
+        if (!cues.length) {
+          return "Pure natural rainforest ambience with gentle rain, flowing forest stream, and soft distant birdsong, ZERO music, ZERO human voice, crystal-clear binaural ASMR recording.";
+        }
+        return `Pure layered natural ambience (ZERO human speech, ZERO voice over, optional no-music ASMR): ${cues.join("; ")}. Smooth seamless organic audio bed, calm soothing loudness.`;
+      }
+      function buildNatureCaptionText(mode = "ALL") {
+        const ns = getNatureStudio();
+        const th = getNatureThemeObj();
+        const capEn = (ns.customCaptionEn || "").trim() || th.captionEn;
+        const capId = (ns.customCaptionId || "").trim() || th.captionId;
+        const tags = (th.hashtags || []).join(" ");
+        if (mode === "EN") return `"${capEn}"\n${tags}`;
+        if (mode === "ID") return `"${capId}"\n${tags}`;
+        return `"${capEn}"\n"${capId}"\n\n${tags}`;
+      }
+      function applyNaturePreset(themeId = null, planId = null, fillTitle = true) {
+        const ns = getNatureStudio();
+        if (themeId) ns.themeId = themeId;
+        if (planId) ns.loopPlanId = planId;
+        const th = getNatureThemeObj(ns.themeId);
+        const pl = getNatureLoopPlanObj(ns.loopPlanId);
+        if (!Array.isArray(ns.selectedLayers) || !ns.selectedLayers.length || themeId) {
+          ns.selectedLayers = [...th.defaultLayers];
+        }
+        // Reset Jawa switches cleanly so no accidental Javanese dialogue leaks
+        const jp = getJawaPro();
+        jp.enabled = false;
+        jp.tksNjRules = false;
+        saveJawaPro();
+
+        state.workflowMode = "SINGLE";
+        state.videoFormat = "PURE_AMBIENT";
+        state.videoRatio = "9:16";
+        state.directorProfile = "NATURE_SLOW";
+        localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "NATURE_SLOW");
+        const matchedGenre = VIDEO_GENRES.find(g => g.id === th.genreId);
+        if (matchedGenre) {
+          state.videoGenre = matchedGenre;
+          state.genreGroup = matchedGenre.group || "LIFESTYLE";
+        }
+        const cinStyle = VISUAL_STYLES_16.find(s => s.id === "cinematic");
+        if (cinStyle) state.videoVisualStyle = cinStyle;
+        state.defaultSceneDurationSec = pl.durSec;
+        state.customEpisodeDurationSec = pl.scenes * pl.durSec;
+        state.defaultSceneOptions.voiceOver = false;
+        state.defaultSceneOptions.wardrobeLock = false;
+        state.defaultSceneOptions.ambienceSfx = true;
+        state.defaultSceneOptions.kineticTypography = false;
+        state.defaultSceneOptions.overlayText = !!ns.poeticOverlayOnScreen;
+        if (fillTitle) {
+          const vt = document.getElementById("videoTitle");
+          if (vt) vt.value = th.titleSample;
+        }
+        saveNatureStudio();
+        if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+        else { renderDirectorProfiles(); renderNatureStudioPanel(); renderGlobalProdControls(); }
+        showToast(`🌧️ Nature Studio ON: ${th.label} • ${pl.label} (${pl.scenes} klip Zero-VO)!`);
+      }
+      async function generateNatureCaptionsAi() {
+        const ns = getNatureStudio();
+        const th = getNatureThemeObj();
+        const outEl = document.getElementById("natureAiCapsOut");
+        if (outEl) renderLoading(outEl, `Meracik 3 caption puitis EN/ID untuk "${th.label}"...`);
+        try {
+          const json = await callGeminiJson(
+            `Buat TEPAT 3 variasi caption puitis pendek (1 kalimat, tenang & menyembuhkan seperti gaya halaman Facebook "Nature Whispers" / "Relaxing Sounds of Nature") untuk video alam Zero-VO bertema: "${th.label}".\nSuasana audio: ${buildNatureSoundscapePrompt()}.\nSetiap item wajib memiliki captionEn (Bahasa Inggris puitis alami), captionId (Bahasa Indonesia puitis alami), dan mood (mis. Tenang / Rindu / Pengantar Tidur).`,
+            {
+              type: "OBJECT",
+              properties: {
+                items: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: { mood: { type: "STRING" }, captionEn: { type: "STRING" }, captionId: { type: "STRING" } },
+                    required: ["mood", "captionEn", "captionId"]
+                  }
+                }
+              },
+              required: ["items"]
+            },
+            { validate: (d) => Array.isArray(d?.items) && d.items.length > 0 }
+          );
+          ns.lastAiCaptions = json.items.slice(0, 3);
+          saveNatureStudio();
+          renderNatureStudioPanel();
+          showToast("3 variasi caption puitis EN/ID siap dipilih!");
+        } catch (err) {
+          if (outEl) renderError(outEl, err.message || String(err), () => generateNatureCaptionsAi());
+        }
+      }
+      function renderNatureStudioPanel() {
+        const box = document.getElementById("natureStudioBox");
+        if (!box) return;
+        const ns = getNatureStudio();
+        const th = getNatureThemeObj();
+        const pl = getNatureLoopPlanObj();
+        const isActive = state.videoFormat === "PURE_AMBIENT" || state.directorProfile === "NATURE_SLOW";
+        const header = el("button", {
+          type: "button",
+          style: "background:none;border:none;color:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;width:100%;padding:0;text-align:left",
+          onClick: () => { ns.panelOpen = !ns.panelOpen; saveNatureStudio(); renderNatureStudioPanel(); }
+        },
+          el("div", { style: "min-width:0;flex:1" },
+            el("div", { className: "section-title", style: "font-size:13.5px;color:#1B4332", text: "🌧️ Nature & Village Healing Studio (Zero-VO)" }),
+            el("div", { className: "section-sub", style: "font-size:11.5px", text: "Film hujan hutan, sungai, kabut & pagi desa • Soundscape 10 layer • Caption puitis EN/ID • Loop 10 dtk / 1 mnt / 5 mnt hemat kuota." })
+          ),
+          el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:nowrap" },
+            el("span", { className: isActive ? "status-pill-on" : "badge", style: "white-space:nowrap", text: isActive ? `✓ ${pl.label}` : "○ Standby" }),
+            el("span", { style: "font-size:12px;font-weight:700", text: ns.panelOpen ? "▲" : "▼" })
+          )
+        );
+        if (!ns.panelOpen) {
+          box.replaceChildren(header);
+          return;
+        }
+        const themeRow = el("div", { style: "display:flex;flex-direction:column;gap:5px" },
+          el("span", { className: "section-sub", style: "font-weight:700;font-size:11.5px", text: "1. Pilih Tema Alam / Desa:" }),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            ...NATURE_THEMES.map(t => el("button", {
+              className: `chip ${ns.themeId === t.id ? "active" : ""}`, type: "button",
+              style: "min-height:30px;padding:3px 10px;font-size:11.5px",
+              text: `${t.icon} ${t.label}`,
+              onClick: () => {
+                ns.themeId = t.id;
+                ns.selectedLayers = [...t.defaultLayers];
+                ns.customCaptionEn = "";
+                ns.customCaptionId = "";
+                saveNatureStudio();
+                renderNatureStudioPanel();
+              }
+            }))
+          )
+        );
+        const planRow = el("div", { style: "display:flex;flex-direction:column;gap:5px" },
+          el("span", { className: "section-sub", style: "font-weight:700;font-size:11.5px", text: "2. Multi-Duration Loop Planner:" }),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            ...NATURE_LOOP_PLANS.map(p => el("button", {
+              className: `chip ${ns.loopPlanId === p.id ? "active" : ""}`, type: "button",
+              style: "min-height:30px;padding:3px 10px;font-size:11.5px",
+              text: `${p.id === ns.loopPlanId ? "✓ " : ""}${p.label} • ${p.shortTag}`,
+              onClick: () => { ns.loopPlanId = p.id; saveNatureStudio(); renderNatureStudioPanel(); }
+            }))
+          ),
+          el("div", { style: "font-size:11px;color:#1B4332;background:rgba(45,106,79,0.08);border-radius:8px;padding:6px 9px", text: `${pl.savingsPct > 0 ? `⚡ Hemat ±${pl.savingsPct}% kuota AI (${pl.scenes} Master Loop vs 30 scene)! ` : ""}${pl.assemblyGuide}` })
+        );
+        const selectedSet = new Set(Array.isArray(ns.selectedLayers) ? ns.selectedLayers : []);
+        const layerRow = el("div", { style: "display:flex;flex-direction:column;gap:5px" },
+          el("span", { className: "section-sub", style: "font-weight:700;font-size:11.5px", text: `3. Soundscape Audio Layers (${selectedSet.size} aktif):` }),
+          el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
+            ...SOUNDSCAPE_LAYERS.map(ly => {
+              const on = selectedSet.has(ly.id);
+              return el("button", {
+                className: `chip ${on ? "active" : ""}`, type: "button",
+                style: "min-height:28px;padding:2px 9px;font-size:11px",
+                text: `${on ? "✓ " : "+ "}${ly.label}`,
+                onClick: () => {
+                  const arr = new Set(Array.isArray(ns.selectedLayers) ? ns.selectedLayers : []);
+                  if (arr.has(ly.id)) arr.delete(ly.id); else arr.add(ly.id);
+                  ns.selectedLayers = [...arr];
+                  saveNatureStudio();
+                  renderNatureStudioPanel();
+                }
+              });
+            })
+          ),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+            el("button", {
+              className: "btn-outline", type: "button", style: "min-height:28px;padding:2px 10px;font-size:11px",
+              text: "🔊 Salin Soundscape Prompt (EN)",
+              onClick: () => copyText(buildNatureSoundscapePrompt(), "Soundscape Audio Prompt (EN) disalin!")
+            }),
+            el("label", { className: "row", style: "gap:5px;font-size:11.5px;align-items:center;cursor:pointer" },
+              (() => {
+                const cb = el("input", { type: "checkbox" });
+                cb.checked = !!ns.poeticOverlayOnScreen;
+                cb.addEventListener("change", () => {
+                  ns.poeticOverlayOnScreen = cb.checked;
+                  state.defaultSceneOptions.overlayText = cb.checked;
+                  saveNatureStudio();
+                  renderGlobalProdControls();
+                });
+                return cb;
+              })(),
+              el("span", { text: "Tampilkan teks puitis di layar video" })
+            )
+          )
+        );
+        const capEnDisp = (ns.customCaptionEn || "").trim() || th.captionEn;
+        const capIdDisp = (ns.customCaptionId || "").trim() || th.captionId;
+        const capBox = el("div", { style: "background:var(--surface);border:1px solid var(--outline-var);border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:5px" },
+          el("strong", { style: "font-size:11.5px;color:#1B4332", text: "4. Caption Puitis 1 Baris & Hashtag Nature:" }),
+          el("div", { style: "font-size:11.5px;font-style:italic", text: `EN: "${capEnDisp}"` }),
+          el("div", { style: "font-size:11.5px;font-style:italic", text: `ID: "${capIdDisp}"` }),
+          el("div", { style: "font-size:10.5px;color:var(--muted)", text: (th.hashtags || []).join(" ") }),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;margin-top:2px" },
+            el("button", { className: "btn-outline", type: "button", style: "min-height:28px;padding:2px 9px;font-size:11px", text: "📋 Salin EN + Tag", onClick: () => copyText(buildNatureCaptionText("EN"), "Caption EN + Hashtag disalin!") }),
+            el("button", { className: "btn-outline", type: "button", style: "min-height:28px;padding:2px 9px;font-size:11px", text: "📋 Salin ID + Tag", onClick: () => copyText(buildNatureCaptionText("ID"), "Caption ID + Hashtag disalin!") }),
+            el("button", { className: "btn-outline", type: "button", style: "min-height:28px;padding:2px 9px;font-size:11px", text: "✨ Variasi AI", onClick: () => generateNatureCaptionsAi() })
+          )
+        );
+        const aiOut = el("div", { id: "natureAiCapsOut", style: "display:flex;flex-direction:column;gap:5px" });
+        if (Array.isArray(ns.lastAiCaptions) && ns.lastAiCaptions.length) {
+          ns.lastAiCaptions.forEach(item => {
+            aiOut.appendChild(el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--outline-var);border-radius:8px;padding:6px 8px" },
+              el("div", { style: "flex:1;min-width:180px;display:flex;flex-direction:column;gap:1px" },
+                el("span", { style: "font-size:10px;font-weight:700;color:#1B4332", text: item.mood }),
+                el("span", { style: "font-size:11px", text: `EN: "${item.captionEn}"` }),
+                el("span", { style: "font-size:11px;color:var(--muted)", text: `ID: "${item.captionId}"` })
+              ),
+              el("button", {
+                className: "btn-outline", type: "button", style: "min-height:26px;padding:1px 8px;font-size:10.5px",
+                text: "Pakai",
+                onClick: () => {
+                  ns.customCaptionEn = item.captionEn;
+                  ns.customCaptionId = item.captionId;
+                  saveNatureStudio();
+                  renderNatureStudioPanel();
+                  showToast("Caption puitis dipilih!");
+                }
+              })
+            ));
+          });
+        }
+        const actRow = el("div", { className: "row", style: "gap:8px;flex-wrap:wrap" },
+          el("button", {
+            className: "btn-primary", type: "button", style: "flex:1;min-width:210px;min-height:38px;font-size:12px;background:#1B4332",
+            text: `🌧️ Aktifkan Nature ${pl.label} (9:16 Zero-VO)`,
+            onClick: () => applyNaturePreset(ns.themeId, ns.loopPlanId, true)
+          }),
+          el("button", {
+            className: "btn-outline", type: "button", style: "min-height:38px;font-size:12px",
+            text: "↺ Reset Mode Dialog",
+            onClick: () => {
+              state.videoFormat = "MOVIE_STORYTELLING";
+              state.directorProfile = "AUTO";
+              localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "AUTO");
+              state.defaultSceneOptions.voiceOver = true;
+              state.defaultSceneOptions.wardrobeLock = true;
+              state.defaultSceneOptions.kineticTypography = true;
+              state.customEpisodeDurationSec = null;
+              if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+              showToast("Kembali ke mode storytelling normal (Voice Over ON).");
+            }
+          })
+        );
+        box.replaceChildren(header, themeRow, planRow, layerRow, capBox, aiOut, actRow);
       }
 
       function saveNjQueue() {
@@ -7091,46 +7654,63 @@ function corsHeaders() {
           )
         ];
 
-        // v2.24.0 Compact Pre-Flow Quality & Viral Creator Toolbar
+        // v2.24.0 + v2.25.0 Compact Pre-Flow Quality, Ambient Loop & Viral Creator Toolbar
+        const isAmbientSbUi = sb.format === "PURE_AMBIENT" || sb.directorProfile === "NATURE_SLOW" || !!sb?.ambientMeta?.isAmbient;
         const hookEval = scoreViralHook(sb);
-        const etqEval = analyzeDialogueEtiquette(sb);
+        const etqEval = isAmbientSbUi ? { issues: [] } : analyzeDialogueEtiquette(sb);
         const inspectorCard = el("div", { className: "card", style: "border-color:var(--outline-var);padding:12px;gap:8px" },
           el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between" },
             el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
-              el("span", { className: "badge accent", text: `🪝 Hook ${hookEval.score}/100 (${hookEval.grade})` }),
+              el("span", { className: "badge accent", text: isAmbientSbUi ? `🌧️ Loop ${hookEval.score}/100 (${hookEval.grade})` : `🪝 Hook ${hookEval.score}/100 (${hookEval.grade})` }),
               el("span", {
                 className: etqEval.issues.length ? "badge" : "status-pill-on",
                 style: etqEval.issues.length ? "background:#FEF3C7;color:#92400E" : "",
-                text: etqEval.issues.length ? `⚠ ${etqEval.issues.length} Sapaan Perlu Cek` : "✓ Sapaan Sopan"
+                text: isAmbientSbUi ? "✓ Zero-VO (Ambient)" : (etqEval.issues.length ? `⚠ ${etqEval.issues.length} Sapaan Perlu Cek` : "✓ Sapaan Sopan")
               })
             ),
-            el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
               el("button", {
-                className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px",
-                text: state.sbInspectorOpen ? "▲ Tutup Cek" : "🔍 Cek Tata Krama & Hook",
+                className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px;white-space:nowrap",
+                text: state.sbInspectorOpen ? "▲ Tutup Cek" : (isAmbientSbUi ? "🔍 Cek Loop & Audio" : "🔍 Cek Tata Krama & Hook"),
                 onClick: () => { state.sbInspectorOpen = !state.sbInspectorOpen; renderStoryboardUI(); }
               }),
-              el("button", {
-                className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px",
+              isAmbientSbUi ? el("button", {
+                className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px;white-space:nowrap",
+                text: "🔊 Salin Soundscape",
+                onClick: () => copyText(sb?.ambientMeta?.soundscapePrompt || buildNatureSoundscapePrompt(), "Soundscape Audio Prompt disalin!")
+              }) : el("button", {
+                className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px;white-space:nowrap",
                 text: "🪝 3 Hook A/B",
                 onClick: () => generateAbHooksForStoryboard(sb)
               }),
-              el("button", {
-                className: "btn-primary", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px",
+              isAmbientSbUi ? el("button", {
+                className: "btn-primary", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px;white-space:nowrap;background:#1B4332",
+                text: "🌿 Salin Caption & Tag",
+                onClick: () => copyText(buildNatureCaptionText("ALL"), "Caption puitis EN/ID & hashtag alam disalin!")
+              }) : el("button", {
+                className: "btn-primary", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px;white-space:nowrap",
                 text: "🚀 Paket 3 Sosmed",
                 onClick: () => generateMultiPlatformViralPack(sb)
               })
             )
           )
         );
+        if (isAmbientSbUi && sb.ambientMeta?.assemblyGuide) {
+          inspectorCard.appendChild(el("div", { style: "background:rgba(45,106,79,0.08);border:1px solid rgba(45,106,79,0.22);border-radius:10px;padding:8px 10px;font-size:11.5px;color:#1B4332;display:flex;flex-direction:column;gap:3px" },
+            el("strong", { text: `🔁 Panduan Rakit ${sb.ambientMeta.loopPlanLabel || "Loop"} (${sb.scenes?.length || 0} klip):` }),
+            el("span", { text: sb.ambientMeta.assemblyGuide })
+          ));
+        }
         if (state.sbInspectorOpen) {
           const tipNodes = hookEval.tips.length
             ? hookEval.tips.map(t => el("div", { style: "font-size:11.5px;color:var(--muted)", text: `• ${t}` }))
-            : [el("div", { style: "font-size:11.5px;color:var(--primary)", text: "✓ Hook pembuka dan penutup CTA sudah kuat untuk Short/Reels!" })];
+            : [el("div", { style: "font-size:11.5px;color:var(--primary)", text: isAmbientSbUi ? "✓ Visual alam, stabilitas kamera, dan lapisan soundscape sudah optimal untuk seamless loop!" : "✓ Hook pembuka dan penutup CTA sudah kuat untuk Short/Reels!" })];
           inspectorCard.appendChild(el("div", { style: "background:var(--surface-low);border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:4px" },
-            el("strong", { style: "font-size:12px", text: "Analisis Retensi & Tata Krama Voice Over (Pre-Flow)" }),
+            el("strong", { style: "font-size:12px", text: isAmbientSbUi ? "Analisis Visual, Stabilitas Loop & Soundscape" : "Analisis Retensi & Tata Krama Voice Over (Pre-Flow)" }),
             ...tipNodes,
-            ...(etqEval.issues.length ? [
+            ...(isAmbientSbUi ? [
+              el("div", { style: "font-size:11px;color:var(--muted);margin-top:3px", text: `Audio Prompt: ${sb?.ambientMeta?.soundscapePrompt || buildNatureSoundscapePrompt()}` })
+            ] : (etqEval.issues.length ? [
               el("div", { style: "font-size:11.5px;color:#92400E;font-weight:700;margin-top:4px", text: `Temuan Sapaan (${etqEval.issues.length}):` }),
               ...etqEval.issues.slice(0, 6).map(is => el("div", { style: "font-size:11.5px", text: `Sc ${is.sceneNumber} (${is.speaker}): "${is.bareName}" → disarankan "${is.suggested}"` })),
               el("button", {
@@ -7142,7 +7722,7 @@ function corsHeaders() {
                   showToast(cnt ? `${cnt} panggilan nama diperbaiki menjadi lebih sopan!` : "Tidak ada perubahan yang diperlukan.");
                 }
               })
-            ] : [el("div", { style: "font-size:11.5px;color:var(--primary);margin-top:2px", text: "✓ Tidak ditemukan panggilan nama depan langsung yang kurang sopan." })])
+            ] : [el("div", { style: "font-size:11.5px;color:var(--primary);margin-top:2px", text: "✓ Tidak ditemukan panggilan nama depan langsung yang kurang sopan." })]))
           ));
         }
         const toolOut = el("div", { id: "sbViralToolOut", style: "display:flex;flex-direction:column;gap:8px" });
@@ -9367,7 +9947,7 @@ function corsHeaders() {
         });
 
         const refFormats = () => document.getElementById("videoFormatGrid").replaceChildren(...VIDEO_FORMATS.map(f =>
-          el("button", { className: `mode-card ${f.id === state.videoFormat ? "active" : ""}`, style: "flex:1;min-width:190px", type: "button", onClick: () => { state.videoFormat = f.id; refFormats(); } },
+          el("button", { className: `mode-card ${f.id === state.videoFormat ? "active" : ""}`, style: "flex:1;min-width:190px", type: "button", onClick: () => { state.videoFormat = f.id; refFormats(); if (typeof renderNatureStudioPanel === "function") renderNatureStudioPanel(); } },
             el("div", { className: "fmt-card-inner" },
               el("span", { className: "menu-thumb", style: `background:${f.bg || "linear-gradient(135deg,#0B4232,#1F6E54)"}`, text: f.icon || "🎬" }),
               el("div", { style: "min-width:0" },
@@ -9678,7 +10258,7 @@ function corsHeaders() {
           refFormats(); refGenreGroups(); refGenres(); refDuration();
           if (customEpInp) customEpInp.value = state.customEpisodeDurationSec ? String(state.customEpisodeDurationSec) : "";
           refVStyles16(); refVRatio(); refEngines(); refLangs();
-          syncWorkflowUI(); renderDirectorProfiles(); renderJawaProPanel(); renderNjQueuePanel(); renderViralCreatorPanel(); renderGlobalProdControls();
+          syncWorkflowUI(); renderDirectorProfiles(); renderJawaProPanel(); renderNjQueuePanel(); renderViralCreatorPanel(); renderNatureStudioPanel(); renderGlobalProdControls();
           updateModeBadgesUI(); renderDnaList();
         };
 
@@ -10152,6 +10732,7 @@ function corsHeaders() {
         renderJawaProPanel();
         renderNjQueuePanel();
         renderViralCreatorPanel();
+        renderNatureStudioPanel();
         renderGlobalProdControls();
         updateApiStatusUI();
         updateModeBadgesUI();
@@ -10650,7 +11231,7 @@ function corsHeaders() {
                 onClick: () => gdriveLoadProjectById(f.id, f.name, "BACKUP")
               },
                 el("span", { style: "font-weight:700", text: `💾 ${f.name}` }),
-                el("span", { style: "font-size:11.5px;font-weight:700;color:var(--primary)", text: `${f.verBadge ? f.verBadge + " • " : ""}${(f.modifiedTime || "").slice(0, 10)} • ↩ Pulihkan` })
+                el("span", { style: "font-size:11.5px;font-weight:700;color:var(--primary)", text: `${f.verBadge ? f.verBadge + " • " : ""}${formatDriveDisplayTime(f.modifiedTime)} • ↩ Pulihkan` })
               ))
             )
           );
@@ -10664,7 +11245,7 @@ function corsHeaders() {
                 onClick: () => gdriveLoadProjectById(f.id, f.name, "PROJECT")
               },
                 el("span", { style: "font-weight:700", text: `🎬 ${f.name}` }),
-                el("span", { className: "section-sub", text: `${f.verBadge ? f.verBadge + " • " : ""}${(f.modifiedTime || "").slice(0, 10)} • ✎ Muat & Edit` })
+                el("span", { className: "section-sub", text: `${f.verBadge ? f.verBadge + " • " : ""}${formatDriveDisplayTime(f.modifiedTime)} • ✎ Muat & Edit` })
               ))
             )
           );
