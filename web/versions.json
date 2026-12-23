@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.25.0",
+      "version": "v2.26.0",
       "path": "../beta/",
-      "note": "Nature & Village Healing Studio (Zero-VO): Sutradara Slow-Cinema, Soundscape 10 layer, Caption puitis EN/ID + hashtag alam, & Loop Planner 10 dtk / 1 mnt / 5 mnt hemat kuota."
+      "note": "Multi-Production House Switcher (5 studio + Lihat Semua), perapihan grid & DNA/Dashboard, OAuth Client ID ter-mask, penamaan JSON per studio, filter/cari & hapus aman file duplikat di Drive."
     }
   ]
 }

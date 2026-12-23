@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio Beta v2.25.0 — Nature &amp; Healing Slow-Cinema, Soundscape &amp; Loop Planner</title>
+  <title>Dakwah Studio Beta v2.26.0 — Multi-Production House Switcher, Grid Rapi &amp; Drive Filter</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -133,10 +133,43 @@
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px;
     }
     .director-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 9px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px;
+    }
+    @media (min-width: 920px) {
+      .director-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .director-grid { grid-template-columns: 1fr; }
     }
     .director-card:last-child:nth-child(odd) {
       grid-column: 1 / -1;
+    }
+    .house-bar {
+      background: var(--surface-low); border: 1.5px solid var(--outline-var);
+      border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .house-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 7px;
+    }
+    .house-btn {
+      text-align: left; border: 1.5px solid var(--outline-var); background: var(--surface);
+      color: var(--on-surface); border-radius: 12px; padding: 8px 10px; cursor: pointer;
+      display: flex; align-items: center; gap: 7px; transition: all 0.15s ease; min-height: 44px;
+    }
+    .house-btn:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .house-btn.active {
+      background: var(--primary-container); color: var(--on-primary-container);
+      border-color: var(--primary); border-width: 2px;
+      box-shadow: 0 3px 10px rgba(11,66,50,0.12);
+    }
+    .house-btn .house-emoji { font-size: 18px; line-height: 1; flex-shrink: 0; }
+    .house-btn .house-title { font-size: 12px; font-weight: 800; line-height: 1.15; }
+    .house-btn .house-sub { font-size: 10px; opacity: 0.78; line-height: 1.2; }
+    .format-grid-2x2 {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+    }
+    @media (max-width: 560px) {
+      .format-grid-2x2 { grid-template-columns: 1fr; }
     }
     .director-card {
       text-align: left; border: 1.2px solid var(--outline-var); background: var(--surface);
@@ -295,7 +328,13 @@
     .chip.soft { font-size: 12px; padding: 6px 11px; min-height: 32px; }
     .status-pill-on { display: inline-flex; align-items: center; gap: 4px; background: var(--primary); color: #FBF8F1; border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .status-pill-accent { display: inline-flex; align-items: center; gap: 4px; background: var(--secondary-container); color: var(--on-secondary-container); border: 1px solid var(--secondary); border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-    .style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 9px; }
+    .style-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    @media (min-width: 920px) {
+      .style-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 500px) {
+      .style-grid { grid-template-columns: 1fr; }
+    }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     .kpi-box { background: var(--surface-low); border: 1px solid var(--outline-var); border-radius: 12px; padding: 10px 8px; text-align: center; }
     .kpi-box.warn { background: var(--secondary-container); border-color: var(--secondary); }
@@ -739,7 +778,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.25.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.26.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -884,6 +923,7 @@
           </div>
 
           <div class="card">
+            <div id="productionHouseBar" class="house-bar"></div>
             <div class="seg-bar">
               <button class="seg-btn active" id="wfSingleBtn" type="button">🎬 Tunggal</button>
               <button class="seg-btn" id="wfSeriesBtn" type="button">📺 Berseri</button>
@@ -947,12 +987,12 @@
 
             <div>
               <div class="section-title" style="margin-bottom:7px">Format Video</div>
-              <div class="row" id="videoFormatGrid"></div>
+              <div class="format-grid-2x2" id="videoFormatGrid"></div>
             </div>
 
             <div>
               <div class="section-head" style="margin-bottom:7px">
-                <div class="section-title">🎭 Pilih Niche / Genre (<span id="genreCountLabel">43/43</span>)</div>
+                <div class="section-title">🎭 Pilih Niche / Genre (<span id="genreCountLabel">48/48</span>)</div>
                 <span class="status-pill-on" id="activeGenreStatus">✓ Islami</span>
               </div>
               <div class="row" id="genreGroupChips" style="margin-bottom:8px"></div>
@@ -1182,11 +1222,13 @@
               <div class="section-sub">Setiap Storyboard, Series Bible, Auto-Dracin, dan draf yang disimpan tercatat otomatis di perangkat ini &amp; ikut masuk Ekspor JSON.</div>
             </div>
             <div class="row">
-              <button class="btn-outline" id="btnClearActivityLog" type="button" style="min-height:32px;padding:4px 10px;font-size:12px">Bersihkan</button>
               <span id="activityLogArrow" class="section-sub">▼</span>
             </div>
           </div>
           <div id="activityLogBody" style="display:none;margin-top:8px">
+            <div class="row" style="justify-content:flex-end;margin-bottom:8px">
+              <button class="btn-outline" id="btnClearActivityLog" type="button" style="min-height:30px;padding:3px 10px;font-size:11.5px">🗑 Bersihkan Riwayat</button>
+            </div>
             <div id="activityLogList" style="display:flex;flex-direction:column;gap:6px"></div>
           </div>
         </div>
@@ -1600,7 +1642,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.25.0";
+      const APP_VERSION = "v2.26.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -1726,7 +1768,8 @@ function corsHeaders() {
         JAWA_PRO: "dakwah_studio_jawa_pro",
         NJ_QUEUE: "dakwah_studio_nj_queue",
         VIRAL_CREATOR: "dakwah_studio_viral_creator",
-        NATURE_STUDIO: "dakwah_studio_nature_studio"
+        NATURE_STUDIO: "dakwah_studio_nature_studio",
+        ACTIVE_HOUSE: "dakwah_studio_active_house"
       };
 
       const SUBTITLE_PRESETS = [
@@ -1950,11 +1993,19 @@ function corsHeaders() {
         }
       ];
 
+      const PRODUCTION_HOUSES = [
+        { id: "DAKWAH", label: "Dakwah", icon: "🕌", sub: "Islami & Hikmah", tag: "dakwah", accent: "#0B4232", genreId: "islamic", panels: [] },
+        { id: "JAWA", label: "Jawa (NJ/TKS)", icon: "🌾", sub: "Budaya & Antrean", tag: "jawa", accent: "#9E7427", genreId: "jawa_nasihat", panels: ["jawaProBox", "njQueueBox"] },
+        { id: "DRAMA", label: "Drama Keluarga", icon: "🎭", sub: "Serial & Tata Krama", tag: "drama", accent: "#7C2D12", genreId: "drama_slice_comedy", panels: [] },
+        { id: "VIRAL", label: "Viral Short", icon: "⚡", sub: "10–30 dtk Reels/YT", tag: "viral", accent: "#A62B2B", genreId: "drama_slice_comedy", panels: ["viralCreatorBox"] },
+        { id: "NATURE", label: "Nature & Desa", icon: "🌧️", sub: "Zero-VO & Loop", tag: "nature", accent: "#1B4332", genreId: "relaxation_meditation", panels: ["natureStudioBox"] }
+      ];
+
       const DEFAULT_NATURE_STUDIO = {
         panelOpen: false,
         themeId: "RAINY_FOREST",
         loopPlanId: "LOOP_10S",
-        selectedLayers: ["rain_soft", "forest_stream", "distant_birds"],
+        selectedLayers: ["rain_soft", "wind_leaves", "distant_birds"],
         poeticLang: "DUAL",
         poeticOverlayOnScreen: false,
         customCaptionEn: "",
@@ -2044,7 +2095,8 @@ function corsHeaders() {
       ];
 
       const CHANGELOG = [
-        { version: "v2.25.0", date: "Beta Terbaru", summary: "Tahap 1 — Nature & Village Healing Studio (100% Gratis & Ringan): (1) Profil Sutradara ke-8 'Nature & ASMR Slow-Cinema' + Format Video ke-4 'Pure Ambient / Zero-VO' (otomatis matikan Voice Over & Wardrobe Lock, fokus tripod stabil, fisika hujan/sungai/kabut, anti-flicker, & seamless loop). (2) Panel lipat 'Nature & Village Healing Studio': 6 tema (Hutan Hujan, Sungai Pakis, Pagi Desa, Teras Bambu, Hujan Malam, Pegunungan Kabut), Soundscape Layer Builder 10 lapisan audio alam, & Generator Caption Puitis 1 baris EN/ID + paket hashtag alam (opsional Variasi AI). (3) Multi-Duration Loop Planner: 10 dtk Seamless Loop, 1 mnt Journey (6 klip), & 5 mnt Healing/Sleep (8 Master Loop × 10 dtk — hemat ±73% kuota AI) lengkap dengan panduan susun crossfade. (4) Penilai otomatis di hasil storyboard berubah ke 'Visual & Loop Score' + status 'Zero-VO (Ambient)' untuk video alam." },
+        { version: "v2.26.0", date: "Beta Terbaru", summary: "Tahap 2 — Multi-Production House Switcher + 8 Perbaikan Hasil Audit 16 Screenshot + JSON Drive Terlabel House: (1) Bar 5 Rumah Produksi 1-klik (Dakwah, Jawa NJ/TKS, Drama Keluarga, Viral Short, Nature & Desa) + tombol 'Tampilkan Semua Panel' agar layar ringkas & bebas salah setting. (2) Grid simetris di layar lebar: Format Video 2×2, Profil Sutradara 4×2, Gaya Visual 4×4. (3) Label DNA konsisten saat Global OFF ('Siap (Global OFF)') + bersihkan tanda bintang '*' markdown di deskripsi tokoh. (4) Selaraskan default audio layer tema Hutan Hujan Tropis ('Angin Daun / Bambu'). (5) Masking privasi '👁' pada OAuth Client ID di Pustaka. (6) Dashboard rapi (hapus versi lama v2.12, perjelas 'Checklist Upload (Opsional)') + pindahkan tombol 'Bersihkan Riwayat' ke dalam panel lipat. (7) Nama file proyek JSON bertag House (projek_<house>_<judul>_...) + filter per House, pencarian, & tombol hapus file duplikat di daftar Google Drive." },
+        { version: "v2.25.0", date: "Sebelumnya", summary: "Tahap 1 — Nature & Village Healing Studio (100% Gratis & Ringan): (1) Profil Sutradara ke-8 'Nature & ASMR Slow-Cinema' + Format Video ke-4 'Pure Ambient / Zero-VO' (otomatis matikan Voice Over & Wardrobe Lock, fokus tripod stabil, fisika hujan/sungai/kabut, anti-flicker, & seamless loop). (2) Panel lipat 'Nature & Village Healing Studio': 6 tema (Hutan Hujan, Sungai Pakis, Pagi Desa, Teras Bambu, Hujan Malam, Pegunungan Kabut), Soundscape Layer Builder 10 lapisan audio alam, & Generator Caption Puitis 1 baris EN/ID + paket hashtag alam (opsional Variasi AI). (3) Multi-Duration Loop Planner: 10 dtk Seamless Loop, 1 mnt Journey (6 klip), & 5 mnt Healing/Sleep (8 Master Loop × 10 dtk — hemat ±73% kuota AI) lengkap dengan panduan susun crossfade. (4) Penilai otomatis di hasil storyboard berubah ke 'Visual & Loop Score' + status 'Zero-VO (Ambient)' untuk video alam." },
         { version: "v2.24.1", date: "Sebelumnya", summary: "Perbaikan Minor Hasil Review 15 Screenshot Produksi: (1) Cap waktu lokal lengkap (YYYYMMDD-HHmmss) di nama file Backup/Proyek JSON + jam:menit (YYYY-MM-DD HH:mm) di daftar Google Drive agar urutan file langsung jelas. (2) Deteksi otomatis pasangan Istri ↔ Suami dari DNA (mis. Mak Ijah & Pak Budi) — otomatis melarang AI memanggil 'Nak' ke pasangan, dan tombol 'Cek Tata Krama & Hook' + 'Perbaiki Sapaan Otomatis' kini langsung menangkap & mengganti salah panggilan 'Nak' menjadi 'Pak'. (3) Fix rasio gambar preview Gemini agar mengikuti target rasio proyek (mis. 9:16 portrait). (4) Sinkron label tab 43 → 48 Genre + perapian grid kartu ke-7 Profil Sutradara & bar tombol Paket 3 Sosmed." },
         { version: "v2.24.0", date: "Sebelumnya", summary: "Suite Content Creator Viral (10–30 dtk) + Language Guard + Tata Krama + Drive Rapi: (1) Cooldown otomatis 35 dtk saat GroqCloud kena 429 Rate Limit agar batch besar lancar tanpa mengetuk ulang. (2) Tombol 1-klik 'Mode Indonesia (Non-Jawa)' + Pop-up Pre-Flight Cek Bahasa otomatis sebelum Generate jika Mode Jawa masih nyala pada proyek Indonesia. (3) Aturan Sapaan & Tata Krama tokoh (mis. istri → suami wajib 'Pak', bukan nama langsung) di kartu DNA & panel Budaya + Pemeriksa Cepat Voice Over & 1-klik perbaiki sapaan. (4) Nama file Backup Google Drive diperbaiki (tanpa ep__, ep0 kembar, atau potong tengah kata) + label Dashboard 'Belum' (bukan 'Terlewat'). (5) Panel baru 'Viral Short Creator (10–30 dtk)': Preset 1-klik 9:16 + Racik 3 Ide Viral AI + Paket Caption 3 Sosmed (IG Reels/YT Shorts/FB Reels) + Skor Hook & 3 Alternatif Hook A/B." },
         { version: "v2.23.0", date: "Sebelumnya", summary: "Antrean 200 Judul Seri (NJ001–NJ200) + Preset NJ 30 Detik (TKS Rules): (1) Panel baru 'Antrean List Judul Seri' — upload file .txt atau paste 200 baris judul, pencarian kode/judul, filter (Semua/Belum/Selesai/Kembar), deteksi otomatis judul kembar (mis. NJ003/NJ004), checklist tersimpan, dan tombol 1-klik 'Produksi Episode Ini' (otomatis mengisi judul, End-Card kode seri, durasi 3×10 dtk, 9:16, & mode Tunggal/Berdialog). (2) Preset 'NJ 30 Detik (TKS Rules)' — Kunci Wajah Saja (Wardrobe Lock OFF agar pakaian berganti sesuai tema), tanpa dalil (pepatah Jawa saja), sapaan 'Lur', label Google Flow Mode BAHAN, serta filter otomatis caption max 6 hashtag wajib #FBreels (hapus otomatis #TKS / kode episode / dalil). (3) Rotasi cepat Gemini diperketat (<5 dtk) agar 7 key tercepat (0,4–1,0 dtk) lebih diprioritaskan." },
@@ -2494,6 +2546,14 @@ function corsHeaders() {
         activeQueueItemId: null,
         viralCreator: { ...DEFAULT_VIRAL_CREATOR, ...(loadJson(STORAGE_KEYS.VIRAL_CREATOR, {}) || {}) },
         natureStudio: { ...DEFAULT_NATURE_STUDIO, ...(loadJson(STORAGE_KEYS.NATURE_STUDIO, {}) || {}) },
+        activeHouse: (() => {
+          const saved = String(localStorage.getItem(STORAGE_KEYS.ACTIVE_HOUSE) || "DAKWAH").toUpperCase();
+          return PRODUCTION_HOUSES.some(h => h.id === saved) ? saved : "DAKWAH";
+        })(),
+        showAllHousePanels: false,
+        gdriveCidVisible: false,
+        gdriveHouseFilter: "ALL",
+        gdriveSearch: "",
         sbInspectorOpen: false,
         videoRenderOpts: { ...DEFAULT_VIDEO_RENDER_OPTS, ...(loadJson(STORAGE_KEYS.VIDEO_RENDER_OPTS, {}) || {}) },
         renderPanelTab: "SUBTITLE",
@@ -4395,9 +4455,9 @@ function corsHeaders() {
         banner.replaceChildren(
           el("span", { style: "flex:1;min-width:170px;line-height:1.35", text: msg }),
           el("button", {
-            className: isOn ? "btn-outline" : "btn-primary",
+            className: "btn-outline",
             type: "button",
-            style: "min-height:30px;padding:3px 10px;font-size:11.5px",
+            style: `min-height:30px;padding:3px 10px;font-size:11.5px;${!isOn ? "border-color:var(--primary);color:var(--primary);font-weight:700" : ""}`,
             text: isOn ? "Matikan untuk Video Baru" : "Aktifkan DNA",
             onClick: () => {
               if (!state.useDnaInGenerate) {
@@ -4525,9 +4585,10 @@ function corsHeaders() {
             el("div", { className: "key-row-info", style: "min-width:150px;flex:1" },
               el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:wrap" },
                 el("button", {
-                  className: `dna-toggle-pill ${d.active !== false ? "active" : ""}`,
+                  className: `dna-toggle-pill ${isCharActive ? "active" : ""}`,
                   type: "button",
-                  text: d.active !== false ? "☑ Aktif" : "○ Nonaktif",
+                  style: (!state.useDnaInGenerate && d.active !== false) ? "background:#FEF3C7;color:#92400E;border-color:#D97706" : "",
+                  text: d.active === false ? "○ Nonaktif" : (state.useDnaInGenerate ? "☑ Aktif" : "⏸ Siap (Global OFF)"),
                   onClick: () => {
                     d.active = d.active === false;
                     saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
@@ -4537,7 +4598,7 @@ function corsHeaders() {
                 el("strong", { text: `${d.name} • ${d.role} (${d.voiceId})` }),
                 d.seriesTitle ? el("span", { className: "badge", style: "font-size:10px;padding:1px 6px", text: `📺 ${d.seriesTitle}` }) : null
               ),
-              el("span", { style: "display:block;white-space:normal;margin-top:3px;line-height:1.45", text: d.desc }),
+              el("span", { style: "display:block;white-space:normal;margin-top:3px;line-height:1.45", text: String(d.desc || "").replace(/\*\*?/g, "").replace(/\s{2,}/g, " ").trim() }),
               d.salutationRule ? el("span", { style: "display:block;margin-top:3px;font-size:11px;color:#8C5A12;font-weight:600", text: `🙏 Sapaan: ${d.salutationRule}` }) : null,
               el("span", {
                 className: "section-sub",
@@ -5754,7 +5815,7 @@ function corsHeaders() {
               className: "collapse-head", type: "button", style: "background:transparent;border:none;padding:2px 0;text-align:left",
               onClick: () => { state[chkOpenKey] = !chkOpen; renderProductionDashboard(); }
             },
-              el("span", { style: "font-size:11.5px;font-weight:700;color:var(--primary)", text: `☑ Checklist Tahapan (${chkPct}%)` }),
+              el("span", { style: "font-size:11.5px;font-weight:700;color:var(--primary)", text: `☑ Checklist Upload (Opsional ${chkDone}/${p.checklist.length})` }),
               el("span", { className: `collapse-pill ${chkOpen ? "open" : ""}`, text: chkOpen ? "▲ Lipat" : "▼ Buka" })
             ),
             chkOpen ? el("div", { className: "checklist-grid" }, ...p.checklist.map(item => el("button", {
@@ -5917,7 +5978,7 @@ function corsHeaders() {
         box.replaceChildren(
           el("div", { className: "section-head" },
             el("div", {},
-              el("div", { className: "section-title", text: "📊 Dashboard Produksi Pro v2.12" }),
+              el("div", { className: "section-title", text: "📊 Dashboard Produksi" }),
               el("div", { className: "section-sub", text: "Projek Utama & Sub, Checklist % Aktual, Grafik Donut/Bar, & Kalender Planner." })
             ),
             el("div", { className: "row", style: "gap:6px" },
@@ -6260,32 +6321,183 @@ function corsHeaders() {
         return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
       }
 
+      // v2.26.0: Multi-Production House Switcher helpers
+      function getHouseObj(id = null) {
+        const hid = String(id || state.activeHouse || "DAKWAH").toUpperCase();
+        return PRODUCTION_HOUSES.find(h => h.id === hid) || PRODUCTION_HOUSES[0];
+      }
+      function inferHouseTagFromStoryboard(sb) {
+        if (!sb) return getHouseObj().tag;
+        if (sb.houseId && PRODUCTION_HOUSES.some(h => h.id === sb.houseId)) return getHouseObj(sb.houseId).tag;
+        if (sb.format === "PURE_AMBIENT" || sb.directorProfile === "NATURE_SLOW" || sb?.ambientMeta?.isAmbient) return "nature";
+        if (sb.directorProfile === "VIRAL") return "viral";
+        if (sb.directorProfile === "JAWA_POETIC" || sb.directorProfile === "JAWA_EPIC" || /^NJ\d+/i.test(String(sb.title || ""))) return "jawa";
+        if (/komedi|keluarga|drama|ceo|mafia|cinderella/i.test(String(sb.genre || ""))) return "drama";
+        return getHouseObj().tag;
+      }
+      function inferHouseFromFileName(fileName = "") {
+        const n = String(fileName || "").toLowerCase();
+        const m = n.match(/^projek_(dakwah|jawa|drama|viral|nature)_/);
+        if (m) return m[1];
+        if (/nj\d{2,4}|gemati|ojo_lali|traktor_jumat/.test(n)) return "jawa";
+        if (/hutan|rain|sungai|desa|alam|kabut|healing/.test(n)) return "nature";
+        if (/komedi|keluarga|drama|arisan|diet/.test(n)) return "drama";
+        if (/viral|short|reels/.test(n)) return "viral";
+        return "dakwah";
+      }
+      function applyHousePanelVisibility() {
+        const showAll = !!state.showAllHousePanels;
+        const activePanels = new Set(getHouseObj().panels || []);
+        for (const pid of ["jawaProBox", "njQueueBox", "viralCreatorBox", "natureStudioBox"]) {
+          const node = document.getElementById(pid);
+          if (node) node.style.display = (showAll || activePanels.has(pid)) ? "flex" : "none";
+        }
+      }
+      function switchProductionHouse(houseId, applyDefaults = true) {
+        const h = getHouseObj(houseId);
+        state.activeHouse = h.id;
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_HOUSE, h.id);
+        if (applyDefaults) {
+          const jp = getJawaPro();
+          if (h.id === "JAWA") {
+            jp.enabled = true;
+            state.genreGroup = "JAWA";
+            const g = VIDEO_GENRES.find(x => x.id === h.genreId);
+            if (g) state.videoGenre = g;
+            state.directorProfile = "JAWA_POETIC";
+            localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "JAWA_POETIC");
+            if (state.videoFormat === "PURE_AMBIENT") state.videoFormat = "DIALOGUE";
+            state.videoRatio = "9:16";
+            state.defaultSceneOptions.voiceOver = true;
+            state.defaultSceneOptions.wardrobeLock = false;
+            jp.panelOpen = true;
+          } else if (h.id === "NATURE") {
+            jp.enabled = false; jp.tksNjRules = false;
+            state.videoFormat = "PURE_AMBIENT";
+            state.directorProfile = "NATURE_SLOW";
+            localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "NATURE_SLOW");
+            state.genreGroup = "LIFESTYLE";
+            const th = getNatureThemeObj();
+            const g = VIDEO_GENRES.find(x => x.id === th.genreId);
+            if (g) state.videoGenre = g;
+            state.videoRatio = "9:16";
+            const pl = getNatureLoopPlanObj();
+            state.defaultSceneDurationSec = pl.durSec;
+            state.customEpisodeDurationSec = pl.scenes * pl.durSec;
+            state.defaultSceneOptions.voiceOver = false;
+            state.defaultSceneOptions.wardrobeLock = false;
+            state.defaultSceneOptions.ambienceSfx = true;
+            state.defaultSceneOptions.kineticTypography = false;
+            getNatureStudio().panelOpen = true;
+            saveNatureStudio();
+          } else if (h.id === "VIRAL") {
+            jp.enabled = false; jp.tksNjRules = false;
+            if (state.videoFormat === "PURE_AMBIENT") state.videoFormat = "MOVIE_STORYTELLING";
+            state.directorProfile = "VIRAL";
+            localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "VIRAL");
+            state.videoRatio = "9:16";
+            state.defaultSceneOptions.voiceOver = true;
+            state.defaultSceneOptions.wardrobeLock = true;
+            if (state.viralCreator) { state.viralCreator.panelOpen = true; saveViralCreator(); }
+          } else if (h.id === "DRAMA") {
+            jp.enabled = false; jp.tksNjRules = false;
+            if (state.videoFormat === "PURE_AMBIENT") state.videoFormat = "DIALOGUE";
+            state.directorProfile = "AUTO";
+            localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "AUTO");
+            state.genreGroup = "DRAMA";
+            const g = VIDEO_GENRES.find(x => x.id === h.genreId);
+            if (g) state.videoGenre = g;
+            state.defaultSceneOptions.voiceOver = true;
+            state.defaultSceneOptions.wardrobeLock = true;
+            state.customEpisodeDurationSec = null;
+          } else {
+            // DAKWAH
+            jp.enabled = false; jp.tksNjRules = false;
+            if (state.videoFormat === "PURE_AMBIENT") state.videoFormat = "MOVIE_STORYTELLING";
+            state.directorProfile = "AUTO";
+            localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "AUTO");
+            state.genreGroup = "CORE";
+            const g = VIDEO_GENRES.find(x => x.id === h.genreId);
+            if (g) state.videoGenre = g;
+            state.defaultSceneOptions.voiceOver = true;
+            state.defaultSceneOptions.wardrobeLock = true;
+            state.customEpisodeDurationSec = null;
+          }
+          saveJawaPro();
+        }
+        if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+        else { renderProductionHouseBar(); applyHousePanelVisibility(); }
+        showToast(`${h.icon} Rumah Produksi aktif: ${h.label}`);
+      }
+      function renderProductionHouseBar() {
+        const bar = document.getElementById("productionHouseBar");
+        if (!bar) return;
+        const active = getHouseObj();
+        bar.replaceChildren(
+          el("div", { className: "section-head", style: "margin:0;gap:6px;flex-wrap:wrap" },
+            el("div", { style: "min-width:0" },
+              el("div", { className: "section-title", style: "font-size:13px;color:var(--primary)", text: "🏠 Pilih Rumah Produksi (Multi-Production House)" }),
+              el("div", { className: "section-sub", style: "font-size:11px", text: "Otomatis menyesuaikan panel, sutradara & sakelar agar cepat & bebas salah setting." })
+            ),
+            el("div", { className: "row", style: "gap:6px;align-items:center" },
+              el("span", { className: "status-pill-on", style: `background:${active.accent}`, text: `${active.icon} ${active.label}` }),
+              el("button", {
+                className: `chip ${state.showAllHousePanels ? "active" : ""}`,
+                type: "button",
+                style: "min-height:28px;padding:2px 9px;font-size:11px;white-space:nowrap",
+                text: state.showAllHousePanels ? "✓ Semua Panel" : "⊞ Lihat Semua",
+                onClick: () => {
+                  state.showAllHousePanels = !state.showAllHousePanels;
+                  renderProductionHouseBar();
+                  applyHousePanelVisibility();
+                }
+              })
+            )
+          ),
+          el("div", { className: "house-grid" },
+            ...PRODUCTION_HOUSES.map(h => el("button", {
+              className: `house-btn ${h.id === active.id ? "active" : ""}`,
+              type: "button",
+              onClick: () => switchProductionHouse(h.id, true)
+            },
+              el("span", { className: "house-emoji", text: h.icon }),
+              el("div", { style: "min-width:0" },
+                el("div", { className: "house-title", text: h.label }),
+                el("div", { className: "house-sub", text: h.sub })
+              )
+            ))
+          )
+        );
+        applyHousePanelVisibility();
+      }
+
       function buildSmartProjectFileName(sb) {
         const raw = String(sb?.title || "proyek").trim();
         const ts = formatLocalFileTimestamp(new Date());
+        const houseTag = inferHouseTagFromStoryboard(sb);
         // Pattern 1: NJ014 - OJO LALI ASAL
         const njMatch = raw.match(/^([A-Za-z]{1,6}\d{1,4})\s*[-:–—]\s*(.+)$/);
         if (njMatch) {
           const code = njMatch[1].toLowerCase();
-          const rest = slugWordSafe(njMatch[2], 28) || "episode";
-          return `projek_${code}_${rest}_${ts}_${APP_VERSION}.json`;
+          const rest = slugWordSafe(njMatch[2], 26) || "episode";
+          return `projek_${houseTag}_${code}_${rest}_${ts}_${APP_VERSION}.json`;
         }
         // Pattern 2: Serial Komedi POV Keluarga Indonesia — Ep 2: Diet Kilat Berakhir Nyeleneh
         const epMatch = raw.match(/^(.*?)\s*[—–\-:,]?\s*(?:ep(?:isode)?)\s*(\d+)\s*[:\-–—.]?\s*(.*)$/i);
         if (epMatch) {
-          const seriesSlug = slugWordSafe(epMatch[1], 22) || "serial";
+          const seriesSlug = slugWordSafe(epMatch[1], 20) || "serial";
           const epNumRaw = parseInt(epMatch[2], 10);
           const epTag = Number.isFinite(epNumRaw) && epNumRaw > 0 ? `ep${String(epNumRaw).padStart(2, "0")}` : "";
-          const epTitleSlug = slugWordSafe(epMatch[3], 22);
-          const parts = ["projek", seriesSlug, epTag, epTitleSlug, ts, APP_VERSION].filter(Boolean);
+          const epTitleSlug = slugWordSafe(epMatch[3], 20);
+          const parts = ["projek", houseTag, seriesSlug, epTag, epTitleSlug, ts, APP_VERSION].filter(Boolean);
           return `${parts.join("_")}.json`;
         }
         // Fallback: word-safe clean slug + optional sb.episodeNumber
-        const base = slugWordSafe(raw.replace(/\bep\s*[:\-–—_]*$/i, ""), 30) || "storyboard";
+        const base = slugWordSafe(raw.replace(/\bep\s*[:\-–—_]*$/i, ""), 28) || "storyboard";
         const epFallback = (Number.isFinite(Number(sb?.episodeNumber)) && Number(sb.episodeNumber) > 0)
           ? `ep${String(Number(sb.episodeNumber)).padStart(2, "0")}`
           : "";
-        return `${["projek", base, epFallback, ts, APP_VERSION].filter(Boolean).join("_")}.json`;
+        return `${["projek", houseTag, base, epFallback, ts, APP_VERSION].filter(Boolean).join("_")}.json`;
       }
 
       // v2.24.1: Family & Spouse Salutation / Tata Krama Checker & Auto-Fixer
@@ -7364,6 +7576,7 @@ function corsHeaders() {
         return {
           kind: "dakwah_studio_full_project",
           version: APP_VERSION,
+          houseId: String(inferHouseTagFromStoryboard(sb) || "dakwah").toUpperCase(),
           exportedAt: new Date().toISOString(),
           storyboard: sb,
           seriesBible: state.seriesBible || null,
@@ -10258,7 +10471,7 @@ function corsHeaders() {
           refFormats(); refGenreGroups(); refGenres(); refDuration();
           if (customEpInp) customEpInp.value = state.customEpisodeDurationSec ? String(state.customEpisodeDurationSec) : "";
           refVStyles16(); refVRatio(); refEngines(); refLangs();
-          syncWorkflowUI(); renderDirectorProfiles(); renderJawaProPanel(); renderNjQueuePanel(); renderViralCreatorPanel(); renderNatureStudioPanel(); renderGlobalProdControls();
+          syncWorkflowUI(); renderProductionHouseBar(); renderDirectorProfiles(); renderJawaProPanel(); renderNjQueuePanel(); renderViralCreatorPanel(); renderNatureStudioPanel(); renderGlobalProdControls();
           updateModeBadgesUI(); renderDnaList();
         };
 
@@ -10728,6 +10941,7 @@ function corsHeaders() {
 
         loadGdriveSession();
         renderBrandUI();
+        renderProductionHouseBar();
         renderDirectorProfiles();
         renderJawaProPanel();
         renderNjQueuePanel();
@@ -11017,7 +11231,19 @@ function corsHeaders() {
         try {
           state.gdriveStatus = "Mengunggah backup ke My Drive / " + GDRIVE_FOLDER_NAME + "...";
           renderWebDriveSyncCard();
-          const payload = JSON.stringify({ version: APP_VERSION, brand: state.brand, drafts: state.drafts, dna: state.characterDna, activityLog: state.activityLog, productionProjects: state.productionProjects }, null, 2);
+          const payload = JSON.stringify({
+            version: APP_VERSION,
+            activeHouse: state.activeHouse,
+            brand: state.brand,
+            drafts: state.drafts,
+            dna: state.characterDna,
+            activityLog: state.activityLog,
+            productionProjects: state.productionProjects,
+            jawaPro: state.jawaPro,
+            njQueue: state.njQueue,
+            viralCreator: state.viralCreator,
+            natureStudio: state.natureStudio
+          }, null, 2);
           const act = await gdriveUploadJson(GDRIVE_BACKUP_FILE, payload);
           state.gdriveStatus = `✓ Backup '${GDRIVE_BACKUP_FILE}' berhasil ${act} di My Drive / ${GDRIVE_FOLDER_NAME}.`;
           recordActivity("BACKUP DRIVE", GDRIVE_BACKUP_FILE, `My Drive / ${GDRIVE_FOLDER_NAME}`);
@@ -11106,6 +11332,7 @@ function corsHeaders() {
           const files = (data.files || []).map(f => ({
             ...f,
             verBadge: extractVersionBadge(f.name),
+            houseTag: inferHouseFromFileName(f.name),
             kind: /dakwah-studio-backup/i.test(f.name) ? "BACKUP" : "PROJECT"
           }));
           state.gdriveFiles = files;
@@ -11120,6 +11347,24 @@ function corsHeaders() {
           state.gdriveStatus = "⚠ " + (err.message || String(err));
         }
         renderTopGoogleAccountBar();
+        renderWebDriveSyncCard();
+      }
+
+      async function gdriveDeleteFileById(fileId, fileName) {
+        if (!confirm(`Hapus file "${fileName}" dari Google Drive? (Dipindah ke Sampah Drive)`)) return;
+        try {
+          const res = await gdriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ trashed: true })
+          });
+          if (!res.ok) throw new Error("Gagal menghapus file (HTTP " + res.status + ").");
+          state.gdriveFiles = (state.gdriveFiles || []).filter(f => f.id !== fileId);
+          state.gdriveStatus = `✓ File '${fileName}' dipindah ke Sampah Google Drive.`;
+          showToast(`File "${fileName}" dihapus dari daftar Drive.`);
+        } catch (err) {
+          showToast(err.message || "Gagal menghapus file di Drive.");
+        }
         renderWebDriveSyncCard();
       }
 
@@ -11154,7 +11399,15 @@ function corsHeaders() {
         const looksLikeUrl = /^https?:\/\//i.test(rawCid);
         const validCid = rawCid.includes(".apps.googleusercontent.com");
         const backupFiles = (state.gdriveFiles || []).filter(f => f.kind === "BACKUP" || /dakwah-studio-backup/i.test(f.name));
-        const projectFiles = (state.gdriveFiles || []).filter(f => f.kind !== "BACKUP" && !/dakwah-studio-backup/i.test(f.name));
+        const allProjectFiles = (state.gdriveFiles || []).filter(f => f.kind !== "BACKUP" && !/dakwah-studio-backup/i.test(f.name));
+        const hf = String(state.gdriveHouseFilter || "ALL");
+        const sq = String(state.gdriveSearch || "").trim().toLowerCase();
+        const projectFiles = allProjectFiles.filter(f => {
+          const tag = f.houseTag || inferHouseFromFileName(f.name);
+          const okH = hf === "ALL" || tag === hf;
+          const okQ = !sq || String(f.name || "").toLowerCase().includes(sq);
+          return okH && okQ;
+        });
         const accountRow = (user || hasFreshToken)
           ? el("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:8px 10px" },
               el("div", { className: "row", style: "align-items:center;gap:8px;min-width:0;flex:1" },
@@ -11191,7 +11444,7 @@ function corsHeaders() {
           el("div", { className: "section-head" },
             el("div", {},
               el("div", { className: "section-title", text: `☁ Google Drive: Folder '${GDRIVE_FOLDER_NAME}'` }),
-              el("div", { className: "section-sub", text: `Backup Penuh (${GDRIVE_BACKUP_FILE}) & Proyek Studio (projek_*_${APP_VERSION}.json).` })
+              el("div", { className: "section-sub", text: `Backup Inti (${GDRIVE_BACKUP_FILE}) & Proyek bertag House (projek_<house>_*_${APP_VERSION}.json).` })
             ),
             el("span", { className: hasFreshToken ? "status-pill-on" : "status-pill-accent", text: hasFreshToken ? `✓ Aktif (${minsLeft}m)` : (validCid ? "Siap Login" : "○ Setup 1×") })
           ),
@@ -11199,21 +11452,28 @@ function corsHeaders() {
           autoSaveToggleRow,
           el("div", { className: "row", style: "gap:8px;align-items:center;flex-wrap:wrap" },
             el("input", {
-              type: "text",
+              type: state.gdriveCidVisible ? "text" : "password",
               placeholder: "Tempel OAuth Web Client ID (akhiran .apps.googleusercontent.com)",
               value: state.gdriveClientId || "",
-              style: `flex:1;min-width:220px;min-height:38px;font-size:12.5px;${looksLikeUrl ? "border-color:var(--error)" : ""}`,
+              autocomplete: "off",
+              style: `flex:1;min-width:200px;min-height:38px;font-size:12.5px;${looksLikeUrl ? "border-color:var(--error)" : ""}`,
               onInput: (e) => {
                 state.gdriveClientId = e.target.value.trim();
                 localStorage.setItem(STORAGE_KEYS.GDRIVE_CLIENT_ID, state.gdriveClientId);
               },
               onBlur: () => renderWebDriveSyncCard()
             }),
+            el("button", {
+              className: "btn-outline", type: "button", style: "min-height:38px;min-width:44px;padding:0 10px;font-size:13px",
+              title: state.gdriveCidVisible ? "Sembunyikan Client ID" : "Tampilkan Client ID",
+              text: state.gdriveCidVisible ? "🙈" : "👁",
+              onClick: () => { state.gdriveCidVisible = !state.gdriveCidVisible; renderWebDriveSyncCard(); }
+            }),
             el("button", { className: "btn-outline", type: "button", style: "min-height:38px;font-size:12px", text: "Salin Origin", onClick: () => copyText(originUrl, `Origin disalin: ${originUrl}`) })
           ),
           looksLikeUrl
             ? el("div", { className: "section-sub", style: "color:var(--error);font-weight:700", text: `⚠ "${rawCid}" adalah alamat Origin (untuk ditempel di Google Cloud Console), BUKAN Client ID. Client ID berupa angka panjang berakhiran .apps.googleusercontent.com.` })
-            : el("div", { className: "section-sub", style: "font-size:11.5px", text: `Di Google Cloud → Credentials → OAuth Client ID (Web application), masukkan '${originUrl}' ke Authorized JavaScript origins, lalu tempel Client ID (...apps.googleusercontent.com) ke kotak di atas. (Android APK otomatis tanpa isi ini.)` }),
+            : el("div", { className: "section-sub", style: "font-size:11.5px", text: `Client ID disembunyikan otomatis (klik 👁 untuk lihat). Masukkan '${originUrl}' ke Authorized JavaScript origins di Google Cloud.` }),
           el("div", { className: "row", style: "gap:8px;flex-wrap:wrap" },
             el("button", { className: "btn-primary", type: "button", style: "flex:1;min-width:140px;min-height:38px;font-size:12.5px", text: "☁ Backup ke Drive", onClick: gdriveBackupAll }),
             el("button", { className: "btn-outline", type: "button", style: "flex:1;min-width:150px;min-height:38px;font-size:12.5px", text: "↩ Pulihkan Backup Drive", onClick: () => gdriveRestoreBackup() }),
@@ -11236,17 +11496,55 @@ function corsHeaders() {
             )
           );
         }
-        if (projectFiles.length) {
-          children.push(
-            el("div", { style: "display:flex;flex-direction:column;gap:5px;margin-top:6px" },
-              el("div", { style: "font-size:11.5px;font-weight:800;color:var(--secondary)", text: `PROYEK STUDIO (${projectFiles.length} FILE)` }),
-              ...projectFiles.map(f => el("button", {
-                className: "chip", type: "button", style: "text-align:left;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap",
+        if (allProjectFiles.length) {
+          const houseChips = [["ALL", `Semua (${allProjectFiles.length})`], ...PRODUCTION_HOUSES.map(h => [h.tag, `${h.icon} ${h.label.split(" ")[0]}`])];
+          const listWrap = el("div", { style: "display:flex;flex-direction:column;gap:5px" });
+          const renderDriveRows = () => {
+            const qNow = String(state.gdriveSearch || "").trim().toLowerCase();
+            const curFiles = allProjectFiles.filter(f => {
+              const tg = f.houseTag || inferHouseFromFileName(f.name);
+              return (hf === "ALL" || tg === hf) && (!qNow || String(f.name || "").toLowerCase().includes(qNow));
+            });
+            if (!curFiles.length) {
+              listWrap.replaceChildren(el("div", { className: "section-sub", style: "padding:8px 0", text: "Tidak ada file proyek yang cocok dengan filter." }));
+              return;
+            }
+            listWrap.replaceChildren(...curFiles.map(f => el("div", { className: "row", style: "gap:6px;align-items:stretch;flex-wrap:nowrap" },
+              el("button", {
+                className: "chip", type: "button", style: "flex:1;min-width:0;text-align:left;border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap",
                 onClick: () => gdriveLoadProjectById(f.id, f.name, "PROJECT")
               },
-                el("span", { style: "font-weight:700", text: `🎬 ${f.name}` }),
-                el("span", { className: "section-sub", text: `${f.verBadge ? f.verBadge + " • " : ""}${formatDriveDisplayTime(f.modifiedTime)} • ✎ Muat & Edit` })
-              ))
+                el("span", { style: "font-weight:700;word-break:break-word", text: `🎬 ${f.name}` }),
+                el("span", { className: "section-sub", style: "white-space:nowrap", text: `${f.verBadge ? f.verBadge + " • " : ""}${formatDriveDisplayTime(f.modifiedTime)} • ✎ Muat` })
+              ),
+              el("button", {
+                className: "btn-outline", type: "button", style: "min-width:40px;padding:0 8px;border-radius:10px;color:var(--error);border-color:var(--outline-var)",
+                title: `Hapus file duplikat/lama: ${f.name}`,
+                text: "🗑",
+                onClick: () => gdriveDeleteFileById(f.id, f.name)
+              })
+            )));
+          };
+          renderDriveRows();
+          children.push(
+            el("div", { style: "display:flex;flex-direction:column;gap:6px;margin-top:6px" },
+              el("div", { style: "font-size:11.5px;font-weight:800;color:var(--secondary)", text: `PROYEK STUDIO (${projectFiles.length}/${allProjectFiles.length} FILE)` }),
+              el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
+                ...houseChips.map(([id, lbl]) => el("button", {
+                  className: `chip ${hf === id ? "active" : ""}`, type: "button",
+                  style: "min-height:28px;padding:2px 9px;font-size:11px",
+                  text: lbl,
+                  onClick: () => { state.gdriveHouseFilter = id; renderWebDriveSyncCard(); }
+                }))
+              ),
+              el("input", {
+                type: "text",
+                value: state.gdriveSearch || "",
+                placeholder: "🔎 Cari nama file di Google Drive (mis. nj014, kopi, hutan)...",
+                style: "min-height:34px;font-size:12px",
+                onInput: (e) => { state.gdriveSearch = e.target.value; renderDriveRows(); }
+              }),
+              listWrap
             )
           );
         }
