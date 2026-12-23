@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio Beta v2.22.0 — Budaya Jawa Pro, Continuity Lock &amp; End-Card Seri</title>
+  <title>Dakwah Studio Beta v2.22.1 — Budaya Jawa Pro, Isolasi Cast Serial &amp; Rotasi Key</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -133,7 +133,7 @@
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px;
     }
     .director-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 9px;
     }
     .director-card {
       text-align: left; border: 1.2px solid var(--outline-var); background: var(--surface);
@@ -736,7 +736,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.22.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.22.1</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -953,7 +953,7 @@
                 <span class="status-pill-on" id="activeGenreStatus">✓ Islami</span>
               </div>
               <div class="row" id="genreGroupChips" style="margin-bottom:8px"></div>
-              <input type="text" id="genreSearchInput" placeholder="🔎 Cari 43 genre (Relaxation, Natural, Travel, Food, CEO, Islami...)" style="margin-bottom:10px" />
+              <input type="text" id="genreSearchInput" placeholder="🔎 Cari 48 genre (Jawa, Relaxation, Natural, Travel, Food, CEO, Islami...)" style="margin-bottom:10px" />
               <div class="genre-grid" id="videoGenreGrid"></div>
             </div>
 
@@ -1567,7 +1567,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.22.0";
+      const APP_VERSION = "v2.22.1";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -1819,7 +1819,7 @@ function corsHeaders() {
           icon: "🎬",
           grad: "linear-gradient(135deg,#0B4232,#1F7A5D)",
           label: "Otomatis Genre",
-          badge: "Adaptif 43 Genre",
+          badge: "Adaptif 48 Genre",
           desc: "Menyesuaikan lensa, tata cahaya, ritme cut & nuansa secara otomatis sesuai genre aktif.",
           instruction: "Automatically adapt cinematography grammar, focal length, pacing, lighting, and sound design to match the active genre's highest theatrical benchmark."
         },
@@ -1880,7 +1880,8 @@ function corsHeaders() {
       ];
 
       const CHANGELOG = [
-        { version: "v2.22.0", date: "Beta Terbaru", summary: "Paket Budaya Jawa Pro + Continuity Lock (Beta terpisah, /web/ tetap beku di v2.21.0): (1) 2 Profil Sutradara baru (Sinema Jawa Puitis & Epik Box Office Nusantara) + 5 Sub-Genre Budaya Jawa (total 48 genre). (2) Panel Kontrol Budaya Jawa & Kontinuitas: pemilih Undhak-Usuk Basa (Unggah-Ungguh Otomatis, Ngoko, Krama Madya, Krama Inggil, Campuran ID), Ambience Khas Jawa, Era/Latar Visual, serta Kunci Kiri/Kanan (180° rule) & Properti Awal→Akhir anti-error seperti kasus pot/wajah tertukar. (3) Subtitle Ganda otomatis (baris 1 dialog asli/Jawa + baris 2 arti Indonesia) di video .webm & prompt. (4) Tab baru End-Card Seri Bernomor (ala NJ013) dengan 3 tema, pratinjau live, auto-append 2,8 dtk di .webm, & tombol Unduh Cover PNG." },
+        { version: "v2.22.1", date: "Beta Terbaru", summary: "Polish & Fix 5 Temuan Uji Produksi BETA: (1) Fix kebocoran pemeran antar Serial Baru — DNA lama tidak lagi tercampur ke Series Bible baru (ditambah sakelar 'Pakai DNA Lama di Serial Baru' default OFF, tag nama serial pada kartu DNA, serta injeksi otomatis Budaya Jawa Pro ke Series Bible). (2) Fix teks 'Belum ada foto acuan' yang menempel ke deskripsi di kartu DNA (kini rapi di baris baru). (3) Sinkron label 43 → 48 genre pada kotak cari & badge Otomatis Genre. (4) Grid Profil Sutradara lebih seimbang + tombol 'Preset Cepat: Nasihat Mbah (NJ)' kini otomatis menyorot kategori Jawa, kartu genre, & bahasa di layar. (5) Rotasi merata antar Gemini key sehat & cepat (<12 dtk) agar kuota RPM 10 key lebih awet." },
+        { version: "v2.22.0", date: "Sebelumnya", summary: "Paket Budaya Jawa Pro + Continuity Lock (Beta terpisah, /web/ tetap beku di v2.21.0): (1) 2 Profil Sutradara baru (Sinema Jawa Puitis & Epik Box Office Nusantara) + 5 Sub-Genre Budaya Jawa (total 48 genre). (2) Panel Kontrol Budaya Jawa & Kontinuitas: pemilih Undhak-Usuk Basa (Unggah-Ungguh Otomatis, Ngoko, Krama Madya, Krama Inggil, Campuran ID), Ambience Khas Jawa, Era/Latar Visual, serta Kunci Kiri/Kanan (180° rule) & Properti Awal→Akhir anti-error seperti kasus pot/wajah tertukar. (3) Subtitle Ganda otomatis (baris 1 dialog asli/Jawa + baris 2 arti Indonesia) di video .webm & prompt. (4) Tab baru End-Card Seri Bernomor (ala NJ013) dengan 3 tema, pratinjau live, auto-append 2,8 dtk di .webm, & tombol Unduh Cover PNG." },
         { version: "v2.21.0", date: "Stabil", summary: "Stabilitas Produksi & Workflow Drive: (1) Panel Penggabungan Video Ringan (.webm) kini SELALU tampil di semua mode (Opsi A/B/C) tanpa perlu pindah mode manual. (2) Fix lipat/buka penuh Studio Kunci DNA Konsistensi (melipat daftar, toolbar, & form sekaligus) dengan tombol '+ Tambah Karakter DNA Baru' terpisah. (3) Nama file JSON bertanda versi (projek_<judul>_v2.21.0.json & dakwah-studio-backup_v2.21.0.json) + badge versi di daftar Google Drive. (4) Sakelar Auto-Save ke Google Drive otomatis tiap selesai produksi Storyboard / Auto-Dracin. (5) Timeout OpenRouter lebih responsif (22 dtk) + jeda retry 503 Gemini seimbang (1,5 dtk) + peringatan 'Utamakan Cadangan'. (6) Pemilih Channel Stabil / Beta (versions.json) di modal Info Versi." },
         { version: "v2.20.0", date: "Sebelumnya", summary: "Audit & Fix 4 Bug Utama: (1) Tombol Generate Naskah kini ikut sinkron saat durasi episode diketik manual / Reset / Ide AI. (2) Fix OpenRouter 'OK tapi 0 hasil' — bersihkan blok <think>, dukung fallback reasoning, tolak JSON kosong/echo schema, normalisasi alias ide/scenes, & tampilkan tombol Coba Ulang jika hasil tetap kosong. (3) Studio Kunci DNA Pro — tombol Edit karakter & prompt Turnaround Sheet editable + Simpan, Upload/Ganti foto profil/sheet langsung dengan zoom klik, plus Isolasi Cast (toggle ON/OFF global & per-karakter + banner daftar tokoh aktif di atas tombol Generate agar karakter proyek lama tidak bocor ke video baru). (4) Optimasi kecepatan Gemini — urutkan key sehat tercepat (lastLatencyMs), timeout teks adaptif 22–28 dtk, dan jeda retry lebih ringkas." },
         { version: "v2.19.0", date: "Sebelumnya", summary: "Tahap 3 (Ide C) — Upgrade Penggabungan Video Pro (.webm): 15 Preset Subtitle sinematik (Zamrud Islami, Klasik Emas, Netflix Dokumenter, Hormozi Viral, TikTok Kapsul, Glassmorphism, Arabesque, dll.), Gerak Kamera & Partikel per klip, Mode Fit Cover / Blur Fit, 7 Filter Warna + Vignette, Watermark Teks & Logo PNG 4 sudut, Audio Mixer BGM MP3/WAV (loop, fade, auto-ducking & volume), serta Pratinjau Frame Live WYSIWYG." },
@@ -2893,9 +2894,13 @@ function corsHeaders() {
             const sa = scoreKey(a);
             const sb = scoreKey(b);
             if (sa !== sb) return sa - sb;
-            const la = ensureKeyMeta(state.apiKeys[a]).lastLatencyMs || 9999;
-            const lb = ensureKeyMeta(state.apiKeys[b]).lastLatencyMs || 9999;
-            return la - lb;
+            // Balanced round-robin among healthy fast keys (<12s); only demote noticeably slow keys
+            const la = ensureKeyMeta(state.apiKeys[a]).lastLatencyMs || 0;
+            const lb = ensureKeyMeta(state.apiKeys[b]).lastLatencyMs || 0;
+            const slowA = la >= 12000 ? 1 : 0;
+            const slowB = lb >= 12000 ? 1 : 0;
+            if (slowA !== slowB) return slowA - slowB;
+            return 0; // preserve round-robin order starting from activeKeyIdx
           });
         }
         let lastErr = null;
@@ -4216,6 +4221,19 @@ function corsHeaders() {
                   renderDnaList();
                 }
               }),
+              el("button", {
+                className: `dna-toggle-pill ${getJawaPro().reuseDnaInNewSeries ? "active" : ""}`,
+                type: "button",
+                title: "Jika OFF (direkomendasikan), membuat Series Bible baru selalu menghasilkan pemeran segar tanpa mencampur tokoh serial sebelumnya.",
+                text: getJawaPro().reuseDnaInNewSeries ? "✓ Pakai DNA Lama di Serial Baru: ON" : "🛡 Isolasi Cast Serial Baru: ON",
+                onClick: () => {
+                  const jp = getJawaPro();
+                  jp.reuseDnaInNewSeries = !jp.reuseDnaInNewSeries;
+                  saveJawaPro();
+                  renderDnaList();
+                  showToast(jp.reuseDnaInNewSeries ? "DNA lama akan ikut masuk saat membuat Series Bible baru." : "Isolasi Cast aktif — Series Bible baru selalu punya pemeran segar!");
+                }
+              }),
               el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
                 el("button", {
                   className: "btn-outline", type: "button", style: "min-height:28px;padding:2px 9px;font-size:11px",
@@ -4292,12 +4310,13 @@ function corsHeaders() {
                     renderDnaList();
                   }
                 }),
-                el("strong", { text: `${d.name} • ${d.role} (${d.voiceId})` })
+                el("strong", { text: `${d.name} • ${d.role} (${d.voiceId})` }),
+                d.seriesTitle ? el("span", { className: "badge", style: "font-size:10px;padding:1px 6px", text: `📺 ${d.seriesTitle}` }) : null
               ),
-              el("span", { style: "white-space:normal", text: d.desc }),
+              el("span", { style: "display:block;white-space:normal;margin-top:3px;line-height:1.45", text: d.desc }),
               el("span", {
                 className: "section-sub",
-                style: `font-size:10.5px;color:${thumbUrl ? "var(--primary)" : "var(--muted)"};font-weight:700`,
+                style: `display:block;margin-top:4px;font-size:10.5px;color:${thumbUrl ? "var(--primary)" : "var(--muted)"};font-weight:700`,
                 text: `${thumbUrl ? "📷 Foto acuan terpasang (klik untuk zoom)" : "Belum ada foto acuan"}${d.customTurnaroundPrompt ? " • ✎ Prompt kustom tersimpan" : ""}`
               })
             ),
@@ -4413,8 +4432,11 @@ function corsHeaders() {
             const charBlock = meta.characters.length
               ? `Gunakan pemeran/DNA yang sama:\n${meta.characters.map(ch => `- ${ch.name} (${ch.role}, suara:${ch.voiceId}): ${ch.dnaDescription}`).join("\n")}`
               : `Tentukan 2-4 pemeran/elemen tetap dengan voiceId dari daftar resmi: ${voiceListStr}.`;
+            const reuseOldDna = !!getJawaPro().reuseDnaInNewSeries;
+            const initialDnaRule = reuseOldDna ? buildDnaBlockText() : "PENTING — CAST SEGAR: Buat daftar pemeran BARU yang sesuai khusus dengan premis serial ini. JANGAN memakai tokoh dari proyek/serial lain sebelumnya.";
+            const jawaSeriesRule = buildJawaProDirectiveBlock();
             const json = await callGeminiJson(
-              `Buatkan Series Bible Film / Drama Berseri Bahasa Indonesia.\nPremis Serial: ${premise}\nGenre: ${state.videoGenre.name}\nTotal Rencana Serial: ${safeCount} episode.\nGaya Visual: ${state.videoVisualStyle.name}\nAturan visual wajib: ${mod.directive}\n${buildDnaBlockText()}\n${charBlock}\n${continuity}\nBuatkan HANYA episodeNumber ${startEp} sampai ${endEp}. Tiap episode wajib punya cliffhanger kuat.`,
+              `Buatkan Series Bible Film / Drama Berseri Bahasa Indonesia.\nPremis Serial: ${premise}\nGenre: ${state.videoGenre.name}\nTotal Rencana Serial: ${safeCount} episode.\nGaya Visual: ${state.videoVisualStyle.name}\nAturan visual wajib: ${mod.directive}\n${jawaSeriesRule}\n${initialDnaRule}\n${charBlock}\n${continuity}\nBuatkan HANYA episodeNumber ${startEp} sampai ${endEp}. Tiap episode wajib punya cliffhanger kuat.`,
               {
                 type: "OBJECT",
                 properties: {
@@ -4454,7 +4476,8 @@ function corsHeaders() {
           state.seriesBible = { ...meta, episodes: allEpisodes, genre: state.videoGenre.name };
           if (meta.characters.length) {
             state.characterDna = meta.characters.slice(0, 6).map((c, i) => ({
-              id: `series_${Date.now()}_${i}`, name: c.name, role: c.role, voiceId: c.voiceId, desc: c.dnaDescription
+              id: `series_${Date.now()}_${i}`, name: c.name, role: c.role, voiceId: c.voiceId, desc: c.dnaDescription,
+              active: true, seriesTitle: meta.seriesTitle || ""
             }));
             saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
             renderDnaList();
@@ -5759,14 +5782,14 @@ function corsHeaders() {
                 state.directorProfile = "JAWA_POETIC";
                 localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "JAWA_POETIC");
                 const nj = VIDEO_GENRES.find(g => g.id === "jawa_nasihat");
-                if (nj) state.videoGenre = nj;
+                if (nj) { state.videoGenre = nj; state.genreGroup = "JAWA"; }
                 const javLang = VOICE_LANGUAGES.find(l => l.code === "jv-ID");
                 if (javLang) state.selectedLanguage = javLang;
                 state.videoRenderOpts.dualSubtitleEnabled = true;
                 saveVideoRenderOpts();
                 saveJawaPro();
-                renderDirectorProfiles();
-                renderJawaProPanel();
+                if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+                else { renderDirectorProfiles(); renderJawaProPanel(); }
                 showToast("Preset Nasihat Mbah (Jawa Poetic + Unggah-Ungguh + Lock 180° + Subtitle Ganda) aktif!");
               }
             })

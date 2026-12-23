@@ -11,7 +11,7 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.22.0",
+      "version": "v2.22.1",
       "path": "../beta/",
       "note": "Budaya Jawa Pro, Continuity Lock 180°, Subtitle Ganda & End-Card Seri (PWA & cache terpisah)."
     }
