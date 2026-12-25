@@ -11928,9 +11928,22 @@ function corsHeaders() {
               el("span", { className: "quote-label", style: "color:var(--primary)", text: `🎬 MASTER PROMPT GOOGLE FLOW (${metaScene.durationSec} dtk • ALL-IN-ONE)` })
             ),
             flowPreEl,
-            el("div", { className: "row", style: "gap:6px" },
-              el("button", { className: "btn-primary", type: "button", style: "flex:1;min-height:34px;font-size:12px", text: "📋 Salin Lengkap", onClick: () => copyText(buildFlowMasterPromptForScene(sb, metaScene), `Master Prompt Flow Scene ${metaScene.sceneNumber} disalin!`) }),
-              el("button", { className: "btn-outline", type: "button", style: "flex:1;min-height:34px;font-size:12px", text: "↗ Google Flow", onClick: () => openInGoogleFlow(buildFlowMasterPromptForScene(sb, metaScene)) })
+            el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+              el("button", { className: "btn-primary", type: "button", style: "flex:1;min-width:130px;min-height:34px;font-size:12px", text: "📋 Salin Lengkap", onClick: () => copyText(buildFlowMasterPromptForScene(sb, metaScene), `Master Prompt Flow Scene ${metaScene.sceneNumber} disalin!`) }),
+              el("button", { className: "btn-outline", type: "button", style: "flex:1;min-width:120px;min-height:34px;font-size:12px", text: "⬇ Unduh .txt", onClick: () => {
+                const text = buildFlowMasterPromptForScene(sb, metaScene);
+                const slug = String(sb.title || "video").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 42) || "video";
+                const scTag = String(metaScene.sceneNumber).padStart(2, "0");
+                const fileName = `master-flow_${slug}_sc${scTag}_${metaScene.durationSec}dtk.txt`;
+                const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url; a.download = fileName;
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                showToast(`✓ ${fileName} diunduh!`);
+              } }),
+              el("button", { className: "btn-outline", type: "button", style: "flex:1;min-width:120px;min-height:34px;font-size:12px", text: "↗ Google Flow", onClick: () => openInGoogleFlow(buildFlowMasterPromptForScene(sb, metaScene)) })
             )
           );
 
