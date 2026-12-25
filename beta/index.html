@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>TKS Studio Beta v2.34.0 — Multi-Tema, Edukasi AI, UMKM UGC, Dalil &amp; Admin</title>
+  <title>TKS Studio Beta v2.35.0 — Multi-Tema, Edukasi AI, UMKM UGC, Dalil &amp; Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -825,7 +825,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.34.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.35.0</button>
           <button class="icon-btn" id="btnOpenTutorial" type="button" title="Tutorial 6 Tab &amp; Tips Kuota Gratis Gemini">❓</button>
           <button class="icon-btn" id="btnOpenAdminDash" type="button" title="Dashboard Admin &amp; Sakelar License Gate (Default: OPEN ALL)">🛡️</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
@@ -1765,7 +1765,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.34.0";
+      const APP_VERSION = "v2.35.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -2468,7 +2468,8 @@ function corsHeaders() {
       const NJ_V2_SEED_COMPACT = [["NJ001","OJO DUMEH","P","Jangan mentang-mentang punya kelebihan lalu merendahkan orang.","orang kaya memperlakukan tetangga lamanya dengan buruk.","A"],["NJ002","OJO ADIGANG, ADIGUNG, ADIGUNA","P","Jangan menyombongkan kekuatan, kekuasaan, atau kepintaran.","orang berkuasa gagal karena meremehkan orang kecil.","A"],["NJ003","OJO KEMINTER","M","Jangan merasa paling pintar dan menolak pendapat orang lain.","orang sok tahu melakukan kesalahan karena tidak mau mendengar.","A"],["NJ004","DADI WONG KUDU ANDHAP ASOR","M","Rendah hati bukan merendahkan diri; tetap menghormati siapa pun tanpa merasa lebih tinggi.","Orang berilmu membantu warga sederhana dengan sopan dan tidak memamerkan kepintarannya.","A"],["NJ005","OJO KEMENTHUS","M","Jangan congkak atau merasa paling hebat.","seseorang membanggakan diri, lalu menyadari keterbatasannya.","A"],["NJ006","OJO NESU","M","Kendalikan amarah sebelum berbicara atau bertindak.","seseorang menahan emosi saat dipancing pertengkaran.","A"],["NJ007","OJO KESUSU","M","Jangan terburu-buru mengambil keputusan.","orang tergesa memilih jalan lalu menghadapi akibatnya.","A"],["NJ008","ALON-ALON WATON KELAKON","P","Bertindak cermat dan terarah, bukan asal lambat.","pekerjaan yang selesai rapi karena dikerjakan teliti.","A"],["NJ009","OJO NGERSULA","M","Jangan terus menggerutu tanpa mencari jalan keluar.","orang mengeluh tentang pekerjaan, sementara masalahnya tak diselesaikan.","A"],["NJ010","OJO IRI ATI","M","Jangan iri atas rezeki atau keberhasilan orang lain.","seseorang sibuk membandingkan hidup, lalu lupa mengembangkan dirinya.","A"],["NJ011","OJO KERAS KEPALA","M","Terbuka terhadap masukan yang masuk akal.","seseorang menolak saran, kemudian mengakui kesalahannya.","A"],["NJ012","OJO PLIN-PLAN","M","Jangan mudah berubah pendirian karena tekanan sesaat.","seseorang menepati keputusan yang sudah dipertimbangkan.","A"],["NJ013","OJO MALES","M","Jangan membiasakan diri menghindari usaha.","kesempatan datang, tetapi tokoh memilih bermalas-malasan.","A"],["NJ014","OJO KAKEHAN ALASAN","M","Jangan menjadikan alasan sebagai cara lari dari tanggung jawab.","pekerjaan terbengkalai karena selalu ditunda.","A"],["NJ015","OJO GAMPANG NYERAH","M","Jangan berhenti hanya karena mengalami kegagalan.","seseorang memperbaiki hasil kerja setelah percobaan pertama gagal.","A"],["NJ016","OJO NGEMIS PUJIAN","M","Berbuat baik bukan semata-mata untuk dipuji.","seseorang membantu diam-diam tanpa menunggu ucapan terima kasih.","A"],["NJ017","OJO SENENG NGECE","M","Jangan menjadikan kekurangan orang sebagai bahan ejekan.","seseorang diejek karena penampilannya, lalu dibela dengan bijak.","A"],["NJ018","OJO GAMPANG TERSINGGUNG","M","Jangan cepat bereaksi sebelum memahami maksud ucapan.","salah paham yang selesai setelah kedua pihak berbicara.","A"],["NJ019","OJO KAKEHAN MAIDO","M","Jangan hanya mencela; berikan solusi yang membangun.","orang yang mengkritik diminta ikut memperbaiki masalah.","A"],["NJ020","OJO NGAPUSI","M","Jangan berbohong untuk memperoleh keuntungan.","kebohongan dalam transaksi terbongkar.","A"],["NJ021","OJO NYINDIR","M","Sampaikan keberatan dengan jujur dan santun.","sindiran memicu salah paham, lalu tokoh belajar bicara langsung.","A"],["NJ022","OJO NGADU DOMBA","M","Jangan memecah hubungan dengan menyebarkan cerita.","dua sahabat hampir bertengkar akibat kabar yang dipelintir.","A"],["NJ023","OJO NGOMONG SAKAREPE DEWE","M","Pikirkan dampak ucapan sebelum berbicara.","kata-kata kasar melukai orang dekat.","A"],["NJ024","OJO MERASA PALING BENER","M","Jangan menutup diri dari fakta dan pendapat lain.","tokoh akhirnya mengakui bahwa ia salah.","A"],["NJ025","OJO LALI NGACA","M","Periksa kekurangan diri sebelum menghakimi orang lain.","tokoh mencela orang, lalu menyadari kesalahan serupa pada dirinya.","A"],["NJ026","NGAJENI WONG TUO","N","Hormati orang tua dengan ucapan dan tindakan.","anak dewasa merawat dan mendengarkan orang tuanya.","B"],["NJ027","OJO KASAR KARO BOJO","M","Jangan menyakiti pasangan dengan ucapan atau tindakan.","pertengkaran rumah tangga diselesaikan dengan komunikasi.","B"],["NJ028","OJO LALI KELUARGA","M","Jangan mengejar pekerjaan sampai melupakan keluarga.","seseorang pulang dan menyadari anaknya menunggu.","B"],["NJ029","OJO MUNG NUNTUT KARO BOJO","M","Jangan hanya menuntut pasangan; hargai perjuangannya.","suami dan istri saling memahami beban masing-masing.","B"],["NJ030","OJO MBEDAKKE ANAK","M","Berikan kasih sayang dan kesempatan secara adil.","orang tua menyadari perlakuan berbeda terhadap dua anak.","B"],["NJ031","OJO LALI NDIDIK ANAK","M","Pendidikan anak dimulai dari teladan keluarga.","anak meniru perilaku baik orang tuanya.","B"],["NJ032","OJO BENTAK ANAK","M","Tegas tanpa merendahkan atau menakut-nakuti.","orang tua mengganti bentakan dengan penjelasan.","B"],["NJ033","OJO LALI NGAJAK ANAK NGOBROL","M","Dengarkan perasaan dan cerita anak.","orang tua meletakkan ponsel untuk mendengarkan anak.","B"],["NJ034","OJO GENGSI NYUWUN SEPURO","M","Jangan gengsi meminta maaf kepada keluarga.","orang tua mengakui kesalahan kepada anak.","B"],["NJ035","NGAJENI MOROTUO","N","Hormati mertua dan jaga hubungan keluarga pasangan.","menantu menyambut dan membantu mertua.","B"],["NJ036","OJO LALI KIRIM KABAR","M","Perhatian sederhana menjaga kedekatan keluarga.","anak merantau menelepon orang tuanya.","B"],["NJ037","OJO REBUTAN KARO SEDULUR","M","Jangan biarkan persaingan merusak persaudaraan.","saudara berselisih soal harta, lalu berdamai.","B"],["NJ038","TULUNG-TINULUNG KARO SEDULUR","N","Saling membantu tanpa terus menghitung balasan.","saudara membantu ketika keluarga tertimpa kesulitan.","B"],["NJ039","OJO NGOMONG ELEK KARO SEDULUR","M","Jangan menjelekkan keluarga sendiri.","konflik saudara diselesaikan melalui musyawarah.","B"],["NJ040","OJO LALI SILATURAHMI","M","Rawat hubungan meskipun berjauhan.","keluarga lama bertemu kembali.","B"],["NJ041","OMAH KUWI PANGGONAN AYEM","M","Rumah harus menjadi tempat aman dan nyaman.","keluarga saling mendengarkan saat makan bersama.","B"],["NJ042","MIKUL DHUWUR, MENDHEM JERO","P/N","Junjung kebaikan orang tua dan jaga kehormatan keluarga secara bijaksana; bukan menutupi kejahatan.","anak mengenang jasa orang tua sambil menyelesaikan masalah keluarga dengan benar.","B"],["NJ043","OJO NGUNGKIT KESALAHAN LAWAS","M","Jangan terus menggunakan kesalahan lama untuk melukai pasangan atau keluarga.","pertengkaran berhenti ketika tokoh memilih fokus pada solusi.","B"],["NJ044","OJO MUNG NYALAHKE BOJO","M","Jangan menjadikan pasangan kambing hitam setiap masalah.","pasangan membagi tanggung jawab rumah tangga.","B"],["NJ045","OJO LALI NGAJENI ANAK","M","Hormati anak sebagai pribadi yang sedang belajar tumbuh.","orang tua meminta pendapat anak dengan sungguh-sungguh.","B"],["NJ046","OJO NGANCAM ANAK","M","Jangan menggunakan ancaman sebagai pola mendidik.","orang tua menjelaskan konsekuensi dengan tenang.","B"],["NJ047","OJO JANJI SING ORA BISA DITEPATI","M","Jangan memberi harapan palsu kepada anak.","anak menunggu janji yang tidak ditepati, lalu orang tua memperbaikinya.","B"],["NJ048","OJO LALI NGURUS WONG TUO","M","Perhatikan kebutuhan orang tua yang semakin lanjut usia.","anak membantu orang tua beraktivitas.","B"],["NJ049","OJO NGUTAMAKKE GENGSI TINIMBANG KELUARGA","M","Jangan mengorbankan kebutuhan keluarga demi penampilan sosial.","keluarga memilih kebutuhan pokok daripada pamer kemewahan.","B"],["NJ050","OJO LALI MATUR NUWUN KARO KELUARGA","M","Jangan menganggap pengorbanan keluarga sebagai hal biasa.","anggota keluarga saling berterima kasih atas pekerjaan kecil.","B"],["NJ051","TEPA SLIRA","N","Menimbang perasaan orang lain sebelum bertindak.","tokoh mengecilkan suara karena tetangga sedang sakit.","C"],["NJ052","GUYUB RUKUN","N","Menjaga kerukunan dan menyelesaikan perselisihan secara damai.","warga berbeda pendapat akhirnya bermusyawarah.","C"],["NJ053","GOTONG ROYONG","N","Beban bersama menjadi ringan ketika dikerjakan bersama.","warga memperbaiki jalan kampung.","C"],["NJ054","SAMBATAN","N","Saling membantu dalam pekerjaan atau hajatan warga.","tetangga membantu memasang tenda hajatan.","C"],["NJ055","GUGUR GUNUNG","N","Kerja bersama demi kepentingan masyarakat.","warga membersihkan saluran air bersama.","C"],["NJ056","OJO NGRASANI","M","Jangan membicarakan keburukan orang di belakangnya.","obrolan gosip dihentikan dengan ajakan bicara baik-baik.","C"],["NJ057","OJO NGUTANG TANPA ITUNG-ITUNGAN","M","Jangan berutang tanpa menghitung kemampuan membayar.","keluarga menyusun anggaran sebelum meminjam.","C"],["NJ058","OJO LALI BAYAR UTANG","M","Tunaikan kewajiban kepada orang yang telah membantu.","tokoh datang membayar utang sesuai kesepakatan.","C"],["NJ059","OJO PAMER KARO TETANGGA","M","Jangan membuat tetangga merasa rendah dengan pamer kekayaan.","tokoh memilih hidup sederhana.","C"],["NJ060","OJO NGATUR URIP TETANGGA","M","Hormati privasi dan keputusan rumah tangga orang lain.","warga menahan diri dari campur tangan.","C"],["NJ061","OJO NGALAHKE TETANGGA","M","Jangan menjadikan hidup bertetangga sebagai perlombaan.","dua keluarga berhenti saling pamer.","C"],["NJ062","OJO CURIGA TANPA BUKTI","M","Jangan menuduh tetangga tanpa dasar.","salah sangka diselesaikan setelah fakta diketahui.","C"],["NJ063","OJO LALI NYAPA","M","Sapaan menjaga keakraban dan rasa hormat.","tetangga yang lama tak bertegur sapa mulai menyapa.","C"],["NJ064","OJO NGOMONG MBURI","M","Selesaikan masalah secara langsung dan santun.","warga berbicara baik-baik dengan orang yang bersangkutan.","C"],["NJ065","OJO NOLAK REWANG TANPA ALASAN","M","Jangan menutup diri dari kebiasaan saling membantu jika mampu.","warga ikut membantu hajatan.","C"],["NJ066","OJO NGELUH TANPA SOLUSI","M","Sampaikan masalah kampung dengan usulan perbaikan.","warga mengusulkan solusi saat rapat.","C"],["NJ067","JAGA RESIK KAMPUNG","N","Kebersihan lingkungan adalah tanggung jawab bersama.","warga membersihkan selokan dan jalan.","C"],["NJ068","OJO BUANG SAMPAH SEMBARANGAN","M","Jangan merusak lingkungan yang digunakan bersama.","orang membuang sampah pada tempatnya.","C"],["NJ069","OJO NGAPUSI WARGA","M","Jangan menipu atau menyalahgunakan kepercayaan masyarakat.","pengurus mengembalikan uang kas secara transparan.","C"],["NJ070","OJO LALI MUSYAWARAH","N","Cari keputusan bersama dengan mendengarkan berbagai pihak.","rapat kampung yang semula tegang menjadi tertib.","C"],["NJ071","RUMANGSA MELU HANDARBENI","N","Merasa ikut memiliki dan bertanggung jawab atas lingkungan.","warga menjaga fasilitas umum.","C"],["NJ072","RUMANGSA WAJIB HANGRUNGKEBI","N","Merasa wajib menjaga sesuatu yang menjadi tanggung jawab bersama.","warga mencegah kerusakan fasilitas kampung.","C"],["NJ073","AJA MENANG DEWE","P/N","Jangan memaksakan kemenangan sendiri.","tokoh mengalah demi keputusan yang adil.","C"],["NJ074","WANI NGALAH LUHUR WEKASANE","P","Mengalah secara bijak dapat menjaga hubungan dan kehormatan.","dua orang berhenti bertengkar demi perdamaian.","C"],["NJ075","YEN MENANG AJA SAWENANG-WENANG","P","Jangan sewenang-wenang ketika berada di posisi unggul.","pemenang memberi kesempatan pihak yang kalah.","C"],["NJ076","OJO MBURU DUIT TOK","M","Jangan menjadikan uang satu-satunya tujuan hidup.","pekerja menyadari keluarganya membutuhkan waktu bersama.","D"],["NJ077","OJO LALI ASAL-USUL","M","Jangan melupakan asal-usul dan orang yang pernah membantu.","orang sukses kembali menemui guru lamanya.","D"],["NJ078","OJO NGELUH REJEKI","M","Jangan hanya mengeluh; evaluasi usaha dan peluang.","pedagang memperbaiki cara berjualan.","D"],["NJ079","OJO LALI KERJA KERAS","M","Hasil baik memerlukan usaha dan ketekunan.","petani merawat tanaman sampai panen.","D"],["NJ080","OJO NGAPUSI DAGANG","M","Jangan menipu pembeli atau memanipulasi kualitas barang.","pedagang mengembalikan timbangan ke ukuran benar.","D"],["NJ081","OJO LALI NABUNG","M","Sisihkan penghasilan untuk kebutuhan mendatang.","keluarga memasukkan uang ke tabungan.","D"],["NJ082","OJO BOROS","M","Bedakan kebutuhan dan keinginan.","tokoh membatalkan pembelian yang tidak diperlukan.","D"],["NJ083","OJO PAMER REJEKI","M","Jangan memamerkan harta demi pengakuan.","tokoh memilih membantu daripada memamerkan barang baru.","D"],["NJ084","OJO NGIRI REJEKINE WONG","M","Jangan iri pada rezeki orang lain.","pedagang fokus memperbaiki dagangannya sendiri.","D"],["NJ085","OJO NGREMEHKE PEMBELI","M","Hargai pembeli dengan pelayanan yang jujur.","pedagang melayani pelanggan lanjut usia dengan sabar.","D"],["NJ086","OJO NUNDA-NUNDA KERJA","M","Selesaikan tugas tepat waktu.","pekerja menyelesaikan tugas sebelum tenggat.","D"],["NJ087","OJO LALI ISTIRAHAT","M","Kerja perlu diimbangi istirahat.","pekerja berhenti sejenak setelah pekerjaan berat.","D"],["NJ088","OJO NGAPUSI BOS","M","Jangan memanipulasi laporan atau pekerjaan.","karyawan memilih jujur tentang kesalahan kerja.","D"],["NJ089","OJO NGREMEHKE KANCA KERJA","M","Hargai kontribusi setiap rekan kerja.","tim mengakui peran petugas kebersihan.","D"],["NJ090","OJO TEKAN TELAT","M","Hargai waktu dan kesepakatan.","pekerja datang lebih awal untuk menyiapkan tugas.","D"],["NJ091","KERJA KANGGO URIP, DUDU URIP KANGGO KERJA","N/M","Pekerjaan penting, tetapi bukan seluruh kehidupan.","tokoh menutup laptop dan menghabiskan waktu bersama keluarga.","D"],["NJ092","NRIMA ING PANDUM","N","Menerima bagian atau keadaan dengan lapang hati, bukan berhenti berusaha.","petani menerima hasil panen sederhana sambil merencanakan musim berikutnya.","D"],["NJ093","JER BASUKI MAWA BEYA","P","Keberhasilan memerlukan biaya, usaha, atau pengorbanan yang sepadan.","pemuda berlatih tekun untuk mencapai keahlian.","D"],["NJ094","SEPI ING PAMRIH, RAME ING GAWE","N","Bekerja sungguh-sungguh tanpa menjadikan pujian sebagai tujuan utama.","warga menyelesaikan pekerjaan sosial tanpa mencari sorotan.","D"],["NJ095","OJO NGGAMPANGKE DUIT","M","Hargai uang hasil kerja dan gunakan dengan bijak.","seseorang menghitung pengeluaran sebelum membeli.","D"],["NJ096","OJO NGUTANG KANGGO GAYA","M","Jangan berutang demi mempertahankan penampilan.","tokoh menolak membeli barang mewah dengan pinjaman.","D"],["NJ097","OJO NGAPUSI TIMBANGAN","M","Jangan mengurangi hak pembeli dalam transaksi.","pedagang mengoreksi timbangan yang tidak tepat.","D"],["NJ098","OJO NGGAMPANGKE PEKERJAAN WONG","M","Jangan meremehkan pekerjaan orang lain.","seseorang menghargai pekerja kasar yang menyelesaikan tugas penting.","D"],["NJ099","OJO NYALAHGUNAKKE WEWENANG","M","Jangan memakai jabatan atau kuasa untuk menekan orang lain atau mengambil keuntungan pribadi.","Seorang atasan menolak permintaan curang dan menggunakan kewenangannya untuk melindungi anggota tim.","D"],["NJ100","OJO LALI TANGGUNG JAWAB","M","Jangan meninggalkan kewajiban saat keadaan tidak nyaman.","pekerja menyelesaikan tugas yang sudah diterima.","D"],["NJ101","OJO LALI NGAJENI GURU","M","Hormati orang yang mengajarkan ilmu.","murid dewasa kembali mengucapkan terima kasih kepada gurunya.","E"],["NJ102","OJO LALI SINAU","M","Jangan berhenti belajar meskipun sudah dewasa.","seorang ayah belajar keterampilan baru bersama anaknya.","E"],["NJ103","OJO NYONTEK","M","Jangan mengambil hasil kerja orang lain sebagai milik sendiri.","siswa memilih mengerjakan ujian dengan jujur.","E"],["NJ104","OJO LALI TATA KRAMA","N","Jaga kesopanan dalam sikap dan perilaku sesuai situasi serta lawan bicara.","Pemuda bersikap sopan saat bertamu dan menghormati tuan rumah.","E"],["NJ105","OJO NGOMONG KASAR","M","Ucapan kasar dapat melukai orang meskipun tidak ada kekerasan fisik.","seseorang memperbaiki ucapannya setelah melihat temannya tersinggung.","E"],["NJ106","OJO LALI PAMIT","M","Beri tahu orang rumah ketika hendak pergi.","anak berpamitan kepada orang tua sebelum berangkat.","E"],["NJ107","OJO NYELA WONG NGOMONG","M","Dengarkan orang sampai selesai sebelum menanggapi.","tokoh menahan diri untuk tidak memotong pembicaraan.","E"],["NJ108","OJO TAKON SING NGLARANI","M","Jangan bertanya dengan cara mempermalukan atau melukai perasaan.","seseorang mengganti pertanyaan sensitif dengan ucapan empatik.","E"],["NJ109","OJO LALI NGAJENI TAMU","N","Sambut tamu dengan ramah dan hormat.","keluarga menyambut tamu yang datang ke rumah.","E"],["NJ110","OJO LALI MATUR NUWUN","M","Biasakan berterima kasih atas bantuan sekecil apa pun.","anak berterima kasih kepada petugas kebersihan.","E"],["NJ111","AJINING DIRI SAKA LATHI","P","Kehormatan seseorang tercermin dari tutur katanya.","Tokoh memilih kata yang santun ketika berbeda pendapat.","E"],["NJ112","AJINING RAGA SAKA BUSANA","P","Penampilan yang pantas menunjukkan penghormatan terhadap diri dan situasi.","pemuda berpakaian rapi saat menghadiri acara adat.","E"],["NJ113","EMPAN PAPAN","N","Tahu menempatkan diri sesuai keadaan dan tempat.","tokoh menyesuaikan perilaku ketika berada di rumah duka dan pesta.","E"],["NJ114","TANGGAP ING SASMITA","N","Peka terhadap isyarat dan perasaan orang lain.","seseorang menyadari temannya sedang tidak nyaman lalu mengubah topik.","E"],["NJ115","AJA WATON OMONG","P/N","Jangan berbicara sembarangan tanpa memikirkan kebenaran dan akibatnya.","tokoh menghentikan rumor sebelum menyebarkannya.","E"],["NJ116","MENENG KUWI EMAS","P/N","Dalam keadaan tertentu, diam lebih bijaksana daripada membalas provokasi atau memperpanjang pertengkaran.","Tokoh memilih tidak membalas hinaan, menenangkan diri, lalu mengajak bicara saat suasana membaik.","E"],["NJ117","NGONO YO NGONO, NING OJO NGONO","P/N","Sesuatu yang boleh dilakukan tetap memiliki batas kepantasan.","bercanda yang berlebihan membuat teman terluka, lalu tokoh meminta maaf.","E"],["NJ118","KEBO NUSU GUDEL","P","Orang yang lebih tua pun dapat belajar dari generasi muda.","Kakek belajar menggunakan teknologi dari cucunya.","E"],["NJ119","NGELMU KUWI KALAKONE KANTHI LAKU","P/N","Ilmu harus diwujudkan dalam perilaku, bukan hanya diucapkan.","orang yang mengajarkan kejujuran terlihat jujur dalam transaksi.","E"],["NJ120","AJA MUNG NGERTI, NING KUDU NGERTENI","M","Jangan hanya mengetahui informasi; pahami keadaan dan akibatnya.","tokoh mencari tahu latar belakang sebelum menghakimi.","E"],["NJ121","WANI NGAKU SALAH","M","Berani mengakui kesalahan merupakan awal perbaikan.","pemimpin meminta maaf kepada timnya.","E"],["NJ122","OJO KAGETAN, OJO GUMUNAN","N","Jangan mudah silau oleh hal baru, kemewahan, atau pujian.","tokoh tetap sederhana ketika melihat tetangga membeli barang mahal.","E"],["NJ123","OJO NGASORKE WONG SING LAGI SINAU","M","Jangan merendahkan orang yang belum menguasai sesuatu; beri ruang untuk belajar dan berkembang.","Seorang pemula melakukan kesalahan, lalu rekan yang lebih berpengalaman membimbingnya tanpa mengejek.","E"],["NJ124","OJO NGOMONG JANJI PALSU","M","Jangan mengucapkan janji yang tidak sungguh-sungguh ingin ditepati.","tokoh memilih berkata jujur daripada menjanjikan sesuatu.","E"],["NJ125","OJO NYEBARKE KABAR DURUNG CETHA","M","Jangan menyebarkan kabar yang belum jelas kebenarannya karena dapat merugikan orang lain.","Tokoh menghentikan pesan berantai yang belum terverifikasi dan memilih memeriksa sumbernya.","E"],["NJ126","SABAR NING KANGELAN","N/M","Hadapi kesulitan dengan tenang sambil tetap berikhtiar.","petani menghadapi gagal panen lalu menyiapkan penanaman berikutnya.","F"],["NJ127","OJO NYALAHKE GUSTI","M","Jangan menjadikan kesulitan sebagai alasan berhenti berusaha dan memperbaiki diri.","seseorang berdoa lalu mengambil langkah nyata menyelesaikan masalah.","F"],["NJ128","OJO PUTUS ASA NING SAKIT","M","Saat sakit, tetap berusaha menjalani perawatan dan menjaga harapan.","pasien menjalani pemulihan dengan dukungan keluarga.","F"],["NJ129","OJO LALI NDONGA","N","Berdoa dan berharap sembari melakukan usaha yang dapat dikerjakan.","tokoh berdoa sebelum kembali bekerja.","F"],["NJ130","OJO NGELUH TERUS","M","Jangan terjebak dalam keluhan; cari langkah kecil yang bisa dilakukan.","tokoh berhenti mengeluh lalu mulai membereskan masalah.","F"],["NJ131","OJO NGUNGKIT MUSIBAH","M","Jangan memakai musibah masa lalu untuk menyakiti orang lain.","seseorang menahan diri agar tidak mengungkit kejadian lama.","F"],["NJ132","OJO NGREMEHKE UJIAN WONG","M","Jangan meremehkan beban yang sedang ditanggung orang lain.","warga mendengarkan masalah tetangganya tanpa menghakimi.","F"],["NJ133","OJO NYALAHKE WONG NING MUSIBAH","M","Jangan terburu-buru mencari kambing hitam ketika musibah terjadi.","warga lebih dulu menolong korban sebelum mencari penyebab.","F"],["NJ134","OJO LALI BANGKIT MANEH","M","Setelah jatuh, evaluasi dan mulai kembali.","pedagang membuka warung kembali setelah mengalami kerugian.","F"],["NJ135","OJO MERASA PALING SUSAH","M","Jangan menganggap hanya diri sendiri yang memiliki penderitaan.","dua orang saling mendengarkan dan menyadari beban masing-masing.","F"],["NJ136","OJO NGILANGKE PANGAREP-AREP WONG LIYO","M","Jangan mematahkan harapan orang lain dengan ucapan sembrono ketika mereka sedang berjuang.","Seseorang hampir menyerah setelah diremehkan, lalu mendapat dukungan tulus untuk mencoba lagi.","F"],["NJ137","OJO NGELUH SAKIT TANPA USAHA","M","Keluhan perlu diikuti tindakan yang tepat, termasuk mencari bantuan saat dibutuhkan.","orang sakit memeriksakan diri dan mengikuti saran perawatan.","F"],["NJ138","OJO KEKEHAN MIKIR NASIB","M","Jangan menghabiskan tenaga untuk meratapi nasib tanpa bertindak.","pemuda mulai mencari pekerjaan setelah lama merasa putus asa.","F"],["NJ139","OJO KAPOK NGGAWE APIK","M","Jangan berhenti berbuat baik hanya karena pernah dikecewakan.","tokoh tetap menolong orang lain dengan batas yang sehat.","F"],["NJ140","IKHLAS TANPA NYERAH","N/M","Menerima hal yang tak bisa diubah sambil tetap memperjuangkan yang masih bisa diperbaiki.","tokoh menerima kegagalan dan menyusun rencana baru.","F"],["NJ141","OJO LALI SYUKUR NING SUSAH","M","Tetap mengenali hal baik di tengah kesulitan tanpa menyangkal rasa sedih.","keluarga sederhana saling menguatkan saat menghadapi masalah.","F"],["NJ142","OJO LALI SYUKUR NING SEHAT","M","Hargai kesehatan dengan menjaga tubuh dan kebiasaan sehari-hari.","seseorang mulai merawat tubuh setelah pulih dari sakit.","F"],["NJ143","SING SABAR BAKAL SUBUR","P/N","Kesabaran yang disertai usaha dapat menghasilkan sesuatu yang baik.","benih yang dirawat tumbuh menjadi tanaman.","F"],["NJ144","OJO NGREMEHKE PROSES","M","Hasil yang baik sering membutuhkan waktu dan tahapan.","tukang kayu mengerjakan perabot secara bertahap.","F"],["NJ145","OJO MUNG NYALAHKE NASIB","M","Jangan hanya menyalahkan keadaan; kenali pilihan yang masih tersedia.","tokoh mengubah strategi setelah gagal.","F"],["NJ146","ELING LAN WASPADA","P/N","Ingat tujuan dan jati diri, sekaligus waspada terhadap bahaya dari luar maupun dorongan diri sendiri.","tokoh menolak ajakan melakukan kecurangan.","F"],["NJ147","OJO KEPEPET NGANTI LALI AKAL","M","Dalam keadaan terdesak, tetap berpikir jernih.","tokoh mencari jalan aman ketika menghadapi masalah mendadak.","F"],["NJ148","OJO GAMPANG PANIK","M","Jangan membuat keadaan semakin buruk karena panik.","warga mengatur langkah saat menghadapi keadaan darurat.","F"],["NJ149","OJO NINGGALKE KANCA NING KANGELAN","M","Jangan meninggalkan teman yang sedang membutuhkan dukungan.","teman menemani sahabat melewati masa sulit.","F"],["NJ150","OJO LALI NYUWUN TULUNG","M","Meminta bantuan saat diperlukan bukan tanda kelemahan.","tokoh akhirnya meminta pertolongan kepada tetangga.","F"],["NJ151","URIP IKU URUP","N","Hidup hendaknya memberi manfaat dan menerangi kehidupan orang lain.","orang sederhana membantu banyak warga.","G"],["NJ152","MEMAYU HAYUNING BAWANA","N","Menjaga keharmonisan, keselamatan, dan kebaikan hubungan manusia dengan alam.","warga merawat sumber air dan lingkungan.","G"],["NJ153","SAPA NANDUR BAKAL NGUNDHUH","P","Setiap tindakan membawa akibat yang pada waktunya akan dirasakan.","seseorang yang menanam kebaikan menerima pertolongan saat membutuhkan.","G"],["NJ154","BECIK KETITIK, ALA KETARA","P","Kebaikan dan keburukan pada akhirnya akan tampak.","kebohongan terbongkar, sementara kejujuran terbukti.","G"],["NJ155","OJO KETUNGKUL MARANG KALUNGGUHAN","N","Jangan terobsesi pada jabatan hingga melupakan nilai kemanusiaan.","pejabat memilih mendengar keluhan warga daripada mengejar pujian.","G"],["NJ156","OJO KETUNGKUL MARANG KADONYAN","N","Jangan diperbudak harta dan kesenangan duniawi.","tokoh menyadari harta tidak menggantikan hubungan keluarga.","G"],["NJ157","URIP MUNG MAMPIR NGOMBE","P/N","Hidup di dunia bersifat sementara; gunakan waktu dengan bijak.","orang tua merenungkan perjalanan hidup bersama cucu.","G"],["NJ158","OJO LALI SANGKAN PARANING DUMADI","N","Ingat asal-usul dan tujuan kehidupan; jangan hidup tanpa arah.","tokoh merenungkan perjalanan hidup dan tanggung jawabnya.","G"],["NJ159","OJO NGENTEKKE WAKTU KANGGO DENDAM","M","Jangan menghabiskan hidup untuk memelihara dendam.","tokoh memilih menyelesaikan perselisihan dan melanjutkan hidup.","G"],["NJ160","OJO NGUKUR WONG SAKA BANDHA","M","Jangan menilai martabat seseorang hanya dari kekayaan.","orang sederhana menunjukkan ketulusan saat orang kaya membutuhkan bantuan.","G"],["NJ161","OJO NGUKUR WONG SAKA PAKAIAN","M","Jangan menilai karakter seseorang dari penampilan luar.","orang berpakaian sederhana ternyata memiliki keahlian dan kebaikan.","G"],["NJ162","OJO LALI WAKTU","M","Waktu yang berlalu tidak dapat dikembalikan.","seseorang menyadari kesempatan yang disia-siakan.","G"],["NJ163","OJO NUNDA KEBAIKAN","M","Lakukan kebaikan ketika kesempatan masih ada.","tokoh segera mengunjungi orang tua yang sedang menunggu.","G"],["NJ164","OJO NGENTEKKE URIP KANGGO PAMER","M","Jangan menjadikan hidup sebagai perlombaan pengakuan sosial.","tokoh berhenti membuat konten pamer dan mulai membantu sekitar.","G"],["NJ165","OJO LALI NGURI-URI KESENIAN JAWA","N","Rawat seni pertunjukan dan keterampilan tradisional agar tetap dikenal generasi berikutnya.","Anak muda belajar memainkan alat musik tradisional bersama seniman sepuh.","G"],["NJ166","OJO NGREMEHKE WONG CILIK","M","Hormati setiap orang tanpa melihat status sosial.","tokoh berkuasa meminta maaf kepada pekerja kecil.","G"],["NJ167","OJO NGANTI KALAH KARO KAREP","M","Kendalikan keinginan agar tidak menguasai keputusan.","tokoh menolak pembelian impulsif.","G"],["NJ168","URIP KUDU TANGGUNG JAWAB","M","Jalani hidup dengan bertanggung jawab atas pilihan, kewajiban, dan dampaknya terhadap orang lain.","Tokoh menepati kewajiban yang sempat diabaikan dan memperbaiki dampak tindakannya.","G"],["NJ169","OJO MUNG NGGOLEK PANGURIPAN, NING GOLEKNA PANGURIPAN SING APIK","M","Jangan sekadar mencari nafkah; bangun hidup yang bermakna dan bertanggung jawab.","pekerja memilih pekerjaan jujur meski hasilnya lebih sederhana.","G"],["NJ170","OJO LALI NGAPRESIASI WONG LIYO","M","Hargai kontribusi orang lain.","pemimpin menyebut nama semua anggota tim.","G"],["NJ171","OJO NGUNGKIT KEBAIKAN DEWE","M","Jangan terus mengungkit bantuan yang pernah diberikan.","tokoh menolong tanpa menagih pujian.","G"],["NJ172","OJO NGGOLEK MENANG DEWE","M","Hubungan baik lebih penting daripada selalu memenangkan perdebatan.","dua saudara mencari kesepakatan.","G"],["NJ173","OJO NGANTI KEKAYAAN NGILANGKE KELUARGA","M","Jangan sampai mengejar harta merusak hubungan keluarga.","tokoh menolak lembur yang tidak perlu demi hadir pada momen keluarga.","G"],["NJ174","OJO LALI NYAWANG DIRI","M","Luangkan waktu mengevaluasi perilaku dan tujuan hidup.","tokoh bercermin setelah menerima teguran.","G"],["NJ175","OJO LALI URIP KUWI ANA WATESÉ","M","Sadari keterbatasan manusia dan gunakan waktu dengan bijaksana.","orang tua mewariskan nasihat kepada cucunya.","G"],["NJ176","AJA LALI BASA LAN BUDAYA","N/M","Gunakan dan wariskan bahasa serta kebiasaan budaya yang baik dalam kehidupan sehari-hari.","Kakek mengajari cucu ungkapan Jawa dan menjelaskan kapan ungkapan itu digunakan.","H"],["NJ177","OJO NGREMEHKE BASA JAWA","M","Jangan malu mempelajari dan menggunakan bahasa Jawa.","anak muda berbicara Jawa dengan bangga kepada kakeknya.","H"],["NJ178","OJO LALI UNGGAH-UNGGUH BASA","N","Gunakan tingkat tutur bahasa Jawa secara tepat sebagai bentuk penghormatan kepada lawan bicara.","Pemuda memilih tutur krama ketika berbicara dengan orang yang lebih tua.","H"],["NJ179","OJO LALI TEMBUNG SING APIK","M","Pilih kata yang membangun dan tidak mempermalukan orang lain.","Tokoh mengganti kalimat kasar dengan ungkapan yang tegas tetapi tetap santun.","H"],["NJ180","OJO NGANTI ILANG TRADISI TULUNG-TINULUNG","N","Pertahankan kebiasaan saling membantu dalam masyarakat.","warga melakukan sambatan.","H"],["NJ181","OJO LALI REMBUG DESA","N","Keputusan masyarakat sebaiknya dibicarakan bersama.","warga duduk bermusyawarah di balai desa.","H"],["NJ182","OJO LALI NGURI-URI TEMBANG JAWA","N","Kenalkan tembang dan sastra lisan kepada generasi muda.","orang tua mengajarkan tembang dolanan.","H"],["NJ183","OJO LALI WAYANG LAN PIWULANGE","N","Kenali nilai moral dalam kisah pewayangan tanpa menyederhanakan tokohnya.","dalang memperlihatkan adegan wayang dan menjelaskan satu pelajaran.","H"],["NJ184","OJO NGREMEHKE GAMELAN","N","Hargai seni musik tradisional sebagai bagian warisan budaya.","anak muda belajar memainkan gamelan.","H"],["NJ185","OJO LALI ADAT SING APIK","N","Pertahankan adat yang membawa kebaikan dan hormati perbedaan praktik daerah.","keluarga menjalankan tradisi dengan penjelasan maknanya.","H"],["NJ186","OJO NGANTI RUSAK ALAM","N/M","Jangan merusak alam yang menopang kehidupan.","warga mencegah pencemaran sungai.","H"],["NJ187","NGREKSA BUMI, NGREKSA URIP","N/M","Menjaga bumi berarti menjaga kehidupan manusia.","warga menanam pohon dan menjaga mata air.","H"],["NJ188","OJO NGOTORI BANYU","M","Jangan mencemari sumber air bersama.","warga membersihkan sungai dari sampah.","H"],["NJ189","OJO NEBANG WIT SEMBARANGAN","M","Jangan merusak pohon tanpa pertimbangan dan pengelolaan.","warga menanam kembali pohon setelah penebangan terencana.","H"],["NJ190","OJO LALI NGURI-URI DESA","N/M","Rawat lingkungan desa dan fasilitas bersama.","pemuda memperbaiki jalan kampung.","H"],["NJ191","OJO NGANTI ILANG RASA HANDARBENI","N","Jangan kehilangan rasa memiliki terhadap lingkungan dan budaya.","warga merawat balai desa yang terbengkalai.","H"],["NJ192","OJO LALI NGHORMATI PANGURIPAN LIYO","N/M","Hormati kehidupan makhluk lain dan jangan bertindak semena-mena.","warga menjaga hewan ternak dan habitat sekitar.","H"],["NJ193","OJO NGREMEHKE PETANI","M","Hargai kerja petani yang menyediakan pangan.","keluarga menyadari perjalanan beras dari sawah ke meja makan.","H"],["NJ194","OJO LALI ASAL PANGAN","M","Jangan menyia-nyiakan makanan dan hargai proses produksinya.","anak mengambil makanan secukupnya.","H"],["NJ195","OJO MUNG GELEM DITULUNGI","M","Jangan hanya mau menerima bantuan; belajarlah ikut membantu ketika orang lain membutuhkan dan kita mampu.","Warga yang dulu sering dibantu kini datang membantu tetangga yang sedang kesusahan.","H"],["NJ196","OJO LALI NGAJENI SESEPUH","N/M","Hormati orang berpengalaman tanpa harus menerima semua pendapat tanpa berpikir kritis.","pemuda mendengarkan nasihat sesepuh lalu berdiskusi santun.","H"],["NJ197","OJO LALI SINAMBUNG GENERASI","N/M","Wariskan pengetahuan dan budaya kepada generasi selanjutnya.","kakek mengajari cucu membuat kerajinan tradisional.","H"],["NJ198","OJO LALI KENANGAN APIK","M","Tinggalkan kenangan baik melalui perilaku dan manfaat nyata.","warga mengenang seseorang yang dahulu suka membantu.","H"],["NJ199","OJO NINGGALKE UTANG LAN MASALAH","M","Selesaikan tanggung jawab agar tidak membebani keluarga yang ditinggalkan.","orang tua merapikan catatan kewajiban keluarga.","H"],["NJ200","NGERTI WATES, NGERTI PRIORITAS","M","Kenali batas kemampuan dan dahulukan hal yang paling penting agar hidup tetap seimbang.","Mbah Wiryo membantu Dimas menyusun prioritas antara pekerjaan, kesehatan, dan keluarga saat senja di pendopo.","H"]];
 
       const CHANGELOG = [
-        { version: "v2.34.0", date: "Beta Terbaru", summary: "TKS Studio Beta v2.34.0 — Asisten Kurikulum 1-Klik Edukasi, Anti-Stall Pipeline AI (10-Ep / Hybrid Hollywood) & Sinkronisasi Bersih Lintas Rumah Produksi (Ide 1 + 2 + 3): (1) Edukasi & Sekolah kini dilengkapi label jelas di setiap kolom, perbaikan bug nilai textarea (Edu Fact Card PNG selalu sinkron 100%), Bank Topik Kurikulum Merdeka bawaan (termasuk Biologi: Susunan Tubuh Manusia, Jantung, Pernapasan, Pencernaan, Fotosintesis), tombol '✨ Ide AI Kurikulum & Isi Otomatis' (3 ide + auto-isi Judul, Kartu Edu PNG & kueri Wikimedia), tombol '⬇ Muat 13 Ep Edukasi (EDU001–EDU013)', serta filter Wikimedia Commons yang memprioritaskan diagram .SVG / resolusi tinggi. (2) Anti-Stall AI Router: bila Custom AI gagal validasi JSON langsung dialihkan ke Gemini sehat (tanpa memicu 429 retry ganda), timeout Gemini diturunkan ke 14–16 dtk + jeda otomatis 90 dtk pada key lambat, dan status progres tahap tampil live di kartu loading. (3) Sinkronisasi bersih pindah Rumah Produksi (EDUKASI/UMKM/DAKWAH/JAWA/NATURE/SIARAN tidak lagi menyisakan genre atau mode kesopanan sebelumnya, hapus bug panel Nature terbuka di UMKM), rapikan teks bocor ('VO anak!' di UMKM, saran NJ di antrean non-NJ, 48→52 Genre), serta tambah padding bawah ekstra agar kartu terbawah tidak tertutup bar navigasi." },
+        { version: "v2.35.0", date: "Beta Terbaru", summary: "TKS Studio Beta v2.35.0 — Anti-Salah Dialog, Sinkron Suara DNA & Pre-Flight Google Flow (Ide 1 + 2 + 3): (1) Fix kritis fungsi el() untuk atribut selected/checked/disabled sehingga semua ~19 dropdown (termasuk pemilih suara Mak Ijah → Aoede, Pak Budi → Enceladus, tidak lagi jatuh ke Charon) tampil akurat. (2) Tombol inline '✎ Edit' pada setiap baris Dialog Turn-Taking (ubah pembicara, emosi & teks dialog langsung tersimpan dan sinkron ke Master Prompt & .txt) + tombol '⬇ Unduh .txt' Master Prompt Google Flow. (3) Matriks Relasi Keluarga & Anti-Self-Call di prompt AI + sinkronisasi otomatis voiceId ke DNA saat storyboard dibuat. (4) Pemeriksa Tata Krama diperluas untuk mendeteksi & memperbaiki otomatis SELF_CALL (pembicara memanggil namanya sendiri), CHILD_CALLS_PARENT_BY_TITLE (anak memanggil orang tua 'Pak Budi'/'Mak Ijah' → 'Bapak'/'Mak'), dan VOICE_DNA_MISMATCH, lengkap dengan lencana ⚠ per baris dialog. (5) Modal Pre-Flight Cek Dialog 0-detik (tanpa kuota AI) sebelum Salin Lengkap, Unduh .txt, atau Buka Google Flow dengan 1-klik 'Perbaiki Otomatis & Lanjutkan'." },
+        { version: "v2.34.0", date: "Beta Sebelumnya", summary: "TKS Studio Beta v2.34.0 — Asisten Kurikulum 1-Klik Edukasi, Anti-Stall Pipeline AI (10-Ep / Hybrid Hollywood) & Sinkronisasi Bersih Lintas Rumah Produksi (Ide 1 + 2 + 3): (1) Edukasi & Sekolah kini dilengkapi label jelas di setiap kolom, perbaikan bug nilai textarea (Edu Fact Card PNG selalu sinkron 100%), Bank Topik Kurikulum Merdeka bawaan (termasuk Biologi: Susunan Tubuh Manusia, Jantung, Pernapasan, Pencernaan, Fotosintesis), tombol '✨ Ide AI Kurikulum & Isi Otomatis' (3 ide + auto-isi Judul, Kartu Edu PNG & kueri Wikimedia), tombol '⬇ Muat 13 Ep Edukasi (EDU001–EDU013)', serta filter Wikimedia Commons yang memprioritaskan diagram .SVG / resolusi tinggi. (2) Anti-Stall AI Router: bila Custom AI gagal validasi JSON langsung dialihkan ke Gemini sehat (tanpa memicu 429 retry ganda), timeout Gemini diturunkan ke 14–16 dtk + jeda otomatis 90 dtk pada key lambat, dan status progres tahap tampil live di kartu loading. (3) Sinkronisasi bersih pindah Rumah Produksi (EDUKASI/UMKM/DAKWAH/JAWA/NATURE/SIARAN tidak lagi menyisakan genre atau mode kesopanan sebelumnya, hapus bug panel Nature terbuka di UMKM), rapikan teks bocor ('VO anak!' di UMKM, saran NJ di antrean non-NJ, 48→52 Genre), serta tambah padding bawah ekstra agar kartu terbawah tidak tertutup bar navigasi." },
         { version: "v2.33.0", date: "Beta Sebelumnya", summary: "TKS Studio v2.33.0 — Rebranding, Fix BUG-01 ASMR, Strict DNA Isolation, Edukasi & Sekolah (4 Level + Wikimedia Commons + Edu Fact Card PNG), UMKM Affiliate UGC, 3 Angle Ide, Tutorial 6 Tab & Dashboard Admin (License Gate ON/OFF Default OPEN ALL): (1) Rebranding tab, manifest & cache PWA ke TKS Studio (data lama tetap aman). (2) Fix BUG-01: aturan busana syar'i tidak lagi bocor ke ASMR/Zero-VO/tema netral (mode baru NONE & NETRAL_UMUM). (3) Strict Theme DNA Isolation: panel DNA hanya memuat tokoh sesuai tema aktif (+ sembunyi otomatis di ASMR), tombol Impor Riwayat Karakter lintas tema, & dialog simpan New Hero ke tema aktif. (4) Modul baru Edukasi & Sekolah (Pra-Sekolah usia, SD K1–6, SMP K7–9, SMA/SMK K10–12, Mapel, Format Konten) + pencarian diagram anatomi/sains resmi Wikimedia Commons gratis + Generator Edu Fact/Label Card PNG zero-typo (transparan CapCut). (5) Modul UMKM & Affiliate UGC (5 sub-format + template caption Shopee/TikTok/FB Reels) + profil 1-klik ASMR Alam. (6) UX Pemula: tombol Buat 3 Angle Ide Video, label proyek Lokal vs Google Drive, Panduan Cepat 4 Langkah & Modal Tutorial 6 Tab (kuota Gemini per Project). (7) Mesin License Gate ON/OFF (default OPEN_ALL) + Dashboard Admin (Database Pelanggan, Renewal, Riwayat Penggunaan, Sakelar Gate & Preview Layar Non-Pembeli)." },
         { version: "v2.32.0", date: "Beta Sebelumnya", summary: "Dalil Card PNG Zero-Typo, Isolasi Dalil per Seri (VIA, Ceramah & Podcast) & Ekspor .txt NJ V2.0: (1) Isolasi Dalil per seri: keranjang dalil VIA & DAKWAH/SIARAN (Ceramah, Podcast Islami, Tabligh) terpisah dan terlindungi anti-halusinasi otomatis, sementara NJ, Dapur Takeshi, TKS Kids & TKS Journey terkunci OFF (nol kebocoran lintas seri) + tombol rekomendasi cepat tema Al-Qur'an (EQuran.id v2 Kemenag RI) & Hadits (HadeethEnc ID). (2) Generator Dalil Card PNG presisi tinggi lokal browser (font Arab Amiri RTL, rasio 9:16/16:9/1:1, opsi transparan overlay CapCut) dengan 3 tema (VIA Pastel Anak, Zamrud Emas, Broadcast Lower-Third) langsung dari panel Dalil & hasil Storyboard. (3) Penanda 'Dalil Card Cue' per scene (nomor scene + detik tampil) & larangan AI menggambar huruf Arab sendiri di Google Flow + tombol '📤 Ekspor .txt NJ V2.0' di panel NJ." },
         { version: "v2.31.0", date: "Beta Sebelumnya", summary: "NJ Series V2.0 Lengkap — Impor 4 Baris, Kunci Makna & Auditor Anti-Komplain (Ide 1 + 2 + 3): (1) Parser blok 4 baris NJ V2.0 (NJxxx / JUDUL / MAKNA / BRIEF VISUAL AI + tag kategori P/N/M & grup A–H) sekaligus tetap kompatibel format 1 baris VIA/DT/TKS + tombol 1-klik '⬇ Muat 200 Ep NJ V2.0' (4 koreksi ejaan/tag dirapikan otomatis: NJ074 NGALAH, NJ108 NGLARANI, NJ146 P/N, NJ196 SESEPUH + catatan verifikasi editorial NJ116) + badge kategori & tombol '🧹 Rapikan Koreksi Ejaan/Tag'. (2) Kontrak Prompt Kunci Makna NJ V2.0 (terisolasi dari VIA/Dapur Takeshi/Kids/Journey): mengunci MAKNA & BRIEF VISUAL AI sebagai peristiwa nyata (konflik→pilihan→aksi→akibat, anti-ceramah berdiri, anti-stereotip), melarang label 'pepatah Jawa kuno' untuk judul modern (M), & melarang klaim sejarah/dalil/asal-usul tanpa sumber. (3) Auditor Keselarasan Judul–Makna–Dialog otomatis (skor lokal instan + Audit Mendalam AI gratis via router Groq/Gemini) lengkap dengan tombol '↻ Revisi Dialog agar Sesuai Makna'." },
@@ -3070,7 +3071,12 @@ function corsHeaders() {
         for (const [k, v] of Object.entries(attrs)) {
           if (k === "className") node.className = v;
           else if (k === "text") node.textContent = v;
-          else if (k === "selected" || k === "checked" || k === "disabled") { if (v) node[k] = true; }
+          else if (k === "selected" || k === "checked" || k === "disabled") {
+            if (v !== false && v !== null && v !== undefined) {
+              node[k] = true;
+              if (k === "selected") node.defaultSelected = true;
+            }
+          }
           else if (k === "value") { node.value = (v === null || v === undefined) ? "" : String(v); }
           else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
           else if (v !== null && v !== undefined && v !== false) node.setAttribute(k, v);
@@ -5061,6 +5067,79 @@ function corsHeaders() {
         if (d.hijrahArc === "REALISTIC_SIDE") return "👥 Figuran Realistis";
         return "";
       }
+      function findDnaCharForSpeaker(speakerName, dnaList = null) {
+        const sp = String(speakerName || "").trim().toLowerCase();
+        if (!sp || sp === "ambient" || sp === "narator" || sp === "narrator") return null;
+        const pool = (Array.isArray(dnaList) ? dnaList : (state.characterDna || [])).filter(d => d && d.name);
+        const activePool = pool.filter(d => d.active !== false);
+        const searchOrder = activePool.length ? [activePool, pool] : [pool];
+        for (const list of searchOrder) {
+          const exact = list.find(d => String(d.name || "").trim().toLowerCase() === sp);
+          if (exact) return exact;
+          const partial = list.find(d => {
+            const dn = String(d.name || "").trim().toLowerCase();
+            return dn.length >= 3 && (sp.includes(dn) || dn.includes(sp));
+          });
+          if (partial) return partial;
+        }
+        return null;
+      }
+
+      function buildFamilyRelationGuardText() {
+        const activeList = getActiveDnaList();
+        const spousePairs = detectSpousePairsFromDna();
+        const parents = activeList.filter(d => /\b(istri|isteri|bunda|emak|ibu|suami|kepala keluarga|bapak|ayah)\b/i.test(`${d.role || ""} ${d.name || ""}`) || /^(pak|mak|bu)\s+/i.test(String(d.name || "").trim()));
+        const children = activeList.filter(d => /\b(anak|putra|putri|bungsu|sulung)\b/i.test(d.role || ""));
+        const rules = [
+          "- ANTI-SELF-CALL (WAJIB): Setiap pembicara DILARANG KERAS memanggil namanya sendiri di dalam dialog (contoh SALAH: Pak Budi berkata \"Ayo, Budi coba matiin router!\"; harus panggil lawan bicara yang hadir di scene, mis. \"Ayo, Raka...\" atau tanpa menyebut nama).",
+          "- ANTI-ORANG-KETIGA: DILARANG menyebut lawan bicara yang hadir di scene sebagai orang ketiga (contoh SALAH: Raka berkata \"Semua salahkan Pak Budi!\" di depan ayahnya; gunakan sapaan langsung/keluarga seperti \"Semua gara-gara Bapak!\").",
+          "- SINKRONISASI SUARA DNA: Isi field voiceId di setiap baris dialogueLines WAJIB persis sama dengan voiceId milik speaker tersebut di Kunci DNA di atas (jangan ditukar atau disamakan ke Charon!)."
+        ];
+        spousePairs.forEach(p => {
+          rules.push(`- PASANGAN: ${p.wife} adalah ISTRI dari ${p.husband}. Saat ${p.wife} berbicara kepada ${p.husband}, WAJIB memanggil "Pak" atau "Mas", DILARANG memanggil "Nak", "Anakku", atau nama depan langsung.`);
+        });
+        if (children.length && parents.length) {
+          rules.push(`- ANAK → ORANG TUA (WAJIB): ${children.map(c => c.name).join("/")} adalah anak dari ${parents.map(p => p.name).join(" & ")}. Saat anak berbicara kepada/menyebut orang tuanya sendiri, WAJIB memakai "Bapak/Ayah" atau "Ibu/Mak" — DILARANG memanggil nama ber-gelar seperti "Pak Budi" atau "Mak Ijah" layaknya orang asing!`);
+        }
+        return `ATURAN RELASI KELUARGA, SAPAAN & ANTI-SELF-CALL:\n${rules.join("\n")}`;
+      }
+
+      function syncDialogueVoicesWithDna(target) {
+        if (!target) return 0;
+        const validVoiceIds = new Set(VOICE_PERSONAS.map(v => v.id));
+        const isSceneObj = !Array.isArray(target.scenes);
+        const scenes = isSceneObj ? [target] : target.scenes;
+        if (!isSceneObj && (target.format === "PURE_AMBIENT" || target.directorProfile === "NATURE_SLOW" || target.format === "LIVE_STAGE_SPEECH" || target?.ambientMeta?.isAmbient)) {
+          return 0;
+        }
+        const dnaList = (Array.isArray(state.characterDna) ? state.characterDna : []).filter(d => d && d.voiceId && validVoiceIds.has(d.voiceId));
+        if (!dnaList.length) return 0;
+        let synced = 0;
+        scenes.forEach(sc => {
+          if (!sc || sc.speaker === "AMBIENT") return;
+          if (Array.isArray(sc.dialogueLines) && sc.dialogueLines.length) {
+            sc.dialogueLines.forEach((dl, idx) => {
+              if (!dl) return;
+              const match = findDnaCharForSpeaker(dl.speaker, dnaList);
+              if (match && match.voiceId && dl.voiceId !== match.voiceId) {
+                dl.voiceId = match.voiceId;
+                synced++;
+              }
+              if (idx === 0 && match && match.voiceId && (!sc.suggestedVoiceId || sc.speaker === dl.speaker) && sc.suggestedVoiceId !== match.voiceId) {
+                sc.suggestedVoiceId = match.voiceId;
+              }
+            });
+          } else {
+            const match = findDnaCharForSpeaker(sc.speaker, dnaList);
+            if (match && match.voiceId && sc.suggestedVoiceId !== match.voiceId) {
+              sc.suggestedVoiceId = match.voiceId;
+              synced++;
+            }
+          }
+        });
+        return synced;
+      }
+
       function buildDnaBlockText(episodeNum = null) {
         const activeList = getActiveDnaList();
         if (!activeList.length) return "";
@@ -5078,9 +5157,7 @@ function corsHeaders() {
           }
           return `- ${d.name} (${d.role}, voice:${d.voiceId}): ${d.desc}${d.salutationRule ? ` | TATA KRAMA/SAPAAN: ${d.salutationRule}` : ""}${arcNote}`;
         });
-        const spousePairs = detectSpousePairsFromDna();
-        const spouseRuleLines = spousePairs.map(p => `- WAJIB: ${p.wife} adalah ISTRI dari ${p.husband}. Saat ${p.wife} berbicara kepada ${p.husband}, WAJIB memanggil "Pak" atau "Mas", DILARANG memanggil "Nak", "Anakku", atau nama depan langsung!`);
-        return `KUNCI DNA KONSISTENSI (${getDnaGuidanceText()}):\n${lines.join("\n")}${spouseRuleLines.length ? `\nATURAN SAPAAN PASANGAN OTOMATIS:\n${spouseRuleLines.join("\n")}` : ""}`;
+        return `KUNCI DNA KONSISTENSI (${getDnaGuidanceText()}):\n${lines.join("\n")}\n${buildFamilyRelationGuardText()}`;
       }
 
       function compressImageFileToDataUrl(file, maxSide = 420, quality = 0.76) {
@@ -6211,6 +6288,8 @@ function corsHeaders() {
                   line: String((Array.isArray(norm.dialogueLines) && norm.dialogueLines[0]?.line) || norm.dialogue || "").trim(),
                   emotion: String((Array.isArray(norm.dialogueLines) && norm.dialogueLines[0]?.emotion) || "sincere, natural Indonesian delivery").trim()
                 }];
+              } else {
+                syncDialogueVoicesWithDna(norm);
               }
               if (getBrandProfileObj(state.activeQueueBrandId || state.activeBrandId)?.overlayTextOff) {
                 norm.options.overlayText = false;
@@ -6529,7 +6608,7 @@ function corsHeaders() {
           out.push("[CHARACTER & WARDROBE LOCK]");
           if (dnaList.length) {
             dnaList.forEach(c => {
-              out.push(`- ${c.name} (${c.role || "Karakter"}): ${c.dna || c.dnaDescription || ""}. Maintain identical outfit, colors, accessories, and appearance/silhouette across all shots.`);
+              out.push(`- ${c.name} (${c.role || "Karakter"}): ${c.desc || c.dna || c.dnaDescription || ""}. Maintain identical outfit, colors, accessories, and appearance/silhouette across all shots.`);
             });
           } else {
             out.push(`- Primary subject: ${s.speaker}. Maintain consistent outfit, colors, and props across the entire episode.`);
@@ -7662,21 +7741,50 @@ function corsHeaders() {
         return `${["projek", houseTag, base, epFallback, ts, APP_VERSION].filter(Boolean).join("_")}.json`;
       }
 
-      // v2.24.1: Family & Spouse Salutation / Tata Krama Checker & Auto-Fixer
+      // v2.35.0: Family & Spouse Salutation, Self-Call, Child->Parent & DNA Voice Sync Checker / Auto-Fixer
+      function escapeRegExpSafe(str) {
+        return String(str || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      function extractSpeakerBareName(speakerName) {
+        const clean = String(speakerName || "").trim();
+        if (!clean) return "";
+        const stripped = clean.replace(/^(pak|bapak|bu|ibu|mak|emak|mas|mbak|mbah|kiai|kyai|ustadz|ustadzah|abi|umi|kak|kang|yu|om|tante|bang|dik|dok|prof)\s+/i, "").trim();
+        const firstTok = stripped.split(/\s+/)[0] || "";
+        return firstTok.length >= 3 ? firstTok : "";
+      }
+
       function analyzeDialogueEtiquette(sb) {
         const issues = [];
         const rules = [];
+        const isAmbient = sb?.format === "PURE_AMBIENT" || sb?.directorProfile === "NATURE_SLOW" || !!sb?.ambientMeta?.isAmbient;
+        const isLiveSpeech = sb?.format === "LIVE_STAGE_SPEECH";
+        if (isAmbient) return { issues, rules, spousePairs: [] };
+
+        const validVoiceIds = new Set(VOICE_PERSONAS.map(v => v.id));
         const globalNote = String(state.jawaPro?.salutationNote || "");
         const dnaList = Array.isArray(state.characterDna) ? state.characterDna : [];
+        const dnaWithVoice = dnaList.filter(d => d && d.voiceId && validVoiceIds.has(d.voiceId));
         const spousePairs = detectSpousePairsFromDna();
         const wifeNames = new Set(spousePairs.map(p => p.wife.toLowerCase()));
         const husbandNames = new Set(spousePairs.map(p => p.husband.toLowerCase()));
         const childNames = new Set(
           dnaList.filter(d => /\b(anak|putra|putri|bungsu|sulung)\b/i.test(d.role || "")).map(d => String(d.name || "").toLowerCase()).filter(Boolean)
         );
+        const fatherFullNames = [...new Set([
+          ...spousePairs.map(p => p.husband),
+          ...dnaList.filter(d => /^pak\s+/i.test(String(d.name || "").trim())).map(d => d.name),
+          "Pak Budi"
+        ].filter(Boolean))];
+        const motherFullNames = [...new Set([
+          ...spousePairs.map(p => p.wife),
+          ...dnaList.filter(d => /^(mak|bu|ibu|emak|bunda)\s+/i.test(String(d.name || "").trim())).map(d => d.name),
+          "Mak Ijah"
+        ].filter(Boolean))];
+
         // Fallback default for Mak Ijah ↔ Pak Budi if present in script
         const titleNames = [{ title: "Pak", name: "Budi" }];
-        const respectRe = /\b(pak|bapak|bu|ibu|mas|mbak|mbah|kiai|kyai|ustadz|ustadzah|abi|umi|kak|kang|yu)\s+([A-Z][a-z]{2,14})/g;
+        const respectRe = /\b(pak|bapak|bu|ibu|mak|mas|mbak|mbah|kiai|kyai|ustadz|ustadzah|abi|umi|kak|kang|yu)\s+([A-Z][a-z]{2,14})/g;
         const scanSources = [globalNote, sb?.title || "", sb?.synopsis || "", ...dnaList.map(d => `${d.name || ""} ${d.salutationRule || ""}`)];
         const seenPairs = new Set();
         scanSources.forEach(src => {
@@ -7694,45 +7802,135 @@ function corsHeaders() {
 
         (sb?.scenes || []).forEach(sc => {
           const texts = [];
-          if (sc.dialogue) texts.push({ ref: "dialogue", speaker: sc.speaker || "", text: String(sc.dialogue) });
+          if (sc.dialogue) texts.push({ ref: "dialogue", lineIndex: -1, speaker: sc.speaker || "", voiceId: sc.suggestedVoiceId || "", text: String(sc.dialogue) });
           if (Array.isArray(sc.dialogueLines)) {
             sc.dialogueLines.forEach((dl, idx) => {
-              if (dl?.line) texts.push({ ref: `line_${idx}`, speaker: dl.speaker || "", text: String(dl.line) });
+              if (dl?.line) texts.push({ ref: `line_${idx}`, lineIndex: idx, speaker: dl.speaker || "", voiceId: dl.voiceId || "", text: String(dl.line) });
             });
           }
-          const sceneSpeakers = texts.map(t => String(t.speaker || "").toLowerCase());
-          const sceneHasHusband = sceneSpeakers.some(s => husbandNames.has(s) || /\b(pak|bapak|suami|budi)\b/i.test(s));
-          const sceneHasChild = sceneSpeakers.some(s => childNames.has(s) || /\b(raka|sinta|anak)\b/i.test(s));
+          const sceneSpeakers = texts.map(t => String(t.speaker || "").trim()).filter(Boolean);
+          const sceneSpeakersLow = sceneSpeakers.map(s => s.toLowerCase());
+          const sceneHasHusband = sceneSpeakersLow.some(s => husbandNames.has(s) || /\b(pak|bapak|suami|budi)\b/i.test(s));
+          const sceneHasChild = sceneSpeakersLow.some(s => childNames.has(s) || /\b(raka|sinta|anak)\b/i.test(s));
           const isChildMentionedInLine = (txt) => [...childNames, "raka", "sinta", "adik", "kakak"].some(cn => cn && txt.toLowerCase().includes(cn));
 
           texts.forEach(entry => {
-            const spLow = String(entry.speaker || "").toLowerCase();
-            // 1. Check bare first name calls (e.g. "Budi" without "Pak")
+            const spRaw = String(entry.speaker || "").trim();
+            const spLow = spRaw.toLowerCase();
+            const speakerIsWife = wifeNames.has(spLow) || /\b(mak\s+ijah|istri|isteri|bu\s+budi)\b/i.test(spLow);
+            const speakerIsChild = childNames.has(spLow) || /\b(raka|sinta)\b/i.test(spLow);
+            const selfBare = extractSpeakerBareName(spRaw);
+
+            // 1. SELF_CALL: speaker calls their own bare name (e.g. Pak Budi saying "Ayo, Budi...")
+            if (selfBare && !/^(narator|narrator|ambient|pembawa|host|kurir|tetangga|ustadz)$/i.test(selfBare)) {
+              const selfEsc = escapeRegExpSafe(selfBare);
+              const selfRe = new RegExp(`(?<!(?:pak|bapak|bu|ibu|mak|mas|mbak|mbah|kiai|kyai|ustadz|ustadzah|abi|umi|kak|kang|om|tante|si|nama|namaku|bernama|saya|aku|gue)\\s)\\b${selfEsc}\\b`, "gi");
+              if (selfRe.test(entry.text)) {
+                const childTarget = sceneSpeakers.find(other => {
+                  const ol = other.toLowerCase();
+                  return ol !== spLow && (childNames.has(ol) || /\b(raka|sinta)\b/i.test(ol));
+                });
+                const suggested = childTarget ? extractSpeakerBareName(childTarget) || childTarget : "(hapus nama sendiri)";
+                issues.push({
+                  type: "SELF_CALL",
+                  sceneNumber: sc.sceneNumber,
+                  lineIndex: entry.lineIndex,
+                  speaker: spRaw || "Dialog",
+                  bareName: selfBare,
+                  suggested,
+                  message: `${spRaw} memanggil namanya sendiri ("${selfBare}") → disarankan "${suggested}"`,
+                  snippet: entry.text.slice(0, 120)
+                });
+              }
+            }
+
+            // 2. CHILD_CALLS_PARENT_BY_TITLE (e.g. Raka saying "Pak Budi" / "Mak Ijah")
+            const parentHits = new Set();
+            if (speakerIsChild) {
+              fatherFullNames.forEach(fn => {
+                const fnRe = new RegExp(`\\b${escapeRegExpSafe(fn)}\\b`, "gi");
+                if (fnRe.test(entry.text)) {
+                  parentHits.add(fn.toLowerCase());
+                  issues.push({
+                    type: "CHILD_CALLS_PARENT_BY_TITLE",
+                    sceneNumber: sc.sceneNumber,
+                    lineIndex: entry.lineIndex,
+                    speaker: spRaw || "Anak",
+                    bareName: fn,
+                    suggested: "Bapak",
+                    message: `${spRaw} memanggil ayah dengan gelar lengkap ("${fn}") → disarankan "Bapak"`,
+                    snippet: entry.text.slice(0, 120)
+                  });
+                }
+              });
+              motherFullNames.forEach(mn => {
+                const mnRe = new RegExp(`\\b${escapeRegExpSafe(mn)}\\b`, "gi");
+                if (mnRe.test(entry.text)) {
+                  parentHits.add(mn.toLowerCase());
+                  const sugMother = /^mak\b/i.test(mn) ? "Mak" : "Ibu";
+                  issues.push({
+                    type: "CHILD_CALLS_PARENT_BY_TITLE",
+                    sceneNumber: sc.sceneNumber,
+                    lineIndex: entry.lineIndex,
+                    speaker: spRaw || "Anak",
+                    bareName: mn,
+                    suggested: sugMother,
+                    message: `${spRaw} memanggil ibu dengan gelar lengkap ("${mn}") → disarankan "${sugMother}"`,
+                    snippet: entry.text.slice(0, 120)
+                  });
+                }
+              });
+            }
+
+            // 3. Check bare first name calls (e.g. "Budi" without "Pak")
             rules.forEach(r => {
-              const nmRe = new RegExp(`(?<!(?:pak|bapak|bu|ibu|mas|mbak|mbah|kiai|kyai|ustadz|ustadzah|abi|umi|kak|kang|om|tante|si|nama|bernama)\\s)\\b${r.name}\\b`, "gi");
               if (spLow && spLow.includes(r.name.toLowerCase())) return;
+              const fullKey = `${r.title} ${r.name}`.toLowerCase();
+              if (parentHits.has(fullKey)) return;
+              const nmRe = new RegExp(`(?<!(?:pak|bapak|bu|ibu|mak|mas|mbak|mbah|kiai|kyai|ustadz|ustadzah|abi|umi|kak|kang|om|tante|si|nama|bernama)\\s)\\b${escapeRegExpSafe(r.name)}\\b`, "gi");
               if (nmRe.test(entry.text)) {
                 issues.push({
                   type: "BARE_NAME",
                   sceneNumber: sc.sceneNumber,
-                  speaker: entry.speaker || "Dialog",
+                  lineIndex: entry.lineIndex,
+                  speaker: spRaw || "Dialog",
                   bareName: r.name,
                   suggested: `${r.title} ${r.name}`,
+                  message: `${spRaw || "Dialog"} menyebut "${r.name}" tanpa sapaan → disarankan "${r.title} ${r.name}"`,
                   snippet: entry.text.slice(0, 120)
                 });
               }
             });
-            // 2. Check wrong "Nak" / "Anakku" spoken by wife to husband
-            const speakerIsWife = wifeNames.has(spLow) || /\b(mak\s+ijah|istri|isteri|bu\s+budi)\b/i.test(spLow);
+
+            // 4. Check wrong "Nak" / "Anakku" spoken by wife to husband
             if (speakerIsWife && sceneHasHusband && !sceneHasChild && !isChildMentionedInLine(entry.text)) {
               if (/\b(nak|anakku)\b/i.test(entry.text)) {
                 issues.push({
                   type: "WRONG_SPOUSE_CALL",
                   sceneNumber: sc.sceneNumber,
-                  speaker: entry.speaker || "Istri",
+                  lineIndex: entry.lineIndex,
+                  speaker: spRaw || "Istri",
                   bareName: "Nak",
                   suggested: "Pak",
+                  message: `${spRaw || "Istri"} memanggil suami dengan "Nak" → disarankan "Pak"`,
                   snippet: entry.text.slice(0, 120)
+                });
+              }
+            }
+
+            // 5. VOICE_DNA_MISMATCH (only on dialogueLines or non-live-speech)
+            if (!isLiveSpeech && entry.lineIndex >= 0 && dnaWithVoice.length) {
+              const dnaMatch = findDnaCharForSpeaker(spRaw, dnaWithVoice);
+              if (dnaMatch && dnaMatch.voiceId && entry.voiceId && entry.voiceId !== dnaMatch.voiceId) {
+                issues.push({
+                  type: "VOICE_DNA_MISMATCH",
+                  sceneNumber: sc.sceneNumber,
+                  lineIndex: entry.lineIndex,
+                  speaker: spRaw || dnaMatch.name,
+                  bareName: entry.voiceId,
+                  suggested: dnaMatch.voiceId,
+                  message: `Suara ${spRaw} saat ini "${entry.voiceId}", seharusnya sesuai DNA "${dnaMatch.voiceId}"`,
+                  snippet: entry.text.slice(0, 100)
                 });
               }
             }
@@ -7744,24 +7942,83 @@ function corsHeaders() {
       function autoFixDialogueSalutations(sb) {
         const { rules, spousePairs } = analyzeDialogueEtiquette(sb);
         const wifeNames = new Set(spousePairs.map(p => p.wife.toLowerCase()));
-        const husbandNames = new Set(spousePairs.map(p => p.husband.toLowerCase()));
         const dnaList = Array.isArray(state.characterDna) ? state.characterDna : [];
         const childNames = new Set(
           dnaList.filter(d => /\b(anak|putra|putri|bungsu|sulung)\b/i.test(d.role || "")).map(d => String(d.name || "").toLowerCase()).filter(Boolean)
         );
+        const fatherFullNames = [...new Set([
+          ...spousePairs.map(p => p.husband),
+          ...dnaList.filter(d => /^pak\s+/i.test(String(d.name || "").trim())).map(d => d.name),
+          "Pak Budi"
+        ].filter(Boolean))];
+        const motherFullNames = [...new Set([
+          ...spousePairs.map(p => p.wife),
+          ...dnaList.filter(d => /^(mak|bu|ibu|emak|bunda)\s+/i.test(String(d.name || "").trim())).map(d => d.name),
+          "Mak Ijah"
+        ].filter(Boolean))];
+
         let fixed = 0;
-        const fixStr = (txt, speaker = "", sceneHasHusband = false, sceneHasChild = false) => {
+        const fixStr = (txt, speaker = "", sceneHasHusband = false, sceneHasChild = false, sceneSpeakers = []) => {
           let out = String(txt || "");
-          const spLow = String(speaker || "").toLowerCase();
+          const spRaw = String(speaker || "").trim();
+          const spLow = spRaw.toLowerCase();
+          const speakerIsWife = wifeNames.has(spLow) || /\b(mak\s+ijah|istri|isteri|bu\s+budi)\b/i.test(spLow);
+          const speakerIsChild = childNames.has(spLow) || /\b(raka|sinta)\b/i.test(spLow);
+          const selfBare = extractSpeakerBareName(spRaw);
+
+          // 1. Auto-fix SELF_CALL
+          if (selfBare && !/^(narator|narrator|ambient|pembawa|host|kurir|tetangga|ustadz)$/i.test(selfBare)) {
+            const selfEsc = escapeRegExpSafe(selfBare);
+            const selfRe = new RegExp(`(?<!(?:pak|bapak|bu|ibu|mak|mas|mbak|mbah|kiai|kyai|ustadz|ustadzah|abi|umi|kak|kang|om|tante|si|nama|namaku|bernama|saya|aku|gue)\\s)\\b${selfEsc}\\b`, "gi");
+            if (selfRe.test(out)) {
+              const childTarget = sceneSpeakers.find(other => {
+                const ol = other.toLowerCase();
+                return ol !== spLow && (childNames.has(ol) || /\b(raka|sinta)\b/i.test(ol));
+              });
+              if (childTarget) {
+                const repName = extractSpeakerBareName(childTarget) || childTarget;
+                out = out.replace(selfRe, repName);
+              } else {
+                const vocativeStripRe = new RegExp(`(,\\s*\\b${selfEsc}\\b\\s*|\\s+\\b${selfEsc}\\b(?=[,!?.;]|\\s)|\\b${selfEsc}\\b\\s*)`, "gi");
+                out = out.replace(vocativeStripRe, (m) => m.trimStart().startsWith(",") ? ", " : " ")
+                  .replace(/,\s*,+/g, ", ")
+                  .replace(/\s{2,}/g, " ")
+                  .replace(/,\s+([a-z])/g, ", $1")
+                  .trim();
+              }
+              fixed++;
+            }
+          }
+
+          // 2. Auto-fix CHILD_CALLS_PARENT_BY_TITLE
+          if (speakerIsChild) {
+            fatherFullNames.forEach(fn => {
+              const fnRe = new RegExp(`\\b${escapeRegExpSafe(fn)}\\b`, "gi");
+              if (fnRe.test(out)) {
+                out = out.replace(fnRe, "Bapak");
+                fixed++;
+              }
+            });
+            motherFullNames.forEach(mn => {
+              const mnRe = new RegExp(`\\b${escapeRegExpSafe(mn)}\\b`, "gi");
+              if (mnRe.test(out)) {
+                out = out.replace(mnRe, /^mak\b/i.test(mn) ? "Mak" : "Ibu");
+                fixed++;
+              }
+            });
+          }
+
+          // 3. Auto-fix BARE_NAME
           rules.forEach(r => {
             if (spLow && spLow.includes(r.name.toLowerCase())) return;
-            const nmRe = new RegExp(`(?<!(?:pak|bapak|bu|ibu|mas|mbak|mbah|kiai|kyai|ustadz|ustadzah|abi|umi|kak|kang|om|tante|si|nama|bernama)\\s)\\b${r.name}\\b`, "gi");
+            const nmRe = new RegExp(`(?<!(?:pak|bapak|bu|ibu|mak|mas|mbak|mbah|kiai|kyai|ustadz|ustadzah|abi|umi|kak|kang|om|tante|si|nama|bernama)\\s)\\b${escapeRegExpSafe(r.name)}\\b`, "gi");
             if (nmRe.test(out)) {
               out = out.replace(nmRe, `${r.title} ${r.name}`);
               fixed++;
             }
           });
-          const speakerIsWife = wifeNames.has(spLow) || /\b(mak\s+ijah|istri|isteri|bu\s+budi)\b/i.test(spLow);
+
+          // 4. Auto-fix WRONG_SPOUSE_CALL
           const childInText = [...childNames, "raka", "sinta", "adik", "kakak"].some(cn => cn && out.toLowerCase().includes(cn));
           if (speakerIsWife && sceneHasHusband && !sceneHasChild && !childInText) {
             if (/\b(nak|anakku)\b/i.test(out)) {
@@ -7771,18 +8028,90 @@ function corsHeaders() {
           }
           return out;
         };
+
+        const husbandNames = new Set(spousePairs.map(p => p.husband.toLowerCase()));
         (sb?.scenes || []).forEach(sc => {
-          const allSp = [sc.speaker || "", ...(Array.isArray(sc.dialogueLines) ? sc.dialogueLines.map(d => d.speaker || "") : [])].map(s => s.toLowerCase());
+          const allSpRaw = [sc.speaker || "", ...(Array.isArray(sc.dialogueLines) ? sc.dialogueLines.map(d => d.speaker || "") : [])].filter(Boolean);
+          const allSp = allSpRaw.map(s => s.toLowerCase());
           const sceneHasHusband = allSp.some(s => husbandNames.has(s) || /\b(pak|bapak|suami|budi)\b/i.test(s));
           const sceneHasChild = allSp.some(s => childNames.has(s) || /\b(raka|sinta|anak)\b/i.test(s));
-          if (sc.dialogue) sc.dialogue = fixStr(sc.dialogue, sc.speaker || "", sceneHasHusband, sceneHasChild);
+          if (sc.dialogue) sc.dialogue = fixStr(sc.dialogue, sc.speaker || "", sceneHasHusband, sceneHasChild, allSpRaw);
           if (Array.isArray(sc.dialogueLines)) {
             sc.dialogueLines.forEach(dl => {
-              if (dl?.line) dl.line = fixStr(dl.line, dl.speaker || "", sceneHasHusband, sceneHasChild);
+              if (dl?.line) dl.line = fixStr(dl.line, dl.speaker || "", sceneHasHusband, sceneHasChild, allSpRaw);
             });
           }
         });
+
+        // 5. Auto-sync VOICE_DNA_MISMATCH
+        fixed += syncDialogueVoicesWithDna(sb);
         return fixed;
+      }
+
+      // v2.35.0: 0-second Google Flow Pre-Flight Check Modal (Zero AI Quota Cost)
+      function runFlowPreFlightCheck(sb, scene, onProceed) {
+        const isAmbient = sb?.format === "PURE_AMBIENT" || sb?.directorProfile === "NATURE_SLOW" || !!sb?.ambientMeta?.isAmbient;
+        if (isAmbient || !scene) {
+          onProceed();
+          return;
+        }
+        const evalRes = analyzeDialogueEtiquette({ ...sb, scenes: [scene] });
+        if (!evalRes.issues.length) {
+          onProceed();
+          return;
+        }
+        const typeLabelMap = {
+          SELF_CALL: { label: "Panggil Diri Sendiri", bg: "#FEE2E2", color: "#991B1B" },
+          CHILD_CALLS_PARENT_BY_TITLE: { label: "Anak → Ortu", bg: "#FEF3C7", color: "#92400E" },
+          VOICE_DNA_MISMATCH: { label: "Suara Beda DNA", bg: "#DBEAFE", color: "#1E40AF" },
+          WRONG_SPOUSE_CALL: { label: "Salah Sapaan Pasangan", bg: "#FEE2E2", color: "#991B1B" },
+          BARE_NAME: { label: "Nama Tanpa Sapaan", bg: "#FEF3C7", color: "#92400E" }
+        };
+        const body = ensureTksOverlayModal("flowPreFlightModal", `🛡 Pre-Flight Cek Dialog — Scene ${scene.sceneNumber}`);
+        const ov = document.getElementById("flowPreFlightModal");
+        body.replaceChildren(
+          el("div", { style: "font-size:12.5px;line-height:1.45;color:var(--text)" },
+            `Ditemukan ${evalRes.issues.length} potensi salah dialog/suara pada Scene ${scene.sceneNumber} yang bisa membuang kuota Google Flow. Perbaiki otomatis sekarang atau lanjutkan jika memang disengaja.`
+          ),
+          ...evalRes.issues.map(iss => {
+            const meta = typeLabelMap[iss.type] || { label: iss.type, bg: "#FEF3C7", color: "#92400E" };
+            return el("div", { style: "background:var(--surface-low);border:1px solid var(--outline-var);border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:4px" },
+              el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:wrap" },
+                el("span", { className: "badge", style: `background:${meta.bg};color:${meta.color};font-size:10.5px`, text: meta.label }),
+                el("strong", { style: "font-size:12px", text: iss.speaker || "Dialog" })
+              ),
+              el("div", { style: "font-size:12px;color:var(--text)", text: iss.message || `"${iss.bareName}" → "${iss.suggested}"` }),
+              iss.snippet ? el("div", { style: "font-size:11px;color:var(--muted);font-style:italic", text: `"${iss.snippet}"` }) : null
+            );
+          }),
+          el("div", { className: "row", style: "gap:8px;flex-wrap:wrap;margin-top:4px" },
+            el("button", {
+              className: "btn-primary", type: "button", style: "flex:1;min-width:190px;font-size:12px",
+              text: "⚡ Perbaiki Otomatis & Lanjutkan",
+              onClick: () => {
+                const cnt = autoFixDialogueSalutations(sb);
+                if (ov) ov.classList.remove("open");
+                renderStoryboardUI();
+                showToast(cnt ? `✓ ${cnt} temuan diperbaiki & suara disinkronkan!` : "Sudah rapi.");
+                onProceed();
+              }
+            }),
+            el("button", {
+              className: "btn-outline", type: "button", style: "font-size:12px",
+              text: "Tetap Lanjutkan",
+              onClick: () => {
+                if (ov) ov.classList.remove("open");
+                onProceed();
+              }
+            }),
+            el("button", {
+              className: "btn-ghost", type: "button", style: "font-size:12px",
+              text: "Batal",
+              onClick: () => { if (ov) ov.classList.remove("open"); }
+            })
+          )
+        );
+        if (ov) ov.classList.add("open");
       }
 
       // v2.24.0 + v2.25.0: Viral Short Hook & Ambient Visual/Loop Scorer
@@ -10909,18 +11238,18 @@ function corsHeaders() {
             ...(isAmbientSbUi ? [
               el("div", { style: "font-size:11px;color:var(--muted);margin-top:3px", text: `Audio Prompt: ${sb?.ambientMeta?.soundscapePrompt || buildNatureSoundscapePrompt()}` })
             ] : (etqEval.issues.length ? [
-              el("div", { style: "font-size:11.5px;color:#92400E;font-weight:700;margin-top:4px", text: `Temuan Sapaan (${etqEval.issues.length}):` }),
-              ...etqEval.issues.slice(0, 6).map(is => el("div", { style: "font-size:11.5px", text: `Sc ${is.sceneNumber} (${is.speaker}): "${is.bareName}" → disarankan "${is.suggested}"` })),
+              el("div", { style: "font-size:11.5px;color:#92400E;font-weight:700;margin-top:4px", text: `Temuan Dialog & Suara (${etqEval.issues.length}):` }),
+              ...etqEval.issues.slice(0, 8).map(is => el("div", { style: "font-size:11.5px", text: `Sc ${is.sceneNumber}: ${is.message || `(${is.speaker}): "${is.bareName}" → disarankan "${is.suggested}"`}` })),
               el("button", {
                 className: "btn-outline", type: "button", style: "align-self:flex-start;min-height:30px;padding:3px 10px;font-size:11.5px;margin-top:4px",
-                text: "✨ Perbaiki Sapaan Otomatis",
+                text: "✨ Perbaiki Sapaan & Sinkron Suara Otomatis",
                 onClick: () => {
                   const cnt = autoFixDialogueSalutations(sb);
                   renderStoryboardUI();
-                  showToast(cnt ? `${cnt} panggilan nama diperbaiki menjadi lebih sopan!` : "Tidak ada perubahan yang diperlukan.");
+                  showToast(cnt ? `${cnt} temuan sapaan/suara diperbaiki otomatis!` : "Tidak ada perubahan yang diperlukan.");
                 }
               })
-            ] : [el("div", { style: "font-size:11.5px;color:var(--primary);margin-top:2px", text: "✓ Tidak ditemukan panggilan nama depan langsung yang kurang sopan." })]))
+            ] : [el("div", { style: "font-size:11.5px;color:var(--primary);margin-top:2px", text: "✓ Dialog, sapaan keluarga, dan suara karakter sudah sesuai DNA." })]))
           ));
         }
         // v2.32.0: Kartu Dalil Card PNG Siap Video (VIA, Ceramah, Podcast) + Cue Scene
@@ -11624,20 +11953,36 @@ function corsHeaders() {
             }
           });
 
+          const sceneEtqIssues = isAmbientSbUi ? [] : etqEval.issues.filter(x => x.sceneNumber === s.sceneNumber);
           const dialogueTurns = validTurns.length
             ? el("div", { style: "display:flex;flex-direction:column;gap:6px;background:var(--surface-low);padding:10px;border-radius:10px" },
-                el("div", { className: "idea-head" },
+                el("div", { className: "idea-head", style: "flex-wrap:wrap;gap:6px" },
                   el("div", { className: "quote-label", text: "DIALOG TURN-TAKING (MULTI-VOICE)" }),
-                  hasMultiDlg ? el("span", { className: "badge accent", style: "font-size:10px;padding:2px 7px", text: `${validTurns.length} Suara • Jeda 350ms` }) : null
+                  el("div", { className: "row", style: "gap:5px;flex-wrap:wrap;align-items:center" },
+                    sceneEtqIssues.length ? el("span", { className: "badge", style: "background:#FEF3C7;color:#92400E;font-size:10px;padding:2px 7px", text: `⚠ ${sceneEtqIssues.length} Cek` }) : el("span", { className: "status-pill-on", style: "font-size:10px;padding:2px 7px", text: "✓ Sinkron" }),
+                    hasMultiDlg ? el("span", { className: "badge accent", style: "font-size:10px;padding:2px 7px", text: `${validTurns.length} Suara • Jeda 350ms` }) : null
+                  )
                 ),
-                ...validTurns.map(dl => {
+                ...validTurns.map((dl, dlIdx) => {
+                  const rowKey = `${s.sceneNumber}:${dlIdx}`;
+                  const isEditingRow = state._editingDlgKey === rowKey;
+                  const rowIssues = sceneEtqIssues.filter(x => x.lineIndex === dlIdx);
                   const lineSel = el("select", {
                     style: "width:auto;max-width:170px;padding:3px 7px;font-size:11.5px;min-height:30px",
                     onChange: (ev) => {
                       dl.voiceId = ev.target.value;
                       logDiag(`Scene ${s.sceneNumber} suara "${dl.speaker}" → ${dl.voiceId}`);
+                      renderStoryboardUI();
                     }
                   }, ...VOICE_PERSONAS.map(v => el("option", { value: v.id, text: `${v.name} (${v.genderLabel})`, ...(v.id === dl.voiceId ? { selected: "" } : {}) })));
+                  const editBtn = el("button", {
+                    className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11px;min-height:28px",
+                    text: isEditingRow ? "✕ Batal" : "✎ Edit",
+                    onClick: () => {
+                      state._editingDlgKey = isEditingRow ? "" : rowKey;
+                      renderStoryboardUI();
+                    }
+                  });
                   const playBtn = el("button", {
                     className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11px;min-height:28px",
                     text: "▶ Tes",
@@ -11653,12 +11998,61 @@ function corsHeaders() {
                       finally { pb.disabled = false; pb.textContent = "▶ Tes"; }
                     }
                   });
-                  return el("div", { className: "dialogue-turn-row" },
+                  if (isEditingRow) {
+                    const spInput = el("input", { type: "text", value: dl.speaker || "", placeholder: "Nama Pembicara", style: "flex:1;min-width:120px;min-height:32px;padding:4px 8px;font-size:12px" });
+                    const emInput = el("input", { type: "text", value: dl.emotion || "", placeholder: "Emosi (mis. Marah, Tenang)", style: "flex:1;min-width:120px;min-height:32px;padding:4px 8px;font-size:12px" });
+                    const lnInput = el("textarea", { value: dl.line || "", rows: "2", placeholder: "Teks dialog baris ini...", style: "width:100%;min-height:56px;padding:6px 8px;font-size:12.5px" });
+                    return el("div", { className: "dialogue-turn-row", style: "border:1.5px solid var(--primary);gap:6px" },
+                      el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" }, spInput, emInput),
+                      lnInput,
+                      el("div", { className: "row", style: "gap:6px;justify-content:flex-end;flex-wrap:wrap" },
+                        el("button", {
+                          className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px",
+                          text: "Batal",
+                          onClick: () => { state._editingDlgKey = ""; renderStoryboardUI(); }
+                        }),
+                        el("button", {
+                          className: "btn-primary", type: "button", style: "min-height:30px;padding:3px 12px;font-size:11.5px",
+                          text: "💾 Simpan Baris",
+                          onClick: () => {
+                            const oldLine = String(dl.line || "").trim();
+                            const newSp = spInput.value.trim() || dl.speaker;
+                            const newEm = emInput.value.trim();
+                            const newLn = lnInput.value.trim();
+                            if (!newLn) { showToast("Teks dialog tidak boleh kosong."); return; }
+                            const spChanged = newSp.toLowerCase() !== String(dl.speaker || "").trim().toLowerCase();
+                            dl.speaker = newSp;
+                            dl.emotion = newEm;
+                            dl.line = newLn;
+                            if (spChanged) {
+                              const dnaMatch = findDnaCharForSpeaker(newSp);
+                              if (dnaMatch && dnaMatch.voiceId) dl.voiceId = dnaMatch.voiceId;
+                            }
+                            if (dlIdx === 0 && (validTurns.length === 1 || String(s.dialogue || "").trim() === oldLine)) {
+                              s.dialogue = newLn;
+                              s.speaker = newSp;
+                              s.suggestedVoiceId = dl.voiceId || s.suggestedVoiceId;
+                            }
+                            state._editingDlgKey = "";
+                            renderStoryboardUI();
+                            showToast(`✓ Dialog Sc ${s.sceneNumber} baris ${dlIdx + 1} diperbarui & Master Prompt disinkronkan!`);
+                          }
+                        })
+                      )
+                    );
+                  }
+                  return el("div", { className: "dialogue-turn-row", style: rowIssues.length ? "border:1px solid #F59E0B" : "" },
                     el("div", { className: "dialogue-turn-head" },
                       el("strong", { style: "font-size:12.5px;color:var(--primary)", text: `${dl.speaker || "Pembicara"}${dl.emotion ? ` • ${dl.emotion}` : ""}` }),
-                      el("div", { className: "row", style: "gap:4px" }, lineSel, playBtn)
+                      el("div", { className: "row", style: "gap:4px;flex-wrap:wrap" }, lineSel, editBtn, playBtn)
                     ),
-                    el("div", { style: "font-size:13px;line-height:1.4", text: `"${dl.line}"` })
+                    el("div", { style: "font-size:13px;line-height:1.4", text: `"${dl.line}"` }),
+                    rowIssues.length ? el("div", { style: "display:flex;flex-direction:column;gap:3px;margin-top:4px" },
+                      ...rowIssues.map(ri => el("div", {
+                        style: `font-size:11px;padding:3px 7px;border-radius:6px;background:${ri.type === "SELF_CALL" ? "#FEE2E2" : "#FEF3C7"};color:${ri.type === "SELF_CALL" ? "#991B1B" : "#92400E"}`,
+                        text: `⚠ ${ri.message}`
+                      }))
+                    ) : null
                   );
                 })
               )
@@ -11929,21 +12323,30 @@ function corsHeaders() {
             ),
             flowPreEl,
             el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
-              el("button", { className: "btn-primary", type: "button", style: "flex:1;min-width:130px;min-height:34px;font-size:12px", text: "📋 Salin Lengkap", onClick: () => copyText(buildFlowMasterPromptForScene(sb, metaScene), `Master Prompt Flow Scene ${metaScene.sceneNumber} disalin!`) }),
-              el("button", { className: "btn-outline", type: "button", style: "flex:1;min-width:120px;min-height:34px;font-size:12px", text: "⬇ Unduh .txt", onClick: () => {
-                const text = buildFlowMasterPromptForScene(sb, metaScene);
-                const slug = String(sb.title || "video").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 42) || "video";
-                const scTag = String(metaScene.sceneNumber).padStart(2, "0");
-                const fileName = `master-flow_${slug}_sc${scTag}_${metaScene.durationSec}dtk.txt`;
-                const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url; a.download = fileName;
-                document.body.appendChild(a); a.click(); a.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 1500);
-                showToast(`✓ ${fileName} diunduh!`);
-              } }),
-              el("button", { className: "btn-outline", type: "button", style: "flex:1;min-width:120px;min-height:34px;font-size:12px", text: "↗ Google Flow", onClick: () => openInGoogleFlow(buildFlowMasterPromptForScene(sb, metaScene)) })
+              el("button", {
+                className: "btn-primary", type: "button", style: "flex:1;min-width:130px;min-height:34px;font-size:12px", text: "📋 Salin Lengkap",
+                onClick: () => runFlowPreFlightCheck(sb, metaScene, () => copyText(buildFlowMasterPromptForScene(sb, metaScene), `Master Prompt Flow Scene ${metaScene.sceneNumber} disalin!`))
+              }),
+              el("button", {
+                className: "btn-outline", type: "button", style: "flex:1;min-width:120px;min-height:34px;font-size:12px", text: "⬇ Unduh .txt",
+                onClick: () => runFlowPreFlightCheck(sb, metaScene, () => {
+                  const text = buildFlowMasterPromptForScene(sb, metaScene);
+                  const slug = String(sb.title || "video").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 42) || "video";
+                  const scTag = String(metaScene.sceneNumber).padStart(2, "0");
+                  const fileName = `master-flow_${slug}_sc${scTag}_${metaScene.durationSec}dtk.txt`;
+                  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url; a.download = fileName;
+                  document.body.appendChild(a); a.click(); a.remove();
+                  setTimeout(() => URL.revokeObjectURL(url), 1500);
+                  showToast(`✓ ${fileName} diunduh!`);
+                })
+              }),
+              el("button", {
+                className: "btn-outline", type: "button", style: "flex:1;min-width:120px;min-height:34px;font-size:12px", text: "↗ Google Flow",
+                onClick: () => runFlowPreFlightCheck(sb, metaScene, () => openInGoogleFlow(buildFlowMasterPromptForScene(sb, metaScene)))
+              })
             )
           );
 

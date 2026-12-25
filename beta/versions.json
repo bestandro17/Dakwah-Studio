@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.34.0",
+      "version": "v2.35.0",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.34.0: Asisten Kurikulum 1-Klik Edukasi (Bank Topik + Tombol Ide AI + 13 Ep EDU + Fix Textarea/Label PNG + Filter Diagram SVG Wikimedia), Anti-Stall Pipeline AI (timeout Gemini 14–16 dtk + cooldown key lambat + skip provider gagal JSON + status progres live), Sinkronisasi Bersih Lintas Rumah Produksi, Fix Copy Lintas Modul (52 Genre, UMKM VO, Antrean), & Extra Bottom Padding."
+      "note": "TKS Studio Beta v2.35.0: Perbaikan Kritis Dropdown Suara DNA (Mak Ijah/Pak Budi tak lagi jatuh ke Charon), Edit Dialog Inline per baris + Unduh .txt Master Prompt, Aturan Anti-Self-Call & Sapaan Anak→Ortu + Sinkron Suara DNA Otomatis, serta Pre-Flight Cek Dialog 0-detik sebelum Salin/Unduh/Buka Google Flow."
     }
   ]
 }
