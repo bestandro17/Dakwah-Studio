@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>TKS Studio Beta v2.33.0 — Multi-Tema, Edukasi, UMKM UGC, Dalil &amp; Admin</title>
+  <title>TKS Studio Beta v2.34.0 — Multi-Tema, Edukasi AI, UMKM UGC, Dalil &amp; Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -233,7 +233,7 @@
 
     main {
       width: 100%; max-width: 1040px; margin: 0 auto;
-      padding: 14px 16px 96px; flex: 1;
+      padding: 14px 16px 132px; flex: 1;
     }
     .tab-panel { display: none; flex-direction: column; gap: 16px; }
     .tab-panel.active { display: flex; }
@@ -825,7 +825,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.33.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.34.0</button>
           <button class="icon-btn" id="btnOpenTutorial" type="button" title="Tutorial 6 Tab &amp; Tips Kuota Gratis Gemini">❓</button>
           <button class="icon-btn" id="btnOpenAdminDash" type="button" title="Dashboard Admin &amp; Sakelar License Gate (Default: OPEN ALL)">🛡️</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
@@ -945,7 +945,7 @@
       <!-- TAB 3: VISUAL & VIDEO STUDIO -->
       <section class="tab-panel" id="panel-visual">
         <div class="seg-bar">
-          <button class="seg-btn active" id="subTabVideo" type="button">🎬 Studio Film AI &amp; Drama Berseri (48 Genre)</button>
+          <button class="seg-btn active" id="subTabVideo" type="button">🎬 Studio Film AI &amp; Drama Berseri (52 Genre)</button>
           <button class="seg-btn" id="subTabPrompt" type="button">🖼 Prompt Gambar Tunggal</button>
         </div>
 
@@ -1765,7 +1765,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.33.0";
+      const APP_VERSION = "v2.34.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -2129,7 +2129,7 @@ function corsHeaders() {
         { id: "VIRAL", label: "Viral Short", icon: "⚡", sub: "10–30 dtk Reels/YT", tag: "viral", accent: "#A62B2B", genreId: "drama_slice_comedy", panels: ["viralCreatorBox"] },
         { id: "NATURE", label: "Nature & Desa", icon: "🌧️", sub: "Zero-VO & Loop", tag: "nature", accent: "#1B4332", genreId: "relaxation_meditation", panels: ["natureStudioBox"] },
         { id: "SIARAN", label: "Panggung & Siaran", icon: "🎙️", sub: "Podcast/Ceramah/TV", tag: "siaran", accent: "#1E3A8A", genreId: "siaran_ceramah_akbar", panels: ["broadcastStudioBox"] },
-        { id: "EDUKASI", label: "Edukasi & Sekolah", icon: "🎓", sub: "PAUD/TK–SD–SMP–SMA", tag: "edukasi", accent: "#1D4ED8", genreId: "kids", panels: ["eduPackBox"] },
+        { id: "EDUKASI", label: "Edukasi & Sekolah", icon: "🎓", sub: "PAUD/TK–SD–SMP–SMA", tag: "edukasi", accent: "#1D4ED8", genreId: "education", panels: ["eduPackBox"] },
         { id: "UMKM", label: "UMKM & Affiliate", icon: "🛍️", sub: "UGC & Shopee/TikTok", tag: "umkm", accent: "#EA580C", genreId: "food_travelers", panels: ["umkmPackBox"] }
       ];
 
@@ -2212,7 +2212,7 @@ function corsHeaders() {
           icon: "🎬",
           grad: "linear-gradient(135deg,#0B4232,#1F7A5D)",
           label: "Otomatis Genre",
-          badge: "Adaptif 48 Genre",
+          badge: "Adaptif 52 Genre",
           desc: "Menyesuaikan lensa, tata cahaya, ritme cut & nuansa secara otomatis sesuai genre aktif.",
           instruction: "Automatically adapt cinematography grammar, focal length, pacing, lighting, and sound design to match the active genre's highest theatrical benchmark."
         },
@@ -2393,7 +2393,7 @@ function corsHeaders() {
         {
           id: "EDUKASI_SEKOLAH", codePrefix: "EDU", label: "Edukasi & Sekolah", icon: "🎓", accent: "#1D4ED8",
           houseId: "EDUKASI", workflowMode: "SINGLE", videoFormat: "DIALOGUE",
-          genreId: "kids", genreGroup: "CORE", visualStyleId: "pixar_3d",
+          genreId: "education", genreGroup: "CORE", visualStyleId: "pixar_3d",
           modestyMode: "NETRAL_UMUM", langCode: "id-ID", sceneDurSec: 8, epDurSec: 32,
           ratio: "9:16", directorProfile: "DOCU", overlayTextOff: false, dalilMode: "OFF",
           endCardFooter: "TKS EDUKASI • BELAJAR SERU",
@@ -2468,7 +2468,8 @@ function corsHeaders() {
       const NJ_V2_SEED_COMPACT = [["NJ001","OJO DUMEH","P","Jangan mentang-mentang punya kelebihan lalu merendahkan orang.","orang kaya memperlakukan tetangga lamanya dengan buruk.","A"],["NJ002","OJO ADIGANG, ADIGUNG, ADIGUNA","P","Jangan menyombongkan kekuatan, kekuasaan, atau kepintaran.","orang berkuasa gagal karena meremehkan orang kecil.","A"],["NJ003","OJO KEMINTER","M","Jangan merasa paling pintar dan menolak pendapat orang lain.","orang sok tahu melakukan kesalahan karena tidak mau mendengar.","A"],["NJ004","DADI WONG KUDU ANDHAP ASOR","M","Rendah hati bukan merendahkan diri; tetap menghormati siapa pun tanpa merasa lebih tinggi.","Orang berilmu membantu warga sederhana dengan sopan dan tidak memamerkan kepintarannya.","A"],["NJ005","OJO KEMENTHUS","M","Jangan congkak atau merasa paling hebat.","seseorang membanggakan diri, lalu menyadari keterbatasannya.","A"],["NJ006","OJO NESU","M","Kendalikan amarah sebelum berbicara atau bertindak.","seseorang menahan emosi saat dipancing pertengkaran.","A"],["NJ007","OJO KESUSU","M","Jangan terburu-buru mengambil keputusan.","orang tergesa memilih jalan lalu menghadapi akibatnya.","A"],["NJ008","ALON-ALON WATON KELAKON","P","Bertindak cermat dan terarah, bukan asal lambat.","pekerjaan yang selesai rapi karena dikerjakan teliti.","A"],["NJ009","OJO NGERSULA","M","Jangan terus menggerutu tanpa mencari jalan keluar.","orang mengeluh tentang pekerjaan, sementara masalahnya tak diselesaikan.","A"],["NJ010","OJO IRI ATI","M","Jangan iri atas rezeki atau keberhasilan orang lain.","seseorang sibuk membandingkan hidup, lalu lupa mengembangkan dirinya.","A"],["NJ011","OJO KERAS KEPALA","M","Terbuka terhadap masukan yang masuk akal.","seseorang menolak saran, kemudian mengakui kesalahannya.","A"],["NJ012","OJO PLIN-PLAN","M","Jangan mudah berubah pendirian karena tekanan sesaat.","seseorang menepati keputusan yang sudah dipertimbangkan.","A"],["NJ013","OJO MALES","M","Jangan membiasakan diri menghindari usaha.","kesempatan datang, tetapi tokoh memilih bermalas-malasan.","A"],["NJ014","OJO KAKEHAN ALASAN","M","Jangan menjadikan alasan sebagai cara lari dari tanggung jawab.","pekerjaan terbengkalai karena selalu ditunda.","A"],["NJ015","OJO GAMPANG NYERAH","M","Jangan berhenti hanya karena mengalami kegagalan.","seseorang memperbaiki hasil kerja setelah percobaan pertama gagal.","A"],["NJ016","OJO NGEMIS PUJIAN","M","Berbuat baik bukan semata-mata untuk dipuji.","seseorang membantu diam-diam tanpa menunggu ucapan terima kasih.","A"],["NJ017","OJO SENENG NGECE","M","Jangan menjadikan kekurangan orang sebagai bahan ejekan.","seseorang diejek karena penampilannya, lalu dibela dengan bijak.","A"],["NJ018","OJO GAMPANG TERSINGGUNG","M","Jangan cepat bereaksi sebelum memahami maksud ucapan.","salah paham yang selesai setelah kedua pihak berbicara.","A"],["NJ019","OJO KAKEHAN MAIDO","M","Jangan hanya mencela; berikan solusi yang membangun.","orang yang mengkritik diminta ikut memperbaiki masalah.","A"],["NJ020","OJO NGAPUSI","M","Jangan berbohong untuk memperoleh keuntungan.","kebohongan dalam transaksi terbongkar.","A"],["NJ021","OJO NYINDIR","M","Sampaikan keberatan dengan jujur dan santun.","sindiran memicu salah paham, lalu tokoh belajar bicara langsung.","A"],["NJ022","OJO NGADU DOMBA","M","Jangan memecah hubungan dengan menyebarkan cerita.","dua sahabat hampir bertengkar akibat kabar yang dipelintir.","A"],["NJ023","OJO NGOMONG SAKAREPE DEWE","M","Pikirkan dampak ucapan sebelum berbicara.","kata-kata kasar melukai orang dekat.","A"],["NJ024","OJO MERASA PALING BENER","M","Jangan menutup diri dari fakta dan pendapat lain.","tokoh akhirnya mengakui bahwa ia salah.","A"],["NJ025","OJO LALI NGACA","M","Periksa kekurangan diri sebelum menghakimi orang lain.","tokoh mencela orang, lalu menyadari kesalahan serupa pada dirinya.","A"],["NJ026","NGAJENI WONG TUO","N","Hormati orang tua dengan ucapan dan tindakan.","anak dewasa merawat dan mendengarkan orang tuanya.","B"],["NJ027","OJO KASAR KARO BOJO","M","Jangan menyakiti pasangan dengan ucapan atau tindakan.","pertengkaran rumah tangga diselesaikan dengan komunikasi.","B"],["NJ028","OJO LALI KELUARGA","M","Jangan mengejar pekerjaan sampai melupakan keluarga.","seseorang pulang dan menyadari anaknya menunggu.","B"],["NJ029","OJO MUNG NUNTUT KARO BOJO","M","Jangan hanya menuntut pasangan; hargai perjuangannya.","suami dan istri saling memahami beban masing-masing.","B"],["NJ030","OJO MBEDAKKE ANAK","M","Berikan kasih sayang dan kesempatan secara adil.","orang tua menyadari perlakuan berbeda terhadap dua anak.","B"],["NJ031","OJO LALI NDIDIK ANAK","M","Pendidikan anak dimulai dari teladan keluarga.","anak meniru perilaku baik orang tuanya.","B"],["NJ032","OJO BENTAK ANAK","M","Tegas tanpa merendahkan atau menakut-nakuti.","orang tua mengganti bentakan dengan penjelasan.","B"],["NJ033","OJO LALI NGAJAK ANAK NGOBROL","M","Dengarkan perasaan dan cerita anak.","orang tua meletakkan ponsel untuk mendengarkan anak.","B"],["NJ034","OJO GENGSI NYUWUN SEPURO","M","Jangan gengsi meminta maaf kepada keluarga.","orang tua mengakui kesalahan kepada anak.","B"],["NJ035","NGAJENI MOROTUO","N","Hormati mertua dan jaga hubungan keluarga pasangan.","menantu menyambut dan membantu mertua.","B"],["NJ036","OJO LALI KIRIM KABAR","M","Perhatian sederhana menjaga kedekatan keluarga.","anak merantau menelepon orang tuanya.","B"],["NJ037","OJO REBUTAN KARO SEDULUR","M","Jangan biarkan persaingan merusak persaudaraan.","saudara berselisih soal harta, lalu berdamai.","B"],["NJ038","TULUNG-TINULUNG KARO SEDULUR","N","Saling membantu tanpa terus menghitung balasan.","saudara membantu ketika keluarga tertimpa kesulitan.","B"],["NJ039","OJO NGOMONG ELEK KARO SEDULUR","M","Jangan menjelekkan keluarga sendiri.","konflik saudara diselesaikan melalui musyawarah.","B"],["NJ040","OJO LALI SILATURAHMI","M","Rawat hubungan meskipun berjauhan.","keluarga lama bertemu kembali.","B"],["NJ041","OMAH KUWI PANGGONAN AYEM","M","Rumah harus menjadi tempat aman dan nyaman.","keluarga saling mendengarkan saat makan bersama.","B"],["NJ042","MIKUL DHUWUR, MENDHEM JERO","P/N","Junjung kebaikan orang tua dan jaga kehormatan keluarga secara bijaksana; bukan menutupi kejahatan.","anak mengenang jasa orang tua sambil menyelesaikan masalah keluarga dengan benar.","B"],["NJ043","OJO NGUNGKIT KESALAHAN LAWAS","M","Jangan terus menggunakan kesalahan lama untuk melukai pasangan atau keluarga.","pertengkaran berhenti ketika tokoh memilih fokus pada solusi.","B"],["NJ044","OJO MUNG NYALAHKE BOJO","M","Jangan menjadikan pasangan kambing hitam setiap masalah.","pasangan membagi tanggung jawab rumah tangga.","B"],["NJ045","OJO LALI NGAJENI ANAK","M","Hormati anak sebagai pribadi yang sedang belajar tumbuh.","orang tua meminta pendapat anak dengan sungguh-sungguh.","B"],["NJ046","OJO NGANCAM ANAK","M","Jangan menggunakan ancaman sebagai pola mendidik.","orang tua menjelaskan konsekuensi dengan tenang.","B"],["NJ047","OJO JANJI SING ORA BISA DITEPATI","M","Jangan memberi harapan palsu kepada anak.","anak menunggu janji yang tidak ditepati, lalu orang tua memperbaikinya.","B"],["NJ048","OJO LALI NGURUS WONG TUO","M","Perhatikan kebutuhan orang tua yang semakin lanjut usia.","anak membantu orang tua beraktivitas.","B"],["NJ049","OJO NGUTAMAKKE GENGSI TINIMBANG KELUARGA","M","Jangan mengorbankan kebutuhan keluarga demi penampilan sosial.","keluarga memilih kebutuhan pokok daripada pamer kemewahan.","B"],["NJ050","OJO LALI MATUR NUWUN KARO KELUARGA","M","Jangan menganggap pengorbanan keluarga sebagai hal biasa.","anggota keluarga saling berterima kasih atas pekerjaan kecil.","B"],["NJ051","TEPA SLIRA","N","Menimbang perasaan orang lain sebelum bertindak.","tokoh mengecilkan suara karena tetangga sedang sakit.","C"],["NJ052","GUYUB RUKUN","N","Menjaga kerukunan dan menyelesaikan perselisihan secara damai.","warga berbeda pendapat akhirnya bermusyawarah.","C"],["NJ053","GOTONG ROYONG","N","Beban bersama menjadi ringan ketika dikerjakan bersama.","warga memperbaiki jalan kampung.","C"],["NJ054","SAMBATAN","N","Saling membantu dalam pekerjaan atau hajatan warga.","tetangga membantu memasang tenda hajatan.","C"],["NJ055","GUGUR GUNUNG","N","Kerja bersama demi kepentingan masyarakat.","warga membersihkan saluran air bersama.","C"],["NJ056","OJO NGRASANI","M","Jangan membicarakan keburukan orang di belakangnya.","obrolan gosip dihentikan dengan ajakan bicara baik-baik.","C"],["NJ057","OJO NGUTANG TANPA ITUNG-ITUNGAN","M","Jangan berutang tanpa menghitung kemampuan membayar.","keluarga menyusun anggaran sebelum meminjam.","C"],["NJ058","OJO LALI BAYAR UTANG","M","Tunaikan kewajiban kepada orang yang telah membantu.","tokoh datang membayar utang sesuai kesepakatan.","C"],["NJ059","OJO PAMER KARO TETANGGA","M","Jangan membuat tetangga merasa rendah dengan pamer kekayaan.","tokoh memilih hidup sederhana.","C"],["NJ060","OJO NGATUR URIP TETANGGA","M","Hormati privasi dan keputusan rumah tangga orang lain.","warga menahan diri dari campur tangan.","C"],["NJ061","OJO NGALAHKE TETANGGA","M","Jangan menjadikan hidup bertetangga sebagai perlombaan.","dua keluarga berhenti saling pamer.","C"],["NJ062","OJO CURIGA TANPA BUKTI","M","Jangan menuduh tetangga tanpa dasar.","salah sangka diselesaikan setelah fakta diketahui.","C"],["NJ063","OJO LALI NYAPA","M","Sapaan menjaga keakraban dan rasa hormat.","tetangga yang lama tak bertegur sapa mulai menyapa.","C"],["NJ064","OJO NGOMONG MBURI","M","Selesaikan masalah secara langsung dan santun.","warga berbicara baik-baik dengan orang yang bersangkutan.","C"],["NJ065","OJO NOLAK REWANG TANPA ALASAN","M","Jangan menutup diri dari kebiasaan saling membantu jika mampu.","warga ikut membantu hajatan.","C"],["NJ066","OJO NGELUH TANPA SOLUSI","M","Sampaikan masalah kampung dengan usulan perbaikan.","warga mengusulkan solusi saat rapat.","C"],["NJ067","JAGA RESIK KAMPUNG","N","Kebersihan lingkungan adalah tanggung jawab bersama.","warga membersihkan selokan dan jalan.","C"],["NJ068","OJO BUANG SAMPAH SEMBARANGAN","M","Jangan merusak lingkungan yang digunakan bersama.","orang membuang sampah pada tempatnya.","C"],["NJ069","OJO NGAPUSI WARGA","M","Jangan menipu atau menyalahgunakan kepercayaan masyarakat.","pengurus mengembalikan uang kas secara transparan.","C"],["NJ070","OJO LALI MUSYAWARAH","N","Cari keputusan bersama dengan mendengarkan berbagai pihak.","rapat kampung yang semula tegang menjadi tertib.","C"],["NJ071","RUMANGSA MELU HANDARBENI","N","Merasa ikut memiliki dan bertanggung jawab atas lingkungan.","warga menjaga fasilitas umum.","C"],["NJ072","RUMANGSA WAJIB HANGRUNGKEBI","N","Merasa wajib menjaga sesuatu yang menjadi tanggung jawab bersama.","warga mencegah kerusakan fasilitas kampung.","C"],["NJ073","AJA MENANG DEWE","P/N","Jangan memaksakan kemenangan sendiri.","tokoh mengalah demi keputusan yang adil.","C"],["NJ074","WANI NGALAH LUHUR WEKASANE","P","Mengalah secara bijak dapat menjaga hubungan dan kehormatan.","dua orang berhenti bertengkar demi perdamaian.","C"],["NJ075","YEN MENANG AJA SAWENANG-WENANG","P","Jangan sewenang-wenang ketika berada di posisi unggul.","pemenang memberi kesempatan pihak yang kalah.","C"],["NJ076","OJO MBURU DUIT TOK","M","Jangan menjadikan uang satu-satunya tujuan hidup.","pekerja menyadari keluarganya membutuhkan waktu bersama.","D"],["NJ077","OJO LALI ASAL-USUL","M","Jangan melupakan asal-usul dan orang yang pernah membantu.","orang sukses kembali menemui guru lamanya.","D"],["NJ078","OJO NGELUH REJEKI","M","Jangan hanya mengeluh; evaluasi usaha dan peluang.","pedagang memperbaiki cara berjualan.","D"],["NJ079","OJO LALI KERJA KERAS","M","Hasil baik memerlukan usaha dan ketekunan.","petani merawat tanaman sampai panen.","D"],["NJ080","OJO NGAPUSI DAGANG","M","Jangan menipu pembeli atau memanipulasi kualitas barang.","pedagang mengembalikan timbangan ke ukuran benar.","D"],["NJ081","OJO LALI NABUNG","M","Sisihkan penghasilan untuk kebutuhan mendatang.","keluarga memasukkan uang ke tabungan.","D"],["NJ082","OJO BOROS","M","Bedakan kebutuhan dan keinginan.","tokoh membatalkan pembelian yang tidak diperlukan.","D"],["NJ083","OJO PAMER REJEKI","M","Jangan memamerkan harta demi pengakuan.","tokoh memilih membantu daripada memamerkan barang baru.","D"],["NJ084","OJO NGIRI REJEKINE WONG","M","Jangan iri pada rezeki orang lain.","pedagang fokus memperbaiki dagangannya sendiri.","D"],["NJ085","OJO NGREMEHKE PEMBELI","M","Hargai pembeli dengan pelayanan yang jujur.","pedagang melayani pelanggan lanjut usia dengan sabar.","D"],["NJ086","OJO NUNDA-NUNDA KERJA","M","Selesaikan tugas tepat waktu.","pekerja menyelesaikan tugas sebelum tenggat.","D"],["NJ087","OJO LALI ISTIRAHAT","M","Kerja perlu diimbangi istirahat.","pekerja berhenti sejenak setelah pekerjaan berat.","D"],["NJ088","OJO NGAPUSI BOS","M","Jangan memanipulasi laporan atau pekerjaan.","karyawan memilih jujur tentang kesalahan kerja.","D"],["NJ089","OJO NGREMEHKE KANCA KERJA","M","Hargai kontribusi setiap rekan kerja.","tim mengakui peran petugas kebersihan.","D"],["NJ090","OJO TEKAN TELAT","M","Hargai waktu dan kesepakatan.","pekerja datang lebih awal untuk menyiapkan tugas.","D"],["NJ091","KERJA KANGGO URIP, DUDU URIP KANGGO KERJA","N/M","Pekerjaan penting, tetapi bukan seluruh kehidupan.","tokoh menutup laptop dan menghabiskan waktu bersama keluarga.","D"],["NJ092","NRIMA ING PANDUM","N","Menerima bagian atau keadaan dengan lapang hati, bukan berhenti berusaha.","petani menerima hasil panen sederhana sambil merencanakan musim berikutnya.","D"],["NJ093","JER BASUKI MAWA BEYA","P","Keberhasilan memerlukan biaya, usaha, atau pengorbanan yang sepadan.","pemuda berlatih tekun untuk mencapai keahlian.","D"],["NJ094","SEPI ING PAMRIH, RAME ING GAWE","N","Bekerja sungguh-sungguh tanpa menjadikan pujian sebagai tujuan utama.","warga menyelesaikan pekerjaan sosial tanpa mencari sorotan.","D"],["NJ095","OJO NGGAMPANGKE DUIT","M","Hargai uang hasil kerja dan gunakan dengan bijak.","seseorang menghitung pengeluaran sebelum membeli.","D"],["NJ096","OJO NGUTANG KANGGO GAYA","M","Jangan berutang demi mempertahankan penampilan.","tokoh menolak membeli barang mewah dengan pinjaman.","D"],["NJ097","OJO NGAPUSI TIMBANGAN","M","Jangan mengurangi hak pembeli dalam transaksi.","pedagang mengoreksi timbangan yang tidak tepat.","D"],["NJ098","OJO NGGAMPANGKE PEKERJAAN WONG","M","Jangan meremehkan pekerjaan orang lain.","seseorang menghargai pekerja kasar yang menyelesaikan tugas penting.","D"],["NJ099","OJO NYALAHGUNAKKE WEWENANG","M","Jangan memakai jabatan atau kuasa untuk menekan orang lain atau mengambil keuntungan pribadi.","Seorang atasan menolak permintaan curang dan menggunakan kewenangannya untuk melindungi anggota tim.","D"],["NJ100","OJO LALI TANGGUNG JAWAB","M","Jangan meninggalkan kewajiban saat keadaan tidak nyaman.","pekerja menyelesaikan tugas yang sudah diterima.","D"],["NJ101","OJO LALI NGAJENI GURU","M","Hormati orang yang mengajarkan ilmu.","murid dewasa kembali mengucapkan terima kasih kepada gurunya.","E"],["NJ102","OJO LALI SINAU","M","Jangan berhenti belajar meskipun sudah dewasa.","seorang ayah belajar keterampilan baru bersama anaknya.","E"],["NJ103","OJO NYONTEK","M","Jangan mengambil hasil kerja orang lain sebagai milik sendiri.","siswa memilih mengerjakan ujian dengan jujur.","E"],["NJ104","OJO LALI TATA KRAMA","N","Jaga kesopanan dalam sikap dan perilaku sesuai situasi serta lawan bicara.","Pemuda bersikap sopan saat bertamu dan menghormati tuan rumah.","E"],["NJ105","OJO NGOMONG KASAR","M","Ucapan kasar dapat melukai orang meskipun tidak ada kekerasan fisik.","seseorang memperbaiki ucapannya setelah melihat temannya tersinggung.","E"],["NJ106","OJO LALI PAMIT","M","Beri tahu orang rumah ketika hendak pergi.","anak berpamitan kepada orang tua sebelum berangkat.","E"],["NJ107","OJO NYELA WONG NGOMONG","M","Dengarkan orang sampai selesai sebelum menanggapi.","tokoh menahan diri untuk tidak memotong pembicaraan.","E"],["NJ108","OJO TAKON SING NGLARANI","M","Jangan bertanya dengan cara mempermalukan atau melukai perasaan.","seseorang mengganti pertanyaan sensitif dengan ucapan empatik.","E"],["NJ109","OJO LALI NGAJENI TAMU","N","Sambut tamu dengan ramah dan hormat.","keluarga menyambut tamu yang datang ke rumah.","E"],["NJ110","OJO LALI MATUR NUWUN","M","Biasakan berterima kasih atas bantuan sekecil apa pun.","anak berterima kasih kepada petugas kebersihan.","E"],["NJ111","AJINING DIRI SAKA LATHI","P","Kehormatan seseorang tercermin dari tutur katanya.","Tokoh memilih kata yang santun ketika berbeda pendapat.","E"],["NJ112","AJINING RAGA SAKA BUSANA","P","Penampilan yang pantas menunjukkan penghormatan terhadap diri dan situasi.","pemuda berpakaian rapi saat menghadiri acara adat.","E"],["NJ113","EMPAN PAPAN","N","Tahu menempatkan diri sesuai keadaan dan tempat.","tokoh menyesuaikan perilaku ketika berada di rumah duka dan pesta.","E"],["NJ114","TANGGAP ING SASMITA","N","Peka terhadap isyarat dan perasaan orang lain.","seseorang menyadari temannya sedang tidak nyaman lalu mengubah topik.","E"],["NJ115","AJA WATON OMONG","P/N","Jangan berbicara sembarangan tanpa memikirkan kebenaran dan akibatnya.","tokoh menghentikan rumor sebelum menyebarkannya.","E"],["NJ116","MENENG KUWI EMAS","P/N","Dalam keadaan tertentu, diam lebih bijaksana daripada membalas provokasi atau memperpanjang pertengkaran.","Tokoh memilih tidak membalas hinaan, menenangkan diri, lalu mengajak bicara saat suasana membaik.","E"],["NJ117","NGONO YO NGONO, NING OJO NGONO","P/N","Sesuatu yang boleh dilakukan tetap memiliki batas kepantasan.","bercanda yang berlebihan membuat teman terluka, lalu tokoh meminta maaf.","E"],["NJ118","KEBO NUSU GUDEL","P","Orang yang lebih tua pun dapat belajar dari generasi muda.","Kakek belajar menggunakan teknologi dari cucunya.","E"],["NJ119","NGELMU KUWI KALAKONE KANTHI LAKU","P/N","Ilmu harus diwujudkan dalam perilaku, bukan hanya diucapkan.","orang yang mengajarkan kejujuran terlihat jujur dalam transaksi.","E"],["NJ120","AJA MUNG NGERTI, NING KUDU NGERTENI","M","Jangan hanya mengetahui informasi; pahami keadaan dan akibatnya.","tokoh mencari tahu latar belakang sebelum menghakimi.","E"],["NJ121","WANI NGAKU SALAH","M","Berani mengakui kesalahan merupakan awal perbaikan.","pemimpin meminta maaf kepada timnya.","E"],["NJ122","OJO KAGETAN, OJO GUMUNAN","N","Jangan mudah silau oleh hal baru, kemewahan, atau pujian.","tokoh tetap sederhana ketika melihat tetangga membeli barang mahal.","E"],["NJ123","OJO NGASORKE WONG SING LAGI SINAU","M","Jangan merendahkan orang yang belum menguasai sesuatu; beri ruang untuk belajar dan berkembang.","Seorang pemula melakukan kesalahan, lalu rekan yang lebih berpengalaman membimbingnya tanpa mengejek.","E"],["NJ124","OJO NGOMONG JANJI PALSU","M","Jangan mengucapkan janji yang tidak sungguh-sungguh ingin ditepati.","tokoh memilih berkata jujur daripada menjanjikan sesuatu.","E"],["NJ125","OJO NYEBARKE KABAR DURUNG CETHA","M","Jangan menyebarkan kabar yang belum jelas kebenarannya karena dapat merugikan orang lain.","Tokoh menghentikan pesan berantai yang belum terverifikasi dan memilih memeriksa sumbernya.","E"],["NJ126","SABAR NING KANGELAN","N/M","Hadapi kesulitan dengan tenang sambil tetap berikhtiar.","petani menghadapi gagal panen lalu menyiapkan penanaman berikutnya.","F"],["NJ127","OJO NYALAHKE GUSTI","M","Jangan menjadikan kesulitan sebagai alasan berhenti berusaha dan memperbaiki diri.","seseorang berdoa lalu mengambil langkah nyata menyelesaikan masalah.","F"],["NJ128","OJO PUTUS ASA NING SAKIT","M","Saat sakit, tetap berusaha menjalani perawatan dan menjaga harapan.","pasien menjalani pemulihan dengan dukungan keluarga.","F"],["NJ129","OJO LALI NDONGA","N","Berdoa dan berharap sembari melakukan usaha yang dapat dikerjakan.","tokoh berdoa sebelum kembali bekerja.","F"],["NJ130","OJO NGELUH TERUS","M","Jangan terjebak dalam keluhan; cari langkah kecil yang bisa dilakukan.","tokoh berhenti mengeluh lalu mulai membereskan masalah.","F"],["NJ131","OJO NGUNGKIT MUSIBAH","M","Jangan memakai musibah masa lalu untuk menyakiti orang lain.","seseorang menahan diri agar tidak mengungkit kejadian lama.","F"],["NJ132","OJO NGREMEHKE UJIAN WONG","M","Jangan meremehkan beban yang sedang ditanggung orang lain.","warga mendengarkan masalah tetangganya tanpa menghakimi.","F"],["NJ133","OJO NYALAHKE WONG NING MUSIBAH","M","Jangan terburu-buru mencari kambing hitam ketika musibah terjadi.","warga lebih dulu menolong korban sebelum mencari penyebab.","F"],["NJ134","OJO LALI BANGKIT MANEH","M","Setelah jatuh, evaluasi dan mulai kembali.","pedagang membuka warung kembali setelah mengalami kerugian.","F"],["NJ135","OJO MERASA PALING SUSAH","M","Jangan menganggap hanya diri sendiri yang memiliki penderitaan.","dua orang saling mendengarkan dan menyadari beban masing-masing.","F"],["NJ136","OJO NGILANGKE PANGAREP-AREP WONG LIYO","M","Jangan mematahkan harapan orang lain dengan ucapan sembrono ketika mereka sedang berjuang.","Seseorang hampir menyerah setelah diremehkan, lalu mendapat dukungan tulus untuk mencoba lagi.","F"],["NJ137","OJO NGELUH SAKIT TANPA USAHA","M","Keluhan perlu diikuti tindakan yang tepat, termasuk mencari bantuan saat dibutuhkan.","orang sakit memeriksakan diri dan mengikuti saran perawatan.","F"],["NJ138","OJO KEKEHAN MIKIR NASIB","M","Jangan menghabiskan tenaga untuk meratapi nasib tanpa bertindak.","pemuda mulai mencari pekerjaan setelah lama merasa putus asa.","F"],["NJ139","OJO KAPOK NGGAWE APIK","M","Jangan berhenti berbuat baik hanya karena pernah dikecewakan.","tokoh tetap menolong orang lain dengan batas yang sehat.","F"],["NJ140","IKHLAS TANPA NYERAH","N/M","Menerima hal yang tak bisa diubah sambil tetap memperjuangkan yang masih bisa diperbaiki.","tokoh menerima kegagalan dan menyusun rencana baru.","F"],["NJ141","OJO LALI SYUKUR NING SUSAH","M","Tetap mengenali hal baik di tengah kesulitan tanpa menyangkal rasa sedih.","keluarga sederhana saling menguatkan saat menghadapi masalah.","F"],["NJ142","OJO LALI SYUKUR NING SEHAT","M","Hargai kesehatan dengan menjaga tubuh dan kebiasaan sehari-hari.","seseorang mulai merawat tubuh setelah pulih dari sakit.","F"],["NJ143","SING SABAR BAKAL SUBUR","P/N","Kesabaran yang disertai usaha dapat menghasilkan sesuatu yang baik.","benih yang dirawat tumbuh menjadi tanaman.","F"],["NJ144","OJO NGREMEHKE PROSES","M","Hasil yang baik sering membutuhkan waktu dan tahapan.","tukang kayu mengerjakan perabot secara bertahap.","F"],["NJ145","OJO MUNG NYALAHKE NASIB","M","Jangan hanya menyalahkan keadaan; kenali pilihan yang masih tersedia.","tokoh mengubah strategi setelah gagal.","F"],["NJ146","ELING LAN WASPADA","P/N","Ingat tujuan dan jati diri, sekaligus waspada terhadap bahaya dari luar maupun dorongan diri sendiri.","tokoh menolak ajakan melakukan kecurangan.","F"],["NJ147","OJO KEPEPET NGANTI LALI AKAL","M","Dalam keadaan terdesak, tetap berpikir jernih.","tokoh mencari jalan aman ketika menghadapi masalah mendadak.","F"],["NJ148","OJO GAMPANG PANIK","M","Jangan membuat keadaan semakin buruk karena panik.","warga mengatur langkah saat menghadapi keadaan darurat.","F"],["NJ149","OJO NINGGALKE KANCA NING KANGELAN","M","Jangan meninggalkan teman yang sedang membutuhkan dukungan.","teman menemani sahabat melewati masa sulit.","F"],["NJ150","OJO LALI NYUWUN TULUNG","M","Meminta bantuan saat diperlukan bukan tanda kelemahan.","tokoh akhirnya meminta pertolongan kepada tetangga.","F"],["NJ151","URIP IKU URUP","N","Hidup hendaknya memberi manfaat dan menerangi kehidupan orang lain.","orang sederhana membantu banyak warga.","G"],["NJ152","MEMAYU HAYUNING BAWANA","N","Menjaga keharmonisan, keselamatan, dan kebaikan hubungan manusia dengan alam.","warga merawat sumber air dan lingkungan.","G"],["NJ153","SAPA NANDUR BAKAL NGUNDHUH","P","Setiap tindakan membawa akibat yang pada waktunya akan dirasakan.","seseorang yang menanam kebaikan menerima pertolongan saat membutuhkan.","G"],["NJ154","BECIK KETITIK, ALA KETARA","P","Kebaikan dan keburukan pada akhirnya akan tampak.","kebohongan terbongkar, sementara kejujuran terbukti.","G"],["NJ155","OJO KETUNGKUL MARANG KALUNGGUHAN","N","Jangan terobsesi pada jabatan hingga melupakan nilai kemanusiaan.","pejabat memilih mendengar keluhan warga daripada mengejar pujian.","G"],["NJ156","OJO KETUNGKUL MARANG KADONYAN","N","Jangan diperbudak harta dan kesenangan duniawi.","tokoh menyadari harta tidak menggantikan hubungan keluarga.","G"],["NJ157","URIP MUNG MAMPIR NGOMBE","P/N","Hidup di dunia bersifat sementara; gunakan waktu dengan bijak.","orang tua merenungkan perjalanan hidup bersama cucu.","G"],["NJ158","OJO LALI SANGKAN PARANING DUMADI","N","Ingat asal-usul dan tujuan kehidupan; jangan hidup tanpa arah.","tokoh merenungkan perjalanan hidup dan tanggung jawabnya.","G"],["NJ159","OJO NGENTEKKE WAKTU KANGGO DENDAM","M","Jangan menghabiskan hidup untuk memelihara dendam.","tokoh memilih menyelesaikan perselisihan dan melanjutkan hidup.","G"],["NJ160","OJO NGUKUR WONG SAKA BANDHA","M","Jangan menilai martabat seseorang hanya dari kekayaan.","orang sederhana menunjukkan ketulusan saat orang kaya membutuhkan bantuan.","G"],["NJ161","OJO NGUKUR WONG SAKA PAKAIAN","M","Jangan menilai karakter seseorang dari penampilan luar.","orang berpakaian sederhana ternyata memiliki keahlian dan kebaikan.","G"],["NJ162","OJO LALI WAKTU","M","Waktu yang berlalu tidak dapat dikembalikan.","seseorang menyadari kesempatan yang disia-siakan.","G"],["NJ163","OJO NUNDA KEBAIKAN","M","Lakukan kebaikan ketika kesempatan masih ada.","tokoh segera mengunjungi orang tua yang sedang menunggu.","G"],["NJ164","OJO NGENTEKKE URIP KANGGO PAMER","M","Jangan menjadikan hidup sebagai perlombaan pengakuan sosial.","tokoh berhenti membuat konten pamer dan mulai membantu sekitar.","G"],["NJ165","OJO LALI NGURI-URI KESENIAN JAWA","N","Rawat seni pertunjukan dan keterampilan tradisional agar tetap dikenal generasi berikutnya.","Anak muda belajar memainkan alat musik tradisional bersama seniman sepuh.","G"],["NJ166","OJO NGREMEHKE WONG CILIK","M","Hormati setiap orang tanpa melihat status sosial.","tokoh berkuasa meminta maaf kepada pekerja kecil.","G"],["NJ167","OJO NGANTI KALAH KARO KAREP","M","Kendalikan keinginan agar tidak menguasai keputusan.","tokoh menolak pembelian impulsif.","G"],["NJ168","URIP KUDU TANGGUNG JAWAB","M","Jalani hidup dengan bertanggung jawab atas pilihan, kewajiban, dan dampaknya terhadap orang lain.","Tokoh menepati kewajiban yang sempat diabaikan dan memperbaiki dampak tindakannya.","G"],["NJ169","OJO MUNG NGGOLEK PANGURIPAN, NING GOLEKNA PANGURIPAN SING APIK","M","Jangan sekadar mencari nafkah; bangun hidup yang bermakna dan bertanggung jawab.","pekerja memilih pekerjaan jujur meski hasilnya lebih sederhana.","G"],["NJ170","OJO LALI NGAPRESIASI WONG LIYO","M","Hargai kontribusi orang lain.","pemimpin menyebut nama semua anggota tim.","G"],["NJ171","OJO NGUNGKIT KEBAIKAN DEWE","M","Jangan terus mengungkit bantuan yang pernah diberikan.","tokoh menolong tanpa menagih pujian.","G"],["NJ172","OJO NGGOLEK MENANG DEWE","M","Hubungan baik lebih penting daripada selalu memenangkan perdebatan.","dua saudara mencari kesepakatan.","G"],["NJ173","OJO NGANTI KEKAYAAN NGILANGKE KELUARGA","M","Jangan sampai mengejar harta merusak hubungan keluarga.","tokoh menolak lembur yang tidak perlu demi hadir pada momen keluarga.","G"],["NJ174","OJO LALI NYAWANG DIRI","M","Luangkan waktu mengevaluasi perilaku dan tujuan hidup.","tokoh bercermin setelah menerima teguran.","G"],["NJ175","OJO LALI URIP KUWI ANA WATESÉ","M","Sadari keterbatasan manusia dan gunakan waktu dengan bijaksana.","orang tua mewariskan nasihat kepada cucunya.","G"],["NJ176","AJA LALI BASA LAN BUDAYA","N/M","Gunakan dan wariskan bahasa serta kebiasaan budaya yang baik dalam kehidupan sehari-hari.","Kakek mengajari cucu ungkapan Jawa dan menjelaskan kapan ungkapan itu digunakan.","H"],["NJ177","OJO NGREMEHKE BASA JAWA","M","Jangan malu mempelajari dan menggunakan bahasa Jawa.","anak muda berbicara Jawa dengan bangga kepada kakeknya.","H"],["NJ178","OJO LALI UNGGAH-UNGGUH BASA","N","Gunakan tingkat tutur bahasa Jawa secara tepat sebagai bentuk penghormatan kepada lawan bicara.","Pemuda memilih tutur krama ketika berbicara dengan orang yang lebih tua.","H"],["NJ179","OJO LALI TEMBUNG SING APIK","M","Pilih kata yang membangun dan tidak mempermalukan orang lain.","Tokoh mengganti kalimat kasar dengan ungkapan yang tegas tetapi tetap santun.","H"],["NJ180","OJO NGANTI ILANG TRADISI TULUNG-TINULUNG","N","Pertahankan kebiasaan saling membantu dalam masyarakat.","warga melakukan sambatan.","H"],["NJ181","OJO LALI REMBUG DESA","N","Keputusan masyarakat sebaiknya dibicarakan bersama.","warga duduk bermusyawarah di balai desa.","H"],["NJ182","OJO LALI NGURI-URI TEMBANG JAWA","N","Kenalkan tembang dan sastra lisan kepada generasi muda.","orang tua mengajarkan tembang dolanan.","H"],["NJ183","OJO LALI WAYANG LAN PIWULANGE","N","Kenali nilai moral dalam kisah pewayangan tanpa menyederhanakan tokohnya.","dalang memperlihatkan adegan wayang dan menjelaskan satu pelajaran.","H"],["NJ184","OJO NGREMEHKE GAMELAN","N","Hargai seni musik tradisional sebagai bagian warisan budaya.","anak muda belajar memainkan gamelan.","H"],["NJ185","OJO LALI ADAT SING APIK","N","Pertahankan adat yang membawa kebaikan dan hormati perbedaan praktik daerah.","keluarga menjalankan tradisi dengan penjelasan maknanya.","H"],["NJ186","OJO NGANTI RUSAK ALAM","N/M","Jangan merusak alam yang menopang kehidupan.","warga mencegah pencemaran sungai.","H"],["NJ187","NGREKSA BUMI, NGREKSA URIP","N/M","Menjaga bumi berarti menjaga kehidupan manusia.","warga menanam pohon dan menjaga mata air.","H"],["NJ188","OJO NGOTORI BANYU","M","Jangan mencemari sumber air bersama.","warga membersihkan sungai dari sampah.","H"],["NJ189","OJO NEBANG WIT SEMBARANGAN","M","Jangan merusak pohon tanpa pertimbangan dan pengelolaan.","warga menanam kembali pohon setelah penebangan terencana.","H"],["NJ190","OJO LALI NGURI-URI DESA","N/M","Rawat lingkungan desa dan fasilitas bersama.","pemuda memperbaiki jalan kampung.","H"],["NJ191","OJO NGANTI ILANG RASA HANDARBENI","N","Jangan kehilangan rasa memiliki terhadap lingkungan dan budaya.","warga merawat balai desa yang terbengkalai.","H"],["NJ192","OJO LALI NGHORMATI PANGURIPAN LIYO","N/M","Hormati kehidupan makhluk lain dan jangan bertindak semena-mena.","warga menjaga hewan ternak dan habitat sekitar.","H"],["NJ193","OJO NGREMEHKE PETANI","M","Hargai kerja petani yang menyediakan pangan.","keluarga menyadari perjalanan beras dari sawah ke meja makan.","H"],["NJ194","OJO LALI ASAL PANGAN","M","Jangan menyia-nyiakan makanan dan hargai proses produksinya.","anak mengambil makanan secukupnya.","H"],["NJ195","OJO MUNG GELEM DITULUNGI","M","Jangan hanya mau menerima bantuan; belajarlah ikut membantu ketika orang lain membutuhkan dan kita mampu.","Warga yang dulu sering dibantu kini datang membantu tetangga yang sedang kesusahan.","H"],["NJ196","OJO LALI NGAJENI SESEPUH","N/M","Hormati orang berpengalaman tanpa harus menerima semua pendapat tanpa berpikir kritis.","pemuda mendengarkan nasihat sesepuh lalu berdiskusi santun.","H"],["NJ197","OJO LALI SINAMBUNG GENERASI","N/M","Wariskan pengetahuan dan budaya kepada generasi selanjutnya.","kakek mengajari cucu membuat kerajinan tradisional.","H"],["NJ198","OJO LALI KENANGAN APIK","M","Tinggalkan kenangan baik melalui perilaku dan manfaat nyata.","warga mengenang seseorang yang dahulu suka membantu.","H"],["NJ199","OJO NINGGALKE UTANG LAN MASALAH","M","Selesaikan tanggung jawab agar tidak membebani keluarga yang ditinggalkan.","orang tua merapikan catatan kewajiban keluarga.","H"],["NJ200","NGERTI WATES, NGERTI PRIORITAS","M","Kenali batas kemampuan dan dahulukan hal yang paling penting agar hidup tetap seimbang.","Mbah Wiryo membantu Dimas menyusun prioritas antara pekerjaan, kesehatan, dan keluarga saat senja di pendopo.","H"]];
 
       const CHANGELOG = [
-        { version: "v2.33.0", date: "Beta Terbaru", summary: "TKS Studio v2.33.0 — Rebranding, Fix BUG-01 ASMR, Strict DNA Isolation, Edukasi & Sekolah (4 Level + Wikimedia Commons + Edu Fact Card PNG), UMKM Affiliate UGC, 3 Angle Ide, Tutorial 6 Tab & Dashboard Admin (License Gate ON/OFF Default OPEN ALL): (1) Rebranding tab, manifest & cache PWA ke TKS Studio (data lama tetap aman). (2) Fix BUG-01: aturan busana syar'i tidak lagi bocor ke ASMR/Zero-VO/tema netral (mode baru NONE & NETRAL_UMUM). (3) Strict Theme DNA Isolation: panel DNA hanya memuat tokoh sesuai tema aktif (+ sembunyi otomatis di ASMR), tombol Impor Riwayat Karakter lintas tema, & dialog simpan New Hero ke tema aktif. (4) Modul baru Edukasi & Sekolah (Pra-Sekolah usia, SD K1–6, SMP K7–9, SMA/SMK K10–12, Mapel, Format Konten) + pencarian diagram anatomi/sains resmi Wikimedia Commons gratis + Generator Edu Fact/Label Card PNG zero-typo (transparan CapCut). (5) Modul UMKM & Affiliate UGC (5 sub-format + template caption Shopee/TikTok/FB Reels) + profil 1-klik ASMR Alam. (6) UX Pemula: tombol Buat 3 Angle Ide Video, label proyek Lokal vs Google Drive, Panduan Cepat 4 Langkah & Modal Tutorial 6 Tab (kuota Gemini per Project). (7) Mesin License Gate ON/OFF (default OPEN_ALL) + Dashboard Admin (Database Pelanggan, Renewal, Riwayat Penggunaan, Sakelar Gate & Preview Layar Non-Pembeli)." },
+        { version: "v2.34.0", date: "Beta Terbaru", summary: "TKS Studio Beta v2.34.0 — Asisten Kurikulum 1-Klik Edukasi, Anti-Stall Pipeline AI (10-Ep / Hybrid Hollywood) & Sinkronisasi Bersih Lintas Rumah Produksi (Ide 1 + 2 + 3): (1) Edukasi & Sekolah kini dilengkapi label jelas di setiap kolom, perbaikan bug nilai textarea (Edu Fact Card PNG selalu sinkron 100%), Bank Topik Kurikulum Merdeka bawaan (termasuk Biologi: Susunan Tubuh Manusia, Jantung, Pernapasan, Pencernaan, Fotosintesis), tombol '✨ Ide AI Kurikulum & Isi Otomatis' (3 ide + auto-isi Judul, Kartu Edu PNG & kueri Wikimedia), tombol '⬇ Muat 13 Ep Edukasi (EDU001–EDU013)', serta filter Wikimedia Commons yang memprioritaskan diagram .SVG / resolusi tinggi. (2) Anti-Stall AI Router: bila Custom AI gagal validasi JSON langsung dialihkan ke Gemini sehat (tanpa memicu 429 retry ganda), timeout Gemini diturunkan ke 14–16 dtk + jeda otomatis 90 dtk pada key lambat, dan status progres tahap tampil live di kartu loading. (3) Sinkronisasi bersih pindah Rumah Produksi (EDUKASI/UMKM/DAKWAH/JAWA/NATURE/SIARAN tidak lagi menyisakan genre atau mode kesopanan sebelumnya, hapus bug panel Nature terbuka di UMKM), rapikan teks bocor ('VO anak!' di UMKM, saran NJ di antrean non-NJ, 48→52 Genre), serta tambah padding bawah ekstra agar kartu terbawah tidak tertutup bar navigasi." },
+        { version: "v2.33.0", date: "Beta Sebelumnya", summary: "TKS Studio v2.33.0 — Rebranding, Fix BUG-01 ASMR, Strict DNA Isolation, Edukasi & Sekolah (4 Level + Wikimedia Commons + Edu Fact Card PNG), UMKM Affiliate UGC, 3 Angle Ide, Tutorial 6 Tab & Dashboard Admin (License Gate ON/OFF Default OPEN ALL): (1) Rebranding tab, manifest & cache PWA ke TKS Studio (data lama tetap aman). (2) Fix BUG-01: aturan busana syar'i tidak lagi bocor ke ASMR/Zero-VO/tema netral (mode baru NONE & NETRAL_UMUM). (3) Strict Theme DNA Isolation: panel DNA hanya memuat tokoh sesuai tema aktif (+ sembunyi otomatis di ASMR), tombol Impor Riwayat Karakter lintas tema, & dialog simpan New Hero ke tema aktif. (4) Modul baru Edukasi & Sekolah (Pra-Sekolah usia, SD K1–6, SMP K7–9, SMA/SMK K10–12, Mapel, Format Konten) + pencarian diagram anatomi/sains resmi Wikimedia Commons gratis + Generator Edu Fact/Label Card PNG zero-typo (transparan CapCut). (5) Modul UMKM & Affiliate UGC (5 sub-format + template caption Shopee/TikTok/FB Reels) + profil 1-klik ASMR Alam. (6) UX Pemula: tombol Buat 3 Angle Ide Video, label proyek Lokal vs Google Drive, Panduan Cepat 4 Langkah & Modal Tutorial 6 Tab (kuota Gemini per Project). (7) Mesin License Gate ON/OFF (default OPEN_ALL) + Dashboard Admin (Database Pelanggan, Renewal, Riwayat Penggunaan, Sakelar Gate & Preview Layar Non-Pembeli)." },
         { version: "v2.32.0", date: "Beta Sebelumnya", summary: "Dalil Card PNG Zero-Typo, Isolasi Dalil per Seri (VIA, Ceramah & Podcast) & Ekspor .txt NJ V2.0: (1) Isolasi Dalil per seri: keranjang dalil VIA & DAKWAH/SIARAN (Ceramah, Podcast Islami, Tabligh) terpisah dan terlindungi anti-halusinasi otomatis, sementara NJ, Dapur Takeshi, TKS Kids & TKS Journey terkunci OFF (nol kebocoran lintas seri) + tombol rekomendasi cepat tema Al-Qur'an (EQuran.id v2 Kemenag RI) & Hadits (HadeethEnc ID). (2) Generator Dalil Card PNG presisi tinggi lokal browser (font Arab Amiri RTL, rasio 9:16/16:9/1:1, opsi transparan overlay CapCut) dengan 3 tema (VIA Pastel Anak, Zamrud Emas, Broadcast Lower-Third) langsung dari panel Dalil & hasil Storyboard. (3) Penanda 'Dalil Card Cue' per scene (nomor scene + detik tampil) & larangan AI menggambar huruf Arab sendiri di Google Flow + tombol '📤 Ekspor .txt NJ V2.0' di panel NJ." },
         { version: "v2.31.0", date: "Beta Sebelumnya", summary: "NJ Series V2.0 Lengkap — Impor 4 Baris, Kunci Makna & Auditor Anti-Komplain (Ide 1 + 2 + 3): (1) Parser blok 4 baris NJ V2.0 (NJxxx / JUDUL / MAKNA / BRIEF VISUAL AI + tag kategori P/N/M & grup A–H) sekaligus tetap kompatibel format 1 baris VIA/DT/TKS + tombol 1-klik '⬇ Muat 200 Ep NJ V2.0' (4 koreksi ejaan/tag dirapikan otomatis: NJ074 NGALAH, NJ108 NGLARANI, NJ146 P/N, NJ196 SESEPUH + catatan verifikasi editorial NJ116) + badge kategori & tombol '🧹 Rapikan Koreksi Ejaan/Tag'. (2) Kontrak Prompt Kunci Makna NJ V2.0 (terisolasi dari VIA/Dapur Takeshi/Kids/Journey): mengunci MAKNA & BRIEF VISUAL AI sebagai peristiwa nyata (konflik→pilihan→aksi→akibat, anti-ceramah berdiri, anti-stereotip), melarang label 'pepatah Jawa kuno' untuk judul modern (M), & melarang klaim sejarah/dalil/asal-usul tanpa sumber. (3) Auditor Keselarasan Judul–Makna–Dialog otomatis (skor lokal instan + Audit Mendalam AI gratis via router Groq/Gemini) lengkap dengan tombol '↻ Revisi Dialog agar Sesuai Makna'." },
         { version: "v2.30.0", date: "Beta Sebelumnya", summary: "Dapur Takeshi Master Prompt Terkunci (10 Hero Bible + 7 Set Bible + Google Flow Guard): (1) Preset DAPUR_TAKESHI diselaraskan ke DIALOGUE (multi-karakter lip-sync ID, selesai 0,5 dtk sebelum akhir scene), tepat 10 dtk/scene (pilihan cepat 20/30/40/50 dtk), Overlay OFF (tanpa teks/subtitle/watermark di video), musik akustik pelan, 5 Pilar Konten + pola 5 babak, & 11 Negative Prompt wajib. (2) Tombol 1-klik '⬇ Muat 10 Hero Bible' (Bunda 43 th Sage Green #A8B8A0, Ayah TANPA kopiah/peci/batik/sarung, Tata 20 th Dusty Pink, Kenzie 6 th Biru Muda, Shirin 5 th Ungu Lavender BUKAN pink, Tukang Sayur plat B 4721 KZ, + 4 hewan pekarangan — terisolasi total dari DNA VIA/NJ) + pemilih 7 Set Lokasi terkunci (pemisah ketat Dapur Kotor vs Dapur Bersih) + format Hero Sheet 4-panel fotorealistik. (3) Formatter Caption Facebook khusus DT (awali DTxxx: Judul, sapa Sahabat, tutup 'Masak apa besok?', maks 6 hashtag wajib #FBreels #DapurTakeshi, hapus #DTxxx, affiliate default kosong) + tombol 'Seed DT001–DT002'." },
@@ -3070,6 +3071,7 @@ function corsHeaders() {
           if (k === "className") node.className = v;
           else if (k === "text") node.textContent = v;
           else if (k === "selected" || k === "checked" || k === "disabled") { if (v) node[k] = true; }
+          else if (k === "value") { node.value = (v === null || v === undefined) ? "" : String(v); }
           else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
           else if (v !== null && v !== undefined && v !== false) node.setAttribute(k, v);
         }
@@ -3662,14 +3664,17 @@ function corsHeaders() {
             }
             // Balanced failover: 1x 1.5s retry on 503 when backups exist, then rotate key/model quickly
             const retryDelays = (hasMoreKeys || hasFallbackModel || hasExternalFallback) ? [1500] : [2000, 4500, 8500];
-            const textTimeoutMs = hasExternalFallback ? 22000 : 28000;
+            const textTimeoutMs = hasExternalFallback ? 14000 : 16000;
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(curModel)}:generateContent?key=${encodeURIComponent(entry.key)}`;
             let moveNextKey = false;
 
             for (let r = 0; r <= retryDelays.length; r++) {
               const reqStarted = Date.now();
               try {
-                if (r === 0) logDiag(`Call ${curModel} [${bucketLabel(bucket)}] via Key #${idx + 1}...`);
+                if (r === 0) {
+                  logDiag(`Call ${curModel} [${bucketLabel(bucket)}] via Key #${idx + 1}...`);
+                  updateActiveLoadingStatus(`Menghubungi Gemini Key #${idx + 1} (${curModel})...`);
+                }
                 const { res, data } = await fetchJsonWithTimeout(url, {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
@@ -3764,7 +3769,9 @@ function corsHeaders() {
                 }
                 if (isTo) {
                   modelBusyCount++;
-                  logDiag(`Timeout di Key #${idx + 1} (${curModel}) — ${netErr.message}.`, "warn");
+                  entry.cooldowns[bucket] = Math.max(entry.cooldowns[bucket] || 0, Date.now() + 90000);
+                  saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
+                  logDiag(`Timeout di Key #${idx + 1} (${curModel}) — ${netErr.message} (jeda 90d).`, "warn");
                   if (modelBusyCount >= 2 && (hasFallbackModel || hasExternalFallback)) {
                     modelBusyUntil[curModel] = Date.now() + 45000;
                     if (hasFallbackModel) {
@@ -3781,6 +3788,7 @@ function corsHeaders() {
                 if (hasMoreKeys) {
                   const nextIdx = (idx + 1) % total;
                   logDiag(`${isTo ? "Timeout" : "Jaringan"} Key #${idx + 1} → coba Key #${nextIdx + 1}...`, "warn");
+                  updateActiveLoadingStatus(`Key #${idx + 1} ${isTo ? "lambat" : "terputus"}, beralih ke Key #${nextIdx + 1}...`);
                   moveNextKey = true;
                 } else {
                   if (isTo) modelBusyUntil[curModel] = Date.now() + 45000;
@@ -4401,7 +4409,7 @@ function corsHeaders() {
           : ["GEMINI", "CUSTOM", "OPENROUTER"];
       }
 
-      async function callTextAiUnified({ sysText = "", userPrompt, responseSchema = null, taskTier = "AUTO" }) {
+      async function callTextAiUnified({ sysText = "", userPrompt, responseSchema = null, taskTier = "AUTO", excludeProviders = [] }) {
         const hasGemini = state.apiKeys.length > 0;
         const hasOr = isOpenRouterReady();
         const hasCx = isCustomOpenAiReady();
@@ -4409,8 +4417,11 @@ function corsHeaders() {
           openModal("apiModal");
           throw new Error("Tambahkan minimal 1 Gemini API Key, atau aktifkan cadangan OpenRouter / Custom AI di menu Pool Key.");
         }
+        const excluded = new Set((excludeProviders || []).map(p => String(p || "").toUpperCase()));
         const order = resolveAiRouteOrder(taskTier, { responseSchema, userPrompt });
-        const chain = order.filter(p => (p === "GEMINI" && hasGemini) || (p === "OPENROUTER" && hasOr) || (p === "CUSTOM" && hasCx));
+        const availChain = order.filter(p => (p === "GEMINI" && hasGemini) || (p === "OPENROUTER" && hasOr) || (p === "CUSTOM" && hasCx));
+        const filteredChain = availChain.filter(p => !excluded.has(p));
+        const chain = filteredChain.length ? filteredChain : availChain;
 
         let lastErr = null;
         for (let i = 0; i < chain.length; i++) {
@@ -4433,6 +4444,7 @@ function corsHeaders() {
               return { text, provider: "Gemini" };
             }
             if (prov === "OPENROUTER") {
+              updateActiveLoadingStatus("Menyusun via OpenRouter...");
               return await callOpenRouterChat({ sysText, userPrompt, responseSchema });
             }
             if (prov === "CUSTOM") {
@@ -4442,6 +4454,7 @@ function corsHeaders() {
                 lastErr = new Error("Custom AI (Groq) masih jeda rate-limit 429.");
                 continue;
               }
+              updateActiveLoadingStatus("Menyusun via Custom AI...");
               return await callCustomOpenAiChat({ sysText, userPrompt, responseSchema });
             }
           } catch (err) {
@@ -4454,6 +4467,7 @@ function corsHeaders() {
             if (hasNext) {
               const nextProv = chain[i + 1];
               logDiag(`${prov} gagal (${String(err?.message || err).slice(0, 90)}) → auto-fallback ke ${nextProv}...`, "warn");
+              updateActiveLoadingStatus(`${prov} sibuk/gagal → otomatis beralih ke ${nextProv}...`);
               showToast(`${prov} sibuk/gagal, beralih ke ${nextProv}...`);
             }
           }
@@ -4485,12 +4499,16 @@ function corsHeaders() {
           return ok;
         } catch (parseErr) {
           if (isUserCancelError(parseErr)) throw parseErr;
-          logDiag(`Output ${res.provider} belum valid (${parseErr.message}), ulang 1×...`, "warn");
+          const failKey = /custom/i.test(String(res.provider || "")) ? "CUSTOM" : (/openrouter/i.test(String(res.provider || "")) ? "OPENROUTER" : "");
+          const retryExclude = failKey ? [failKey] : [];
+          logDiag(`Output ${res.provider} belum valid (${parseErr.message}) → langsung alihkan ke ${failKey ? "provider sehat (Gemini)" : "percobaan ke-2"}...`, "warn");
+          updateActiveLoadingStatus(`Struktur JSON ${res.provider} belum pas → pindah cepat ke Gemini sehat...`);
           const retryRes = await callTextAiUnified({
             sysText: sysText + "\nPENTING: Kembalikan HANYA JSON data hasil (BUKAN schema/definisi properties), tanpa teks pengantar dan tanpa blok <think>.",
             userPrompt: prompt,
             responseSchema,
-            taskTier: options.taskTier || "AUTO"
+            taskTier: failKey ? "HEAVY" : (options.taskTier || "AUTO"),
+            excludeProviders: retryExclude
           });
           const ok2 = parseAndCheck(retryRes);
           if (typeof options.onProvider === "function") options.onProvider(retryRes.provider || "AI");
@@ -4806,16 +4824,26 @@ function corsHeaders() {
         });
       }
 
+      let activeLoadingMsgEl = null;
+      let activeLoadingBaseMsg = "";
+      function updateActiveLoadingStatus(subMsg) {
+        if (!activeLoadingMsgEl || !document.body.contains(activeLoadingMsgEl)) return;
+        activeLoadingMsgEl.textContent = subMsg ? `${activeLoadingBaseMsg}\n• ${subMsg}` : activeLoadingBaseMsg;
+      }
       function clearActiveLoadingTimer() {
         if (activeLoadingTimer) { clearInterval(activeLoadingTimer); activeLoadingTimer = null; }
+        activeLoadingMsgEl = null;
       }
       function renderLoading(container, msg) {
         clearActiveLoadingTimer();
         const startedAt = Date.now();
+        activeLoadingBaseMsg = String(msg || "");
+        const msgEl = el("div", { className: "section-sub", style: "text-align:center;white-space:pre-line;line-height:1.45", text: msg });
+        activeLoadingMsgEl = msgEl;
         const timerEl = el("div", { className: "badge accent", style: "font-variant-numeric:tabular-nums", text: "⏱ 00:00" });
         const children = [
           el("div", { className: "spinner" }),
-          el("div", { className: "section-sub", style: "text-align:center", text: msg }),
+          msgEl,
           el("div", { className: "row", style: "gap:8px;justify-content:center;align-items:center;margin-top:4px;flex-wrap:wrap" },
             timerEl,
             activeAiAbortCtrl ? el("button", {
@@ -7393,18 +7421,27 @@ function corsHeaders() {
           const jp = getJawaPro();
           if (h.id === "JAWA") {
             jp.enabled = true;
+            state.activeBrandId = "NJ";
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_BRAND_ID, "NJ");
             state.genreGroup = "JAWA";
             const g = VIDEO_GENRES.find(x => x.id === h.genreId);
             if (g) state.videoGenre = g;
             state.directorProfile = "JAWA_POETIC";
             localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "JAWA_POETIC");
             if (state.videoFormat === "PURE_AMBIENT") state.videoFormat = "DIALOGUE";
+            if (["NONE", "NETRAL_UMUM"].includes(state.modestyMode)) {
+              state.modestyMode = "MUSLIM_DRAMATIC";
+              localStorage.setItem(STORAGE_KEYS.MODESTY, "MUSLIM_DRAMATIC");
+            }
             state.videoRatio = "9:16";
             state.defaultSceneOptions.voiceOver = true;
             state.defaultSceneOptions.wardrobeLock = false;
+            state.dnaSeriesFilter = "NJ";
             jp.panelOpen = true;
           } else if (h.id === "NATURE") {
             jp.enabled = false; jp.tksNjRules = false;
+            state.activeBrandId = "ASMR_ALAM";
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_BRAND_ID, "ASMR_ALAM");
             state.videoFormat = "PURE_AMBIENT";
             state.directorProfile = "NATURE_SLOW";
             localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "NATURE_SLOW");
@@ -7424,11 +7461,20 @@ function corsHeaders() {
             state.dnaSeriesFilter = "NONE";
             state.useDnaInGenerate = false;
             localStorage.setItem(STORAGE_KEYS.USE_DNA, "false");
+            getNatureStudio().panelOpen = true;
+            saveNatureStudio();
           } else if (h.id === "EDUKASI") {
             jp.enabled = false; jp.tksNjRules = false;
             state.activeBrandId = "EDUKASI_SEKOLAH";
             localStorage.setItem(STORAGE_KEYS.ACTIVE_BRAND_ID, "EDUKASI_SEKOLAH");
             state.videoFormat = "DIALOGUE";
+            state.genreGroup = "CORE";
+            const eduGenreId = (typeof eduState !== "undefined" && eduState.jenjangId === "PRA_SEKOLAH") ? "kids" : "education";
+            const g = VIDEO_GENRES.find(x => x.id === eduGenreId) || VIDEO_GENRES.find(x => x.id === h.genreId);
+            if (g) state.videoGenre = g;
+            state.directorProfile = "DOCU";
+            localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "DOCU");
+            state.videoRatio = "9:16";
             state.modestyMode = "NETRAL_UMUM";
             localStorage.setItem(STORAGE_KEYS.MODESTY, "NETRAL_UMUM");
             state.dnaSeriesFilter = "EDUKASI_SEKOLAH";
@@ -7439,19 +7485,35 @@ function corsHeaders() {
             state.activeBrandId = "UMKM_AFFILIATE";
             localStorage.setItem(STORAGE_KEYS.ACTIVE_BRAND_ID, "UMKM_AFFILIATE");
             state.videoFormat = "DIALOGUE";
+            state.genreGroup = "LIFESTYLE";
+            const g = VIDEO_GENRES.find(x => x.id === h.genreId);
+            if (g) state.videoGenre = g;
+            state.directorProfile = "VIRAL";
+            localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "VIRAL");
+            state.videoRatio = "9:16";
             state.modestyMode = "NETRAL_UMUM";
             localStorage.setItem(STORAGE_KEYS.MODESTY, "NETRAL_UMUM");
             state.dnaSeriesFilter = "UMKM_AFFILIATE";
             state.defaultSceneOptions.voiceOver = true;
             state.defaultSceneOptions.wardrobeLock = true;
             state.defaultSceneOptions.kineticTypography = false;
-            getNatureStudio().panelOpen = true;
-            saveNatureStudio();
           } else if (h.id === "VIRAL") {
             jp.enabled = false; jp.tksNjRules = false;
             if (state.videoFormat === "PURE_AMBIENT") state.videoFormat = "MOVIE_STORYTELLING";
             state.directorProfile = "VIRAL";
             localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "VIRAL");
+            state.genreGroup = "DRAMA";
+            const g = VIDEO_GENRES.find(x => x.id === h.genreId);
+            if (g) state.videoGenre = g;
+            if (state.modestyMode === "NONE") {
+              state.modestyMode = "OPEN_GENERAL";
+              localStorage.setItem(STORAGE_KEYS.MODESTY, "OPEN_GENERAL");
+            }
+            if (["EDUKASI_SEKOLAH", "UMKM_AFFILIATE", "ASMR_ALAM"].includes(state.activeBrandId)) {
+              state.activeBrandId = "TKS_KIDS";
+              localStorage.setItem(STORAGE_KEYS.ACTIVE_BRAND_ID, "TKS_KIDS");
+            }
+            state.dnaSeriesFilter = (typeof getActiveDnaScopeTag === "function") ? getActiveDnaScopeTag() : "ALL";
             state.videoRatio = "9:16";
             state.defaultSceneOptions.voiceOver = true;
             state.defaultSceneOptions.wardrobeLock = true;
@@ -7465,6 +7527,11 @@ function corsHeaders() {
             state.videoFormat = bm.format || "DIALOGUE";
             state.directorProfile = bm.dir || "TABLIGH_LIVE";
             localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, state.directorProfile);
+            if (["NONE", "NETRAL_UMUM"].includes(state.modestyMode)) {
+              state.modestyMode = "MUSLIM_DRAMATIC";
+              localStorage.setItem(STORAGE_KEYS.MODESTY, "MUSLIM_DRAMATIC");
+            }
+            state.dnaSeriesFilter = (typeof getActiveDnaScopeTag === "function") ? getActiveDnaScopeTag() : "ALL";
             state.defaultSceneOptions.voiceOver = true;
             state.defaultSceneOptions.wardrobeLock = true;
             state.defaultSceneOptions.subtitleSafeZone = true;
@@ -7479,18 +7546,36 @@ function corsHeaders() {
             state.genreGroup = "DRAMA";
             const g = VIDEO_GENRES.find(x => x.id === h.genreId);
             if (g) state.videoGenre = g;
+            if (state.modestyMode === "NONE") {
+              state.modestyMode = "MUSLIM_DRAMATIC";
+              localStorage.setItem(STORAGE_KEYS.MODESTY, "MUSLIM_DRAMATIC");
+            }
+            if (["EDUKASI_SEKOLAH", "UMKM_AFFILIATE", "ASMR_ALAM"].includes(state.activeBrandId)) {
+              state.activeBrandId = "VIA";
+              localStorage.setItem(STORAGE_KEYS.ACTIVE_BRAND_ID, "VIA");
+            }
+            state.dnaSeriesFilter = (typeof getActiveDnaScopeTag === "function") ? getActiveDnaScopeTag() : "ALL";
             state.defaultSceneOptions.voiceOver = true;
             state.defaultSceneOptions.wardrobeLock = true;
             state.customEpisodeDurationSec = null;
           } else {
             // DAKWAH
             jp.enabled = false; jp.tksNjRules = false;
+            if (["EDUKASI_SEKOLAH", "UMKM_AFFILIATE", "ASMR_ALAM", "NJ"].includes(state.activeBrandId)) {
+              state.activeBrandId = "VIA";
+              localStorage.setItem(STORAGE_KEYS.ACTIVE_BRAND_ID, "VIA");
+            }
             if (state.videoFormat === "PURE_AMBIENT") state.videoFormat = "MOVIE_STORYTELLING";
             state.directorProfile = "AUTO";
             localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, "AUTO");
             state.genreGroup = "CORE";
             const g = VIDEO_GENRES.find(x => x.id === h.genreId);
             if (g) state.videoGenre = g;
+            if (["NONE", "NETRAL_UMUM"].includes(state.modestyMode)) {
+              state.modestyMode = "MUSLIM_DRAMATIC";
+              localStorage.setItem(STORAGE_KEYS.MODESTY, "MUSLIM_DRAMATIC");
+            }
+            state.dnaSeriesFilter = (typeof getActiveDnaScopeTag === "function") ? getActiveDnaScopeTag() : "VIA";
             state.defaultSceneOptions.voiceOver = true;
             state.defaultSceneOptions.wardrobeLock = true;
             state.customEpisodeDurationSec = null;
@@ -7499,6 +7584,11 @@ function corsHeaders() {
         }
         if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
         else { renderProductionHouseBar(); applyHousePanelVisibility(); }
+        if (typeof renderEduPackCard === "function") renderEduPackCard();
+        if (typeof renderUmkmPackCard === "function") renderUmkmPackCard();
+        if (typeof renderDnaList === "function") renderDnaList();
+        if (typeof renderDalilVerifyPanel === "function") renderDalilVerifyPanel();
+        if (typeof renderNjQueuePanel === "function") renderNjQueuePanel();
         showToast(`${h.icon} Rumah Produksi aktif: ${h.label}`);
       }
       function renderProductionHouseBar() {
@@ -9903,7 +9993,9 @@ function corsHeaders() {
         const styleName = (VISUAL_STYLES_16.find(v => v.id === bp.visualStyleId)?.name) || bp.visualStyleId;
         const langName = (VOICE_LANGUAGES.find(l => l.code === bp.langCode)?.label) || bp.langCode;
         const affInput = el("textarea", {
-          placeholder: "Opsional — Affiliate / CTA Keranjang (HANYA masuk ke Caption Medsos, TIDAK dibacakan di dialog/VO anak!)",
+          placeholder: ["VIA", "TKS_KIDS"].includes(bp.id)
+            ? "Opsional — Affiliate / CTA Keranjang (HANYA masuk ke Caption Medsos, TIDAK dibacakan di dialog/VO anak!)"
+            : "Opsional — Affiliate / CTA Keranjang (HANYA masuk ke Caption Medsos, TIDAK dibacakan di dialog/VO!)",
           style: "min-height:46px;font-size:11.5px;width:100%",
           value: bp.defaultAffiliateCta || "",
           onInput: (ev) => { bp.defaultAffiliateCta = ev.target.value; saveBrandProfiles(); }
@@ -10075,6 +10167,25 @@ function corsHeaders() {
           el("div", { className: "helper", style: "font-size:10.5px;color:var(--secondary);font-weight:600", text: "🔒 NJ V2.0: P = Paribasan • N = Nilai Budaya Jawa • M = Nasihat Modern (dilarang diklaim pepatah kuno!) • Dalil Al-Qur'an/Hadits TERKUNCI OFF • Visual wajib konflik→pilihan→aksi→akibat." })
         ) : null;
 
+        const eduExtraBlock = bp.id === "EDUKASI_SEKOLAH" ? el("div", {
+          style: "border-top:1px dashed var(--outline-var);padding-top:8px;display:flex;flex-direction:column;gap:6px"
+        },
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+            el("button", {
+              className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11px",
+              text: `⬇ Muat Contoh 13 Ep Edukasi (${list.length}/13)`,
+              onClick: () => {
+                if (typeof seedEduQueue === "function") {
+                  const res = seedEduQueue();
+                  renderNjQueuePanel();
+                  showToast(res.added ? `Berhasil memuat +${res.added} contoh episode Kurikulum Edukasi (EDU001–EDU013)!` : "13 contoh episode Edukasi sudah ada di antrean.");
+                }
+              }
+            })
+          ),
+          el("div", { className: "helper", style: "font-size:10.5px;color:#1D4ED8;font-weight:600", text: "🎓 EDU V1.0: Mencakup PAUD/TK, SD (K1–6), SMP (K7–9), SMA/SMK (K10–12) • Dalil OFF • Diagram resmi pakai Wikimedia Commons & Edu Fact Card PNG (0% typo)." })
+        ) : null;
+
         const profileCard = el("div", {
           style: "background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px"
         },
@@ -10091,6 +10202,7 @@ function corsHeaders() {
           ),
           dtExtraBlock,
           njExtraBlock,
+          eduExtraBlock,
           el("div", { style: "display:flex;flex-direction:column;gap:4px" },
             el("span", { style: "font-size:10.5px;font-weight:700;color:var(--secondary)", text: bp.id === "DAPUR_TAKESHI" ? "📦 Affiliate / CTA Keranjang Opsional (default kosong agar sesuai aturan komentar — VO tetap bersih):" : "📦 Affiliate / CTA Keranjang Default (Caption Medsos Terpisah — VO tetap bersih):" }),
             affInput,
@@ -10196,7 +10308,14 @@ function corsHeaders() {
 
         const listWrap = el("div", { style: "display:flex;flex-direction:column;gap:5px;max-height:290px;overflow-y:auto;padding-right:2px" });
         const buildRows = (arr) => {
-          if (!arr.length) return [el("div", { className: "helper", style: "font-size:11.5px", text: list.length ? "Tidak ada judul cocok dengan pencarian/filter." : `Belum ada antrean untuk seri ${bp.label}. Upload file .txt, paste daftar, atau klik 'Muat 200 Ep NJ V2.0'.` })];
+          const emptyHint = bp.id === "NJ"
+            ? "Upload file .txt, paste daftar, atau klik 'Muat 200 Ep NJ V2.0'."
+            : (bp.id === "EDUKASI_SEKOLAH"
+              ? "Upload file .txt, paste daftar, atau klik 'Muat Contoh 13 Ep Edukasi' di atas."
+              : (bp.id === "DAPUR_TAKESHI"
+                ? "Upload file .txt, paste daftar, atau klik 'Seed DT001–DT002' di atas."
+                : "Upload file .txt atau paste daftar judul seri ini di atas."));
+          if (!arr.length) return [el("div", { className: "helper", style: "font-size:11.5px", text: list.length ? "Tidak ada judul cocok dengan pencarian/filter." : `Belum ada antrean untuk seri ${bp.label}. ${emptyHint}` })];
           return arr.slice(0, 60).map(it => {
             const key = String(it.title || "").trim().toUpperCase().replace(/\s+/g, " ");
             const dups = dupMap[key] || [];
@@ -14788,16 +14907,150 @@ function corsHeaders() {
         ]
       };
 
+      const EDU_SEED_EPISODES = [
+        { code: "EDU001", title: "Mengenal 4 Warna Primer dengan Buah", note: "Pra-Sekolah > Usia 3-4 Th (KB) > Warna, Bentuk & Pola > Dongeng Edukasi", done: false },
+        { code: "EDU002", title: "Lagu Berhitung 1 Sampai 10 Bareng Hewan", note: "Pra-Sekolah > Usia 4-5 Th (TK A) > Mengenal Huruf & Angka > Ice Breaking", done: false },
+        { code: "EDU003", title: "Merapikan Mainan Sendiri Sebelum Pulang", note: "Pra-Sekolah > Usia 5-6 Th (TK B) > Motorik & Kemandirian > Dongeng Edukasi", done: false },
+        { code: "EDU004", title: "Menjumlahkan Apel di Keranjang", note: "SD > Kelas 1 > Matematika > Video Modul Ajar", done: false },
+        { code: "EDU005", title: "Cara Membaca Jam Analog dengan Mudah", note: "SD > Kelas 2 > Matematika > Kuis Interaktif Reels", done: false },
+        { code: "EDU006", title: "Siklus Air Hujan dari Laut ke Langit", note: "SD > Kelas 4 > IPAS > Video Modul Ajar", done: false },
+        { code: "EDU007", title: "Percobaan Pelangi Mini dengan Gelas Air", note: "SD > Kelas 5 > IPAS > Eksperimen Mini", done: false },
+        { code: "EDU008", title: "Rangkuman Cepat Kalimat Efektif & Ide Pokok", note: "SMP > Kelas 7 > Bahasa Indonesia > Rangkuman Ujian", done: false },
+        { code: "EDU009", title: "Cara Kerja Fotosintesis dalam 40 Detik", note: "SMP > Kelas 8 > IPA > Video Modul Ajar", done: false },
+        { code: "EDU010", title: "Kuis Cepat 3 Soal Peluang & Probabilitas", note: "SMP > Kelas 9 > Matematika > Kuis Interaktif Reels", done: false },
+        { code: "EDU011", title: "Konsep Hukum Newton I Lewat Bus yang Direm", note: "SMA > Kelas 10 > Fisika > Video Modul Ajar", done: false },
+        { code: "EDU012", title: "Bedah Cepat Inflasi vs Deflasi", note: "SMA > Kelas 11 > Ekonomi > Rangkuman Ujian", done: false },
+        { code: "EDU013", title: "Tips Etika Digital & Anti-Hoaks Sebelum Ujian", note: "SMA > Kelas 12 > Informatika > Kuis Interaktif Reels", done: false }
+      ];
+
+      function seedEduQueue() {
+        const list = getActiveSeriesQueue("EDUKASI_SEKOLAH");
+        let added = 0;
+        EDU_SEED_EPISODES.forEach((ep, idx) => {
+          if (!list.some(it => String(it.code || "").toUpperCase() === ep.code)) {
+            list.push({ id: `q_edu_seed_${idx}_${ep.code}`, code: ep.code, title: ep.title, note: ep.note, done: !!ep.done });
+            added++;
+          }
+        });
+        list.sort((a, b) => String(a.code || "").localeCompare(String(b.code || "")));
+        saveSeriesQueues();
+        return { added, total: list.length };
+      }
+
+      const EDU_CURRICULUM_TOPICS = [
+        { jenjangId: "PRA_SEKOLAH", subLevelId: "PAUD_3_4", mapelMatch: "warna", title: "Mengenal 4 Warna Dasar Lewat Buah Segar", cardTitle: "Warna Dasar di Sekitar Kita", cardPoints: "1. Merah seperti apel & stroberi.\n2. Kuning seperti pisang & mangga.\n3. Biru seperti langit cerah.\n4. Hijau seperti daun segar.", wikiQuery: "primary colors diagram", sourceRef: "Kurikulum Merdeka PAUD • Cek Guru" },
+        { jenjangId: "PRA_SEKOLAH", subLevelId: "TK_A_4_5", mapelMatch: "huruf", title: "Belajar Berhitung 1–10 Bersama Hewan Lucu", cardTitle: "Angka 1 sampai 10", cardPoints: "1. Hitung benda satu per satu dari kiri ke kanan.\n2. 1 jari = satu, 5 jari = lima.\n3. Sepuluh jari = 2 tangan lengkap!", wikiQuery: "counting numbers kids illustration", sourceRef: "Kurikulum Merdeka PAUD • Cek Guru" },
+        { jenjangId: "PRA_SEKOLAH", subLevelId: "TK_B_5_6", mapelMatch: "motorik", title: "Merapikan Mainan Sendiri Sebelum Pulang", cardTitle: "Kebiasaan Anak Mandiri", cardPoints: "1. Kembalikan mainan ke kotaknya.\n2. Cuci tangan sebelum makan.\n3. Ucapkan terima kasih setelah dibantu.", wikiQuery: "child washing hands hygiene", sourceRef: "Kurikulum Merdeka PAUD • Cek Guru" },
+        { jenjangId: "SD", subLevelId: "SD_1", mapelMatch: "inggris", title: "Belajar Sapaan Dasar & Warna dalam Bahasa Inggris", cardTitle: "Greetings & Colors (Bahasa Inggris)", cardPoints: "1. Good Morning = Selamat Pagi.\n2. Thank you = Terima kasih.\n3. Red (Merah), Blue (Biru), Green (Hijau).\n4. How are you? = Apa kabarmu?", wikiQuery: "color wheel basic labels", sourceRef: "Kurikulum Merdeka SD Kelas 1 • Cek Guru" },
+        { jenjangId: "SD", subLevelId: "SD_1", mapelMatch: "matematika", title: "Penjumlahan Mudah 1–10 dengan Buah Apel", cardTitle: "Penjumlahan Sederhana (1–10)", cardPoints: "1. Tambah (+) artinya menggabungkan benda.\n2. Contoh: 3 apel + 2 apel = 5 apel.\n3. Hitung ulang semua benda bersama-sama.", wikiQuery: "addition arithmetic diagram", sourceRef: "Buku Matematika SD Kurikulum Merdeka • Cek Guru" },
+        { jenjangId: "SD", subLevelId: "SD_5", mapelMatch: "ipas", title: "Susunan Organ Tubuh & Sistem Peredaran Darah", cardTitle: "Sistem Peredaran Darah Manusia", cardPoints: "1. Jantung memompa darah ke seluruh tubuh.\n2. Arteri membawa darah keluar dari jantung.\n3. Vena membawa darah kembali ke jantung.\n4. Paru-paru menukar CO₂ menjadi O₂.", wikiQuery: "human heart anatomy", sourceRef: "Buku IPAS Kurikulum Merdeka / OpenStax" },
+        { jenjangId: "SD", subLevelId: "SD_4", mapelMatch: "ipas", title: "Siklus Air Hujan dari Laut ke Langit", cardTitle: "4 Tahap Siklus Air", cardPoints: "1. Evaporasi: air menguap karena panas matahari.\n2. Kondensasi: uap menjadi awan.\n3. Presipitasi: turun sebagai hujan.\n4. Infiltrasi: air meresap ke tanah.", wikiQuery: "water cycle", sourceRef: "Buku IPAS Kurikulum Merdeka • Cek Guru" },
+        { jenjangId: "SMP", subLevelId: "SMP_8", mapelMatch: "ipa", title: "Cara Kerja Sistem Pernapasan Manusia", cardTitle: "Sistem Pernapasan Manusia", cardPoints: "1. Udara masuk lewat hidung menuju trakea.\n2. Bronkus bercabang ke paru-paru kiri & kanan.\n3. Di alveolus terjadi pertukaran O₂ dan CO₂.\n4. Diafragma bergerak naik-turun saat bernapas.", wikiQuery: "respiratory system human", sourceRef: "Buku IPA SMP Kurikulum Merdeka / OpenStax" },
+        { jenjangId: "SMP", subLevelId: "SMP_8", mapelMatch: "ipa", title: "Cara Kerja Fotosintesis pada Daun Hijau", cardTitle: "Rumus Ringkas Fotosintesis", cardPoints: "1. Bahan: air (H₂O) + karbon dioksida (CO₂) + cahaya.\n2. Tempat berlangsung: kloroplas (klorofil) di daun.\n3. Hasil: glukosa (makanan tumbuhan) + oksigen (O₂).", wikiQuery: "photosynthesis", sourceRef: "Buku IPA SMP Kurikulum Merdeka • Cek Guru" },
+        { jenjangId: "SMP", subLevelId: "SMP_7", mapelMatch: "indonesia", title: "Trik Cepat Menemukan Ide Pokok Paragraf", cardTitle: "Ide Pokok Paragraf", cardPoints: "1. Baca kalimat pertama & terakhir tiap paragraf.\n2. Ide pokok = inti bahasan utama.\n3. Kalimat penjelas hanya mendukung ide pokok.", wikiQuery: "mind map concept", sourceRef: "Buku Bahasa Indonesia SMP • Cek Guru" },
+        { jenjangId: "SMA", subLevelId: "SMA_11", mapelMatch: "biologi", title: "Anatomi Susunan Tubuh & Sistem Pencernaan Manusia", cardTitle: "Urutan Sistem Pencernaan Manusia", cardPoints: "1. Mulut (enzim amilase) → Kerongkongan.\n2. Lambung (HCl & pepsin) mencerna protein.\n3. Usus halus menyerap sari makanan.\n4. Usus besar menyerap air & membentuk feses.", wikiQuery: "digestive system human", sourceRef: "Buku Biologi SMA / OpenStax Biology" },
+        { jenjangId: "SMA", subLevelId: "SMA_10", mapelMatch: "fisika", title: "Hukum Newton I Lewat Bus yang Direm Mendadak", cardTitle: "Hukum Newton I (Inersia)", cardPoints: "1. Benda diam cenderung tetap diam.\n2. Benda bergerak cenderung terus bergerak lurus.\n3. Rumus: ΣF = 0 (gaya total sama dengan nol).", wikiQuery: "Newton first law inertia", sourceRef: "Buku Fisika SMA Kurikulum Merdeka • Cek Guru" },
+        { jenjangId: "SMA", subLevelId: "SMA_11", mapelMatch: "ekonomi", title: "Bedah Cepat Inflasi vs Deflasi dalam 50 Detik", cardTitle: "Inflasi vs Deflasi", cardPoints: "1. Inflasi: harga barang naik terus, nilai uang turun.\n2. Deflasi: harga barang turun terus, daya beli lesu.\n3. Bank sentral menjaga inflasi tetap stabil.", wikiQuery: "supply demand curve", sourceRef: "Buku Ekonomi SMA Kurikulum Merdeka • Cek Guru" }
+      ];
+
+      function getMatchingEduTopics(jenjangId, mapel) {
+        const jList = EDU_CURRICULUM_TOPICS.filter(t => t.jenjangId === jenjangId);
+        const mLow = String(mapel || "").toLowerCase();
+        const exact = jList.filter(t => mLow.includes(t.mapelMatch));
+        return exact.length ? [...exact, ...jList.filter(t => !exact.includes(t))].slice(0, 5) : jList.slice(0, 5);
+      }
+
       const eduState = {
         jenjangId: "SD", subLevelId: "SD_5", mapel: "IPAS (IPA & IPS)", formatId: "MODUL_AJAR",
         reviewStatus: "PERLU_CEK_GURU", sourceRef: "Buku IPAS Kurikulum Merdeka / OpenStax",
-        wikiQuery: "human heart anatomy diagram", wikiResults: [],
+        wikiQuery: "human heart anatomy", wikiResults: [], aiIdeas: [],
         cardTitle: "Sistem Peredaran Darah Manusia",
         cardPoints: "1. Jantung memompa darah ke seluruh tubuh.\n2. Arteri membawa darah keluar dari jantung.\n3. Vena membawa darah kembali ke jantung.\n4. Paru-paru menukar CO₂ menjadi O₂.",
         cardSource: "Kurikulum Merdeka • Cek Guru", cardTheme: "EDU_BLUE", cardRatio: "9:16", cardTransparent: false,
         ...(loadJson(TKS_EDU_STATE_KEY, {}) || {})
       };
+      if (!Array.isArray(eduState.aiIdeas)) eduState.aiIdeas = [];
       const saveEduState = () => saveJson(TKS_EDU_STATE_KEY, eduState);
+
+      function labeledEduField(lbl, control) {
+        return el("div", { style: "display:flex;flex-direction:column;gap:3px;flex:1;min-width:150px" },
+          el("span", { style: "font-size:10.5px;font-weight:700;color:var(--muted)", text: lbl }),
+          control
+        );
+      }
+
+      function applyEduTopicToStudio(topic, opts = {}) {
+        if (!topic) return;
+        const vt = document.getElementById("videoTitle");
+        if (vt && topic.title) {
+          vt.value = topic.title;
+          vt.dispatchEvent(new Event("input"));
+        }
+        if (topic.cardTitle) eduState.cardTitle = topic.cardTitle;
+        if (topic.cardPoints) eduState.cardPoints = topic.cardPoints;
+        if (topic.wikiQuery) eduState.wikiQuery = topic.wikiQuery;
+        if (topic.sourceRef || topic.sourceNote) {
+          eduState.sourceRef = topic.sourceRef || topic.sourceNote;
+          eduState.cardSource = topic.sourceRef || topic.sourceNote;
+        }
+        if (topic.subLevelId && EDU_HIERARCHY.jenjang.some(j => j.subLevels.some(s => s.id === topic.subLevelId))) {
+          eduState.subLevelId = topic.subLevelId;
+        }
+        saveEduState();
+        renderEduPackCard();
+        if (opts.autoPreview !== false) {
+          const pImg = document.getElementById("eduCardPreviewImg");
+          if (pImg) { pImg.src = renderEduFactCardDataUrl(); pImg.style.display = "block"; }
+        }
+        if (opts.notify !== false) showToast(`✓ Topik "${topic.title}" & Kartu Edu PNG siap digunakan!`);
+      }
+
+      async function handleGenerateEduIdeasAi() {
+        const j = EDU_HIERARCHY.jenjang.find(x => x.id === eduState.jenjangId) || EDU_HIERARCHY.jenjang[1];
+        const sub = j.subLevels.find(x => sEquals(x.id, eduState.subLevelId)) || j.subLevels[0];
+        const fmt = EDU_HIERARCHY.formats.find(x => x.id === eduState.formatId) || EDU_HIERARCHY.formats[0];
+        const out = document.getElementById("eduAiIdeasBox");
+        const btn = document.getElementById("btnEduGenIdeasAi");
+        const hintTopic = String(document.getElementById("videoTitle")?.value || "").trim();
+        if (out) { out.style.display = "flex"; out.replaceChildren(el("div", { className: "helper", text: `✨ Meracik 3 ide kurikulum ${j.label} (${sub.label} • ${eduState.mapel})...` })); }
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Meracik..."; }
+        try {
+          const res = await callGeminiJson(
+            `Berikan tepat 3 ide konten video edukasi akurat sesuai Kurikulum Merdeka Indonesia:\n- Jenjang: ${j.label}\n- Kelas/Usia: ${sub.label} (${sub.fase})\n- Mata Pelajaran: ${eduState.mapel}\n- Format: ${fmt.label}\n${hintTopic ? `- Petunjuk topik user: "${hintTopic}"\n` : ""}Setiap ide wajib punya:\n- title: judul video singkat menarik (maks 12 kata)\n- cardTitle: judul ringkas Edu Fact Card PNG (maks 6 kata)\n- cardPoints: tepat 3–4 baris fakta akurat & terverifikasi (dipisah newline \\n, bernomor 1. 2. 3.)\n- wikiQuery: 2–4 kata kunci bahasa Inggris ilmiah untuk pencarian diagram di Wikimedia Commons\n- sourceNote: rujukan buku/sumber umum singkat (contoh: Buku ${eduState.mapel} ${j.label} Kurikulum Merdeka)`,
+            {
+              type: "OBJECT",
+              properties: {
+                ideas: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      title: { type: "STRING" },
+                      cardTitle: { type: "STRING" },
+                      cardPoints: { type: "STRING" },
+                      wikiQuery: { type: "STRING" },
+                      sourceNote: { type: "STRING" }
+                    },
+                    required: ["title", "cardTitle", "cardPoints", "wikiQuery"]
+                  }
+                }
+              },
+              required: ["ideas"]
+            },
+            { taskTier: "LIGHT", validate: (d) => Array.isArray(d?.ideas) && d.ideas.length > 0 }
+          );
+          eduState.aiIdeas = (res?.ideas || []).slice(0, 3);
+          saveEduState();
+          recordTksUsageEvent("EDU_AI_IDEAS", "EDUKASI_SEKOLAH", "OK", `${j.id} ${sub.label} ${eduState.mapel}`);
+          renderEduPackCard();
+          showToast("✓ 3 ide kurikulum & kartu fakta AI siap dipilih!");
+        } catch (err) {
+          if (out) out.replaceChildren(el("div", { className: "helper", style: "color:var(--error)", text: `Gagal meracik ide AI: ${err.message || err}` }));
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = "✨ Ide AI Kurikulum & Isi Otomatis"; }
+        }
+      }
+      function sEquals(a, b) { return String(a || "") === String(b || ""); }
 
       const UMKM_SUBFORMATS = [
         { id: "PROBLEM_SOLVE", label: "Masalah → Solusi (20 dtk)", guide: "Hook Masalah → Kenalkan Produk → Demo → Reaksi Puas" },
@@ -14993,29 +15246,40 @@ function corsHeaders() {
 
       async function searchWikimediaDiagrams(query, outBox) {
         const q = String(query || "").trim();
-        if (!q) { showToast("Masukkan kata kunci diagram (mis. human heart anatomy diagram)"); return; }
+        if (!q) { showToast("Masukkan kata kunci diagram (mis. human heart anatomy)"); return; }
         eduState.wikiQuery = q; saveEduState();
-        outBox.replaceChildren(el("div", { className: "helper", text: `🔎 Mencari diagram bebas lisensi di Wikimedia Commons untuk "${q}"...` }));
+        outBox.replaceChildren(el("div", { className: "helper", text: `🔎 Mencari diagram resmi (.SVG / resolusi tinggi) di Wikimedia Commons untuk "${q}"...` }));
         try {
-          const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch=${encodeURIComponent(q + " diagram")}&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=480&format=json&origin=*`;
+          const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=14&gsrsearch=${encodeURIComponent(q + " diagram")}&prop=imageinfo&iiprop=url|extmetadata|mime|size&iiurlwidth=520&format=json&origin=*`;
           const resp = await fetch(url);
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
           const data = await resp.json();
           const pages = Object.values(data?.query?.pages || {});
-          const items = pages.map(p => {
+          const rawItems = pages.map(p => {
             const info = (p.imageinfo && p.imageinfo[0]) || {};
             const meta = info.extmetadata || {};
+            const mime = info.mime || "";
+            const title = String(p.title || "").replace(/^File:/i, "");
+            const isSvg = /svg/i.test(mime) || /\.svg$/i.test(title);
+            const width = Number(info.width) || 0;
+            const height = Number(info.height) || 0;
             return {
-              title: String(p.title || "").replace(/^File:/i, ""),
+              title,
               thumb: info.thumburl || info.url || "",
               fullUrl: info.url || "",
               pageUrl: info.descriptionurl || `https://commons.wikimedia.org/wiki/${encodeURIComponent(p.title || "")}`,
               license: meta.LicenseShortName?.value || "Wikimedia Commons",
-              mime: info.mime || ""
+              mime, isSvg, width, height
             };
           }).filter(it => it.thumb && /^image\//i.test(it.mime || "image/png"));
+          // Prioritize clean vector (.svg) and crisp high-res diagrams; exclude tiny/sketch/notebook photos
+          const noisyRe = /(hand[\s_-]*drawn|notebook|sketch|photo[\s_-]*of|whiteboard|blackboard|homework|IMG_\d|DSC\d|scan\b)/i;
+          const cleanItems = rawItems
+            .filter(it => !noisyRe.test(it.title) && (it.isSvg || it.width >= 550))
+            .sort((a, b) => (b.isSvg - a.isSvg) || ((b.width * b.height) - (a.width * a.height)));
+          const items = (cleanItems.length ? cleanItems : rawItems).slice(0, 6);
           eduState.wikiResults = items; saveEduState();
-          recordTksUsageEvent("WIKIMEDIA_SEARCH", "EDUKASI_SEKOLAH", "OK", `${q} (${items.length} hasil)`);
+          recordTksUsageEvent("WIKIMEDIA_SEARCH", "EDUKASI_SEKOLAH", "OK", `${q} (${items.length} hasil bersih)`);
           renderWikiResults(outBox);
         } catch (err) {
           outBox.replaceChildren(el("div", { className: "helper", style: "color:var(--error)", text: `Gagal menghubungi Wikimedia Commons: ${err.message || err}. Pastikan koneksi internet aktif.` }));
@@ -15032,6 +15296,9 @@ function corsHeaders() {
           el("div", { style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px" },
             ...items.map(it => el("div", { style: "background:var(--surface);border:1px solid var(--outline-var);border-radius:10px;padding:7px;display:flex;flex-direction:column;gap:5px" },
               el("img", { src: it.thumb, alt: it.title, style: "width:100%;height:110px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--outline-var);cursor:zoom-in", onClick: () => openZoomModal(it.fullUrl || it.thumb, it.title, it.title.replace(/[^a-zA-Z0-9._-]+/g, "_")) }),
+              el("div", { className: "row", style: "gap:4px;align-items:center;flex-wrap:wrap" },
+                el("span", { className: "badge", style: `font-size:9.5px;padding:1px 5px;background:${it.isSvg ? "#DCFCE7" : "#DBEAFE"};color:${it.isSvg ? "#166534" : "#1E3A8A"};border-color:transparent`, text: it.isSvg ? "SVG Tajam" : `${it.width || "?"}×${it.height || "?"}` })
+              ),
               el("div", { style: "font-size:11px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden", text: it.title }),
               el("div", { style: "font-size:10px;color:var(--muted)", text: `Lisensi: ${it.license}` }),
               el("div", { className: "row", style: "gap:4px" },
@@ -15095,49 +15362,121 @@ function corsHeaders() {
         const j = EDU_HIERARCHY.jenjang.find(x => x.id === eduState.jenjangId) || EDU_HIERARCHY.jenjang[1];
         if (!j.subLevels.some(s => s.id === eduState.subLevelId)) eduState.subLevelId = j.subLevels[0].id;
         if (!j.mapel.includes(eduState.mapel)) eduState.mapel = j.mapel[0];
+        const topics = getMatchingEduTopics(eduState.jenjangId, eduState.mapel);
         const wikiOut = el("div", { id: "eduWikiResultsBox" });
-        const previewImg = el("img", { style: "display:none;max-width:220px;border-radius:10px;border:1px solid var(--outline-var);background:#fff" });
+        const previewImg = el("img", { id: "eduCardPreviewImg", style: "display:none;max-width:220px;border-radius:10px;border:1px solid var(--outline-var);background:#fff" });
+        const aiIdeasBox = el("div", { id: "eduAiIdeasBox", style: `display:${(eduState.aiIdeas || []).length ? "flex" : "none"};flex-direction:column;gap:6px;margin-top:4px` },
+          ...(eduState.aiIdeas || []).map((idea, idx) => el("div", {
+            style: "background:var(--surface);border:1px solid #93C5FD;border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"
+          },
+            el("div", { style: "flex:1;min-width:200px;font-size:11.5px;display:flex;flex-direction:column;gap:2px" },
+              el("strong", { style: "color:#1D4ED8", text: `Ide #${idx + 1}: ${idea.title}` }),
+              el("div", { style: "color:var(--on-surface);white-space:pre-line;font-size:11px", text: `Kartu "${idea.cardTitle}":\n${idea.cardPoints}` }),
+              el("div", { style: "color:var(--muted);font-size:10.5px", text: `Diagram Wikimedia: ${idea.wikiQuery}` })
+            ),
+            el("button", {
+              className: "btn-primary", type: "button", style: "min-height:30px;padding:4px 10px;font-size:11px;white-space:nowrap",
+              text: "✓ Pakai & Isi Otomatis",
+              onClick: () => applyEduTopicToStudio(idea)
+            })
+          ))
+        );
         box.replaceChildren(
           el("div", { className: "row", style: "justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px" },
             el("div", {},
-              el("strong", { style: "font-size:13.5px;color:#1D4ED8", text: "🎓 Edukasi & Sekolah (4 Level + Fact-Check + Diagram Resmi)" }),
-              el("div", { className: "helper", text: "Netral untuk sekolah umum maupun madrasah. Visual presisi pakai Wikimedia Commons & Edu Fact Card PNG (0% typo)." })
+              el("strong", { style: "font-size:13.5px;color:#1D4ED8", text: "🎓 Edukasi & Sekolah (4 Level + Asisten Kurikulum AI + Diagram Resmi)" }),
+              el("div", { className: "helper", text: "Pilih Jenjang → Kelas → Mapel, lalu klik topik siap pakai atau tombol '✨ Ide AI Kurikulum' untuk mengisi Judul, Kartu PNG & Wikimedia otomatis." })
             ),
             el("span", { className: "badge", style: "background:#DBEAFE;color:#1E3A8A", text: eduState.reviewStatus === "TERVERIFIKASI_GURU" ? "✓ Terverifikasi Guru" : "⚠ Perlu Cek Guru" })
           ),
-          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
-            el("select", { style: "flex:1;min-width:155px;min-height:36px;font-size:12px", onChange: (e) => {
-              eduState.jenjangId = e.target.value;
-              const nj = EDU_HIERARCHY.jenjang.find(x => x.id === eduState.jenjangId);
-              if (nj) {
-                eduState.subLevelId = nj.subLevels[0].id; eduState.mapel = nj.mapel[0];
-                state.defaultSceneDurationSec = nj.scDur; state.customEpisodeDurationSec = nj.epDur;
-              }
-              saveEduState(); renderEduPackCard();
-            } }, ...EDU_HIERARCHY.jenjang.map(x => el("option", { value: x.id, selected: x.id === eduState.jenjangId, text: x.label }))),
-            el("select", { style: "flex:1;min-width:165px;min-height:36px;font-size:12px", onChange: (e) => { eduState.subLevelId = e.target.value; saveEduState(); } },
-              ...j.subLevels.map(s => el("option", { value: s.id, selected: s.id === eduState.subLevelId, text: `${s.label} (${s.fase})` }))),
-            el("select", { style: "flex:1;min-width:165px;min-height:36px;font-size:12px", onChange: (e) => { eduState.mapel = e.target.value; saveEduState(); } },
-              ...j.mapel.map(m => el("option", { value: m, selected: m === eduState.mapel, text: m }))),
-            el("select", { style: "flex:1;min-width:165px;min-height:36px;font-size:12px", onChange: (e) => { eduState.formatId = e.target.value; saveEduState(); } },
-              ...EDU_HIERARCHY.formats.map(f => el("option", { value: f.id, selected: f.id === eduState.formatId, text: f.label })))
+          el("div", { className: "row", style: "gap:8px;flex-wrap:wrap" },
+            labeledEduField("1. Jenjang Sekolah",
+              el("select", { style: "width:100%;min-height:36px;font-size:12px", onChange: (e) => {
+                eduState.jenjangId = e.target.value;
+                const nj = EDU_HIERARCHY.jenjang.find(x => x.id === eduState.jenjangId);
+                if (nj) {
+                  eduState.subLevelId = nj.subLevels[0].id; eduState.mapel = nj.mapel[0];
+                  state.defaultSceneDurationSec = nj.scDur; state.customEpisodeDurationSec = nj.epDur;
+                }
+                eduState.aiIdeas = [];
+                saveEduState(); renderEduPackCard();
+              } }, ...EDU_HIERARCHY.jenjang.map(x => el("option", { value: x.id, selected: x.id === eduState.jenjangId, text: x.label })))
+            ),
+            labeledEduField("2. Kelas / Usia",
+              el("select", { style: "width:100%;min-height:36px;font-size:12px", onChange: (e) => { eduState.subLevelId = e.target.value; eduState.aiIdeas = []; saveEduState(); } },
+                ...j.subLevels.map(s => el("option", { value: s.id, selected: s.id === eduState.subLevelId, text: `${s.label} (${s.fase})` })))
+            ),
+            labeledEduField("3. Mata Pelajaran",
+              el("select", { style: "width:100%;min-height:36px;font-size:12px", onChange: (e) => { eduState.mapel = e.target.value; eduState.aiIdeas = []; saveEduState(); renderEduPackCard(); } },
+                ...j.mapel.map(m => el("option", { value: m, selected: m === eduState.mapel, text: m })))
+            ),
+            labeledEduField("4. Format Video",
+              el("select", { style: "width:100%;min-height:36px;font-size:12px", onChange: (e) => { eduState.formatId = e.target.value; saveEduState(); } },
+                ...EDU_HIERARCHY.formats.map(f => el("option", { value: f.id, selected: f.id === eduState.formatId, text: f.label })))
+            )
           ),
-          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
-            el("input", { type: "text", value: eduState.sourceRef || "", placeholder: "Rujukan Buku / Kurikulum (mis. Buku IPAS Kemendikbud K5)", style: "flex:2;min-width:220px;min-height:34px;font-size:12px", onInput: (e) => { eduState.sourceRef = e.target.value; saveEduState(); } }),
-            el("button", { className: `chip ${eduState.reviewStatus === "TERVERIFIKASI_GURU" ? "active" : ""}`, type: "button", style: "min-height:32px;font-size:11px", text: eduState.reviewStatus === "TERVERIFIKASI_GURU" ? "✓ Guru Sudah Cek" : "Tandai Sudah Dicek Guru", onClick: () => { eduState.reviewStatus = eduState.reviewStatus === "TERVERIFIKASI_GURU" ? "PERLU_CEK_GURU" : "TERVERIFIKASI_GURU"; saveEduState(); renderEduPackCard(); } })
+          el("div", { style: "background:var(--surface);border:1px solid #BFDBFE;border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:7px" },
+            el("div", { className: "row", style: "justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px" },
+              el("strong", { style: "font-size:12px;color:#1D4ED8", text: "💡 Asisten Kurikulum 1-Klik (Topik Siap Pakai & Ide AI)" }),
+              el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
+                el("button", {
+                  id: "btnEduGenIdeasAi", className: "btn-primary", type: "button",
+                  style: "min-height:32px;padding:4px 12px;font-size:11.5px;background:#1D4ED8",
+                  text: "✨ Ide AI Kurikulum & Isi Otomatis",
+                  onClick: handleGenerateEduIdeasAi
+                }),
+                el("button", {
+                  className: "btn-outline", type: "button",
+                  style: "min-height:32px;padding:4px 10px;font-size:11px",
+                  text: "⬇ Muat 13 Ep Edukasi",
+                  onClick: () => {
+                    const res = seedEduQueue();
+                    state.njQueueOpen = true;
+                    state.activeBrandId = "EDUKASI_SEKOLAH";
+                    renderNjQueuePanel();
+                    showToast(res.added ? `Berhasil memuat +${res.added} contoh episode ke Antrean EDU!` : "13 episode Edukasi sudah siap di Antrean EDU.");
+                  }
+                })
+              )
+            ),
+            el("div", { style: "font-size:10.5px;color:var(--muted)", text: "Pilih cepat topik Kurikulum Merdeka (otomatis isi Judul Video, Edu Fact Card PNG & kata kunci Diagram):" }),
+            el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
+              ...topics.map(t => el("button", {
+                className: "chip", type: "button",
+                style: "min-height:30px;padding:3px 10px;font-size:11px",
+                text: `📌 ${t.cardTitle}`,
+                onClick: () => applyEduTopicToStudio(t)
+              }))
+            ),
+            aiIdeasBox
+          ),
+          el("div", { className: "row", style: "gap:8px;flex-wrap:wrap;align-items:flex-end" },
+            labeledEduField("Rujukan Buku / Kurikulum (bukan kolom pertanyaan)",
+              el("input", { type: "text", value: eduState.sourceRef || "", placeholder: "Contoh: Buku IPAS Kemendikbud Kelas 5 / OpenStax", style: "width:100%;min-height:34px;font-size:12px", onInput: (e) => { eduState.sourceRef = e.target.value; saveEduState(); } })
+            ),
+            el("button", { className: `chip ${eduState.reviewStatus === "TERVERIFIKASI_GURU" ? "active" : ""}`, type: "button", style: "min-height:34px;font-size:11px;white-space:nowrap", text: eduState.reviewStatus === "TERVERIFIKASI_GURU" ? "✓ Guru Sudah Cek" : "Tandai Sudah Dicek Guru", onClick: () => { eduState.reviewStatus = eduState.reviewStatus === "TERVERIFIKASI_GURU" ? "PERLU_CEK_GURU" : "TERVERIFIKASI_GURU"; saveEduState(); renderEduPackCard(); } })
           ),
           el("div", { style: "background:var(--surface);border:1px solid var(--outline-var);border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:6px" },
-            el("strong", { style: "font-size:12px", text: "🔬 Pencarian Diagram Resmi Gratis (Wikimedia Commons — Tanpa API Key)" }),
-            el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
-              el("input", { id: "eduWikiInput", type: "text", value: eduState.wikiQuery || "", placeholder: "Mis. human heart anatomy, digestive system, photosynthesis", style: "flex:1;min-width:190px;min-height:34px;font-size:12px", onInput: (e) => { eduState.wikiQuery = e.target.value; } }),
+            el("strong", { style: "font-size:12px", text: "🔬 Pencarian Diagram Resmi Gratis (Wikimedia Commons — Prioritas SVG Tajam)" }),
+            el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:flex-end" },
+              labeledEduField("Kata Kunci Diagram (Istilah Ilmiah Inggris)",
+                el("input", { id: "eduWikiInput", type: "text", value: eduState.wikiQuery || "", placeholder: "Mis. human heart anatomy, digestive system, photosynthesis", style: "width:100%;min-height:34px;font-size:12px", onInput: (e) => { eduState.wikiQuery = e.target.value; saveEduState(); } })
+              ),
               el("button", { className: "btn-outline", type: "button", style: "min-height:34px;padding:4px 12px;font-size:12px", text: "🔎 Cari Diagram", onClick: () => searchWikimediaDiagrams(document.getElementById("eduWikiInput")?.value || eduState.wikiQuery, wikiOut) })
             ),
             wikiOut
           ),
           el("div", { style: "background:var(--surface);border:1px solid var(--outline-var);border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:6px" },
-            el("strong", { style: "font-size:12px", text: "📚 Generator Edu Fact / Label Card PNG (Zero-Typo Lokal)" }),
-            el("input", { type: "text", value: eduState.cardTitle || "", placeholder: "Judul Konsep / Organ", style: "min-height:34px;font-size:12px", onInput: (e) => { eduState.cardTitle = e.target.value; saveEduState(); } }),
-            el("textarea", { style: "min-height:70px;font-size:12px", value: eduState.cardPoints || "", placeholder: "Tulis poin fakta (1 baris = 1 poin)", onInput: (e) => { eduState.cardPoints = e.target.value; saveEduState(); } }),
+            el("div", { className: "row", style: "justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px" },
+              el("strong", { style: "font-size:12px", text: "📚 Generator Edu Fact / Label Card PNG (Zero-Typo Lokal)" }),
+              topics[0] ? el("button", { className: "chip", type: "button", style: "min-height:28px;padding:2px 9px;font-size:10.5px", text: "↻ Sesuaikan ke Mapel Aktif", onClick: () => applyEduTopicToStudio(topics[0]) }) : null
+            ),
+            labeledEduField("Judul Konsep / Organ pada Kartu PNG",
+              el("input", { type: "text", value: eduState.cardTitle || "", placeholder: "Contoh: Sistem Peredaran Darah Manusia", style: "width:100%;min-height:34px;font-size:12px", onInput: (e) => { eduState.cardTitle = e.target.value; saveEduState(); } })
+            ),
+            labeledEduField("Poin Fakta Singkat pada Kartu PNG (1 baris = 1 poin)",
+              el("textarea", { style: "width:100%;min-height:82px;font-size:12px", value: eduState.cardPoints || "", placeholder: "1. Poin fakta pertama.\n2. Poin fakta kedua.\n3. Poin fakta ketiga.", onInput: (e) => { eduState.cardPoints = e.target.value; saveEduState(); } })
+            ),
             el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
               el("select", { style: "min-height:32px;font-size:11.5px", onChange: (e) => { eduState.cardTheme = e.target.value; saveEduState(); } },
                 el("option", { value: "EDU_BLUE", selected: eduState.cardTheme === "EDU_BLUE", text: "Tema Biru Edukasi" }),
@@ -15180,16 +15519,28 @@ function corsHeaders() {
         box.replaceChildren(
           el("strong", { style: "font-size:13.5px;color:#EA580C", text: "🛍️ UMKM & Affiliate (UGC Review Jujur — CTA Khusus Caption)" }),
           el("div", { className: "helper", text: "Dialog/VO tetap bersih & natural tanpa nada jualan keras; link affiliate & CTA keranjang otomatis dipisah ke caption." }),
-          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
-            el("select", { style: "flex:1;min-width:200px;min-height:36px;font-size:12px", onChange: (e) => { umkmState.subFormatId = e.target.value; saveUmkmState(); } },
-              ...UMKM_SUBFORMATS.map(s => el("option", { value: s.id, selected: s.id === umkmState.subFormatId, text: s.label }))),
-            el("input", { type: "text", value: umkmState.productName, placeholder: "Nama Produk", style: "flex:1;min-width:160px;min-height:36px;font-size:12px", onInput: (e) => { umkmState.productName = e.target.value; saveUmkmState(); refreshCaps(); } }),
-            el("input", { type: "text", value: umkmState.variantPrice, placeholder: "Varian / Kisaran Harga", style: "flex:1;min-width:150px;min-height:36px;font-size:12px", onInput: (e) => { umkmState.variantPrice = e.target.value; saveUmkmState(); refreshCaps(); } })
+          el("div", { className: "row", style: "gap:8px;flex-wrap:wrap" },
+            labeledEduField("Format Video UGC",
+              el("select", { style: "width:100%;min-height:36px;font-size:12px", onChange: (e) => { umkmState.subFormatId = e.target.value; saveUmkmState(); } },
+                ...UMKM_SUBFORMATS.map(s => el("option", { value: s.id, selected: s.id === umkmState.subFormatId, text: s.label })))
+            ),
+            labeledEduField("Nama Produk",
+              el("input", { type: "text", value: umkmState.productName, placeholder: "Mis. Tumbler Stainless 500ml", style: "width:100%;min-height:36px;font-size:12px", onInput: (e) => { umkmState.productName = e.target.value; saveUmkmState(); refreshCaps(); } })
+            ),
+            labeledEduField("Varian / Kisaran Harga",
+              el("input", { type: "text", value: umkmState.variantPrice, placeholder: "Mis. Hitam Matte • Rp 79rb", style: "width:100%;min-height:36px;font-size:12px", onInput: (e) => { umkmState.variantPrice = e.target.value; saveUmkmState(); refreshCaps(); } })
+            )
           ),
-          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
-            el("input", { type: "text", value: umkmState.benefitMain, placeholder: "Manfaat nyata utama", style: "flex:1;min-width:180px;min-height:34px;font-size:12px", onInput: (e) => { umkmState.benefitMain = e.target.value; saveUmkmState(); refreshCaps(); } }),
-            el("input", { type: "text", value: umkmState.honestNote, placeholder: "1 Catatan Jujur (anti-overclaim)", style: "flex:1;min-width:180px;min-height:34px;font-size:12px", onInput: (e) => { umkmState.honestNote = e.target.value; saveUmkmState(); refreshCaps(); } }),
-            el("input", { type: "text", value: umkmState.affiliateLink, placeholder: "Link Affiliate / Keranjang", style: "flex:1;min-width:180px;min-height:34px;font-size:12px", onInput: (e) => { umkmState.affiliateLink = e.target.value; saveUmkmState(); refreshCaps(); } })
+          el("div", { className: "row", style: "gap:8px;flex-wrap:wrap" },
+            labeledEduField("Manfaat Nyata Utama",
+              el("input", { type: "text", value: umkmState.benefitMain, placeholder: "Mis. Tahan dingin hingga 8 jam", style: "width:100%;min-height:34px;font-size:12px", onInput: (e) => { umkmState.benefitMain = e.target.value; saveUmkmState(); refreshCaps(); } })
+            ),
+            labeledEduField("1 Catatan Jujur (Anti-Overclaim)",
+              el("input", { type: "text", value: umkmState.honestNote, placeholder: "Mis. Tutup perlu diputar kencang", style: "width:100%;min-height:34px;font-size:12px", onInput: (e) => { umkmState.honestNote = e.target.value; saveUmkmState(); refreshCaps(); } })
+            ),
+            labeledEduField("Link Affiliate / Keranjang",
+              el("input", { type: "text", value: umkmState.affiliateLink, placeholder: "https://shope.ee/...", style: "width:100%;min-height:34px;font-size:12px", onInput: (e) => { umkmState.affiliateLink = e.target.value; saveUmkmState(); refreshCaps(); } })
+            )
           ),
           capOut
         );

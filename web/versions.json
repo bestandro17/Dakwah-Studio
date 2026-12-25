@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.33.0",
+      "version": "v2.34.0",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.33.0: Rebranding TKS Studio, Fix BUG-01 (bersihkan aturan busana dari ASMR/Zero-VO/Netral), Strict Theme DNA Isolation (+ Impor Riwayat & Deteksi New Hero), Modul Edukasi & Sekolah (4 level + Wikimedia Commons + Edu Fact Card PNG), UMKM & Affiliate UGC, Buat 3 Angle Ide, Tutorial Kuota 6 Tab, serta License Gate ON/OFF (OPEN_ALL default) + Dashboard Admin."
+      "note": "TKS Studio Beta v2.34.0: Asisten Kurikulum 1-Klik Edukasi (Bank Topik + Tombol Ide AI + 13 Ep EDU + Fix Textarea/Label PNG + Filter Diagram SVG Wikimedia), Anti-Stall Pipeline AI (timeout Gemini 14–16 dtk + cooldown key lambat + skip provider gagal JSON + status progres live), Sinkronisasi Bersih Lintas Rumah Produksi, Fix Copy Lintas Modul (52 Genre, UMKM VO, Antrean), & Extra Bottom Padding."
     }
   ]
 }
