@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio Beta v2.28.0 — Dalil Terverifikasi, 5 Slot Cepat, Hero Syar'i &amp; Orasi Langsung</title>
+  <title>Dakwah Studio Beta v2.29.0 — Antrean Multi-Seri, Profil Brand &amp; Affiliate Caption</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -825,7 +825,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.28.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.29.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -1136,6 +1136,8 @@
                       <option value="REALISTIC_SIDE">👥 Figuran / Non-Utama Realistis</option>
                     </select>
                     <input type="number" id="dnaHijrahEp" min="1" max="100" placeholder="Mulai Ep (mis. 3)" style="width:128px;min-height:36px;font-size:12px;display:none" />
+                    <input type="text" id="dnaSeriesTag" list="seriesTagDatalist" placeholder="Grup Seri (mis: VIA, NJ, DAPUR_TAKESHI)" style="flex:1;min-width:170px;min-height:36px;font-size:12px" />
+                    <datalist id="seriesTagDatalist"></datalist>
                   </div>
                   <textarea id="dnaDesc" style="min-height:60px" placeholder="Ciri konsisten (mis: gamis navy & selendang krem / arsitektur batu pasir hangat)..."></textarea>
                   <button class="btn-outline" id="btnAddDna" type="button">+ Kunci DNA Ini</button>
@@ -1709,6 +1711,10 @@
         </div>
       </div>
       <div>
+        <label class="quote-label" for="qdSeriesTag">GRUP SERI / CHANNEL DNA (OPSIONAL)</label>
+        <input type="text" id="qdSeriesTag" list="seriesTagDatalist" placeholder="Mis: VIA, NJ, DAPUR_TAKESHI, TKS_KIDS, TKS_JOURNEY" style="min-height:36px;font-size:12px" />
+      </div>
+      <div>
         <label class="quote-label" for="qdDesc">CIRI VISUAL &amp; WARDROBE KONSISTEN</label>
         <textarea id="qdDesc" style="min-height:92px" placeholder="Deskripsikan warna pakaian, siluet, usia, properti, atau gaya visual yang harus selalu sama..."></textarea>
       </div>
@@ -1757,7 +1763,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.28.0";
+      const APP_VERSION = "v2.29.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -1886,7 +1892,10 @@ function corsHeaders() {
         NATURE_STUDIO: "dakwah_studio_nature_studio",
         ACTIVE_HOUSE: "dakwah_studio_active_house",
         BROADCAST_STUDIO: "dakwah_studio_broadcast_studio",
-        DALIL_SETTINGS: "dakwah_studio_dalil_settings"
+        DALIL_SETTINGS: "dakwah_studio_dalil_settings",
+        SERIES_QUEUES: "dakwah_studio_series_queues",
+        BRAND_PROFILES: "dakwah_studio_brand_profiles",
+        ACTIVE_BRAND_ID: "dakwah_studio_active_brand_id"
       };
 
       const SUBTITLE_PRESETS = [
@@ -2303,8 +2312,72 @@ function corsHeaders() {
         }
       ];
 
+      const BRAND_PROFILES_DEFAULT = [
+        {
+          id: "NJ", codePrefix: "NJ", label: "Nasihat Jawa (NJ)", icon: "🌾", accent: "#9E7427",
+          houseId: "JAWA", workflowMode: "SINGLE", videoFormat: "DIALOGUE",
+          genreId: "jawa_nasihat", genreGroup: "JAWA", visualStyleId: "cinematic",
+          modestyMode: "MUSLIM_DRAMATIC", langCode: "jv-ID", sceneDurSec: 10, epDurSec: 30,
+          ratio: "9:16", directorProfile: "JAWA_POETIC",
+          endCardFooter: "NASIHAT JAWA • TKS STUDIO",
+          defaultHashtags: "#NasihatJawa #PituturLuhur #FilosofiJawa #Hikmah #Jawa #FBreels",
+          defaultAffiliateCta: "",
+          dnaTag: "NJ",
+          directivePrompt: ""
+        },
+        {
+          id: "VIA", codePrefix: "VIA", label: "Video Islam Anak (VIA)", icon: "🧸", accent: "#0B4232",
+          houseId: "DAKWAH", workflowMode: "SINGLE", videoFormat: "DIALOGUE",
+          genreId: "kids", genreGroup: "CORE", visualStyleId: "pixar_3d",
+          modestyMode: "MUSLIM_DRAMATIC", langCode: "id-ID", sceneDurSec: 5, epDurSec: 15,
+          ratio: "9:16", directorProfile: "VIRAL",
+          endCardFooter: "VIDEO ISLAM ANAK • TKS STUDIO",
+          defaultHashtags: "#VideoIslamAnak #DakwahAnak #TausiyahAnak #ParentingMuslim #EdukasiAnak #FBreels",
+          defaultAffiliateCta: "Cek rekomendasi buku cerita & perlengkapan anak Muslim di keranjang/link bio ya, Bunda!",
+          dnaTag: "VIA",
+          directivePrompt: "PRESET VIDEO ISLAM ANAK (VIA): gaya animasi 3D ramah anak, suasana rumah Muslim Indonesia yang hangat, cerah & sederhana, warna lembut. Gunakan bahasa Indonesia ringan, lembut, penuh kasih sayang, panggilan santun (Kakak/Adik), dan 1 pesan akhlak/doa praktis yang mudah ditiru anak. DILARANG menyebut promosi, jualan, keranjang kuning, atau affiliate di dalam dialog maupun voice-over."
+        },
+        {
+          id: "DAPUR_TAKESHI", codePrefix: "DT", label: "Dapur Takeshi", icon: "🍜", accent: "#B45309",
+          houseId: "VIRAL", workflowMode: "SINGLE", videoFormat: "MOVIE_STORYTELLING",
+          genreId: "food_travelers", genreGroup: "LIFESTYLE", visualStyleId: "cinematic",
+          modestyMode: "MUSLIM_DRAMATIC", langCode: "id-ID", sceneDurSec: 8, epDurSec: 24,
+          ratio: "9:16", directorProfile: "DOCU",
+          endCardFooter: "DAPUR TAKESHI • RESEP NUSANTARA",
+          defaultHashtags: "#DapurTakeshi #ResepNusantara #MasakSimpel #KulinerIndonesia #FoodVlog #FBreels",
+          defaultAffiliateCta: "Link alat masak & bumbu pilihan Dapur Takeshi ada di keranjang kuning/link bio!",
+          dnaTag: "DAPUR_TAKESHI",
+          directivePrompt: "PRESET KULINER NUSANTARA (DAPUR TAKESHI): wajib ikuti alur visual 3 tahap — (1) Bahan & Persiapan segar (macro bumbu/rempah), (2) Proses Memasak aktif (tumis, aduk, uap, nyala api hangat), (3) Sizzle & Plating akhir yang menggugah selera. Tonjolkan SFX diegetik dapur (desis minyak, rajangan pisau, kuah mendidih). DILARANG menyebut promosi/link affiliate di dalam voice-over."
+        },
+        {
+          id: "TKS_KIDS", codePrefix: "TK", label: "TKS Kids", icon: "🎈", accent: "#0284C7",
+          houseId: "VIRAL", workflowMode: "SINGLE", videoFormat: "DIALOGUE",
+          genreId: "kids", genreGroup: "CORE", visualStyleId: "pixar_3d",
+          modestyMode: "MUSLIM_DRAMATIC", langCode: "id-ID", sceneDurSec: 5, epDurSec: 15,
+          ratio: "9:16", directorProfile: "VIRAL",
+          endCardFooter: "TKS KIDS • ANIMASI CERIA",
+          defaultHashtags: "#TKSKids #AnimasiAnak #CeritaLucuAnak #EdukasiAnak #ReelsAnak #FBreels",
+          defaultAffiliateCta: "Mainan edukatif & buku aktivitas seru untuk si kecil ada di keranjang/link bio!",
+          dnaTag: "TKS_KIDS",
+          directivePrompt: "PRESET ANIMASI KOMEDI ANAK (TKS KIDS): ekspresi wajah ceria, jenaka & hangat, warna cerah ramah mata anak, humor slapstick bersih (tanpa kekerasan/ejekan kasar), ritme ceria dengan SFX kartun ringan (pop, boing, giggle, sparkle) dan ending positif. DILARANG menyebut promosi/link affiliate di dalam dialog maupun voice-over."
+        },
+        {
+          id: "TKS_JOURNEY", codePrefix: "TJ", label: "TKS Journey", icon: "🧭", accent: "#0F766E",
+          houseId: "VIRAL", workflowMode: "SINGLE", videoFormat: "MOVIE_STORYTELLING",
+          genreId: "vlog_travelers", genreGroup: "LIFESTYLE", visualStyleId: "cinematic",
+          modestyMode: "MUSLIM_DRAMATIC", langCode: "id-ID", sceneDurSec: 8, epDurSec: 24,
+          ratio: "9:16", directorProfile: "DOCU",
+          endCardFooter: "TKS JOURNEY • PETUALANGAN",
+          defaultHashtags: "#TKSJourney #TravelVlogIndonesia #JelajahNusantara #WisataDesa #AlamIndonesia #FBreels",
+          defaultAffiliateCta: "Cek perlengkapan traveling & outdoor andalan TKS Journey di keranjang/link bio!",
+          dnaTag: "TKS_JOURNEY",
+          directivePrompt: "PRESET TRAVEL VLOG (TKS JOURNEY): wajib ikuti alur visual 3 tahap — (1) Hook Lokasi ikonik (establishing wide/aerial kota, desa, atau alam bebas), (2) Aksi & Rute perjalanan (tracking gimbal/POV jalan kaki, suasana & interaksi warga ramah), (3) Fakta Unik / Hikmah Lokal penutup. Sertakan ambience lokasi alami (angin, ombak, pasar desa, langkah kaki). DILARANG menyebut promosi/link affiliate di dalam voice-over."
+        }
+      ];
+
       const CHANGELOG = [
-        { version: "v2.28.0", date: "Beta Terbaru", summary: "Dalil Terverifikasi, 5 Slot Provider Cepat, Hero Syar'i & Perbaikan Ceramah: (1) 5 Slot Cepat Groq/Cerebras/SambaNova + catatan jujur kuota per akun/organisasi + badge sumber (⚡ Groq / ✨ Gemini). (2) Modul Dalil Al-Qur'an (EQuran.id v2 Kemenag RI) & Hadits (HadeethEnc ID) gratis anti-halusinasi + sakelar Wajib Verifikasi Dalil & status pill. (3) Mode Kesopanan 'Islami Beradab (Hero Syar'i)' sebagai default baru + toggle Alur Hijrah per tokoh DNA. (4) Perbaikan Ceramah/Stand-Up/Keynote menjadi Orasi Langsung Orang Pertama (1 suara pembicara terkunci, bebas storytelling 'Ustadz menekankan...'). (5) Validator wajib 4 shot per scene + perbaikan otomatis / tombol '↺ Lengkapi 4 Shot' di Matriks & kartu scene. (6) Preset durasi 15 & 20 dtk untuk ceramah mengalir + perbaikan placeholder durasi kustom." },
+        { version: "v2.29.0", date: "Beta Terbaru", summary: "Ide 1 + 2 + 3 Lengkap — Antrean Multi-Seri Universal, Profil Brand + Grup DNA & Affiliate Caption Terpisah: (1) Antrean Judul terpisah per seri (NJ, VIA, Dapur Takeshi, TKS Kids, TKS Journey, + tambah seri kustom) dengan dukungan kode hingga 6 huruf + 6 angka (mis. VIA26001 : Doa Sebelum Makan), catatan episode opsional (setelah tanda |), dan deteksi duplikat per seri (data lama NJ otomatis bermigrasi aman). (2) Profil Brand 1-klik: meluncurkan episode menerapkan preset seri miliknya sendiri (bahasa, gaya 3D/Sinematik, genre, rasio, durasi, footer End-Card) tanpa memaksa Bahasa Jawa, sekaligus otomatis mengaktifkan hanya tokoh DNA yang memiliki Grup Seri cocok (mis. VIA → Taza/Kenzie/Shirin). (3) Preset khusus Kuliner (Bahan→Proses→Sizzle/Plating), Kids (Komedi Bersih + SFX Kartun), Travel (Hook Lokasi→Aksi/Rute→Fakta/Hikmah), & VIA + kolom Affiliate/CTA Keranjang terpisah di kartu Caption Medsos (dialog/VO tetap bersih tanpa nada jualan)." },
+        { version: "v2.28.0", date: "Beta Sebelumnya", summary: "Dalil Terverifikasi, 5 Slot Provider Cepat, Hero Syar'i & Perbaikan Ceramah: (1) 5 Slot Cepat Groq/Cerebras/SambaNova + catatan jujur kuota per akun/organisasi + badge sumber (⚡ Groq / ✨ Gemini). (2) Modul Dalil Al-Qur'an (EQuran.id v2 Kemenag RI) & Hadits (HadeethEnc ID) gratis anti-halusinasi + sakelar Wajib Verifikasi Dalil & status pill. (3) Mode Kesopanan 'Islami Beradab (Hero Syar'i)' sebagai default baru + toggle Alur Hijrah per tokoh DNA. (4) Perbaikan Ceramah/Stand-Up/Keynote menjadi Orasi Langsung Orang Pertama (1 suara pembicara terkunci, bebas storytelling 'Ustadz menekankan...'). (5) Validator wajib 4 shot per scene + perbaikan otomatis / tombol '↺ Lengkapi 4 Shot' di Matriks & kartu scene. (6) Preset durasi 15 & 20 dtk untuk ceramah mengalir + perbaikan placeholder durasi kustom." },
         { version: "v2.27.0", date: "Beta Sebelumnya", summary: "Ide 1 + 2 + 3 Lengkap — Panggung & Siaran Studio + Smart AI Router + Teleprompter: (1) Rumah Produksi ke-6 '🎙️ Panggung & Siaran' (Podcast Islami, Ceramah Pria/Wanita/Anak di Studio/Masjid/Live TV/Pengajian Akbar + Videotron LED + Jamaah, Stand-Up Comedy bersih, Wawancara TV/News, Talkshow Panel, & Keynote/MC) + 4 Profil Sutradara Broadcast (grid 4×3 rapi) + 4 Genre Siaran (total 52 genre) + 5 Preset Gaya PH + Safe-Zone Preview Lower-Third/Videotron + tag Drive 'projek_siaran_...'. (2) Smart AI Router otomatis (Tugas ringan → Groq/Custom, Tugas berat → Gemini Flash, auto-fallback 2 arah) + Multi-Key Custom AI (pisah koma, rotasi saat 429) + Auto-Trim konteks hemat token ±30–40% + Parallel Aman (SEO/Hook bersamaan di luar batch adegan). (3) Teleprompter & Cue Card gratis offline (Play/Pause, kecepatan, ukuran huruf, mode cermin, & ambil langsung dari Storyboard)." },
         { version: "v2.26.0", date: "Sebelumnya", summary: "Tahap 2 — Multi-Production House Switcher + 8 Perbaikan Hasil Audit 16 Screenshot + JSON Drive Terlabel House: (1) Bar 5 Rumah Produksi 1-klik (Dakwah, Jawa NJ/TKS, Drama Keluarga, Viral Short, Nature & Desa) + tombol 'Tampilkan Semua Panel' agar layar ringkas & bebas salah setting. (2) Grid simetris di layar lebar: Format Video 2×2, Profil Sutradara 4×2, Gaya Visual 4×4. (3) Label DNA konsisten saat Global OFF ('Siap (Global OFF)') + bersihkan tanda bintang '*' markdown di deskripsi tokoh. (4) Selaraskan default audio layer tema Hutan Hujan Tropis ('Angin Daun / Bambu'). (5) Masking privasi '👁' pada OAuth Client ID di Pustaka. (6) Dashboard rapi (hapus versi lama v2.12, perjelas 'Checklist Upload (Opsional)') + pindahkan tombol 'Bersihkan Riwayat' ke dalam panel lipat. (7) Nama file proyek JSON bertag House (projek_<house>_<judul>_...) + filter per House, pencarian, & tombol hapus file duplikat di daftar Google Drive." },
         { version: "v2.25.0", date: "Sebelumnya", summary: "Tahap 1 — Nature & Village Healing Studio (100% Gratis & Ringan): (1) Profil Sutradara ke-8 'Nature & ASMR Slow-Cinema' + Format Video ke-4 'Pure Ambient / Zero-VO' (otomatis matikan Voice Over & Wardrobe Lock, fokus tripod stabil, fisika hujan/sungai/kabut, anti-flicker, & seamless loop). (2) Panel lipat 'Nature & Village Healing Studio': 6 tema (Hutan Hujan, Sungai Pakis, Pagi Desa, Teras Bambu, Hujan Malam, Pegunungan Kabut), Soundscape Layer Builder 10 lapisan audio alam, & Generator Caption Puitis 1 baris EN/ID + paket hashtag alam (opsional Variasi AI). (3) Multi-Duration Loop Planner: 10 dtk Seamless Loop, 1 mnt Journey (6 klip), & 5 mnt Healing/Sleep (8 Master Loop × 10 dtk — hemat ±73% kuota AI) lengkap dengan panduan susun crossfade. (4) Penilai otomatis di hasil storyboard berubah ke 'Visual & Loop Score' + status 'Zero-VO (Ambient)' untuk video alam." },
@@ -2781,11 +2854,42 @@ function corsHeaders() {
         directorProfile: localStorage.getItem(STORAGE_KEYS.DIRECTOR_PROFILE) || "AUTO",
         hollywoodMode: ["AUTO", "ON", "OFF"].includes(localStorage.getItem(STORAGE_KEYS.HOLLYWOOD_MODE)) ? localStorage.getItem(STORAGE_KEYS.HOLLYWOOD_MODE) : "AUTO",
         jawaPro: { ...DEFAULT_JAWA_PRO, ...(loadJson(STORAGE_KEYS.JAWA_PRO, {}) || {}) },
-        njQueue: loadJson(STORAGE_KEYS.NJ_QUEUE, []),
+        brandProfiles: (() => {
+          const saved = loadJson(STORAGE_KEYS.BRAND_PROFILES, null);
+          const map = new Map();
+          BRAND_PROFILES_DEFAULT.forEach(p => map.set(p.id, { ...p }));
+          if (Array.isArray(saved)) {
+            saved.forEach(p => {
+              if (!p || !p.id) return;
+              const base = map.get(p.id);
+              map.set(p.id, base ? { ...base, ...p } : { ...p });
+            });
+          }
+          return Array.from(map.values());
+        })(),
+        activeBrandId: (() => {
+          const raw = String(localStorage.getItem(STORAGE_KEYS.ACTIVE_BRAND_ID) || "NJ").toUpperCase();
+          return raw || "NJ";
+        })(),
+        seriesQueues: (() => {
+          const saved = loadJson(STORAGE_KEYS.SERIES_QUEUES, null);
+          const out = (saved && typeof saved === "object" && !Array.isArray(saved)) ? { ...saved } : {};
+          const legacyNj = loadJson(STORAGE_KEYS.NJ_QUEUE, []);
+          if (!Array.isArray(out.NJ) && Array.isArray(legacyNj) && legacyNj.length) {
+            out.NJ = legacyNj.map(x => ({ ...x }));
+          }
+          BRAND_PROFILES_DEFAULT.forEach(p => {
+            if (!Array.isArray(out[p.id])) out[p.id] = [];
+          });
+          return out;
+        })(),
+        njQueue: [],
         njQueueOpen: false,
         njQueueSearch: "",
         njQueueFilter: "ALL",
         activeQueueItemId: null,
+        activeQueueBrandId: null,
+        dnaSeriesFilter: "ALL",
         viralCreator: { ...DEFAULT_VIRAL_CREATOR, ...(loadJson(STORAGE_KEYS.VIRAL_CREATOR, {}) || {}) },
         natureStudio: { ...DEFAULT_NATURE_STUDIO, ...(loadJson(STORAGE_KEYS.NATURE_STUDIO, {}) || {}) },
         broadcastStudio: { ...DEFAULT_BROADCAST_STUDIO, ...(loadJson(STORAGE_KEYS.BROADCAST_STUDIO, {}) || {}) },
@@ -3747,12 +3851,14 @@ function corsHeaders() {
         const jawaBlock = (!isNatureOnly && isJawaContextActive()) ? buildJawaProDirectiveBlock() : "";
         const broadcastBlock = (!isNatureOnly && isBroadcastContextActive()) ? buildBroadcastDirectiveBlock() : "";
         const dalilBlock = (!isNatureOnly) ? buildPinnedDalilDirectiveBlock() : "";
+        const brandBlock = (!isNatureOnly && typeof buildBrandDirectiveBlock === "function") ? buildBrandDirectiveBlock() : "";
         if (lightMode || state.hollywoodMode === "OFF") {
           return [
             "Anda adalah penulis naskah & pembuat prompt video AI Indonesia yang rapi, cepat, ringkas, dan beradab.",
             "ETIKA & AKURASI: Jangan pernah mengarang nomor ayat Al-Qur'an, nomor hadits, atau kutipan sejarah fiktif.",
             `ATURAN VISUAL WAJIB (SYARIAT/MODESTY): ${mod.directive}`,
             `GENRE AKTIF: ${genreLabel}.`,
+            brandBlock,
             jawaBlock,
             broadcastBlock,
             dalilBlock,
@@ -3765,6 +3871,7 @@ function corsHeaders() {
           `ATURAN VISUAL WAJIB (SYARIAT/MODESTY): ${mod.directive}`,
           `GENRE AKTIF: ${genreLabel}. Terapkan playbook visual, pacing dramatik, dan bahasa audio terbaik untuk genre tersebut.`,
           `PROFIL SUTRADARA AKTIF — ${dir.label} (${dir.badge}): ${dir.instruction}`,
+          brandBlock,
           jawaBlock,
           broadcastBlock,
           dalilBlock,
@@ -4911,6 +5018,9 @@ function corsHeaders() {
         if (qdArc) qdArc.value = editingDna ? (editingDna.hijrahArc || "") : "";
         if (qdEp) qdEp.value = editingDna?.hijrahEp ? String(editingDna.hijrahEp) : "";
         if (qdEpWrap) qdEpWrap.style.display = (editingDna?.hijrahArc === "HIJRAH_PROGRESS") ? "block" : "none";
+        const qdSeriesEl = document.getElementById("qdSeriesTag");
+        if (qdSeriesEl) qdSeriesEl.value = editingDna ? (editingDna.seriesTag || "") : "";
+        if (typeof refreshSeriesTagDatalist === "function") refreshSeriesTagDatalist();
         document.getElementById("qdDesc").value = editingDna ? (editingDna.desc || "") : (desc || "");
         openModal("quickDnaModal");
       }
@@ -5047,12 +5157,43 @@ function corsHeaders() {
             );
           }
         }
+        if (typeof refreshSeriesTagDatalist === "function") refreshSeriesTagDatalist();
         if (!box) return;
         if (!total) {
           box.replaceChildren(el("div", { className: "helper", text: "Belum ada kunci DNA. Tambahkan karakter/objek atau tekan 'Jadikan DNA' dari adegan/shot." }));
           return;
         }
-        box.replaceChildren(...state.characterDna.map(d => {
+        const uniqueSeriesTags = Array.from(new Set(state.characterDna.map(x => String(x.seriesTag || "").trim().toUpperCase()).filter(Boolean)));
+        if (state.dnaSeriesFilter && state.dnaSeriesFilter !== "ALL" && !uniqueSeriesTags.includes(state.dnaSeriesFilter)) {
+          state.dnaSeriesFilter = "ALL";
+        }
+        const filterRow = uniqueSeriesTags.length ? el("div", { className: "row", style: "gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:4px" },
+          el("span", { style: "font-size:10.5px;font-weight:700;color:var(--muted)", text: "Grup DNA:" }),
+          ...["ALL", ...uniqueSeriesTags].map(tag => el("button", {
+            className: `chip ${(state.dnaSeriesFilter || "ALL") === tag ? "active" : ""}`,
+            type: "button",
+            style: "min-height:26px;padding:2px 9px;font-size:11px",
+            text: tag === "ALL" ? `Semua (${total})` : `${tag} (${state.characterDna.filter(x => String(x.seriesTag || "").trim().toUpperCase() === tag).length})`,
+            onClick: () => { state.dnaSeriesFilter = tag; renderDnaList(); }
+          })),
+          (state.dnaSeriesFilter && state.dnaSeriesFilter !== "ALL") ? el("button", {
+            className: "btn-outline", type: "button", style: "min-height:26px;padding:2px 9px;font-size:10.5px",
+            text: `⚡ Aktifkan Hanya ${state.dnaSeriesFilter}`,
+            onClick: () => {
+              const targetTag = state.dnaSeriesFilter;
+              state.useDnaInGenerate = true;
+              localStorage.setItem(STORAGE_KEYS.USE_DNA, "true");
+              state.characterDna.forEach(x => { x.active = String(x.seriesTag || "").trim().toUpperCase() === targetTag; });
+              saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+              renderDnaList();
+              showToast(`Hanya DNA grup "${targetTag}" yang aktif!`);
+            }
+          }) : null
+        ) : null;
+        const dnaItemsToShow = (state.dnaSeriesFilter && state.dnaSeriesFilter !== "ALL")
+          ? state.characterDna.filter(x => String(x.seriesTag || "").trim().toUpperCase() === state.dnaSeriesFilter)
+          : state.characterDna;
+        box.replaceChildren(...(filterRow ? [filterRow] : []), ...dnaItemsToShow.map(d => {
           const isCharActive = state.useDnaInGenerate && d.active !== false;
           const thumbUrl = d.refImageUrl || state.turnaroundImages[d.id]?.url || "";
           return el("div", { className: `key-row ${isCharActive ? "" : "dna-card-inactive"}`, style: "align-items:flex-start;flex-wrap:wrap;gap:8px" },
@@ -5088,6 +5229,7 @@ function corsHeaders() {
                   }
                 }),
                 el("strong", { text: `${d.name} • ${d.role} (${d.voiceId})` }),
+                d.seriesTag ? el("span", { className: "badge", style: "font-size:10px;padding:1px 6px;background:var(--primary-container);color:var(--on-primary-container)", text: `🏷 ${String(d.seriesTag).toUpperCase()}` }) : null,
                 d.hijrahArc ? el("span", { className: "hijrah-pill", text: formatHijrahBadgeText(d) }) : null,
                 d.seriesTitle ? el("span", { className: "badge", style: "font-size:10px;padding:1px 6px", text: `📺 ${d.seriesTitle}` }) : null
               ),
@@ -5679,13 +5821,14 @@ function corsHeaders() {
                 : (hookContext ? `Buka dengan hook/konteks berikut: "${hookContext}".` : `Buka dengan hook ${lockedDur} detik pertama yang kuat.`));
             const dirProf = getDirectorProfileObj();
             const jawaDirectiveTxt = isAmbientRun ? "" : buildJawaProDirectiveBlock();
+            const brandDirectiveTxt = isAmbientRun ? "" : buildBrandDirectiveBlock();
             const ambientHintLine = isAmbientRun
               ? `\n- Karena PURE AMBIENT: speaker="AMBIENT", suggestedVoiceId="", dialogueLines=[], sfxCue wajib merinci lapisan suara (${nsSoundPrompt}), dan videoPromptEn wajib menyertakan "seamless loop, locked-off tripod or ultra-slow micro-dolly, zero flicker, no human speech".`
               : "";
             const buildBatchCall = (lightMode) => callGeminiJson(
               lightMode
-                ? `Buatkan storyboard video AI (Mode Ringan & Cepat).\nJudul: ${title}\nGenre: ${state.videoGenre.name}\n${isAmbientRun ? "Audio: PURE AMBIENT / ZERO-VO" : `Bahasa Dialog Wajib: ${langLabel}`}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL: ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\n${dalilDirectiveTxt}\n${jawaDirectiveTxt}\nATURAN VISUAL WAJIB: ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene wajib: durationSec tepat ${lockedDur}, ${isAmbientRun ? 'dialogue berupa 1 kalimat puitis tenang (caption saja, bukan VO), speaker="AMBIENT", suggestedVoiceId="", dialogueLines=[], sfxCue detail audio alam,' : `dialogue pas ${lockedDur} dtk (±${minWords}–${maxWords} kata),`} subtitleTranslation, screenLeft, screenRight, propStateStart, propStateEnd, imagePromptEn, imagePromptId, videoPromptEn, negativePrompt, WAJIB TEPAT 4 shots (shotNumber 1, 2, 3, 4 — jangan kurang dari 4!), dan dialogueLines.${ambientHintLine}`
-                : `Buatkan storyboard film/video AI.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\nProfil Sutradara: ${dirProf.label} (${dirProf.badge})\n${isAmbientRun ? "Audio: PURE AMBIENT / ZERO-VO (TANPA BICARA)" : `Bahasa Dialog Wajib: ${langLabel}`}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan ke semua prompt EN): ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\n${dalilDirectiveTxt}\n${jawaDirectiveTxt}\nATURAN VISUAL WAJIB (SYARIAT/WAJAH): ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene WAJIB memiliki:\n- durationSec: WAJIB tepat ${lockedDur} detik per scene (DILARANG mengubah ke 20 atau angka lain).\n- ${isAmbientRun ? `dialogue: 1 kalimat puitis tenang untuk caption (BUKAN Voice Over!). speaker="AMBIENT", suggestedVoiceId="", dialogueLines=[].` : `panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${minWords}–${maxWords} kata).`}\n- subtitleTranslation: ${isAmbientRun ? "boleh kosong atau versi EN singkat dari caption puitis" : "terjemahan Bahasa Indonesia natural (wajib jika dialog berbahasa Jawa/asing; boleh kosong jika sudah Indonesia)"}.\n- screenLeft & screenRight: ${isAmbientRun ? "komposisi elemen alam kiri/kanan frame (mis. pakis basah / batu lumut)" : "kunci posisi karakter kiri/kanan layar (aturan 180° — konsisten di semua scene!)"}.\n- propStateStart & propStateEnd: ${isAmbientRun ? "kondisi cuaca/air/kabut awal dan akhir clip (konsisten untuk seamless loop)" : "kondisi properti utama di awal dan akhir scene (cegah lompatan logika seperti pot kosong langsung bertunas!)"}.\n- imagePromptEn (bahasa Inggris) dan imagePromptId (bahasa Indonesia deskriptif)\n- Spesifikasi Sinematografi singkat (EN): cameraRig (lensa mm + tripod/rig tenang), lightingMood (diffused overcast / dawn mist + temp warna), colorGrade (LUT/palet), sfxCue (foley/ambience alam spesifik), actingSubtext (${isAmbientRun ? "atmosfer ketenangan / stillness mood" : "beat emosi/micro-expression"}), matchCutTransition (crossfade / seamless loop ke scene berikut).\n- WAJIB tepat 4 shots (shotNumber 1, 2, 3, 4 — dilarang kosong/kurang dari 4!) dengan imagePromptEn & videoPromptEn (camera movement, framing, ${isAmbientRun ? "physics of rain/water/mist & loop hint" : "lip-sync/action hint"}).${ambientHintLine}`,
+                ? `Buatkan storyboard video AI (Mode Ringan & Cepat).\nJudul: ${title}\nGenre: ${state.videoGenre.name}\n${isAmbientRun ? "Audio: PURE AMBIENT / ZERO-VO" : `Bahasa Dialog Wajib: ${langLabel}`}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL: ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\n${dalilDirectiveTxt}\n${brandDirectiveTxt}\n${jawaDirectiveTxt}\nATURAN VISUAL WAJIB: ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene wajib: durationSec tepat ${lockedDur}, ${isAmbientRun ? 'dialogue berupa 1 kalimat puitis tenang (caption saja, bukan VO), speaker="AMBIENT", suggestedVoiceId="", dialogueLines=[], sfxCue detail audio alam,' : `dialogue pas ${lockedDur} dtk (±${minWords}–${maxWords} kata),`} subtitleTranslation, screenLeft, screenRight, propStateStart, propStateEnd, imagePromptEn, imagePromptId, videoPromptEn, negativePrompt, WAJIB TEPAT 4 shots (shotNumber 1, 2, 3, 4 — jangan kurang dari 4!), dan dialogueLines.${ambientHintLine}`
+                : `Buatkan storyboard film/video AI.\nJudul: ${title}\nGenre: ${state.videoGenre.name} (${state.videoGenre.desc})\nProfil Sutradara: ${dirProf.label} (${dirProf.badge})\n${isAmbientRun ? "Audio: PURE AMBIENT / ZERO-VO (TANPA BICARA)" : `Bahasa Dialog Wajib: ${langLabel}`}\nTarget Durasi Total: ${targetDurLabel}\n${fmtRule}\nRasio: ${state.videoRatio}\nGAYA VISUAL WAJIB (tambahkan ke semua prompt EN): ${styleSpec.name} — ${styleSpec.suffix}\n${dnaBlock}\n${dalilDirectiveTxt}\n${brandDirectiveTxt}\n${jawaDirectiveTxt}\nATURAN VISUAL WAJIB (SYARIAT/WAJAH): ${mod.directive}\n${continuity}\nBuatkan HANYA sceneNumber ${startNum} sampai ${endNum}. Setiap scene WAJIB memiliki:\n- durationSec: WAJIB tepat ${lockedDur} detik per scene (DILARANG mengubah ke 20 atau angka lain).\n- ${isAmbientRun ? `dialogue: 1 kalimat puitis tenang untuk caption (BUKAN Voice Over!). speaker="AMBIENT", suggestedVoiceId="", dialogueLines=[].` : `panjang dialogue pas dibacakan dalam ${lockedDur} detik (±${minWords}–${maxWords} kata).`}\n- subtitleTranslation: ${isAmbientRun ? "boleh kosong atau versi EN singkat dari caption puitis" : "terjemahan Bahasa Indonesia natural (wajib jika dialog berbahasa Jawa/asing; boleh kosong jika sudah Indonesia)"}.\n- screenLeft & screenRight: ${isAmbientRun ? "komposisi elemen alam kiri/kanan frame (mis. pakis basah / batu lumut)" : "kunci posisi karakter kiri/kanan layar (aturan 180° — konsisten di semua scene!)"}.\n- propStateStart & propStateEnd: ${isAmbientRun ? "kondisi cuaca/air/kabut awal dan akhir clip (konsisten untuk seamless loop)" : "kondisi properti utama di awal dan akhir scene (cegah lompatan logika seperti pot kosong langsung bertunas!)"}.\n- imagePromptEn (bahasa Inggris) dan imagePromptId (bahasa Indonesia deskriptif)\n- Spesifikasi Sinematografi singkat (EN): cameraRig (lensa mm + tripod/rig tenang), lightingMood (diffused overcast / dawn mist + temp warna), colorGrade (LUT/palet), sfxCue (foley/ambience alam spesifik), actingSubtext (${isAmbientRun ? "atmosfer ketenangan / stillness mood" : "beat emosi/micro-expression"}), matchCutTransition (crossfade / seamless loop ke scene berikut).\n- WAJIB tepat 4 shots (shotNumber 1, 2, 3, 4 — dilarang kosong/kurang dari 4!) dengan imagePromptEn & videoPromptEn (camera movement, framing, ${isAmbientRun ? "physics of rain/water/mist & loop hint" : "lip-sync/action hint"}).${ambientHintLine}`,
               {
                 type: "OBJECT",
                 properties: {
@@ -5836,6 +5979,7 @@ function corsHeaders() {
             hashtags: nsTheme.hashtags
           } : null;
 
+          const activeBrandObj = getBrandProfileObj(state.activeQueueBrandId || state.activeBrandId);
           state.currentStoryboard = {
             ...meta,
             scenes: allScenes,
@@ -5849,6 +5993,10 @@ function corsHeaders() {
             seoPack,
             ambientMeta,
             broadcastMeta,
+            brandProfileId: activeBrandObj?.id || "",
+            brandLabel: activeBrandObj?.label || "",
+            affiliateCta: (activeBrandObj?.defaultAffiliateCta || "").trim(),
+            captionHashtags: (activeBrandObj?.defaultHashtags || "").trim(),
             aiProviders: [...(state.lastBatchProviders || [])],
             verifiedDalils: [...(getDalilSettings().pinnedDalils || [])],
             createdAt: Date.now()
@@ -5868,10 +6016,12 @@ function corsHeaders() {
           });
           renderStoryboardUI();
           if (state.activeQueueItemId) {
-            const qi = (state.njQueue || []).find(x => x.id === state.activeQueueItemId);
+            const qBrand = state.activeQueueBrandId || state.activeBrandId || "NJ";
+            const qList = getActiveSeriesQueue(qBrand);
+            const qi = qList.find(x => x.id === state.activeQueueItemId);
             if (qi && !qi.done) {
               qi.done = true;
-              saveNjQueue();
+              saveSeriesQueues();
               renderNjQueuePanel();
             }
           }
@@ -6926,7 +7076,9 @@ function corsHeaders() {
         const n = String(fileName || "").toLowerCase();
         const m = n.match(/^projek_(dakwah|jawa|drama|viral|nature|siaran)_/);
         if (m) return m[1];
-        if (/nj\d{2,4}|gemati|ojo_lali|traktor_jumat/.test(n)) return "jawa";
+        if (/nj\d{2,6}|gemati|ojo_lali|traktor_jumat/.test(n)) return "jawa";
+        if (/via\d{2,6}|taza|kenzie|shirin/.test(n)) return "dakwah";
+        if (/dapur|takeshi|dt\d{2,6}|kids|tk\d{2,6}|journey|tj\d{2,6}/.test(n)) return "viral";
         if (/podcast|ceramah|tabligh|pengajian|stand.?up|wawancara|newsroom|talkshow|keynote/.test(n)) return "siaran";
         if (/hutan|rain|sungai|desa|alam|kabut|healing/.test(n)) return "nature";
         if (/komedi|keluarga|drama|arisan|diet/.test(n)) return "drama";
@@ -6936,10 +7088,13 @@ function corsHeaders() {
       function applyHousePanelVisibility() {
         const showAll = !!state.showAllHousePanels;
         const activePanels = new Set(getHouseObj().panels || []);
-        for (const pid of ["jawaProBox", "njQueueBox", "viralCreatorBox", "natureStudioBox", "broadcastStudioBox"]) {
+        for (const pid of ["jawaProBox", "viralCreatorBox", "natureStudioBox", "broadcastStudioBox"]) {
           const node = document.getElementById(pid);
           if (node) node.style.display = (showAll || activePanels.has(pid)) ? "flex" : "none";
         }
+        // v2.29.0: Antrean Multi-Seri Universal (NJ, VIA, Dapur Takeshi, TKS Kids, TKS Journey) selalu tampil rapi (terlipat)
+        const queueNode = document.getElementById("njQueueBox");
+        if (queueNode) queueNode.style.display = "flex";
         const dalilNode = document.getElementById("dalilVerifyBox");
         if (dalilNode) {
           const showDalil = showAll || ["DAKWAH", "SIARAN"].includes(state.activeHouse) || (getDalilSettings().pinnedDalils || []).length > 0;
@@ -7083,8 +7238,8 @@ function corsHeaders() {
         const raw = String(sb?.title || "proyek").trim();
         const ts = formatLocalFileTimestamp(new Date());
         const houseTag = inferHouseTagFromStoryboard(sb);
-        // Pattern 1: NJ014 - OJO LALI ASAL
-        const njMatch = raw.match(/^([A-Za-z]{1,6}\d{1,4})\s*[-:–—]\s*(.+)$/);
+        // Pattern 1: NJ014 - OJO LALI ASAL / VIA26001 - Doa Sebelum Makan
+        const njMatch = raw.match(/^([A-Za-z]{1,6}\d{1,6})\s*[-:–—]\s*(.+)$/);
         if (njMatch) {
           const code = njMatch[1].toLowerCase();
           const rest = slugWordSafe(njMatch[2], 26) || "episode";
@@ -8265,8 +8420,176 @@ function corsHeaders() {
         box.replaceChildren(header, themeRow, planRow, layerRow, capBox, aiOut, actRow);
       }
 
+      // v2.29.0: Brand Profiles, Universal Multi-Brand Series Queue, DNA Series Auto-Activation & Separate Affiliate Caption
+      function getBrandProfileObj(id = null) {
+        const list = Array.isArray(state.brandProfiles) && state.brandProfiles.length ? state.brandProfiles : BRAND_PROFILES_DEFAULT;
+        const target = String(id || state.activeBrandId || "NJ").trim().toUpperCase();
+        return list.find(p => String(p.id || "").toUpperCase() === target) || list[0];
+      }
+
+      function saveBrandProfiles() {
+        saveJson(STORAGE_KEYS.BRAND_PROFILES, state.brandProfiles || BRAND_PROFILES_DEFAULT);
+      }
+
+      function getActiveSeriesQueue(brandId = null) {
+        const key = String(brandId || state.activeBrandId || "NJ").trim().toUpperCase() || "NJ";
+        if (!state.seriesQueues || typeof state.seriesQueues !== "object" || Array.isArray(state.seriesQueues)) {
+          state.seriesQueues = {};
+        }
+        if (!Array.isArray(state.seriesQueues[key])) {
+          state.seriesQueues[key] = [];
+        }
+        return state.seriesQueues[key];
+      }
+
+      function saveSeriesQueues() {
+        if (!state.seriesQueues || typeof state.seriesQueues !== "object" || Array.isArray(state.seriesQueues)) {
+          state.seriesQueues = {};
+        }
+        saveJson(STORAGE_KEYS.SERIES_QUEUES, state.seriesQueues);
+        // Mirror NJ queue for backward compatibility
+        saveJson(STORAGE_KEYS.NJ_QUEUE, Array.isArray(state.seriesQueues.NJ) ? state.seriesQueues.NJ : []);
+      }
+
       function saveNjQueue() {
-        saveJson(STORAGE_KEYS.NJ_QUEUE, state.njQueue || []);
+        saveSeriesQueues();
+      }
+
+      function refreshSeriesTagDatalist() {
+        const dl = document.getElementById("seriesTagDatalist");
+        if (!dl) return;
+        const tags = Array.from(new Set([
+          ...(state.brandProfiles || BRAND_PROFILES_DEFAULT).map(p => String(p.dnaTag || p.id || "").toUpperCase()),
+          ...(state.characterDna || []).map(d => String(d.seriesTag || "").trim().toUpperCase())
+        ].filter(Boolean)));
+        dl.replaceChildren(...tags.map(t => el("option", { value: t })));
+      }
+
+      function buildBrandDirectiveBlock() {
+        const bp = getBrandProfileObj(state.activeQueueBrandId || state.activeBrandId);
+        if (!bp || bp.id === "NJ") return "";
+        const txt = String(bp.directivePrompt || "").trim();
+        if (!txt) return "";
+        return `\n${txt}\n`;
+      }
+
+      function buildSocialCaptionWithAffiliate(sb, customCta = null, customTags = null) {
+        if (!sb) return "";
+        const bp = getBrandProfileObj(sb.brandProfileId || state.activeBrandId);
+        const title = String(sb.title || "").trim();
+        const syn = String(sb.synopsis || "").trim();
+        const cta = String(customCta !== null ? customCta : (sb.affiliateCta || bp?.defaultAffiliateCta || "")).trim();
+        const rawTags = String(customTags !== null ? customTags : (sb.captionHashtags || bp?.defaultHashtags || "")).trim();
+        const isNj = (bp?.id === "NJ") || /^NJ\d+/i.test(title);
+        const cleanTags = rawTags
+          ? rawTags.split(/\s+/).filter(Boolean).filter(t => isNj ? !/^#(?:tks|nj\d+|dalil)/i.test(t) : true).slice(0, isNj ? 6 : 10).join(" ")
+          : "";
+        return [
+          title,
+          syn && syn !== title ? syn : "",
+          cta ? `\n${cta}` : "",
+          cleanTags ? `\n${cleanTags}` : ""
+        ].filter(Boolean).join("\n").trim();
+      }
+
+      function activateDnaBySeriesTag(tag) {
+        const clean = String(tag || "").trim().toUpperCase();
+        if (!clean || !Array.isArray(state.characterDna) || !state.characterDna.length) {
+          return { matched: 0, total: (state.characterDna || []).length };
+        }
+        const matchedItems = state.characterDna.filter(d => String(d.seriesTag || "").trim().toUpperCase() === clean);
+        if (!matchedItems.length) {
+          return { matched: 0, total: state.characterDna.length };
+        }
+        state.useDnaInGenerate = true;
+        localStorage.setItem(STORAGE_KEYS.USE_DNA, "true");
+        state.characterDna.forEach(d => {
+          d.active = String(d.seriesTag || "").trim().toUpperCase() === clean;
+        });
+        state.dnaSeriesFilter = clean;
+        saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+        return { matched: matchedItems.length, total: state.characterDna.length, names: matchedItems.map(x => x.name) };
+      }
+
+      function applyBrandProfile(brandId, opts = {}) {
+        const { notify = true, activateDna = true } = opts;
+        const bp = getBrandProfileObj(brandId);
+        if (!bp) return null;
+        state.activeBrandId = bp.id;
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_BRAND_ID, bp.id);
+
+        if (bp.id === "NJ") {
+          state.activeHouse = "JAWA";
+          localStorage.setItem(STORAGE_KEYS.ACTIVE_HOUSE, "JAWA");
+          applyTksNjPreset(true);
+        } else {
+          const jp = getJawaPro();
+          jp.enabled = false;
+          jp.tksNjRules = false;
+          saveJawaPro();
+          if (bp.houseId && PRODUCTION_HOUSES.some(h => h.id === bp.houseId)) {
+            state.activeHouse = bp.houseId;
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_HOUSE, bp.houseId);
+          }
+          if (bp.workflowMode && ["SINGLE", "SERIES", "AUTO_DRACIN"].includes(bp.workflowMode)) {
+            state.workflowMode = bp.workflowMode;
+          }
+          if (bp.videoFormat && VIDEO_FORMATS.some(f => f.id === bp.videoFormat)) {
+            state.videoFormat = bp.videoFormat;
+          }
+          if (bp.ratio && ASPECT_RATIOS.some(r => r.id === bp.ratio)) {
+            state.videoRatio = bp.ratio;
+          }
+          if (bp.modestyMode && MODESTY_MODES.some(m => m.id === bp.modestyMode)) {
+            state.modestyMode = bp.modestyMode;
+            localStorage.setItem(STORAGE_KEYS.MODESTY, bp.modestyMode);
+          }
+          if (bp.genreId) {
+            const g = VIDEO_GENRES.find(x => x.id === bp.genreId);
+            if (g) {
+              state.videoGenre = g;
+              state.genreGroup = bp.genreGroup || g.group || "CORE";
+            }
+          }
+          if (bp.visualStyleId) {
+            const st = VISUAL_STYLES_16.find(v => v.id === bp.visualStyleId);
+            if (st) state.videoVisualStyle = st;
+          }
+          if (bp.langCode) {
+            const lang = VOICE_LANGUAGES.find(l => l.code === bp.langCode);
+            if (lang) state.selectedLanguage = lang;
+          }
+          if (bp.directorProfile && DIRECTOR_PROFILES.some(d => d.id === bp.directorProfile)) {
+            state.directorProfile = bp.directorProfile;
+            localStorage.setItem(STORAGE_KEYS.DIRECTOR_PROFILE, bp.directorProfile);
+          }
+          state.defaultSceneDurationSec = Math.min(120, Math.max(1, parseInt(bp.sceneDurSec, 10) || 10));
+          state.customEpisodeDurationSec = Math.min(600, Math.max(10, parseInt(bp.epDurSec, 10) || 15));
+          state.defaultSceneOptions = {
+            ...(state.defaultSceneOptions || {}),
+            voiceOver: bp.videoFormat !== "PURE_AMBIENT",
+            wardrobeLock: true
+          };
+          state.videoRenderOpts.dualSubtitleEnabled = false;
+          state.videoRenderOpts.endCardFooter = bp.endCardFooter || `${bp.label.toUpperCase()} • STUDIO`;
+          saveVideoRenderOpts();
+        }
+
+        let dnaRes = { matched: 0, total: (state.characterDna || []).length };
+        if (activateDna) {
+          dnaRes = activateDnaBySeriesTag(bp.dnaTag || bp.id);
+        }
+
+        if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+        else { renderProductionHouseBar(); renderDirectorProfiles(); renderDnaList(); renderNjQueuePanel(); }
+
+        if (notify) {
+          const dnaMsg = dnaRes.matched > 0
+            ? ` • ${dnaRes.matched} DNA "${bp.dnaTag || bp.id}" aktif`
+            : (dnaRes.total > 0 ? ` • Tip: beri Grup Seri "${bp.dnaTag || bp.id}" pada DNA tokoh agar otomatis aktif` : "");
+          showToast(`${bp.icon || "📺"} Profil "${bp.label}" diterapkan (${state.selectedLanguage.label}, ${state.videoVisualStyle.name}, ${state.customEpisodeDurationSec} dtk)${dnaMsg}`);
+        }
+        return bp;
       }
 
       function applyTksNjPreset(enable = true) {
@@ -8302,26 +8625,46 @@ function corsHeaders() {
         else { renderDirectorProfiles(); renderJawaProPanel(); }
       }
 
-      function parseSeriesQueueText(raw) {
+      function parseSeriesQueueText(raw, defaultPrefix = "EP") {
         const lines = String(raw || "").split(/\r?\n/);
         const items = [];
         const skipRe = /^(kunci|kode|status|aturan|info|arti|jumlah|format|sapaan|caption|dalil|pakaian|produksi|bagian|catatan|menu|[-•*]{1,2}\s*(arti|jumlah|format|sapaan|caption|dalil|pakaian|produksi|nj\d+\s+.*vs))/i;
+        const pfx = String(defaultPrefix || "EP").replace(/[^A-Za-z]/g, "").toUpperCase().slice(0, 6) || "EP";
         lines.forEach((line, idx) => {
           const clean = line.replace(/^\uFEFF/, "").trim();
           if (!clean || clean.length < 4 || skipRe.test(clean)) return;
-          // Match NJ001 - OJO DUMEH / EP01: Judul / 001. Judul
-          let m = clean.match(/^([A-Z]{1,6}\d{1,4})\s*[-:–—.]\s*(.+)$/i);
+          // Match optional trailing note/CTA after " | "
+          const splitPipe = clean.split("|");
+          const head = String(splitPipe[0] || "").trim();
+          const note = splitPipe.slice(1).join("|").trim();
+          // Support up to 6 letters + 6 digits: VIA26001 : Doa Sebelum Makan, DT001 - Rendang, NJ001 - OJO DUMEH
+          let m = head.match(/^([A-Z]{1,6}\d{1,6})\s*[-:–—.]\s*(.+)$/i);
           if (m) {
-            items.push({ id: `q_${Date.now()}_${idx}_${m[1].toUpperCase()}`, code: m[1].toUpperCase(), title: m[2].trim(), done: false });
+            const it = { id: `q_${Date.now()}_${idx}_${m[1].toUpperCase()}`, code: m[1].toUpperCase(), title: m[2].trim(), done: false };
+            if (note) it.note = note;
+            items.push(it);
             return;
           }
-          m = clean.match(/^(\d{1,3})\s*[.):-]\s*(.+)$/);
+          m = head.match(/^(\d{1,6})\s*[.):-]\s*(.+)$/);
           if (m) {
             const num = String(m[1]).padStart(3, "0");
-            items.push({ id: `q_${Date.now()}_${idx}_EP${num}`, code: `EP${num}`, title: m[2].trim(), done: false });
+            const it = { id: `q_${Date.now()}_${idx}_${pfx}${num}`, code: `${pfx}${num}`, title: m[2].trim(), done: false };
+            if (note) it.note = note;
+            items.push(it);
           }
         });
         return items;
+      }
+
+      function mergeSeriesQueueItems(existing, incoming) {
+        const doneByCode = new Map();
+        (existing || []).forEach(it => {
+          if (it?.code && it.done) doneByCode.set(String(it.code).toUpperCase(), true);
+        });
+        return (incoming || []).map(it => ({
+          ...it,
+          done: it.done || !!doneByCode.get(String(it.code || "").toUpperCase())
+        }));
       }
 
       function getQueueDuplicateMap(list) {
@@ -8335,27 +8678,35 @@ function corsHeaders() {
         return map;
       }
 
-      function launchQueueEpisode(item) {
+      function launchQueueEpisode(item, brandId = null) {
         if (!item) return;
-        applyTksNjPreset(true);
+        const targetBrandId = String(brandId || state.activeBrandId || "NJ").toUpperCase();
+        const bp = applyBrandProfile(targetBrandId, { notify: false, activateDna: true });
         const fullTitle = item.code ? `${item.code} - ${item.title}` : item.title;
         const titleEl = document.getElementById("videoTitle");
-        if (titleEl) titleEl.value = fullTitle;
+        if (titleEl) {
+          titleEl.value = item.note ? `${fullTitle}\nCatatan: ${item.note}` : fullTitle;
+        }
         state.activeQueueItemId = item.id;
-        state.videoRenderOpts.endCardCode = item.code || "NJ";
+        state.activeQueueBrandId = bp?.id || targetBrandId;
+        state.videoRenderOpts.endCardCode = item.code || bp?.codePrefix || "EP";
         state.videoRenderOpts.endCardTitle = item.title || fullTitle;
-        state.videoRenderOpts.endCardFooter = "NASIHAT JAWA • TKS STUDIO";
+        state.videoRenderOpts.endCardFooter = bp?.endCardFooter || `${bp?.label || "DAKWAH"} • STUDIO`;
         saveVideoRenderOpts();
         renderNjQueuePanel();
         const genBtn = document.getElementById("btnGenStoryboard");
         if (genBtn) genBtn.scrollIntoView({ behavior: "smooth", block: "center" });
-        showToast(`Siap produksi ${item.code}: "${item.title}" (3 × 10 dtk, 9:16, Face-Only Lock). Klik Generate!`);
+        const dnaCnt = (state.characterDna || []).filter(d => d.active !== false && String(d.seriesTag || "").trim().toUpperCase() === String(bp?.dnaTag || bp?.id || "").toUpperCase()).length;
+        showToast(`Siap produksi ${item.code}: "${item.title}" [${bp?.label || targetBrandId}] • ${state.customEpisodeDurationSec} dtk, ${state.videoVisualStyle.name}${dnaCnt ? `, ${dnaCnt} DNA aktif` : ""}. Klik Generate!`);
       }
 
       function renderNjQueuePanel() {
         const box = document.getElementById("njQueueBox");
         if (!box) return;
-        const list = Array.isArray(state.njQueue) ? state.njQueue : [];
+        const profiles = Array.isArray(state.brandProfiles) && state.brandProfiles.length ? state.brandProfiles : BRAND_PROFILES_DEFAULT;
+        const bp = getBrandProfileObj(state.activeBrandId);
+        const list = getActiveSeriesQueue(bp.id);
+        const totalAll = profiles.reduce((acc, p) => acc + getActiveSeriesQueue(p.id).length, 0);
         const doneCnt = list.filter(x => x.done).length;
         const dupMap = getQueueDuplicateMap(list);
         const isDup = (it) => {
@@ -8370,12 +8721,12 @@ function corsHeaders() {
           onClick: () => { state.njQueueOpen = !state.njQueueOpen; renderNjQueuePanel(); }
         },
           el("div", { style: "min-width:0;flex:1" },
-            el("div", { className: "section-title", style: "font-size:13.5px;color:var(--primary)", text: `📋 Antrean List Judul Seri (${doneCnt}/${list.length} Selesai)` }),
-            el("div", { className: "section-sub", style: "font-size:11.5px", text: "Import file .txt atau paste 200 judul (mis. NJ001 - OJO DUMEH), deteksi judul kembar & 1-klik siap produksi." })
+            el("div", { className: "section-title", style: "font-size:13.5px;color:var(--primary)", text: `📋 Antrean Multi-Seri & Profil Brand — ${bp.icon} ${bp.label} (${doneCnt}/${list.length})` }),
+            el("div", { className: "section-sub", style: "font-size:11.5px", text: "Antrean terpisah per seri (NJ, VIA26001, Dapur Takeshi, TKS Kids, TKS Journey) + Profil Brand & Grup DNA 1-klik." })
           ),
           el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:nowrap" },
             dupCount > 0 ? el("span", { className: "badge", style: "background:#FEF3C7;color:#92400E;white-space:nowrap", text: `⚠ ${dupCount} Kembar` }) : null,
-            el("span", { className: list.length ? "status-pill-on" : "badge", style: "white-space:nowrap", text: list.length ? `${list.length} Judul` : "Kosong" }),
+            el("span", { className: list.length ? "status-pill-on" : "badge", style: "white-space:nowrap", text: totalAll ? `${list.length} (${totalAll} total)` : "Kosong" }),
             el("span", { style: "font-size:12px;font-weight:700", text: state.njQueueOpen ? "▲" : "▼" })
           )
         );
@@ -8385,6 +8736,101 @@ function corsHeaders() {
           return;
         }
 
+        // 1. Multi-brand series selector bar
+        const brandBar = el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+          ...profiles.map(p => {
+            const pLen = getActiveSeriesQueue(p.id).length;
+            const isActive = p.id === bp.id;
+            return el("button", {
+              className: `chip ${isActive ? "active" : ""}`,
+              type: "button",
+              style: `min-height:32px;padding:4px 10px;font-size:11.5px;${isActive ? "font-weight:700" : ""}`,
+              text: `${p.icon || "📺"} ${p.label}${pLen ? ` (${pLen})` : ""}`,
+              onClick: () => {
+                state.activeBrandId = p.id;
+                localStorage.setItem(STORAGE_KEYS.ACTIVE_BRAND_ID, p.id);
+                state.njQueueSearch = "";
+                state.njQueueFilter = "ALL";
+                renderNjQueuePanel();
+              }
+            });
+          }),
+          el("button", {
+            className: "btn-outline", type: "button", style: "min-height:32px;padding:3px 10px;font-size:11.5px",
+            text: "+ Seri Baru",
+            onClick: () => {
+              const rawName = (prompt("Nama Seri / Channel baru (contoh: Kisah Sahabat):") || "").trim();
+              if (!rawName) return;
+              const rawPrefix = (prompt("Kode Awalan Episode (2–5 huruf, contoh: KS):", rawName.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "SER") || "").trim().toUpperCase().replace(/[^A-Z]/g, "").slice(0, 5);
+              if (!rawPrefix) return;
+              const newId = rawName.toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 18) || `SER_${Date.now()}`;
+              if (profiles.some(x => x.id === newId)) { showToast("Seri dengan nama tersebut sudah ada."); return; }
+              state.brandProfiles.push({
+                id: newId, codePrefix: rawPrefix, label: rawName, icon: "📺", accent: "#0B4232",
+                houseId: state.activeHouse || "DAKWAH", workflowMode: "SINGLE", videoFormat: state.videoFormat || "DIALOGUE",
+                genreId: state.videoGenre?.id || "islamic", genreGroup: state.genreGroup || "CORE",
+                visualStyleId: state.videoVisualStyle?.id || "cinematic", modestyMode: state.modestyMode || "MUSLIM_DRAMATIC",
+                langCode: state.selectedLanguage?.code || "id-ID", sceneDurSec: state.defaultSceneDurationSec || 10,
+                epDurSec: state.customEpisodeDurationSec || 30, ratio: state.videoRatio || "9:16",
+                directorProfile: state.directorProfile || "AUTO",
+                endCardFooter: `${rawName.toUpperCase()} • STUDIO`,
+                defaultHashtags: `#${rawName.replace(/\s+/g, "")} #FBreels`,
+                defaultAffiliateCta: "",
+                dnaTag: newId,
+                directivePrompt: ""
+              });
+              state.seriesQueues[newId] = [];
+              state.activeBrandId = newId;
+              localStorage.setItem(STORAGE_KEYS.ACTIVE_BRAND_ID, newId);
+              saveBrandProfiles();
+              saveSeriesQueues();
+              refreshSeriesTagDatalist();
+              renderNjQueuePanel();
+              showToast(`Seri baru "${rawName}" (${rawPrefix}001...) ditambahkan!`);
+            }
+          })
+        );
+
+        // 2. Active Brand Profile card (1-click apply + Affiliate CTA + Hashtags)
+        const dnaMatchedCnt = (state.characterDna || []).filter(d => String(d.seriesTag || "").trim().toUpperCase() === String(bp.dnaTag || bp.id).toUpperCase()).length;
+        const styleName = (VISUAL_STYLES_16.find(v => v.id === bp.visualStyleId)?.name) || bp.visualStyleId;
+        const langName = (VOICE_LANGUAGES.find(l => l.code === bp.langCode)?.label) || bp.langCode;
+        const affInput = el("textarea", {
+          placeholder: "Opsional — Affiliate / CTA Keranjang (HANYA masuk ke Caption Medsos, TIDAK dibacakan di dialog/VO anak!)",
+          style: "min-height:46px;font-size:11.5px;width:100%",
+          value: bp.defaultAffiliateCta || "",
+          onInput: (ev) => { bp.defaultAffiliateCta = ev.target.value; saveBrandProfiles(); }
+        });
+        const tagInput = el("input", {
+          type: "text",
+          placeholder: "#Hashtag default seri (pisah spasi)",
+          style: "min-height:32px;font-size:11.5px;width:100%",
+          value: bp.defaultHashtags || "",
+          onInput: (ev) => { bp.defaultHashtags = ev.target.value; saveBrandProfiles(); }
+        });
+
+        const profileCard = el("div", {
+          style: "background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px"
+        },
+          el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" },
+            el("div", { style: "min-width:180px;flex:1" },
+              el("div", { style: "font-size:12.5px;font-weight:700;color:var(--primary)", text: `${bp.icon} Profil: ${bp.label} • Kode ${bp.codePrefix}xxx` }),
+              el("div", { className: "section-sub", style: "font-size:11px", text: `${styleName} • ${langName} • ${bp.epDurSec} dtk (${bp.sceneDurSec} dtk/sc) • ${bp.ratio} • DNA Grup "${bp.dnaTag || bp.id}": ${dnaMatchedCnt} tokoh` })
+            ),
+            el("button", {
+              className: "btn-primary", type: "button", style: "min-height:32px;padding:4px 12px;font-size:11.5px;white-space:nowrap",
+              text: "⚡ Terapkan Profil Seri",
+              onClick: () => applyBrandProfile(bp.id, { notify: true, activateDna: true })
+            })
+          ),
+          el("div", { style: "display:flex;flex-direction:column;gap:4px" },
+            el("span", { style: "font-size:10.5px;font-weight:700;color:var(--secondary)", text: "📦 Affiliate / CTA Keranjang Default (Caption Medsos Terpisah — VO tetap bersih):" }),
+            affInput,
+            tagInput
+          )
+        );
+
+        // 3. Per-series Import (.txt / Paste)
         const fileInp = el("input", {
           type: "file", accept: ".txt,.md,.csv,text/plain", style: "display:none",
           onChange: (ev) => {
@@ -8392,52 +8838,57 @@ function corsHeaders() {
             if (!f) return;
             const r = new FileReader();
             r.onload = () => {
-              const parsed = parseSeriesQueueText(String(r.result || ""));
-              if (!parsed.length) { showToast("Tidak ditemukan baris judul berformat KODE - JUDUL di file tersebut."); return; }
-              state.njQueue = parsed;
-              saveNjQueue();
+              const parsed = parseSeriesQueueText(String(r.result || ""), bp.codePrefix);
+              if (!parsed.length) { showToast(`Tidak ditemukan baris judul berformat '${bp.codePrefix}26001 : JUDUL' di file tersebut.`); return; }
+              state.seriesQueues[bp.id] = mergeSeriesQueueItems(list, parsed);
+              saveSeriesQueues();
               renderNjQueuePanel();
               const d = parsed.filter(it => (getQueueDuplicateMap(parsed)[String(it.title).trim().toUpperCase().replace(/\s+/g, " ")]?.length || 0) > 1).length;
-              showToast(`Berhasil import ${parsed.length} judul${d ? ` (${d} baris terdeteksi kembar!)` : "!"}`);
+              showToast(`Berhasil import ${parsed.length} judul ke seri ${bp.label}${d ? ` (${d} kembar!)` : "!"}`);
             };
             r.readAsText(f);
             ev.target.value = "";
           }
         });
 
+        const sampleEx = bp.id === "VIA"
+          ? "VIA26001 : Doa Sebelum Makan | Adik Kenzie lupa baca doa\nVIA26002 : Ucap Salam Saat Masuk Rumah\nVIA26003 : Berbagi Mainan dengan Adik"
+          : `${bp.codePrefix}001 - Judul Episode Pertama\n${bp.codePrefix}002 - Judul Episode Kedua | Catatan konsep singkat`;
+
         const pasteArea = el("textarea", {
-          placeholder: "Atau paste daftar judul di sini (contoh):\nNJ001 - OJO DUMEH\nNJ002 - OJO NESU\nNJ014 - OJO LALI ASAL",
-          style: "min-height:68px;font-size:12px;width:100%"
+          placeholder: `Paste daftar judul seri ${bp.label} (bisa sampai 6 angka & catatan setelah |):\n${sampleEx}`,
+          style: "min-height:66px;font-size:12px;width:100%"
         });
 
         const importRow = el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
           fileInp,
           el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px", text: "📂 Upload File .txt", onClick: () => fileInp.click() }),
           el("button", {
-            className: "btn-primary", type: "button", style: "min-height:32px;padding:4px 12px;font-size:11.5px", text: "+ Impor dari Kotak Paste",
+            className: "btn-primary", type: "button", style: "min-height:32px;padding:4px 12px;font-size:11.5px", text: `+ Impor ke ${bp.codePrefix}`,
             onClick: () => {
-              const parsed = parseSeriesQueueText(pasteArea.value);
-              if (!parsed.length) { showToast("Paste minimal 1 baris format 'NJ001 - JUDUL'."); return; }
-              state.njQueue = parsed;
+              const parsed = parseSeriesQueueText(pasteArea.value, bp.codePrefix);
+              if (!parsed.length) { showToast(`Paste minimal 1 baris format '${bp.codePrefix}001 - JUDUL' atau 'VIA26001 : JUDUL'.`); return; }
+              state.seriesQueues[bp.id] = mergeSeriesQueueItems(list, parsed);
               pasteArea.value = "";
-              saveNjQueue();
+              saveSeriesQueues();
               renderNjQueuePanel();
-              showToast(`Berhasil memuat ${parsed.length} judul ke antrean!`);
+              showToast(`Berhasil memuat ${parsed.length} judul ke antrean ${bp.label}!`);
             }
           }),
           list.length ? el("button", {
-            className: "btn-danger", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px", text: "Kosongkan Antrean",
+            className: "btn-danger", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px", text: `Kosongkan ${bp.codePrefix}`,
             onClick: () => {
-              if (!confirm(`Hapus semua ${list.length} judul dari antrean lokal?`)) return;
-              state.njQueue = [];
-              state.activeQueueItemId = null;
-              saveNjQueue();
+              if (!confirm(`Hapus semua ${list.length} judul dari seri "${bp.label}"?`)) return;
+              state.seriesQueues[bp.id] = [];
+              if (state.activeQueueBrandId === bp.id) state.activeQueueItemId = null;
+              saveSeriesQueues();
               renderNjQueuePanel();
-              showToast("Antrean judul dikosongkan.");
+              showToast(`Antrean seri "${bp.label}" dikosongkan.`);
             }
           }) : null
         );
 
+        // 4. Search & Filter
         const q = String(state.njQueueSearch || "").trim().toLowerCase();
         const fMode = state.njQueueFilter || "ALL";
         const filtered = list.filter(it => {
@@ -8445,12 +8896,12 @@ function corsHeaders() {
           if (fMode === "DONE" && !it.done) return false;
           if (fMode === "DUP" && !isDup(it)) return false;
           if (!q) return true;
-          return `${it.code} ${it.title}`.toLowerCase().includes(q);
+          return `${it.code} ${it.title} ${it.note || ""}`.toLowerCase().includes(q);
         });
 
         const filterBar = el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
           el("input", {
-            type: "text", value: state.njQueueSearch || "", placeholder: "🔎 Cari kode / judul (mis. NJ014 atau UTANG)",
+            type: "text", value: state.njQueueSearch || "", placeholder: `🔎 Cari kode / judul di ${bp.label} (mis. ${bp.codePrefix === "VIA" ? "VIA26001" : bp.codePrefix + "001"})`,
             style: "flex:1;min-width:190px;min-height:34px;font-size:12px",
             onInput: (ev) => { state.njQueueSearch = ev.target.value; renderQueueListOnly(); }
           }),
@@ -8465,7 +8916,7 @@ function corsHeaders() {
 
         const listWrap = el("div", { style: "display:flex;flex-direction:column;gap:5px;max-height:290px;overflow-y:auto;padding-right:2px" });
         const buildRows = (arr) => {
-          if (!arr.length) return [el("div", { className: "helper", style: "font-size:11.5px", text: list.length ? "Tidak ada judul cocok dengan pencarian/filter." : "Belum ada antrean. Upload file .txt 200 Judul Anda di atas." })];
+          if (!arr.length) return [el("div", { className: "helper", style: "font-size:11.5px", text: list.length ? "Tidak ada judul cocok dengan pencarian/filter." : `Belum ada antrean untuk seri ${bp.label}. Upload file .txt atau paste daftar judul di atas.` })];
           return arr.slice(0, 60).map(it => {
             const key = String(it.title || "").trim().toUpperCase().replace(/\s+/g, " ");
             const dups = dupMap[key] || [];
@@ -8474,20 +8925,23 @@ function corsHeaders() {
               className: "row",
               style: `justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border-radius:10px;border:1px solid ${isAct ? "#9E7427" : "var(--outline-var)"};background:${it.done ? "var(--surface-high)" : "var(--surface)"};flex-wrap:wrap`
             },
-              el("div", { className: "row", style: "gap:6px;align-items:center;flex:1;min-width:180px;flex-wrap:wrap" },
-                el("button", {
-                  className: `dna-toggle-pill ${it.done ? "active" : ""}`, type: "button",
-                  text: it.done ? "✓ Selesai" : "○ Belum",
-                  onClick: () => { it.done = !it.done; saveNjQueue(); renderNjQueuePanel(); }
-                }),
-                el("strong", { style: "font-size:12px;color:var(--primary)", text: it.code }),
-                el("span", { style: `font-size:12px;${it.done ? "text-decoration:line-through;opacity:0.7" : ""}`, text: it.title }),
-                dups.length > 1 ? el("span", { className: "badge", style: "background:#FEF3C7;color:#92400E;font-size:10px;padding:1px 6px", text: `⚠ Kembar: ${dups.join(", ")}` }) : null
+              el("div", { style: "display:flex;flex-direction:column;gap:2px;flex:1;min-width:180px" },
+                el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:wrap" },
+                  el("button", {
+                    className: `dna-toggle-pill ${it.done ? "active" : ""}`, type: "button",
+                    text: it.done ? "✓ Selesai" : "○ Belum",
+                    onClick: () => { it.done = !it.done; saveSeriesQueues(); renderNjQueuePanel(); }
+                  }),
+                  el("strong", { style: "font-size:12px;color:var(--primary)", text: it.code }),
+                  el("span", { style: `font-size:12px;${it.done ? "text-decoration:line-through;opacity:0.7" : ""}`, text: it.title }),
+                  dups.length > 1 ? el("span", { className: "badge", style: "background:#FEF3C7;color:#92400E;font-size:10px;padding:1px 6px", text: `⚠ Kembar: ${dups.join(", ")}` }) : null
+                ),
+                it.note ? el("div", { className: "section-sub", style: "font-size:11px;padding-left:4px", text: `📝 ${it.note}` }) : null
               ),
               el("button", {
                 className: "btn-outline", type: "button", style: "min-height:28px;padding:2px 10px;font-size:11px;white-space:nowrap",
-                text: isAct ? "↻ Muat Ulang Episode" : "⚡ Produksi Episode Ini",
-                onClick: () => launchQueueEpisode(it)
+                text: isAct ? "↻ Muat Ulang" : `⚡ Produksi (${bp.codePrefix})`,
+                onClick: () => launchQueueEpisode(it, bp.id)
               })
             );
           }).concat(arr.length > 60 ? [el("div", { className: "helper", style: "font-size:11px;text-align:center", text: `Menampilkan 60 dari ${arr.length} judul — gunakan kotak cari untuk kode tertentu.` })] : []);
@@ -8499,13 +8953,13 @@ function corsHeaders() {
             if (fMode === "DONE" && !it.done) return false;
             if (fMode === "DUP" && !isDup(it)) return false;
             if (!qq) return true;
-            return `${it.code} ${it.title}`.toLowerCase().includes(qq);
+            return `${it.code} ${it.title} ${it.note || ""}`.toLowerCase().includes(qq);
           });
           listWrap.replaceChildren(...buildRows(curArr));
         };
         listWrap.replaceChildren(...buildRows(filtered));
 
-        box.replaceChildren(header, pasteArea, importRow, filterBar, listWrap);
+        box.replaceChildren(header, brandBar, profileCard, pasteArea, importRow, filterBar, listWrap);
       }
 
       function renderGlobalProdControls() {
@@ -9057,6 +9511,36 @@ function corsHeaders() {
                 }
               })
             ] : [el("div", { style: "font-size:11.5px;color:var(--primary);margin-top:2px", text: "✓ Tidak ditemukan panggilan nama depan langsung yang kurang sopan." })]))
+          ));
+        }
+        // v2.29.0: Kartu Caption Medsos + Affiliate / Keranjang Terpisah (tidak masuk dialog/VO!)
+        if (!isAmbientSbUi && (sb.brandProfileId || sb.affiliateCta || state.activeBrandId)) {
+          const bpCap = getBrandProfileObj(sb.brandProfileId || state.activeBrandId);
+          const ctaArea = el("textarea", {
+            placeholder: "Tulis CTA Affiliate / Keranjang Kuning / Link Bio di sini (opsional)...",
+            style: "min-height:46px;font-size:11.5px;width:100%",
+            value: sb.affiliateCta !== undefined ? sb.affiliateCta : (bpCap?.defaultAffiliateCta || ""),
+            onInput: (ev) => { sb.affiliateCta = ev.target.value; }
+          });
+          const tagInp = el("input", {
+            type: "text",
+            placeholder: "#Hashtag (pisah spasi)",
+            style: "min-height:32px;font-size:11.5px;width:100%",
+            value: sb.captionHashtags !== undefined ? sb.captionHashtags : (bpCap?.defaultHashtags || ""),
+            onInput: (ev) => { sb.captionHashtags = ev.target.value; }
+          });
+          inspectorCard.appendChild(el("div", { style: "background:rgba(158,116,39,0.08);border:1px solid rgba(158,116,39,0.28);border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:6px" },
+            el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap" },
+              el("strong", { style: "font-size:12px;color:#78350F", text: `📦 Caption Medsos + Affiliate CTA (${bpCap?.icon || "📺"} ${bpCap?.label || "Seri"})` }),
+              el("button", {
+                className: "btn-outline", type: "button", style: "min-height:28px;padding:2px 10px;font-size:11px;white-space:nowrap",
+                text: "📋 Salin Caption Lengkap",
+                onClick: () => copyText(buildSocialCaptionWithAffiliate(sb, ctaArea.value, tagInp.value), "Caption Medsos + Affiliate CTA disalin!")
+              })
+            ),
+            el("div", { className: "section-sub", style: "font-size:11px", text: "Dialog & Voice Over tetap bersih dari promo/jualan — CTA affiliate hanya disalin di Caption Medsos ini." }),
+            ctaArea,
+            tagInp
           ));
         }
         const toolOut = el("div", { id: "sbViralToolOut", style: "display:flex;flex-direction:column;gap:8px" });
@@ -11486,10 +11970,12 @@ function corsHeaders() {
           const salutationRule = (document.getElementById("dnaSalutation")?.value || "").trim();
           const hijrahArc = (document.getElementById("dnaHijrahArc")?.value || "").trim();
           const hijrahEp = parseInt(document.getElementById("dnaHijrahEp")?.value || "", 10) || 1;
+          const seriesTag = (document.getElementById("dnaSeriesTag")?.value || "").trim().toUpperCase().replace(/[^A-Z0-9_]/g, "");
           const desc = document.getElementById("dnaDesc").value.trim();
           if (!name || !desc) return showToast("Isi nama & ciri konsisten terlebih dahulu.");
           const entry = { id: `dna_${Date.now()}`, name, role, voiceId, desc, active: true };
           if (salutationRule) entry.salutationRule = salutationRule;
+          if (seriesTag) entry.seriesTag = seriesTag;
           if (hijrahArc) { entry.hijrahArc = hijrahArc; if (hijrahArc === "HIJRAH_PROGRESS") entry.hijrahEp = hijrahEp; }
           state.characterDna.push(entry);
           saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
@@ -11497,10 +11983,11 @@ function corsHeaders() {
           document.getElementById("dnaRole").value = "";
           document.getElementById("dnaDesc").value = "";
           if (document.getElementById("dnaSalutation")) document.getElementById("dnaSalutation").value = "";
+          if (document.getElementById("dnaSeriesTag")) document.getElementById("dnaSeriesTag").value = "";
           if (document.getElementById("dnaHijrahArc")) document.getElementById("dnaHijrahArc").value = "";
           if (document.getElementById("dnaHijrahEp")) { document.getElementById("dnaHijrahEp").value = ""; document.getElementById("dnaHijrahEp").style.display = "none"; }
           renderDnaList();
-          showToast(`DNA "${name}" dikunci.`);
+          showToast(`DNA "${name}" dikunci${seriesTag ? ` (Grup: ${seriesTag})` : ""}.`);
         });
         const dnaQuickPhotoInput = document.getElementById("dnaQuickPhotoInput");
         if (dnaQuickPhotoInput) {
@@ -11557,6 +12044,7 @@ function corsHeaders() {
           const salutationRule = (document.getElementById("qdSalutation")?.value || "").trim();
           const hijrahArc = (document.getElementById("qdHijrahArc")?.value || "").trim();
           const hijrahEp = parseInt(document.getElementById("qdHijrahEp")?.value || "", 10) || 1;
+          const seriesTag = (document.getElementById("qdSeriesTag")?.value || "").trim().toUpperCase().replace(/[^A-Z0-9_]/g, "");
           const desc = document.getElementById("qdDesc").value.trim();
           if (!name || !desc) return showToast("Isi nama & ciri konsisten terlebih dahulu.");
           const refImageUrl = state.quickDnaDraft?.thumbDataUrl || "";
@@ -11569,6 +12057,8 @@ function corsHeaders() {
               existing.desc = desc;
               if (salutationRule) existing.salutationRule = salutationRule;
               else delete existing.salutationRule;
+              if (seriesTag) existing.seriesTag = seriesTag;
+              else delete existing.seriesTag;
               if (hijrahArc) { existing.hijrahArc = hijrahArc; if (hijrahArc === "HIJRAH_PROGRESS") existing.hijrahEp = hijrahEp; else delete existing.hijrahEp; }
               else { delete existing.hijrahArc; delete existing.hijrahEp; }
               if (refImageUrl) existing.refImageUrl = refImageUrl;
@@ -11585,6 +12075,7 @@ function corsHeaders() {
           } else {
             const dnaEntry = { id: `dna_${Date.now()}`, name, role, voiceId, desc, active: true };
             if (salutationRule) dnaEntry.salutationRule = salutationRule;
+            if (seriesTag) dnaEntry.seriesTag = seriesTag;
             if (hijrahArc) { dnaEntry.hijrahArc = hijrahArc; if (hijrahArc === "HIJRAH_PROGRESS") dnaEntry.hijrahEp = hijrahEp; }
             if (refImageUrl) dnaEntry.refImageUrl = refImageUrl;
             state.characterDna.push(dnaEntry);
@@ -12501,7 +12992,10 @@ function corsHeaders() {
             activityLog: state.activityLog,
             productionProjects: state.productionProjects,
             jawaPro: state.jawaPro,
-            njQueue: state.njQueue,
+            njQueue: getActiveSeriesQueue("NJ"),
+            seriesQueues: state.seriesQueues,
+            brandProfiles: state.brandProfiles,
+            activeBrandId: state.activeBrandId,
             viralCreator: state.viralCreator,
             natureStudio: state.natureStudio,
             broadcastStudio: state.broadcastStudio
@@ -12553,7 +13047,28 @@ function corsHeaders() {
         if (Array.isArray(p.productionProjects)) { state.productionProjects = p.productionProjects; saveJson(STORAGE_KEYS.PROJECTS, state.productionProjects); renderProductionDashboard(); count++; }
         if (p.activeHouse && PRODUCTION_HOUSES.some(h => h.id === p.activeHouse)) { state.activeHouse = p.activeHouse; localStorage.setItem(STORAGE_KEYS.ACTIVE_HOUSE, p.activeHouse); count++; }
         if (p.jawaPro && typeof p.jawaPro === "object") { state.jawaPro = { ...DEFAULT_JAWA_PRO, ...p.jawaPro }; saveJawaPro(); count++; }
-        if (Array.isArray(p.njQueue)) { state.njQueue = p.njQueue; saveNjQueue(); count++; }
+        if (Array.isArray(p.brandProfiles) && p.brandProfiles.length) {
+          const map = new Map();
+          BRAND_PROFILES_DEFAULT.forEach(bp => map.set(bp.id, { ...bp }));
+          p.brandProfiles.forEach(bp => { if (bp?.id) map.set(bp.id, { ...(map.get(bp.id) || {}), ...bp }); });
+          state.brandProfiles = Array.from(map.values());
+          saveBrandProfiles();
+          count++;
+        }
+        if (p.seriesQueues && typeof p.seriesQueues === "object" && !Array.isArray(p.seriesQueues)) {
+          state.seriesQueues = { ...(state.seriesQueues || {}), ...p.seriesQueues };
+          saveSeriesQueues();
+          count++;
+        } else if (Array.isArray(p.njQueue)) {
+          if (!state.seriesQueues || typeof state.seriesQueues !== "object") state.seriesQueues = {};
+          state.seriesQueues.NJ = p.njQueue;
+          saveSeriesQueues();
+          count++;
+        }
+        if (p.activeBrandId) {
+          state.activeBrandId = String(p.activeBrandId).toUpperCase();
+          localStorage.setItem(STORAGE_KEYS.ACTIVE_BRAND_ID, state.activeBrandId);
+        }
         if (p.viralCreator && typeof p.viralCreator === "object") { state.viralCreator = { ...DEFAULT_VIRAL_CREATOR, ...p.viralCreator }; saveViralCreator(); count++; }
         if (p.natureStudio && typeof p.natureStudio === "object") { state.natureStudio = { ...DEFAULT_NATURE_STUDIO, ...p.natureStudio }; saveNatureStudio(); count++; }
         if (p.broadcastStudio && typeof p.broadcastStudio === "object") { state.broadcastStudio = { ...DEFAULT_BROADCAST_STUDIO, ...p.broadcastStudio }; saveBroadcastStudio(); count++; }

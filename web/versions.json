@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-24",
   "channels": [
     {
       "id": "stable",
@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.28.0",
+      "version": "v2.29.0",
       "path": "../beta/",
-      "note": "Dalil Terverifikasi (EQuran.id v2 Kemenag RI & HadeethEnc ID anti-halusinasi), 5 Slot Provider Cepat (Groq/Cerebras/SambaNova + info kuota org & badge sumber), Mode 'Islami Beradab (Hero Syar'i)' + Alur Hijrah DNA, Perbaikan Orasi Langsung Orang Pertama (1 suara terkunci), Validator wajib 4 shot + '↺ Lengkapi 4 Shot', & preset durasi 15/20 dtk."
+      "note": "Ide 1+2+3 — Antrean Multi-Seri Universal (NJ, VIA26001, Dapur Takeshi, TKS Kids, TKS Journey + seri kustom), Profil Brand 1-klik + Grup DNA otomatis, Preset Kuliner/Kids/Travel/VIA, & Caption Medsos Affiliate/Keranjang terpisah (VO tetap bersih)."
     }
   ]
 }
