@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.29.0",
+      "version": "v2.30.0",
       "path": "../beta/",
-      "note": "Ide 1+2+3 — Antrean Multi-Seri Universal (NJ, VIA26001, Dapur Takeshi, TKS Kids, TKS Journey + seri kustom), Profil Brand 1-klik + Grup DNA otomatis, Preset Kuliner/Kids/Travel/VIA, & Caption Medsos Affiliate/Keranjang terpisah (VO tetap bersih)."
+      "note": "Dapur Takeshi Master Prompt Terkunci: DIALOGUE 10 dtk/sc (20/30/40/50 dtk), Overlay OFF + 11 Negative Prompt wajib, tombol 1-klik 10 Hero Bible (terisolasi dari VIA/NJ) + 7 Set Lokasi terkunci (Dapur Kotor ≠ Bersih), Hero Sheet 4-panel fotorealistik, Caption FB DTxxx: + Sahabat + Masak apa besok? (maks 6 hashtag wajib #FBreels #DapurTakeshi), & Seed DT001–DT002."
     }
   ]
 }

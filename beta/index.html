@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio Beta v2.29.0 — Antrean Multi-Seri, Profil Brand &amp; Affiliate Caption</title>
+  <title>Dakwah Studio Beta v2.30.0 — Dapur Takeshi Locked (10 Hero, 7 Set &amp; Google Flow)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -825,7 +825,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.29.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.30.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -1763,7 +1763,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.29.0";
+      const APP_VERSION = "v2.30.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -1895,7 +1895,8 @@ function corsHeaders() {
         DALIL_SETTINGS: "dakwah_studio_dalil_settings",
         SERIES_QUEUES: "dakwah_studio_series_queues",
         BRAND_PROFILES: "dakwah_studio_brand_profiles",
-        ACTIVE_BRAND_ID: "dakwah_studio_active_brand_id"
+        ACTIVE_BRAND_ID: "dakwah_studio_active_brand_id",
+        DT_SETS: "dakwah_studio_dt_sets"
       };
 
       const SUBTITLE_PRESETS = [
@@ -2339,15 +2340,15 @@ function corsHeaders() {
         },
         {
           id: "DAPUR_TAKESHI", codePrefix: "DT", label: "Dapur Takeshi", icon: "🍜", accent: "#B45309",
-          houseId: "VIRAL", workflowMode: "SINGLE", videoFormat: "MOVIE_STORYTELLING",
+          houseId: "VIRAL", workflowMode: "SINGLE", videoFormat: "DIALOGUE",
           genreId: "food_travelers", genreGroup: "LIFESTYLE", visualStyleId: "cinematic",
-          modestyMode: "MUSLIM_DRAMATIC", langCode: "id-ID", sceneDurSec: 8, epDurSec: 24,
-          ratio: "9:16", directorProfile: "DOCU",
-          endCardFooter: "DAPUR TAKESHI • RESEP NUSANTARA",
-          defaultHashtags: "#DapurTakeshi #ResepNusantara #MasakSimpel #KulinerIndonesia #FoodVlog #FBreels",
-          defaultAffiliateCta: "Link alat masak & bumbu pilihan Dapur Takeshi ada di keranjang kuning/link bio!",
+          modestyMode: "MUSLIM_DRAMATIC", langCode: "id-ID", sceneDurSec: 10, epDurSec: 30,
+          ratio: "9:16", directorProfile: "DOCU", overlayTextOff: true,
+          endCardFooter: "DAPUR TAKESHI • RESEP RUM. MURAH",
+          defaultHashtags: "#FBreels #DapurTakeshi #ResepRumahan #MasakanIndonesia #VlogMasak #MasakBareng",
+          defaultAffiliateCta: "",
           dnaTag: "DAPUR_TAKESHI",
-          directivePrompt: "PRESET KULINER NUSANTARA (DAPUR TAKESHI): wajib ikuti alur visual 3 tahap — (1) Bahan & Persiapan segar (macro bumbu/rempah), (2) Proses Memasak aktif (tumis, aduk, uap, nyala api hangat), (3) Sizzle & Plating akhir yang menggugah selera. Tonjolkan SFX diegetik dapur (desis minyak, rajangan pisau, kuah mendidih). DILARANG menyebut promosi/link affiliate di dalam voice-over."
+          directivePrompt: "MASTER PROMPT DAPUR TAKESHI (VERSI FINAL TERKUNCI): Konten Facebook Reels masak keluarga Indonesia (Tangerang, Banten). Tagline: Resep Rumahan, Murah, Gampang, Anti Gagal.\n- PILAR: (1) Masak Harian 1 menu murah, (2) Belanja Pagi (Tukang Sayur/Pasar Rakyat Pagi + tawar lucu natural), (3) Keluarga Nyicip (Ayah, Tata, Kenzie, Shirin reaksi jujur & lucu), (4) Pekarangan Hidup (panen, kambing/ayam/bebek/lele, TOGA), (5) Sapaan Harian.\n- POLA 5 BABAK (Episode 30-50 dtk / 3-5 scene × 10 dtk; episode pendek 20 dtk / 2 sc): Sc1 Masalah/Belanja/Bahan datang → Sc2 Masak di Dapur Kotor (lucu natural) → Sc3 Plating di Dapur Bersih → Sc4 Keluarga nyicip (reaksi paling lucu) → Sc5 Bunda tutup & tanya penonton 'Masak apa besok?'.\n- ATURAN GOOGLE FLOW WAJIB: Vertikal 9:16, fotorealistik sinematik 35mm, cahaya pagi cerah hangat, 24fps, 1 scene tepat 10 detik. DIALOG ON multi-karakter lip-sync Bahasa Indonesia natural (ada jeda wajar, WAJIB selesai 0,5 detik sebelum scene berakhir), dilarang diam/cuma narator! Gerakan wajib aktif (jalan, aduk, iris, angkat, sajikan, nyicip, tertawa). Musik akustik ceria pelan di bawah dialog. OVERLAY OFF (tanpa teks, tanpa subtitle, tanpa judul di video, tanpa watermark). Prompt visual Bahasa Inggris, dialog Bahasa Indonesia. DILARANG mencampur proyek lain (seperti VIA/Tata 3D) atau menyebut jualan/affiliate di dialog."
         },
         {
           id: "TKS_KIDS", codePrefix: "TK", label: "TKS Kids", icon: "🎈", accent: "#0284C7",
@@ -2375,8 +2376,39 @@ function corsHeaders() {
         }
       ];
 
+      const DT_MANDATORY_NEGATIVE = "no cartoon, no watermark, no morphing face, no changing face, no changing outfit, no transparent hijab, no tight clothes, no deformed hands, no extra fingers, no flicker, no jittery camera";
+
+      const DT_HERO_BIBLE_10 = [
+        { name: "Bunda Takeshi", role: "Hero Utama / Ibu (43 th)", voiceId: "Sulafat", seriesTag: "DAPUR_TAKESHI", hijrahArc: "SYARI_ALWAYS", desc: "43-year-old graceful Indonesian Muslim woman (NOT 25), healthy bright skin, sparkling eyes, warm gentle smile. Modest opaque SAGE GREEN syar'i hijab covering chest (#A8B8A0), loose sage green gamis dress, cream apron printed 'DAPUR TAKESHI' (#E8DCC8), light brown flat shoes (#C9A47A). Caring, energetic, skilled home cook." },
+        { name: "Ayah Takeshi", role: "Ayah / Tukang Nyicip (48 th)", voiceId: "Orus", seriesTag: "DAPUR_TAKESHI", desc: "48-year-old Indonesian father, short black hair, neat light beard, relaxed warm smile. Plain dark gray t-shirt, black sweatpants, brown flip-flops. STRICTLY NO kopiah, NO peci, NO batik, NO sarung in home scenes. Friendly head of family, number 1 taste tester." },
+        { name: "Tata", role: "Anak ke-1 (20 th)", voiceId: "Leda", seriesTag: "DAPUR_TAKESHI", hijrahArc: "SYARI_ALWAYS", desc: "20-year-old cheerful modern Indonesian Muslim young woman. Stylish opaque DUSTY PINK modern syar'i hijab covering chest, loose dusty pink modern gamis, cream apron 'DAPUR TAKESHI' when cooking, white sneakers. Cheerful, loves helping Bunda cook." },
+        { name: "Kenzie", role: "Anak ke-2 (6 th)", voiceId: "Puck", seriesTag: "DAPUR_TAKESHI", desc: "6-year-old cute cheerful Indonesian boy, neat short black hair, wide innocent smile. LIGHT BLUE t-shirt with small frying pan illustration, cream shorts, blue flip-flops, cream kid apron 'DAPUR TAKESHI' when cooking. Active, funny, loves tasting food." },
+        { name: "Shirin", role: "Anak ke-3 (5 th)", voiceId: "Aoede", seriesTag: "DAPUR_TAKESHI", hijrahArc: "SYARI_ALWAYS", desc: "5-year-old adorable Indonesian little girl, chubby cheeks, sweet innocent smile. Loose modest LIGHT LAVENDER PURPLE kids gamis and neat matching light lavender purple kids hijab (STRICTLY NOT pink, NOT dusty pink), cream kid apron 'DAPUR TAKESHI' when cooking, white shoes." },
+        { name: "Tukang Sayur", role: "Penjual Sayur Keliling (50 th)", voiceId: "Charon", seriesTag: "DAPUR_TAKESHI", desc: "50-year-old friendly Indonesian male vegetable seller, green t-shirt, woven bamboo caping hat, loose black pants, flip-flops, black sling bag. Black underbone motorbike plate 'B 4721 KZ' with wooden rear box cart (NOT pushcart, NOT matic scooter), large colorful red-yellow-green-blue umbrella. Neat fresh spinach, kangkung, chili, tomato, carrot, cabbage, tofu, tempe, eggs, hanging scale." },
+        { name: "Kambing", role: "Hewan Pekarangan", voiceId: "Puck", seriesTag: "DAPUR_TAKESHI", desc: "Young male goat, white fur with light brown patch on head, small curved horns, small red collar bell. Inside bamboo fence pen with straw bedding and bucket of cassava leaves. Sound: 'Mbeek... mbeek!'" },
+        { name: "Ayam", role: "Hewan Pekarangan", voiceId: "Aoede", seriesTag: "DAPUR_TAKESHI", desc: "Golden brown hen with small red comb followed by 5 cute yellow chicks. Straw nest box with 3 eggs. Sound: 'Petok... petok!'" },
+        { name: "Bebek", role: "Hewan Pekarangan", voiceId: "Leda", seriesTag: "DAPUR_TAKESHI", desc: "White female duck with yellow-orange beak followed by 4 yellow ducklings walking in a neat line near small clear pond. Sound: 'Kwek... kwek!'" },
+        { name: "Ikan Lele", role: "Hewan Pekarangan", voiceId: "Orus", seriesTag: "DAPUR_TAKESHI", desc: "Shiny dark gray catfish with long whiskers swimming in a clean rectangular blue tarpaulin fish pond with clear water and fish pellets." }
+      ];
+
+      const DT_SET_BIBLE_7 = [
+        { id: "DAPUR_KOTOR", icon: "🔥", label: "Dapur Kotor", desc: "Back cooking kitchen: gray cast-concrete counter, 2-burner gas stove on left, seasoned dark wok, white ceramic tile wall with small floral pattern, 2-basin stainless sink on right, green LPG cylinder, stainless dish rack. Authentic clean Indonesian kitchen (NOT dirty, NOT dark, NOT trash)." },
+        { id: "DAPUR_BERSIH", icon: "✨", label: "Dapur Bersih", desc: "Front plating/filming kitchen: large bright teak wood table in center, clean white wall, hanging wooden shelf, white ceramic plates, clay bowls, wooden utensils, green houseplants, fresh flowers, large morning-light window. STRICTLY NO burnt wok, NO LPG cylinder visible." },
+        { id: "DALAM_RUMAH", icon: "🛋️", label: "Dalam Rumah", desc: "Warm modest Indonesian family interior (not luxurious): cream fabric sofa, woven brown rug, 6-chair teak dining table, rattan pendant lamp, cream-white walls, cream curtains, family photos." },
+        { id: "HALAMAN_RUMAH", icon: "🌳", label: "Halaman Rumah", desc: "Cream ceramic terrace, 2 wooden chairs and small table, large mango tree on left, small wooden swing, brown paving blocks, neat green grass, colorful flower pots, low black iron fence, wooden gate." },
+        { id: "PEKARANGAN", icon: "🌿", label: "Pekarangan", desc: "Home backyard garden: raised beds of spinach, water spinach, chili, tomato; goat pen, chicken coop, blue tarpaulin catfish pond, TOGA herbal pots (ginger, turmeric, lemongrass, aloe vera), banana trees, bamboo fence." },
+        { id: "DEPAN_PAGAR", icon: "🛵", label: "Depan Pagar", desc: "Front paved residential road right outside house gate, regular morning stop for motorbike vegetable seller, bright warm morning sunlight." },
+        { id: "PASAR_RAKYAT_PAGI", icon: "🏪", label: "Pasar Rakyat Pagi", desc: "Morning-only traditional market: bamboo archway sign 'PASAR RAKYAT PAGI', alternating blue and orange tarp canopies, neat stalls for fresh veggies, fruit, fish on ice, meat, hijabi female vendors, bamboo baskets, green market scales. Lively yet tidy (NOT muddy slum, NOT night market, NOT supermarket)." }
+      ];
+
+      const DT_SEED_EPISODES = [
+        { code: "DT001", title: "Bunda Belanja Pagi ke Tukang Sayur", note: "Menu: Sayur Bayam Jagung + Tempe Goreng • 20 dtk (2 scene) • Depan Pagar", done: true },
+        { code: "DT002", title: "Bunda Masak Sayur Bayam Jagung + Tempe Goreng", note: "Menu: Sayur Bayam Jagung + Tempe Goreng • 30 dtk (3 scene) • Dapur Kotor & Bersih", done: false }
+      ];
+
       const CHANGELOG = [
-        { version: "v2.29.0", date: "Beta Terbaru", summary: "Ide 1 + 2 + 3 Lengkap — Antrean Multi-Seri Universal, Profil Brand + Grup DNA & Affiliate Caption Terpisah: (1) Antrean Judul terpisah per seri (NJ, VIA, Dapur Takeshi, TKS Kids, TKS Journey, + tambah seri kustom) dengan dukungan kode hingga 6 huruf + 6 angka (mis. VIA26001 : Doa Sebelum Makan), catatan episode opsional (setelah tanda |), dan deteksi duplikat per seri (data lama NJ otomatis bermigrasi aman). (2) Profil Brand 1-klik: meluncurkan episode menerapkan preset seri miliknya sendiri (bahasa, gaya 3D/Sinematik, genre, rasio, durasi, footer End-Card) tanpa memaksa Bahasa Jawa, sekaligus otomatis mengaktifkan hanya tokoh DNA yang memiliki Grup Seri cocok (mis. VIA → Taza/Kenzie/Shirin). (3) Preset khusus Kuliner (Bahan→Proses→Sizzle/Plating), Kids (Komedi Bersih + SFX Kartun), Travel (Hook Lokasi→Aksi/Rute→Fakta/Hikmah), & VIA + kolom Affiliate/CTA Keranjang terpisah di kartu Caption Medsos (dialog/VO tetap bersih tanpa nada jualan)." },
+        { version: "v2.30.0", date: "Beta Terbaru", summary: "Dapur Takeshi Master Prompt Terkunci (10 Hero Bible + 7 Set Bible + Google Flow Guard): (1) Preset DAPUR_TAKESHI diselaraskan ke DIALOGUE (multi-karakter lip-sync ID, selesai 0,5 dtk sebelum akhir scene), tepat 10 dtk/scene (pilihan cepat 20/30/40/50 dtk), Overlay OFF (tanpa teks/subtitle/watermark di video), musik akustik pelan, 5 Pilar Konten + pola 5 babak, & 11 Negative Prompt wajib. (2) Tombol 1-klik '⬇ Muat 10 Hero Bible' (Bunda 43 th Sage Green #A8B8A0, Ayah TANPA kopiah/peci/batik/sarung, Tata 20 th Dusty Pink, Kenzie 6 th Biru Muda, Shirin 5 th Ungu Lavender BUKAN pink, Tukang Sayur plat B 4721 KZ, + 4 hewan pekarangan — terisolasi total dari DNA VIA/NJ) + pemilih 7 Set Lokasi terkunci (pemisah ketat Dapur Kotor vs Dapur Bersih) + format Hero Sheet 4-panel fotorealistik. (3) Formatter Caption Facebook khusus DT (awali DTxxx: Judul, sapa Sahabat, tutup 'Masak apa besok?', maks 6 hashtag wajib #FBreels #DapurTakeshi, hapus #DTxxx, affiliate default kosong) + tombol 'Seed DT001–DT002'." },
+        { version: "v2.29.0", date: "Beta Sebelumnya", summary: "Ide 1 + 2 + 3 Lengkap — Antrean Multi-Seri Universal, Profil Brand + Grup DNA & Affiliate Caption Terpisah: (1) Antrean Judul terpisah per seri (NJ, VIA, Dapur Takeshi, TKS Kids, TKS Journey, + tambah seri kustom) dengan dukungan kode hingga 6 huruf + 6 angka (mis. VIA26001 : Doa Sebelum Makan), catatan episode opsional (setelah tanda |), dan deteksi duplikat per seri (data lama NJ otomatis bermigrasi aman). (2) Profil Brand 1-klik: meluncurkan episode menerapkan preset seri miliknya sendiri (bahasa, gaya 3D/Sinematik, genre, rasio, durasi, footer End-Card) tanpa memaksa Bahasa Jawa, sekaligus otomatis mengaktifkan hanya tokoh DNA yang memiliki Grup Seri cocok (mis. VIA → Taza/Kenzie/Shirin). (3) Preset khusus Kuliner (Bahan→Proses→Sizzle/Plating), Kids (Komedi Bersih + SFX Kartun), Travel (Hook Lokasi→Aksi/Rute→Fakta/Hikmah), & VIA + kolom Affiliate/CTA Keranjang terpisah di kartu Caption Medsos (dialog/VO tetap bersih tanpa nada jualan)." },
         { version: "v2.28.0", date: "Beta Sebelumnya", summary: "Dalil Terverifikasi, 5 Slot Provider Cepat, Hero Syar'i & Perbaikan Ceramah: (1) 5 Slot Cepat Groq/Cerebras/SambaNova + catatan jujur kuota per akun/organisasi + badge sumber (⚡ Groq / ✨ Gemini). (2) Modul Dalil Al-Qur'an (EQuran.id v2 Kemenag RI) & Hadits (HadeethEnc ID) gratis anti-halusinasi + sakelar Wajib Verifikasi Dalil & status pill. (3) Mode Kesopanan 'Islami Beradab (Hero Syar'i)' sebagai default baru + toggle Alur Hijrah per tokoh DNA. (4) Perbaikan Ceramah/Stand-Up/Keynote menjadi Orasi Langsung Orang Pertama (1 suara pembicara terkunci, bebas storytelling 'Ustadz menekankan...'). (5) Validator wajib 4 shot per scene + perbaikan otomatis / tombol '↺ Lengkapi 4 Shot' di Matriks & kartu scene. (6) Preset durasi 15 & 20 dtk untuk ceramah mengalir + perbaikan placeholder durasi kustom." },
         { version: "v2.27.0", date: "Beta Sebelumnya", summary: "Ide 1 + 2 + 3 Lengkap — Panggung & Siaran Studio + Smart AI Router + Teleprompter: (1) Rumah Produksi ke-6 '🎙️ Panggung & Siaran' (Podcast Islami, Ceramah Pria/Wanita/Anak di Studio/Masjid/Live TV/Pengajian Akbar + Videotron LED + Jamaah, Stand-Up Comedy bersih, Wawancara TV/News, Talkshow Panel, & Keynote/MC) + 4 Profil Sutradara Broadcast (grid 4×3 rapi) + 4 Genre Siaran (total 52 genre) + 5 Preset Gaya PH + Safe-Zone Preview Lower-Third/Videotron + tag Drive 'projek_siaran_...'. (2) Smart AI Router otomatis (Tugas ringan → Groq/Custom, Tugas berat → Gemini Flash, auto-fallback 2 arah) + Multi-Key Custom AI (pisah koma, rotasi saat 429) + Auto-Trim konteks hemat token ±30–40% + Parallel Aman (SEO/Hook bersamaan di luar batch adegan). (3) Teleprompter & Cue Card gratis offline (Play/Pause, kecepatan, ukuran huruf, mode cermin, & ambil langsung dari Storyboard)." },
         { version: "v2.26.0", date: "Sebelumnya", summary: "Tahap 2 — Multi-Production House Switcher + 8 Perbaikan Hasil Audit 16 Screenshot + JSON Drive Terlabel House: (1) Bar 5 Rumah Produksi 1-klik (Dakwah, Jawa NJ/TKS, Drama Keluarga, Viral Short, Nature & Desa) + tombol 'Tampilkan Semua Panel' agar layar ringkas & bebas salah setting. (2) Grid simetris di layar lebar: Format Video 2×2, Profil Sutradara 4×2, Gaya Visual 4×4. (3) Label DNA konsisten saat Global OFF ('Siap (Global OFF)') + bersihkan tanda bintang '*' markdown di deskripsi tokoh. (4) Selaraskan default audio layer tema Hutan Hujan Tropis ('Angin Daun / Bambu'). (5) Masking privasi '👁' pada OAuth Client ID di Pustaka. (6) Dashboard rapi (hapus versi lama v2.12, perjelas 'Checklist Upload (Opsional)') + pindahkan tombol 'Bersihkan Riwayat' ke dalam panel lipat. (7) Nama file proyek JSON bertag House (projek_<house>_<judul>_...) + filter per House, pencarian, & tombol hapus file duplikat di daftar Google Drive." },
@@ -2862,7 +2894,17 @@ function corsHeaders() {
             saved.forEach(p => {
               if (!p || !p.id) return;
               const base = map.get(p.id);
-              map.set(p.id, base ? { ...base, ...p } : { ...p });
+              if (base && p.id === "DAPUR_TAKESHI") {
+                // Keep Master Prompt v2.30.0 locked rules even if user saved v2.29.0 cache
+                map.set(p.id, {
+                  ...base,
+                  defaultAffiliateCta: p.defaultAffiliateCta !== undefined ? p.defaultAffiliateCta : base.defaultAffiliateCta,
+                  defaultHashtags: p.defaultHashtags || base.defaultHashtags,
+                  epDurSec: [20, 30, 40, 50].includes(Number(p.epDurSec)) ? Number(p.epDurSec) : base.epDurSec
+                });
+              } else {
+                map.set(p.id, base ? { ...base, ...p } : { ...p });
+              }
             });
           }
           return Array.from(map.values());
@@ -2890,6 +2932,10 @@ function corsHeaders() {
         activeQueueItemId: null,
         activeQueueBrandId: null,
         dnaSeriesFilter: "ALL",
+        dtSelectedSets: (() => {
+          const saved = loadJson(STORAGE_KEYS.DT_SETS, null);
+          return Array.isArray(saved) && saved.length ? saved : ["DAPUR_KOTOR", "DAPUR_BERSIH"];
+        })(),
         viralCreator: { ...DEFAULT_VIRAL_CREATOR, ...(loadJson(STORAGE_KEYS.VIRAL_CREATOR, {}) || {}) },
         natureStudio: { ...DEFAULT_NATURE_STUDIO, ...(loadJson(STORAGE_KEYS.NATURE_STUDIO, {}) || {}) },
         broadcastStudio: { ...DEFAULT_BROADCAST_STUDIO, ...(loadJson(STORAGE_KEYS.BROADCAST_STUDIO, {}) || {}) },
@@ -4869,6 +4915,10 @@ function corsHeaders() {
         }
         const mod = state.modestyMode;
         const styleName = state.videoVisualStyle ? state.videoVisualStyle.name : "Cinematic";
+        const isDt = String(charObj?.seriesTag || "").trim().toUpperCase() === "DAPUR_TAKESHI" || state.activeBrandId === "DAPUR_TAKESHI";
+        if (isDt) {
+          return `Photorealistic 4-panel Hero Bible reference sheet, 9:16 vertical clean studio layout (or 16:9 turnaround if requested), natural bright warm morning daylight, 35mm/50mm sharp detail, NOT cartoon, NOT illustration: Panel 1 Front View, Panel 2 Side Profile View, Panel 3 Back View, Panel 4 Close-Up Wardrobe & Texture Detail with exact color hex swatches. Subject: ${charObj.name} — ${charObj.role}. Locked Visual DNA: ${charObj.desc}. Crisp text labels with no typos. Avoid: ${DT_MANDATORY_NEGATIVE}.`;
+        }
         const base = `Character & costume turnaround visual reference sheet, 4 clean panels side by side on neutral studio light gray background: (1) Front view, (2) Side profile view, (3) Back view, (4) Close-up wardrobe & texture detail. Subject: ${charObj.name} — ${charObj.role}. Visual DNA: ${charObj.desc}. Art style: ${styleName}.`;
         if (mod === "STRICT_FACELESS") {
           return `${base} STRICT FACELESS RULE: no visible facial features, no eyes/nose/mouth on any angle — use back-view/over-shoulder silhouette, draped veil/shadowed hood, or faceless mannequin/architectural styling. Clean layout labels, 16:9 sheet, ultra-crisp studio lighting.`;
@@ -5916,6 +5966,14 @@ function corsHeaders() {
                   line: String((Array.isArray(norm.dialogueLines) && norm.dialogueLines[0]?.line) || norm.dialogue || "").trim(),
                   emotion: String((Array.isArray(norm.dialogueLines) && norm.dialogueLines[0]?.emotion) || "sincere, natural Indonesian delivery").trim()
                 }];
+              }
+              if (getBrandProfileObj(state.activeQueueBrandId || state.activeBrandId)?.overlayTextOff) {
+                norm.options.overlayText = false;
+                norm.options.kineticTypography = false;
+                const negBase = String(norm.negativePrompt || "").trim();
+                if (!/no morphing face/i.test(negBase)) {
+                  norm.negativePrompt = negBase ? `${negBase}, ${DT_MANDATORY_NEGATIVE}` : DT_MANDATORY_NEGATIVE;
+                }
               }
               allScenes.push(norm);
             });
@@ -8465,28 +8523,132 @@ function corsHeaders() {
         dl.replaceChildren(...tags.map(t => el("option", { value: t })));
       }
 
+      function saveDtSets() {
+        saveJson(STORAGE_KEYS.DT_SETS, Array.isArray(state.dtSelectedSets) ? state.dtSelectedSets : ["DAPUR_KOTOR", "DAPUR_BERSIH"]);
+      }
+
+      function getActiveDtSetSpecs() {
+        const ids = Array.isArray(state.dtSelectedSets) && state.dtSelectedSets.length ? state.dtSelectedSets : ["DAPUR_KOTOR", "DAPUR_BERSIH"];
+        return DT_SET_BIBLE_7.filter(s => ids.includes(s.id));
+      }
+
+      function seedDapurTakeshiHeroes() {
+        let added = 0;
+        let updated = 0;
+        if (!Array.isArray(state.characterDna)) state.characterDna = [];
+        DT_HERO_BIBLE_10.forEach((h, idx) => {
+          const existing = state.characterDna.find(
+            d => String(d.seriesTag || "").trim().toUpperCase() === "DAPUR_TAKESHI" &&
+                 String(d.name || "").trim().toLowerCase() === h.name.toLowerCase()
+          );
+          if (existing) {
+            existing.role = h.role;
+            existing.voiceId = h.voiceId;
+            existing.desc = h.desc;
+            if (h.hijrahArc) existing.hijrahArc = h.hijrahArc;
+            existing.active = true;
+            updated++;
+          } else {
+            const entry = {
+              id: `dna_dt_${Date.now()}_${idx}`,
+              name: h.name,
+              role: h.role,
+              voiceId: h.voiceId,
+              desc: h.desc,
+              seriesTag: "DAPUR_TAKESHI",
+              active: true
+            };
+            if (h.hijrahArc) entry.hijrahArc = h.hijrahArc;
+            state.characterDna.push(entry);
+            added++;
+          }
+        });
+        // Activate ONLY Dapur Takeshi DNA — leave VIA/NJ items saved & untouched
+        state.useDnaInGenerate = true;
+        localStorage.setItem(STORAGE_KEYS.USE_DNA, "true");
+        state.characterDna.forEach(d => {
+          d.active = String(d.seriesTag || "").trim().toUpperCase() === "DAPUR_TAKESHI";
+        });
+        state.dnaSeriesFilter = "DAPUR_TAKESHI";
+        saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+        if (typeof renderDnaList === "function") renderDnaList();
+        return { added, updated, total: DT_HERO_BIBLE_10.length };
+      }
+
+      function seedDapurTakeshiQueue() {
+        const list = getActiveSeriesQueue("DAPUR_TAKESHI");
+        let added = 0;
+        DT_SEED_EPISODES.forEach((ep, idx) => {
+          if (!list.some(it => String(it.code || "").toUpperCase() === ep.code)) {
+            list.push({ id: `q_dt_seed_${idx}_${ep.code}`, code: ep.code, title: ep.title, note: ep.note, done: !!ep.done });
+            added++;
+          }
+        });
+        list.sort((a, b) => String(a.code || "").localeCompare(String(b.code || "")));
+        saveSeriesQueues();
+        return { added, total: list.length };
+      }
+
       function buildBrandDirectiveBlock() {
         const bp = getBrandProfileObj(state.activeQueueBrandId || state.activeBrandId);
         if (!bp || bp.id === "NJ") return "";
         const txt = String(bp.directivePrompt || "").trim();
         if (!txt) return "";
+        if (bp.id === "DAPUR_TAKESHI") {
+          const activeSets = getActiveDtSetSpecs();
+          const setBlock = activeSets.length
+            ? `SET BIBLE TERKUNCI AKTIF (JANGAN CAMPUR DAPUR KOTOR & DAPUR BERSIH!):\n` + activeSets.map(s => `- ${s.label}: ${s.desc}`).join("\n")
+            : "";
+          const negBlock = `NEGATIVE PROMPT WAJIB (tulis ke negativePrompt tiap scene): ${DT_MANDATORY_NEGATIVE}`;
+          return `\n${txt}\n${setBlock}\n${negBlock}\n`;
+        }
         return `\n${txt}\n`;
       }
 
       function buildSocialCaptionWithAffiliate(sb, customCta = null, customTags = null) {
         if (!sb) return "";
         const bp = getBrandProfileObj(sb.brandProfileId || state.activeBrandId);
-        const title = String(sb.title || "").trim();
+        const rawTitle = String(sb.title || "").trim();
         const syn = String(sb.synopsis || "").trim();
         const cta = String(customCta !== null ? customCta : (sb.affiliateCta || bp?.defaultAffiliateCta || "")).trim();
         const rawTags = String(customTags !== null ? customTags : (sb.captionHashtags || bp?.defaultHashtags || "")).trim();
-        const isNj = (bp?.id === "NJ") || /^NJ\d+/i.test(title);
+        const isNj = (bp?.id === "NJ") || /^NJ\d+/i.test(rawTitle);
+        const isDt = (bp?.id === "DAPUR_TAKESHI") || /^DT\d+/i.test(rawTitle);
+
+        if (isDt) {
+          // Master Prompt §10 Facebook Reels Caption Rules for Dapur Takeshi
+          const dtTitle = rawTitle.replace(/^(DT\d{1,6})\s*[-–—:]\s*/i, "$1: ");
+          const bodyLines = [];
+          if (!/sahabat/i.test(syn)) bodyLines.push("Assalamu'alaikum Sahabat Dapur Takeshi!");
+          if (syn && syn !== rawTitle) bodyLines.push(syn);
+          if (!/masak apa besok/i.test(`${syn} ${cta}`)) bodyLines.push("Masak apa besok?");
+          let tagList = rawTags.split(/\s+/).filter(Boolean).filter(t => /^#/.test(t) && !/^#dt\d+/i.test(t));
+          const mustHave = ["#FBreels", "#DapurTakeshi"];
+          mustHave.forEach(req => {
+            if (!tagList.some(t => t.toLowerCase() === req.toLowerCase())) tagList.unshift(req);
+          });
+          // Deduplicate case-insensitively and cap at 6
+          const seen = new Set();
+          const finalTags = tagList.filter(t => {
+            const k = t.toLowerCase();
+            if (seen.has(k)) return false;
+            seen.add(k);
+            return true;
+          }).slice(0, 6).join(" ");
+          return [
+            dtTitle,
+            bodyLines.join("\n"),
+            cta ? `\n${cta}` : "",
+            finalTags ? `\n${finalTags}` : ""
+          ].filter(Boolean).join("\n").trim();
+        }
+
         const cleanTags = rawTags
           ? rawTags.split(/\s+/).filter(Boolean).filter(t => isNj ? !/^#(?:tks|nj\d+|dalil)/i.test(t) : true).slice(0, isNj ? 6 : 10).join(" ")
           : "";
         return [
-          title,
-          syn && syn !== title ? syn : "",
+          rawTitle,
+          syn && syn !== rawTitle ? syn : "",
           cta ? `\n${cta}` : "",
           cleanTags ? `\n${cleanTags}` : ""
         ].filter(Boolean).join("\n").trim();
@@ -8568,7 +8730,9 @@ function corsHeaders() {
           state.defaultSceneOptions = {
             ...(state.defaultSceneOptions || {}),
             voiceOver: bp.videoFormat !== "PURE_AMBIENT",
-            wardrobeLock: true
+            wardrobeLock: true,
+            overlayText: !bp.overlayTextOff,
+            kineticTypography: !bp.overlayTextOff
           };
           state.videoRenderOpts.dualSubtitleEnabled = false;
           state.videoRenderOpts.endCardFooter = bp.endCardFooter || `${bp.label.toUpperCase()} • STUDIO`;
@@ -8809,6 +8973,80 @@ function corsHeaders() {
           onInput: (ev) => { bp.defaultHashtags = ev.target.value; saveBrandProfiles(); }
         });
 
+        const dtHeroCount = (state.characterDna || []).filter(d => String(d.seriesTag || "").trim().toUpperCase() === "DAPUR_TAKESHI").length;
+        const dtExtraBlock = bp.id === "DAPUR_TAKESHI" ? el("div", {
+          style: "border-top:1px dashed var(--outline-var);padding-top:8px;display:flex;flex-direction:column;gap:7px"
+        },
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+            el("button", {
+              className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11px",
+              text: `⬇ Muat 10 Hero Bible (${dtHeroCount}/10)`,
+              onClick: () => {
+                const res = seedDapurTakeshiHeroes();
+                renderNjQueuePanel();
+                showToast(`10 Hero Bible Dapur Takeshi siap (+${res.added} baru, ${res.updated} diperbarui) — DNA VIA/NJ tetap terpisah!`);
+              }
+            }),
+            el("button", {
+              className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11px",
+              text: "📋 Seed DT001–DT002",
+              onClick: () => {
+                const res = seedDapurTakeshiQueue();
+                renderNjQueuePanel();
+                showToast(res.added ? `Berhasil menambahkan ${res.added} episode terkunci (DT001 selesai, DT002 siap produksi)!` : "DT001–DT002 sudah ada di antrean.");
+              }
+            })
+          ),
+          el("div", { className: "row", style: "gap:5px;flex-wrap:wrap;align-items:center" },
+            el("span", { style: "font-size:10.5px;font-weight:700;color:var(--muted)", text: "Durasi DT (10 dtk/sc):" }),
+            ...[20, 30, 40, 50].map(sec => el("button", {
+              className: `chip ${Number(bp.epDurSec) === sec ? "active" : ""}`, type: "button",
+              style: "min-height:28px;padding:2px 9px;font-size:11px",
+              text: `${sec} dtk (${sec / 10} sc)`,
+              onClick: () => {
+                bp.epDurSec = sec;
+                bp.sceneDurSec = 10;
+                saveBrandProfiles();
+                if (state.activeBrandId === "DAPUR_TAKESHI") {
+                  state.defaultSceneDurationSec = 10;
+                  state.customEpisodeDurationSec = sec;
+                  if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+                } else {
+                  renderNjQueuePanel();
+                }
+                showToast(`Durasi Dapur Takeshi disetel ${sec} dtk (${sec / 10} scene × 10 dtk).`);
+              }
+            }))
+          ),
+          el("div", { style: "display:flex;flex-direction:column;gap:4px" },
+            el("span", { style: "font-size:10.5px;font-weight:700;color:var(--primary)", text: "🏠 7 Set Lokasi Terkunci (klik untuk ikutkan ke prompt — Dapur Kotor ≠ Dapur Bersih):" }),
+            el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
+              ...DT_SET_BIBLE_7.map(st => {
+                const isOn = (state.dtSelectedSets || []).includes(st.id);
+                return el("button", {
+                  className: `chip ${isOn ? "active" : ""}`, type: "button",
+                  style: "min-height:28px;padding:2px 9px;font-size:11px",
+                  title: st.desc,
+                  text: `${st.icon} ${st.label}`,
+                  onClick: () => {
+                    const cur = new Set(Array.isArray(state.dtSelectedSets) ? state.dtSelectedSets : ["DAPUR_KOTOR", "DAPUR_BERSIH"]);
+                    if (cur.has(st.id)) {
+                      if (cur.size > 1) cur.delete(st.id);
+                      else showToast("Sisakan minimal 1 set lokasi aktif.");
+                    } else {
+                      cur.add(st.id);
+                    }
+                    state.dtSelectedSets = Array.from(cur);
+                    saveDtSets();
+                    renderNjQueuePanel();
+                  }
+                });
+              })
+            )
+          ),
+          el("div", { className: "helper", style: "font-size:10.5px;color:var(--secondary);font-weight:600", text: "🔒 Google Flow DT: Overlay OFF • Dialog ID selesai 0,5 dtk sebelum akhir scene • Musik akustik pelan • 11 Negative Prompt wajib • Caption DTxxx:, sapa 'Sahabat', tutup 'Masak apa besok?', maks 6 hashtag wajib #FBreels #DapurTakeshi." })
+        ) : null;
+
         const profileCard = el("div", {
           style: "background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px"
         },
@@ -8823,8 +9061,9 @@ function corsHeaders() {
               onClick: () => applyBrandProfile(bp.id, { notify: true, activateDna: true })
             })
           ),
+          dtExtraBlock,
           el("div", { style: "display:flex;flex-direction:column;gap:4px" },
-            el("span", { style: "font-size:10.5px;font-weight:700;color:var(--secondary)", text: "📦 Affiliate / CTA Keranjang Default (Caption Medsos Terpisah — VO tetap bersih):" }),
+            el("span", { style: "font-size:10.5px;font-weight:700;color:var(--secondary)", text: bp.id === "DAPUR_TAKESHI" ? "📦 Affiliate / CTA Keranjang Opsional (default kosong agar sesuai aturan komentar — VO tetap bersih):" : "📦 Affiliate / CTA Keranjang Default (Caption Medsos Terpisah — VO tetap bersih):" }),
             affInput,
             tagInput
           )
