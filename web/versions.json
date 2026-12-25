@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.30.0",
+      "version": "v2.31.0",
       "path": "../beta/",
-      "note": "Dapur Takeshi Master Prompt Terkunci: DIALOGUE 10 dtk/sc (20/30/40/50 dtk), Overlay OFF + 11 Negative Prompt wajib, tombol 1-klik 10 Hero Bible (terisolasi dari VIA/NJ) + 7 Set Lokasi terkunci (Dapur Kotor ≠ Bersih), Hero Sheet 4-panel fotorealistik, Caption FB DTxxx: + Sahabat + Masak apa besok? (maks 6 hashtag wajib #FBreels #DapurTakeshi), & Seed DT001–DT002."
+      "note": "NJ Series V2.0 Lengkap (Ide 1+2+3): Impor blok 4 baris NJxxx/JUDUL/MAKNA/BRIEF VISUAL AI + tag P/N/M & grup A–H + tombol 1-klik 200 Ep NJ V2.0 (4 koreksi ejaan/tag dirapikan otomatis + cek editorial NJ116), Kontrak Prompt Kunci Makna & Anti-Klaim (terisolasi dari VIA/DT/Kids/Journey), serta Auditor Keselarasan Judul–Makna–Dialog otomatis + Audit AI Gratis & tombol Revisi Dialog."
     }
   ]
 }
