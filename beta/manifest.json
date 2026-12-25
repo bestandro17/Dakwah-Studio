@@ -1,7 +1,7 @@
 {
-  "name": "Dakwah Studio Beta v2.32.0",
-  "short_name": "DakwahBeta",
-  "description": "Channel Beta / Uji Coba Dakwah Studio AI — cache & ikon PWA terpisah dari versi Stabil.",
+  "name": "TKS Studio Beta v2.33.0",
+  "short_name": "TKS Beta",
+  "description": "Channel Beta TKS Studio — Multi-Tema (Dakwah, Jawa NJ, VIA, ASMR Alam, Dapur Takeshi, Edukasi & Sekolah, UMKM & Affiliate UGC) dengan cache & ikon PWA terpisah dari Stabil.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

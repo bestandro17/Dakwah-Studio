@@ -1,0 +1,16 @@
+# CONTOH DAFTAR EPISODE — PACK EDUKASI & SEKOLAH (DRAFT v1.0)
+# Format: EDUxxx : Judul | Jenjang > Sub-Level > Mapel > Format
+
+EDU001 : Mengenal 4 Warna Primer dengan Buah | Pra-Sekolah > Usia 3-4 Th (KB) > Warna, Bentuk & Pola > Dongeng Edukasi
+EDU002 : Lagu Berhitung 1 Sampai 10 Bareng Hewan | Pra-Sekolah > Usia 4-5 Th (TK A) > Mengenal Huruf & Angka > Ice Breaking
+EDU003 : Merapikan Mainan Sendiri Sebelum Pulang | Pra-Sekolah > Usia 5-6 Th (TK B) > Motorik & Kemandirian > Dongeng Edukasi
+EDU004 : Menjumlahkan Apel di Keranjang | SD > Kelas 1 > Matematika > Video Modul Ajar
+EDU005 : Cara Membaca Jam Analog dengan Mudah | SD > Kelas 2 > Matematika > Kuis Interaktif Reels
+EDU006 : Siklus Air Hujan dari Laut ke Langit | SD > Kelas 4 > IPAS > Video Modul Ajar
+EDU007 : Percobaan Pelangi Mini dengan Gelas Air | SD > Kelas 5 > IPAS > Eksperimen Mini
+EDU008 : Rangkuman Cepat Kalimat Efektif & Ide Pokok | SMP > Kelas 7 > Bahasa Indonesia > Rangkuman Ujian
+EDU009 : Cara Kerja Fotosintesis dalam 40 Detik | SMP > Kelas 8 > IPA > Video Modul Ajar
+EDU010 : Kuis Cepat 3 Soal Peluang & Probabilitas | SMP > Kelas 9 > Matematika > Kuis Interaktif Reels
+EDU011 : Konsep Hukum Newton I Lewat Bus yang Direm | SMA > Kelas 10 > Fisika > Video Modul Ajar
+EDU012 : Bedah Cepat Inflasi vs Deflasi | SMA > Kelas 11 > Ekonomi > Rangkuman Ujian
+EDU013 : Tips Etika Digital & Anti-Hoaks Sebelum Ujian | SMA > Kelas 12 > Informatika > Kuis Interaktif Reels

@@ -1,0 +1,8 @@
+# CONTOH DAFTAR EPISODE — PACK UMKM & AFFILIATE (UGC)
+# Format: UGCxxx : Judul | Sub-Format • Produk • Platform
+
+UGC001 : Solusi Kabel Charger Berantakan di Meja Kerja | Masalah->Solusi • Organizer Kabel • Shopee Affiliate
+UGC002 : Unboxing Tumbler Tahan Panas 6 Jam di Bawah 100rb | Unboxing • Tumbler Stainless • TikTok Shop
+UGC003 : Before-After Rak Bumbu Putar di Dapur Sempit | Before->After • Rak Dapur Putar • FB Reels
+UGC004 : 3 Alat Rumah Tangga Murah yang Paling Kepake | Listicle 3 • Home Living • Shopee Affiliate
+UGC005 : POV Pagi Ibu Rumah Tangga Pakai Chopper Mini | POV Harian • Chopper Portable • FB Reels

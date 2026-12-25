@@ -1,0 +1,201 @@
+{
+  "$schema_version": "3.0.0",
+  "packMeta": {
+    "packId": "EDUKASI_SEKOLAH",
+    "packTitle": "TKS Edukasi & Sekolah",
+    "packSubtitle": "Studio video pembelajaran, dongeng edukasi, kuis interaktif & ice breaking untuk guru, siswa, dan orang tua — netral & siap untuk sekolah umum maupun madrasah.",
+    "packGroup": "EDUKASI",
+    "version": "1.0.0-draft",
+    "status": "DRAFT",
+    "tierRequired": "SEKOLAH",
+    "isNeutralAudience": true,
+    "author": "TKS Studio"
+  },
+  "moduleProfile": {
+    "id": "EDUKASI_SEKOLAH",
+    "codePrefix": "EDU",
+    "label": "Edukasi & Sekolah",
+    "icon": "🎓",
+    "accent": "#1D4ED8",
+    "houseId": "EDUKASI",
+    "workflowMode": "SINGLE",
+    "videoFormat": "DIALOGUE",
+    "genreId": "edukasi_pembelajaran",
+    "genreGroup": "EDUKASI",
+    "visualStyleId": "pixar_3d",
+    "modestyMode": "NETRAL_UMUM",
+    "langCode": "id-ID",
+    "sceneDurSec": 10,
+    "epDurSec": 30,
+    "ratio": "9:16",
+    "directorProfile": "EDU_CLEAR",
+    "overlayTextOff": false,
+    "zeroVo": false,
+    "referencePolicy": "FACT_CHECK_EDU",
+    "dalilMode": "OFF",
+    "endCardFooter": "TKS EDUKASI • BELAJAR SERU",
+    "defaultHashtags": "#TKSEdukasi #VideoPembelajaran #GuruKreatif #KurikulumMerdeka #BelajarSeru #EdukasiAnak",
+    "defaultAffiliateCta": "",
+    "dnaTag": "EDUKASI_SEKOLAH",
+    "mandatoryNegative": "no scary imagery, no inappropriate outfits, no messy unreadable text, no watermark, no deformed hands, no extra fingers, no flicker",
+    "directivePrompt": "MASTER PROMPT EDUKASI & SEKOLAH (NETRAL & RAMAH PELAJAR): Sesuaikan kosa kata, tempo, dan kompleksitas contoh secara ketat dengan Jenjang + Sub-Level (Usia/Kelas) + Mata Pelajaran + Format Konten yang dipilih. Wajib akurat secara konsep (hindari fakta mengarang), visual bersih, ceria & inklusif untuk sekolah umum maupun madrasah (jangan paksakan label agama/dakwah kecuali Mata Pelajaran Agama dipilih). Struktur standar: Hook Tanya/Masalah (3 dtk) → Penjelasan Visual Sederhana → Contoh Dekat Kehidupan → Ajakan Refleksi/Kuis Mini."
+  },
+  "dnaPolicy": {
+    "strictScopeBySeriesTag": true,
+    "hidePanelWhenZeroVo": false,
+    "allowCrossThemeImportOptIn": true,
+    "promptSaveNewHeroToActiveTheme": true,
+    "defaultNewHeroTargetTag": "EDUKASI_SEKOLAH"
+  },
+  "hierarchyTree": {
+    "levels": ["Jenjang", "Sub-Level (Usia / Kelas)", "Mata Pelajaran", "Format Konten"],
+    "jenjang": [
+      {
+        "id": "PRA_SEKOLAH",
+        "label": "Pra-Sekolah (PAUD / TK)",
+        "defaultVisualStyle": "pixar_3d",
+        "defaultSceneDurSec": 5,
+        "defaultEpDurSec": 20,
+        "subLevels": [
+          { "id": "PAUD_3_4", "label": "Usia 3–4 Tahun (KB / Playgroup)", "fase": "Fondasi", "maxSentenceWords": 7 },
+          { "id": "TK_A_4_5", "label": "Usia 4–5 Tahun (TK A)", "fase": "Fondasi", "maxSentenceWords": 9 },
+          { "id": "TK_B_5_6", "label": "Usia 5–6 Tahun (TK B)", "fase": "Fondasi", "maxSentenceWords": 11 }
+        ],
+        "mataPelajaran": [
+          "Motorik & Kemandirian",
+          "Mengenal Huruf & Angka",
+          "Warna, Bentuk & Pola",
+          "Budi Pekerti & Sosial Emosi",
+          "Lagu, Cerita & Imajinasi",
+          "Mengenal Alam Sekitar"
+        ]
+      },
+      {
+        "id": "SD",
+        "label": "SD / MI",
+        "defaultVisualStyle": "pixar_3d",
+        "defaultSceneDurSec": 8,
+        "defaultEpDurSec": 32,
+        "subLevels": [
+          { "id": "SD_1", "label": "Kelas 1", "fase": "Fase A", "maxSentenceWords": 12 },
+          { "id": "SD_2", "label": "Kelas 2", "fase": "Fase A", "maxSentenceWords": 13 },
+          { "id": "SD_3", "label": "Kelas 3", "fase": "Fase B", "maxSentenceWords": 15 },
+          { "id": "SD_4", "label": "Kelas 4", "fase": "Fase B", "maxSentenceWords": 16 },
+          { "id": "SD_5", "label": "Kelas 5", "fase": "Fase C", "maxSentenceWords": 18 },
+          { "id": "SD_6", "label": "Kelas 6", "fase": "Fase C", "maxSentenceWords": 18 }
+        ],
+        "mataPelajaran": [
+          "Bahasa Indonesia",
+          "Matematika",
+          "IPAS (Ilmu Pengetahuan Alam & Sosial)",
+          "Pendidikan Pancasila",
+          "Bahasa Inggris",
+          "Seni & Budaya",
+          "PJOK",
+          "Bahasa Daerah",
+          "Pendidikan Agama (Opsional)"
+        ]
+      },
+      {
+        "id": "SMP",
+        "label": "SMP / MTs",
+        "defaultVisualStyle": "cinematic",
+        "defaultSceneDurSec": 10,
+        "defaultEpDurSec": 40,
+        "subLevels": [
+          { "id": "SMP_7", "label": "Kelas 7", "fase": "Fase D", "maxSentenceWords": 20 },
+          { "id": "SMP_8", "label": "Kelas 8", "fase": "Fase D", "maxSentenceWords": 20 },
+          { "id": "SMP_9", "label": "Kelas 9", "fase": "Fase D", "maxSentenceWords": 22 }
+        ],
+        "mataPelajaran": [
+          "Bahasa Indonesia",
+          "Matematika",
+          "IPA",
+          "IPS",
+          "Bahasa Inggris",
+          "Pendidikan Pancasila",
+          "Informatika",
+          "Seni & Prakarya",
+          "PJOK",
+          "Pendidikan Agama (Opsional)"
+        ]
+      },
+      {
+        "id": "SMA",
+        "label": "SMA / SMK / MA",
+        "defaultVisualStyle": "cinematic",
+        "defaultSceneDurSec": 10,
+        "defaultEpDurSec": 50,
+        "subLevels": [
+          { "id": "SMA_10", "label": "Kelas 10", "fase": "Fase E", "maxSentenceWords": 24 },
+          { "id": "SMA_11", "label": "Kelas 11", "fase": "Fase F", "maxSentenceWords": 24 },
+          { "id": "SMA_12", "label": "Kelas 12", "fase": "Fase F", "maxSentenceWords": 24 }
+        ],
+        "mataPelajaran": [
+          "Bahasa Indonesia",
+          "Matematika",
+          "Fisika",
+          "Kimia",
+          "Biologi",
+          "Ekonomi",
+          "Geografi",
+          "Sosiologi",
+          "Sejarah",
+          "Bahasa Inggris",
+          "Informatika",
+          "Pendidikan Pancasila",
+          "Produktif / Kejuruan SMK",
+          "Pendidikan Agama (Opsional)"
+        ]
+      }
+    ],
+    "formatKonten": [
+      { "id": "MODUL_AJAR", "label": "Video Modul Ajar", "desc": "Penjelasan konsep inti singkat & terstruktur untuk pembuka/penutup kelas." },
+      { "id": "DONGENG_EDUKASI", "label": "Dongeng / Cerita Edukasi", "desc": "Konsep pelajaran dikemas dalam cerita karakter ramah usia." },
+      { "id": "KUIS_REELS", "label": "Kuis Interaktif Reels", "desc": "Pertanyaan cepat 3 opsi + jeda berpikir + pembahasan singkat." },
+      { "id": "ICE_BREAKING", "label": "Ice Breaking Kelas", "desc": "Aktivitas gerak/tebak-tebakan seru 15–30 detik pembangkit fokus." },
+      { "id": "RANGKUMAN_UJIAN", "label": "Rangkuman Ujian / Peta Konsep", "desc": "3–5 poin inti yang sering keluar saat ulangan." },
+      { "id": "EKSPERIMEN_MINI", "label": "Eksperimen Mini Aman", "desc": "Percobaan sains sederhana memakai barang aman di rumah/kelas." }
+    ]
+  },
+  "companionAssets": {
+    "heroBible": [
+      {
+        "name": "Bu Rani",
+        "role": "Guru Pendamping Ceria (32 th)",
+        "voiceId": "Leda",
+        "seriesTag": "EDUKASI_SEKOLAH",
+        "desc": "32-year-old friendly Indonesian teacher, neat bright casual-formal educator outfit (pastel blouse and dark trousers, optional neat headscarf only when school context calls for it), warm expressive smile, holding a small notebook or visual flashcard."
+      },
+      {
+        "name": "Dina",
+        "role": "Siswa Penasaran (9 th)",
+        "voiceId": "Aoede",
+        "seriesTag": "EDUKASI_SEKOLAH",
+        "desc": "9-year-old cheerful Indonesian elementary student, tidy casual learning clothes or generic clean white-red student uniform without school logos, bright curious eyes, backpack."
+      },
+      {
+        "name": "Bima",
+        "role": "Siswa Aktif (10 th)",
+        "voiceId": "Puck",
+        "seriesTag": "EDUKASI_SEKOLAH",
+        "desc": "10-year-old friendly Indonesian elementary boy, neat short black hair, clean casual learning outfit or generic tidy student shirt, enthusiastic smile, holding a magnifying glass or ruler."
+      }
+    ],
+    "setBible": [
+      { "id": "KELAS_CERAH", "icon": "🏫", "label": "Ruang Kelas Cerah", "desc": "Bright tidy Indonesian classroom with large windows, natural daylight, wooden desks, clean green/whiteboard, colorful neat educational posters, indoor potted plant." },
+      { "id": "PERPUSTAKAAN_MINI", "icon": "📚", "label": "Pojok Baca / Perpustakaan", "desc": "Cozy bright reading corner with low wooden bookshelves, colorful storybooks, soft floor mat, warm daylight." },
+      { "id": "HALAMAN_SAINS", "icon": "🌱", "label": "Taman & Lab Mini", "desc": "Clean sunny school garden or simple safe science table with glass jars, plants, paper notes, and wooden trays." }
+    ],
+    "episodeQueueFormat": "SIMPLE_CODE_TITLE_NOTE"
+  },
+  "qaScorecard": {
+    "presetOneClickOk": false,
+    "dnaIsolationOk": false,
+    "languageAndDurationOk": false,
+    "referenceOrModestyPolicyOk": false,
+    "antiMismatchRuleOk": false,
+    "negativePromptOk": false,
+    "driveBackupRoundTripOk": false
+  }
+}

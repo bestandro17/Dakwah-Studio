@@ -1,0 +1,81 @@
+{
+  "$schema_version": "3.0.0",
+  "_doc": "Cetakan baku TKS Studio untuk menambahkan modul/tema produksi baru. Salin file ini, isi nilai yang sesuai, lalu validasi dengan QA Scorecard 7 Poin sebelum dimuat ke aplikasi.",
+  "packMeta": {
+    "packId": "NAMA_PACK_UPPERCASE",
+    "packTitle": "Nama Pack yang Tampil",
+    "packSubtitle": "Ringkasan 1 kalimat target audiens & manfaat",
+    "packGroup": "ISLAM | BUDAYA | LIFESTYLE | NATURE | UMKM | EDUKASI | CUSTOM",
+    "version": "1.0.0",
+    "status": "DRAFT",
+    "tierRequired": "FREE | STARTER | KREATOR | SEKOLAH | ALL_ACCESS",
+    "isNeutralAudience": false,
+    "author": "TKS Studio"
+  },
+  "moduleProfile": {
+    "id": "MODUL_ID_UPPERCASE",
+    "codePrefix": "MOD",
+    "label": "Nama Modul",
+    "icon": "🎬",
+    "accent": "#0B4232",
+    "houseId": "VIRAL",
+    "workflowMode": "SINGLE",
+    "videoFormat": "DIALOGUE | MOVIE_STORYTELLING | PURE_AMBIENT",
+    "genreId": "custom_genre",
+    "genreGroup": "CORE",
+    "visualStyleId": "cinematic",
+    "modestyMode": "NETRAL_UMUM | MUSLIM_DRAMATIC | NONE",
+    "langCode": "id-ID",
+    "sceneDurSec": 10,
+    "epDurSec": 30,
+    "ratio": "9:16",
+    "directorProfile": "VIRAL",
+    "overlayTextOff": false,
+    "zeroVo": false,
+    "referencePolicy": "OFF | DALIL_VIA | DALIL_ISLAM_MAIN | FACT_CHECK_EDU | MEANING_LOCK_JAWA | ZERO_VO_AMBIENT | PRODUCT_TRUTH_UGC",
+    "dalilMode": "OFF",
+    "endCardFooter": "NAMA MODUL • TKS STUDIO",
+    "defaultHashtags": "#TKSStudio #ReelsIndonesia #FBreels",
+    "defaultAffiliateCta": "",
+    "dnaTag": "MODUL_ID_UPPERCASE",
+    "mandatoryNegative": "no watermark, no text overlay errors, no deformed hands, no extra fingers, no flicker",
+    "directivePrompt": "Tulis aturan master prompt singkat, tegas, dan spesifik untuk modul ini."
+  },
+  "dnaPolicy": {
+    "strictScopeBySeriesTag": true,
+    "hidePanelWhenZeroVo": false,
+    "allowCrossThemeImportOptIn": true,
+    "promptSaveNewHeroToActiveTheme": true,
+    "defaultNewHeroTargetTag": "MODUL_ID_UPPERCASE"
+  },
+  "companionAssets": {
+    "heroBible": [
+      {
+        "name": "Nama Tokoh Contoh",
+        "role": "Peran singkat",
+        "voiceId": "Leda",
+        "seriesTag": "MODUL_ID_UPPERCASE",
+        "desc": "Deskripsi visual bahasa Inggris konsisten (usia, wajah, pakaian, ciri khas)."
+      }
+    ],
+    "setBible": [
+      {
+        "id": "LOKASI_UTAMA",
+        "icon": "📍",
+        "label": "Lokasi Utama",
+        "desc": "Deskripsi latar bahasa Inggris yang dikunci."
+      }
+    ],
+    "episodeQueueFormat": "SIMPLE_CODE_TITLE_NOTE | MEANING_LOCK_4_LINE",
+    "subHierarchyLevels": []
+  },
+  "qaScorecard": {
+    "presetOneClickOk": false,
+    "dnaIsolationOk": false,
+    "languageAndDurationOk": false,
+    "referenceOrModestyPolicyOk": false,
+    "antiMismatchRuleOk": false,
+    "negativePromptOk": false,
+    "driveBackupRoundTripOk": false
+  }
+}

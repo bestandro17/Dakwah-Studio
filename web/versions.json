@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "channels": [
     {
       "id": "stable",
@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.32.0",
+      "version": "v2.33.0",
       "path": "../beta/",
-      "note": "Dalil Card PNG Zero-Typo (VIA, Ceramah & Podcast) + Isolasi Dalil per Seri + Ekspor .txt NJ V2.0: Keranjang dalil VIA & DAKWAH/SIARAN terpisah & terlindungi anti-halusinasi (NJ, DT, TKS Kids & TKS Journey terkunci OFF), tema cepat Al-Qur'an (EQuran.id v2) & Hadits (HadeethEnc ID), generator PNG Dalil Card (Amiri RTL, 9:16/16:9/1:1, transparan CapCut, tema VIA Pastel / Zamrud Emas / Broadcast LT), cue scene & tombol Ekspor .txt 200 Ep NJ V2.0."
+      "note": "TKS Studio Beta v2.33.0: Rebranding TKS Studio, Fix BUG-01 (bersihkan aturan busana dari ASMR/Zero-VO/Netral), Strict Theme DNA Isolation (+ Impor Riwayat & Deteksi New Hero), Modul Edukasi & Sekolah (4 level + Wikimedia Commons + Edu Fact Card PNG), UMKM & Affiliate UGC, Buat 3 Angle Ide, Tutorial Kuota 6 Tab, serta License Gate ON/OFF (OPEN_ALL default) + Dashboard Admin."
     }
   ]
 }

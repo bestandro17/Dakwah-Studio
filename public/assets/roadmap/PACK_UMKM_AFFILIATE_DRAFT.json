@@ -1,0 +1,94 @@
+{
+  "$schema_version": "3.0.0",
+  "packMeta": {
+    "packId": "UMKM_AFFILIATE",
+    "packTitle": "TKS UMKM & Affiliate (UGC)",
+    "packSubtitle": "Paket video promosi jujur, UGC review produk, unboxing, before-after & caption siap pakai untuk UMKM, Shopee Affiliate, TikTok Shop & Facebook Reels.",
+    "packGroup": "UMKM",
+    "version": "1.0.0-draft",
+    "status": "DRAFT",
+    "tierRequired": "KREATOR",
+    "isNeutralAudience": true,
+    "author": "TKS Studio"
+  },
+  "moduleProfile": {
+    "id": "UMKM_AFFILIATE",
+    "codePrefix": "UGC",
+    "label": "UMKM & Affiliate (UGC)",
+    "icon": "🛍️",
+    "accent": "#EA580C",
+    "houseId": "VIRAL",
+    "workflowMode": "SINGLE",
+    "videoFormat": "DIALOGUE",
+    "genreId": "ugc_product_review",
+    "genreGroup": "BISNIS",
+    "visualStyleId": "ugc_phone_natural",
+    "modestyMode": "NETRAL_UMUM",
+    "langCode": "id-ID",
+    "sceneDurSec": 5,
+    "epDurSec": 20,
+    "ratio": "9:16",
+    "directorProfile": "VIRAL",
+    "overlayTextOff": false,
+    "zeroVo": false,
+    "referencePolicy": "PRODUCT_TRUTH_UGC",
+    "dalilMode": "OFF",
+    "endCardFooter": "REVIEW JUJUR • TKS STUDIO",
+    "defaultHashtags": "#RekomendasiProduk #ReviewJujur #UMKMIndonesia #ShopeeAffiliate #TikTokShop #FindsIndonesia #RacunBelanja",
+    "defaultAffiliateCta": "Link produk asli & promo terbaru sudah saya sematkan di keranjang/kolom komentar. Pastikan cek ulasan & varian sebelum checkout ya!",
+    "dnaTag": "UMKM_AFFILIATE",
+    "mandatoryNegative": "no fake brand logos, no distorted product packaging, no exaggerated medical claims, no misleading price tags, no deformed hands, no extra fingers, no watermark",
+    "directivePrompt": "MASTER PROMPT UMKM & AFFILIATE (UGC JUJUR): Gaya rekaman smartphone natural terang (bukan iklan TV kaku). Wajib jujur sesuai fungsi nyata produk — DILARANG membuat klaim berlebihan (mis. 'sembuh total 1 hari', '100% pasti kaya', klaim BPOM/halal palsu). Struktur 4 beat (20 dtk / 4×5 dtk): (1) Hook Masalah Relatable 3 dtk, (2) Unboxing/Tunjukkan Produk Close-up, (3) Demo Pakai & Kelebihan Utama + 1 catatan jujur, (4) Penutup natural. CTA keranjang/link WAJIB ditaruh di CAPTION, bukan dipaksakan keras di dialog agar aman dari penalti platform & enak ditonton."
+  },
+  "dnaPolicy": {
+    "strictScopeBySeriesTag": true,
+    "hidePanelWhenZeroVo": false,
+    "allowCrossThemeImportOptIn": true,
+    "promptSaveNewHeroToActiveTheme": true,
+    "defaultNewHeroTargetTag": "UMKM_AFFILIATE"
+  },
+  "ugcSubFormats": [
+    { "id": "PROBLEM_SOLVE", "label": "Masalah → Solusi (20 dtk)", "structure": "Hook Masalah → Kenalkan Produk → Demo → Reaksi Puas" },
+    { "id": "UNBOXING_FIRST", "label": "Unboxing & First Impression (25 dtk)", "structure": "Paket Datang → Buka Rapi → Detail Bahan → Nilai Jujur" },
+    { "id": "BEFORE_AFTER", "label": "Before → After (15 dtk)", "structure": "Kondisi Awal → Pakai Cepat → Hasil Nyata" },
+    { "id": "LISTICLE_3", "label": "3 Rekomendasi Wajib Punya (30 dtk)", "structure": "Hook Daftar → Item 1 → Item 2 → Item 3 + Pilihan Favorit" },
+    { "id": "POV_HARIAN", "label": "POV Pemakaian Harian (20 dtk)", "structure": "Aktivitas Rumah/Kerja → Momen Terbantu → Close-up Produk" }
+  ],
+  "captionTemplates": {
+    "shopeeAffiliate": "Sering bingung cari {PRODUK}? Yang bikin suka: {MANFAAT_UTAMA}. Catatan jujur: {CATATAN_JUJUR}. Cek link produk asli & harga promo di sini: {LINK_AFFILIATE} — {HASHTAGS}",
+    "tiktokShop": "{HOOK_MASALAH} Akhirnya ketemu {PRODUK} yang kepake banget tiap hari! Klik keranjang kuning buat cek varian {VARIAN}. {HASHTAGS}",
+    "facebookReels": "{HOOK_MASALAH} Saya sudah coba {PRODUK}, ini plus-minusnya secara jujur: {POIN_PLUS} | {CATATAN_JUJUR}. Link produk saya taruh di komentar pertama ya! {HASHTAGS}"
+  },
+  "companionAssets": {
+    "heroBible": [
+      {
+        "name": "Nadia",
+        "role": "Kreator UGC Rumah Tangga (27 th)",
+        "voiceId": "Leda",
+        "seriesTag": "UMKM_AFFILIATE",
+        "desc": "27-year-old approachable Indonesian woman, warm natural smile, wearing clean casual sage-cream everyday home outfit, natural window daylight, filming friendly handheld smartphone product review."
+      },
+      {
+        "name": "Arif",
+        "role": "Kreator UGC Gadget & Harian (30 th)",
+        "voiceId": "Orus",
+        "seriesTag": "UMKM_AFFILIATE",
+        "desc": "30-year-old friendly Indonesian man, neat casual plain polo or t-shirt, clean bright desk setup, relaxed genuine expression, holding everyday gadgets/accessories naturally."
+      }
+    ],
+    "setBible": [
+      { "id": "MEJA_ESTETIK", "icon": "📦", "label": "Meja Unboxing Terang", "desc": "Clean bright wooden desk near a window with soft natural daylight, neutral cream wall, small potted plant, minimalist cozy background for product close-ups." },
+      { "id": "RUMAH_MINIMALIS", "icon": "🏠", "label": "Sudut Rumah Rapi", "desc": "Tidy realistic Indonesian living room or kitchen counter, bright morning daylight, clean surface for practical everyday product demonstrations." }
+    ],
+    "episodeQueueFormat": "SIMPLE_CODE_TITLE_NOTE"
+  },
+  "qaScorecard": {
+    "presetOneClickOk": false,
+    "dnaIsolationOk": false,
+    "languageAndDurationOk": false,
+    "referenceOrModestyPolicyOk": false,
+    "antiMismatchRuleOk": false,
+    "negativePromptOk": false,
+    "driveBackupRoundTripOk": false
+  }
+}

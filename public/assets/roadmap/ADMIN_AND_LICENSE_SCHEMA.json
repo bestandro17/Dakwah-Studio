@@ -1,0 +1,114 @@
+{
+  "$schema_version": "3.0.0",
+  "_doc": "Skema mesin License Gate & Dashboard Admin TKS Studio. Default OPEN ALL (enabled: false) selama masa pengembangan & testing. Saat dijual ke publik, hubungkan backend tipis gratis (Firebase Auth + Firestore Spark atau Cloudflare Worker + webhook Scalev/Lynk.id/Mayar). Semua proyek, aset, dan backup pengguna TETAP disimpan di Google Drive masing-masing user.",
+  "featureFlags": {
+    "licenseGateEnabled": false,
+    "defaultModeWhenDisabled": "OPEN_ALL",
+    "simulationModeAllowedForAdmin": true,
+    "requireServerVerificationInProd": true,
+    "dataStoragePolicy": "USER_OWN_GOOGLE_DRIVE"
+  },
+  "ownerConfig": {
+    "adminEmails": ["bestandro17@gmail.com"],
+    "supportWhatsappPlaceholder": "+62-ISI-NOMOR-CS-SAAT-LAUNCH",
+    "checkoutUrlPlaceholder": "https://scalev.id/tks-studio-placeholder",
+    "brandName": "TKS Studio",
+    "brandHandle": "@tksstudio.id"
+  },
+  "recommendedFreeBackends": [
+    {
+      "option": "A",
+      "name": "Firebase Auth (Google Login) + Firestore Spark",
+      "cost": "Rp 0 (kuota gratis besar untuk metadata lisensi tipis)",
+      "bestFor": "Peluncuran cepat dengan Dashboard Admin real-time"
+    },
+    {
+      "option": "B",
+      "name": "Cloudflare Worker + KV/D1 + Webhook Scalev/Lynk.id/Mayar",
+      "cost": "Rp 0 (free tier sangat lega untuk cek email→paket)",
+      "bestFor": "Otomatisasi akses begitu pembayaran checkout masuk"
+    }
+  ],
+  "plans": [
+    {
+      "planId": "FREE_BYOK",
+      "label": "Gratis (BYOK Demo)",
+      "billingCycle": "LIFETIME",
+      "priceIdrPlaceholder": 0,
+      "allowedPacks": ["ASMR_ALAM", "TKS_JOURNEY"],
+      "aiKeyPolicy": "USER_BYOK_FREE",
+      "driveSync": true
+    },
+    {
+      "planId": "MUSLIM_PACK",
+      "label": "Paket Kreator Muslim",
+      "billingCycle": "MONTHLY",
+      "priceIdrPlaceholder": 0,
+      "allowedPacks": ["VIA", "CERAMAH_PODCAST", "DALIL_CARD_PNG", "ASMR_ALAM"],
+      "aiKeyPolicy": "USER_BYOK_FREE",
+      "driveSync": true
+    },
+    {
+      "planId": "SEKOLAH_PACK",
+      "label": "Paket Guru & Sekolah",
+      "billingCycle": "MONTHLY",
+      "priceIdrPlaceholder": 0,
+      "allowedPacks": ["EDUKASI_SEKOLAH", "TKS_KIDS"],
+      "aiKeyPolicy": "USER_BYOK_FREE",
+      "driveSync": true
+    },
+    {
+      "planId": "UMKM_PACK",
+      "label": "Paket UMKM & Affiliate",
+      "billingCycle": "MONTHLY",
+      "priceIdrPlaceholder": 0,
+      "allowedPacks": ["UMKM_AFFILIATE", "DAPUR_TAKESHI"],
+      "aiKeyPolicy": "USER_BYOK_FREE",
+      "driveSync": true
+    },
+    {
+      "planId": "ALL_ACCESS",
+      "label": "TKS Studio All-Access",
+      "billingCycle": "MONTHLY",
+      "priceIdrPlaceholder": 0,
+      "allowedPacks": ["*"],
+      "aiKeyPolicy": "USER_BYOK_FREE",
+      "driveSync": true
+    }
+  ],
+  "customerRecordSchema": {
+    "email": "user@gmail.com",
+    "displayName": "Nama Pelanggan",
+    "phoneWhatsapp": "",
+    "status": "ACTIVE | TRIAL | EXPIRED | SUSPENDED",
+    "planId": "ALL_ACCESS",
+    "customPacks": [],
+    "activatedAt": "ISO-8601",
+    "expiresAt": "ISO-8601 | LIFETIME",
+    "paymentRef": "ID invoice Scalev/Lynk.id/manual",
+    "usageSummary": {
+      "totalProjectsGenerated": 0,
+      "lastActiveAt": "ISO-8601",
+      "favoriteModule": "VIA",
+      "driveConnected": false
+    },
+    "adminNotes": ""
+  },
+  "usageEventSchema": {
+    "eventId": "evt_uuid",
+    "email": "user@gmail.com",
+    "timestamp": "ISO-8601",
+    "moduleId": "EDUKASI_SEKOLAH",
+    "action": "GENERATE_STORYBOARD | EXPORT_DALIL_PNG | BACKUP_DRIVE | PLAN_RENEWED",
+    "status": "OK | ERROR",
+    "meta": {}
+  },
+  "adminDashboardModules": [
+    { "id": "OVERVIEW", "label": "Ringkasan", "metrics": ["Total Pelanggan", "Aktif", "Akan Habis <7 Hari", "Expired", "Pack Terpopuler"] },
+    { "id": "CUSTOMERS", "label": "Database Pelanggan", "actions": ["Tambah Manual", "Cari/Filter Email", "Edit Paket", "Suspend/Aktifkan"] },
+    { "id": "RENEWALS", "label": "Masa Aktif & Renewal", "actions": ["Perpanjang +30/+90/+365 Hari", "Upgrade/Downgrade Pack", "Catat Ref Pembayaran", "Peringatan H-7"] },
+    { "id": "USAGE_HISTORY", "label": "Riwayat Penggunaan", "actions": ["Filter per Email/Modul/Tanggal", "Ringkas Tren Fitur", "Ekspor CSV"] },
+    { "id": "GATE_CONTROL", "label": "Sakelar License Gate", "actions": ["Toggle OPEN_ALL vs LICENSE_GATE_ON", "Preview Layar Non-Pembeli", "Status Koneksi Backend"] },
+    { "id": "PACK_CATALOG", "label": "Manajemen Paket & Tema", "actions": ["Atur Theme Pack per Tier", "Set Status Draft/Beta/Publik"] }
+  ]
+}
