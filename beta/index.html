@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>Dakwah Studio Beta v2.31.0 — NJ Series V2.0 (200 Ep, Kunci Makna &amp; Auditor)</title>
+  <title>Dakwah Studio Beta v2.32.0 — Dalil Card PNG (VIA, Ceramah &amp; Podcast)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #0B4232;
@@ -825,7 +825,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.31.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.32.0</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
           <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
@@ -1763,7 +1763,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.31.0";
+      const APP_VERSION = "v2.32.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -2319,7 +2319,7 @@ function corsHeaders() {
           houseId: "JAWA", workflowMode: "SINGLE", videoFormat: "DIALOGUE",
           genreId: "jawa_nasihat", genreGroup: "JAWA", visualStyleId: "cinematic",
           modestyMode: "MUSLIM_DRAMATIC", langCode: "jv-ID", sceneDurSec: 10, epDurSec: 30,
-          ratio: "9:16", directorProfile: "JAWA_POETIC",
+          ratio: "9:16", directorProfile: "JAWA_POETIC", dalilMode: "OFF",
           endCardFooter: "NASIHAT JAWA • TKS STUDIO",
           defaultHashtags: "#NasihatJawa #PituturLuhur #FilosofiJawa #Hikmah #Jawa #FBreels",
           defaultAffiliateCta: "",
@@ -2331,7 +2331,7 @@ function corsHeaders() {
           houseId: "DAKWAH", workflowMode: "SINGLE", videoFormat: "DIALOGUE",
           genreId: "kids", genreGroup: "CORE", visualStyleId: "pixar_3d",
           modestyMode: "MUSLIM_DRAMATIC", langCode: "id-ID", sceneDurSec: 5, epDurSec: 15,
-          ratio: "9:16", directorProfile: "VIRAL",
+          ratio: "9:16", directorProfile: "VIRAL", dalilMode: "VIA",
           endCardFooter: "VIDEO ISLAM ANAK • TKS STUDIO",
           defaultHashtags: "#VideoIslamAnak #DakwahAnak #TausiyahAnak #ParentingMuslim #EdukasiAnak #FBreels",
           defaultAffiliateCta: "Cek rekomendasi buku cerita & perlengkapan anak Muslim di keranjang/link bio ya, Bunda!",
@@ -2343,7 +2343,7 @@ function corsHeaders() {
           houseId: "VIRAL", workflowMode: "SINGLE", videoFormat: "DIALOGUE",
           genreId: "food_travelers", genreGroup: "LIFESTYLE", visualStyleId: "cinematic",
           modestyMode: "MUSLIM_DRAMATIC", langCode: "id-ID", sceneDurSec: 10, epDurSec: 30,
-          ratio: "9:16", directorProfile: "DOCU", overlayTextOff: true,
+          ratio: "9:16", directorProfile: "DOCU", overlayTextOff: true, dalilMode: "OFF",
           endCardFooter: "DAPUR TAKESHI • RESEP RUM. MURAH",
           defaultHashtags: "#FBreels #DapurTakeshi #ResepRumahan #MasakanIndonesia #VlogMasak #MasakBareng",
           defaultAffiliateCta: "",
@@ -2355,7 +2355,7 @@ function corsHeaders() {
           houseId: "VIRAL", workflowMode: "SINGLE", videoFormat: "DIALOGUE",
           genreId: "kids", genreGroup: "CORE", visualStyleId: "pixar_3d",
           modestyMode: "MUSLIM_DRAMATIC", langCode: "id-ID", sceneDurSec: 5, epDurSec: 15,
-          ratio: "9:16", directorProfile: "VIRAL",
+          ratio: "9:16", directorProfile: "VIRAL", dalilMode: "OFF",
           endCardFooter: "TKS KIDS • ANIMASI CERIA",
           defaultHashtags: "#TKSKids #AnimasiAnak #CeritaLucuAnak #EdukasiAnak #ReelsAnak #FBreels",
           defaultAffiliateCta: "Mainan edukatif & buku aktivitas seru untuk si kecil ada di keranjang/link bio!",
@@ -2367,7 +2367,7 @@ function corsHeaders() {
           houseId: "VIRAL", workflowMode: "SINGLE", videoFormat: "MOVIE_STORYTELLING",
           genreId: "vlog_travelers", genreGroup: "LIFESTYLE", visualStyleId: "cinematic",
           modestyMode: "MUSLIM_DRAMATIC", langCode: "id-ID", sceneDurSec: 8, epDurSec: 24,
-          ratio: "9:16", directorProfile: "DOCU",
+          ratio: "9:16", directorProfile: "DOCU", dalilMode: "OFF",
           endCardFooter: "TKS JOURNEY • PETUALANGAN",
           defaultHashtags: "#TKSJourney #TravelVlogIndonesia #JelajahNusantara #WisataDesa #AlamIndonesia #FBreels",
           defaultAffiliateCta: "Cek perlengkapan traveling & outdoor andalan TKS Journey di keranjang/link bio!",
@@ -2428,7 +2428,8 @@ function corsHeaders() {
       const NJ_V2_SEED_COMPACT = [["NJ001","OJO DUMEH","P","Jangan mentang-mentang punya kelebihan lalu merendahkan orang.","orang kaya memperlakukan tetangga lamanya dengan buruk.","A"],["NJ002","OJO ADIGANG, ADIGUNG, ADIGUNA","P","Jangan menyombongkan kekuatan, kekuasaan, atau kepintaran.","orang berkuasa gagal karena meremehkan orang kecil.","A"],["NJ003","OJO KEMINTER","M","Jangan merasa paling pintar dan menolak pendapat orang lain.","orang sok tahu melakukan kesalahan karena tidak mau mendengar.","A"],["NJ004","DADI WONG KUDU ANDHAP ASOR","M","Rendah hati bukan merendahkan diri; tetap menghormati siapa pun tanpa merasa lebih tinggi.","Orang berilmu membantu warga sederhana dengan sopan dan tidak memamerkan kepintarannya.","A"],["NJ005","OJO KEMENTHUS","M","Jangan congkak atau merasa paling hebat.","seseorang membanggakan diri, lalu menyadari keterbatasannya.","A"],["NJ006","OJO NESU","M","Kendalikan amarah sebelum berbicara atau bertindak.","seseorang menahan emosi saat dipancing pertengkaran.","A"],["NJ007","OJO KESUSU","M","Jangan terburu-buru mengambil keputusan.","orang tergesa memilih jalan lalu menghadapi akibatnya.","A"],["NJ008","ALON-ALON WATON KELAKON","P","Bertindak cermat dan terarah, bukan asal lambat.","pekerjaan yang selesai rapi karena dikerjakan teliti.","A"],["NJ009","OJO NGERSULA","M","Jangan terus menggerutu tanpa mencari jalan keluar.","orang mengeluh tentang pekerjaan, sementara masalahnya tak diselesaikan.","A"],["NJ010","OJO IRI ATI","M","Jangan iri atas rezeki atau keberhasilan orang lain.","seseorang sibuk membandingkan hidup, lalu lupa mengembangkan dirinya.","A"],["NJ011","OJO KERAS KEPALA","M","Terbuka terhadap masukan yang masuk akal.","seseorang menolak saran, kemudian mengakui kesalahannya.","A"],["NJ012","OJO PLIN-PLAN","M","Jangan mudah berubah pendirian karena tekanan sesaat.","seseorang menepati keputusan yang sudah dipertimbangkan.","A"],["NJ013","OJO MALES","M","Jangan membiasakan diri menghindari usaha.","kesempatan datang, tetapi tokoh memilih bermalas-malasan.","A"],["NJ014","OJO KAKEHAN ALASAN","M","Jangan menjadikan alasan sebagai cara lari dari tanggung jawab.","pekerjaan terbengkalai karena selalu ditunda.","A"],["NJ015","OJO GAMPANG NYERAH","M","Jangan berhenti hanya karena mengalami kegagalan.","seseorang memperbaiki hasil kerja setelah percobaan pertama gagal.","A"],["NJ016","OJO NGEMIS PUJIAN","M","Berbuat baik bukan semata-mata untuk dipuji.","seseorang membantu diam-diam tanpa menunggu ucapan terima kasih.","A"],["NJ017","OJO SENENG NGECE","M","Jangan menjadikan kekurangan orang sebagai bahan ejekan.","seseorang diejek karena penampilannya, lalu dibela dengan bijak.","A"],["NJ018","OJO GAMPANG TERSINGGUNG","M","Jangan cepat bereaksi sebelum memahami maksud ucapan.","salah paham yang selesai setelah kedua pihak berbicara.","A"],["NJ019","OJO KAKEHAN MAIDO","M","Jangan hanya mencela; berikan solusi yang membangun.","orang yang mengkritik diminta ikut memperbaiki masalah.","A"],["NJ020","OJO NGAPUSI","M","Jangan berbohong untuk memperoleh keuntungan.","kebohongan dalam transaksi terbongkar.","A"],["NJ021","OJO NYINDIR","M","Sampaikan keberatan dengan jujur dan santun.","sindiran memicu salah paham, lalu tokoh belajar bicara langsung.","A"],["NJ022","OJO NGADU DOMBA","M","Jangan memecah hubungan dengan menyebarkan cerita.","dua sahabat hampir bertengkar akibat kabar yang dipelintir.","A"],["NJ023","OJO NGOMONG SAKAREPE DEWE","M","Pikirkan dampak ucapan sebelum berbicara.","kata-kata kasar melukai orang dekat.","A"],["NJ024","OJO MERASA PALING BENER","M","Jangan menutup diri dari fakta dan pendapat lain.","tokoh akhirnya mengakui bahwa ia salah.","A"],["NJ025","OJO LALI NGACA","M","Periksa kekurangan diri sebelum menghakimi orang lain.","tokoh mencela orang, lalu menyadari kesalahan serupa pada dirinya.","A"],["NJ026","NGAJENI WONG TUO","N","Hormati orang tua dengan ucapan dan tindakan.","anak dewasa merawat dan mendengarkan orang tuanya.","B"],["NJ027","OJO KASAR KARO BOJO","M","Jangan menyakiti pasangan dengan ucapan atau tindakan.","pertengkaran rumah tangga diselesaikan dengan komunikasi.","B"],["NJ028","OJO LALI KELUARGA","M","Jangan mengejar pekerjaan sampai melupakan keluarga.","seseorang pulang dan menyadari anaknya menunggu.","B"],["NJ029","OJO MUNG NUNTUT KARO BOJO","M","Jangan hanya menuntut pasangan; hargai perjuangannya.","suami dan istri saling memahami beban masing-masing.","B"],["NJ030","OJO MBEDAKKE ANAK","M","Berikan kasih sayang dan kesempatan secara adil.","orang tua menyadari perlakuan berbeda terhadap dua anak.","B"],["NJ031","OJO LALI NDIDIK ANAK","M","Pendidikan anak dimulai dari teladan keluarga.","anak meniru perilaku baik orang tuanya.","B"],["NJ032","OJO BENTAK ANAK","M","Tegas tanpa merendahkan atau menakut-nakuti.","orang tua mengganti bentakan dengan penjelasan.","B"],["NJ033","OJO LALI NGAJAK ANAK NGOBROL","M","Dengarkan perasaan dan cerita anak.","orang tua meletakkan ponsel untuk mendengarkan anak.","B"],["NJ034","OJO GENGSI NYUWUN SEPURO","M","Jangan gengsi meminta maaf kepada keluarga.","orang tua mengakui kesalahan kepada anak.","B"],["NJ035","NGAJENI MOROTUO","N","Hormati mertua dan jaga hubungan keluarga pasangan.","menantu menyambut dan membantu mertua.","B"],["NJ036","OJO LALI KIRIM KABAR","M","Perhatian sederhana menjaga kedekatan keluarga.","anak merantau menelepon orang tuanya.","B"],["NJ037","OJO REBUTAN KARO SEDULUR","M","Jangan biarkan persaingan merusak persaudaraan.","saudara berselisih soal harta, lalu berdamai.","B"],["NJ038","TULUNG-TINULUNG KARO SEDULUR","N","Saling membantu tanpa terus menghitung balasan.","saudara membantu ketika keluarga tertimpa kesulitan.","B"],["NJ039","OJO NGOMONG ELEK KARO SEDULUR","M","Jangan menjelekkan keluarga sendiri.","konflik saudara diselesaikan melalui musyawarah.","B"],["NJ040","OJO LALI SILATURAHMI","M","Rawat hubungan meskipun berjauhan.","keluarga lama bertemu kembali.","B"],["NJ041","OMAH KUWI PANGGONAN AYEM","M","Rumah harus menjadi tempat aman dan nyaman.","keluarga saling mendengarkan saat makan bersama.","B"],["NJ042","MIKUL DHUWUR, MENDHEM JERO","P/N","Junjung kebaikan orang tua dan jaga kehormatan keluarga secara bijaksana; bukan menutupi kejahatan.","anak mengenang jasa orang tua sambil menyelesaikan masalah keluarga dengan benar.","B"],["NJ043","OJO NGUNGKIT KESALAHAN LAWAS","M","Jangan terus menggunakan kesalahan lama untuk melukai pasangan atau keluarga.","pertengkaran berhenti ketika tokoh memilih fokus pada solusi.","B"],["NJ044","OJO MUNG NYALAHKE BOJO","M","Jangan menjadikan pasangan kambing hitam setiap masalah.","pasangan membagi tanggung jawab rumah tangga.","B"],["NJ045","OJO LALI NGAJENI ANAK","M","Hormati anak sebagai pribadi yang sedang belajar tumbuh.","orang tua meminta pendapat anak dengan sungguh-sungguh.","B"],["NJ046","OJO NGANCAM ANAK","M","Jangan menggunakan ancaman sebagai pola mendidik.","orang tua menjelaskan konsekuensi dengan tenang.","B"],["NJ047","OJO JANJI SING ORA BISA DITEPATI","M","Jangan memberi harapan palsu kepada anak.","anak menunggu janji yang tidak ditepati, lalu orang tua memperbaikinya.","B"],["NJ048","OJO LALI NGURUS WONG TUO","M","Perhatikan kebutuhan orang tua yang semakin lanjut usia.","anak membantu orang tua beraktivitas.","B"],["NJ049","OJO NGUTAMAKKE GENGSI TINIMBANG KELUARGA","M","Jangan mengorbankan kebutuhan keluarga demi penampilan sosial.","keluarga memilih kebutuhan pokok daripada pamer kemewahan.","B"],["NJ050","OJO LALI MATUR NUWUN KARO KELUARGA","M","Jangan menganggap pengorbanan keluarga sebagai hal biasa.","anggota keluarga saling berterima kasih atas pekerjaan kecil.","B"],["NJ051","TEPA SLIRA","N","Menimbang perasaan orang lain sebelum bertindak.","tokoh mengecilkan suara karena tetangga sedang sakit.","C"],["NJ052","GUYUB RUKUN","N","Menjaga kerukunan dan menyelesaikan perselisihan secara damai.","warga berbeda pendapat akhirnya bermusyawarah.","C"],["NJ053","GOTONG ROYONG","N","Beban bersama menjadi ringan ketika dikerjakan bersama.","warga memperbaiki jalan kampung.","C"],["NJ054","SAMBATAN","N","Saling membantu dalam pekerjaan atau hajatan warga.","tetangga membantu memasang tenda hajatan.","C"],["NJ055","GUGUR GUNUNG","N","Kerja bersama demi kepentingan masyarakat.","warga membersihkan saluran air bersama.","C"],["NJ056","OJO NGRASANI","M","Jangan membicarakan keburukan orang di belakangnya.","obrolan gosip dihentikan dengan ajakan bicara baik-baik.","C"],["NJ057","OJO NGUTANG TANPA ITUNG-ITUNGAN","M","Jangan berutang tanpa menghitung kemampuan membayar.","keluarga menyusun anggaran sebelum meminjam.","C"],["NJ058","OJO LALI BAYAR UTANG","M","Tunaikan kewajiban kepada orang yang telah membantu.","tokoh datang membayar utang sesuai kesepakatan.","C"],["NJ059","OJO PAMER KARO TETANGGA","M","Jangan membuat tetangga merasa rendah dengan pamer kekayaan.","tokoh memilih hidup sederhana.","C"],["NJ060","OJO NGATUR URIP TETANGGA","M","Hormati privasi dan keputusan rumah tangga orang lain.","warga menahan diri dari campur tangan.","C"],["NJ061","OJO NGALAHKE TETANGGA","M","Jangan menjadikan hidup bertetangga sebagai perlombaan.","dua keluarga berhenti saling pamer.","C"],["NJ062","OJO CURIGA TANPA BUKTI","M","Jangan menuduh tetangga tanpa dasar.","salah sangka diselesaikan setelah fakta diketahui.","C"],["NJ063","OJO LALI NYAPA","M","Sapaan menjaga keakraban dan rasa hormat.","tetangga yang lama tak bertegur sapa mulai menyapa.","C"],["NJ064","OJO NGOMONG MBURI","M","Selesaikan masalah secara langsung dan santun.","warga berbicara baik-baik dengan orang yang bersangkutan.","C"],["NJ065","OJO NOLAK REWANG TANPA ALASAN","M","Jangan menutup diri dari kebiasaan saling membantu jika mampu.","warga ikut membantu hajatan.","C"],["NJ066","OJO NGELUH TANPA SOLUSI","M","Sampaikan masalah kampung dengan usulan perbaikan.","warga mengusulkan solusi saat rapat.","C"],["NJ067","JAGA RESIK KAMPUNG","N","Kebersihan lingkungan adalah tanggung jawab bersama.","warga membersihkan selokan dan jalan.","C"],["NJ068","OJO BUANG SAMPAH SEMBARANGAN","M","Jangan merusak lingkungan yang digunakan bersama.","orang membuang sampah pada tempatnya.","C"],["NJ069","OJO NGAPUSI WARGA","M","Jangan menipu atau menyalahgunakan kepercayaan masyarakat.","pengurus mengembalikan uang kas secara transparan.","C"],["NJ070","OJO LALI MUSYAWARAH","N","Cari keputusan bersama dengan mendengarkan berbagai pihak.","rapat kampung yang semula tegang menjadi tertib.","C"],["NJ071","RUMANGSA MELU HANDARBENI","N","Merasa ikut memiliki dan bertanggung jawab atas lingkungan.","warga menjaga fasilitas umum.","C"],["NJ072","RUMANGSA WAJIB HANGRUNGKEBI","N","Merasa wajib menjaga sesuatu yang menjadi tanggung jawab bersama.","warga mencegah kerusakan fasilitas kampung.","C"],["NJ073","AJA MENANG DEWE","P/N","Jangan memaksakan kemenangan sendiri.","tokoh mengalah demi keputusan yang adil.","C"],["NJ074","WANI NGALAH LUHUR WEKASANE","P","Mengalah secara bijak dapat menjaga hubungan dan kehormatan.","dua orang berhenti bertengkar demi perdamaian.","C"],["NJ075","YEN MENANG AJA SAWENANG-WENANG","P","Jangan sewenang-wenang ketika berada di posisi unggul.","pemenang memberi kesempatan pihak yang kalah.","C"],["NJ076","OJO MBURU DUIT TOK","M","Jangan menjadikan uang satu-satunya tujuan hidup.","pekerja menyadari keluarganya membutuhkan waktu bersama.","D"],["NJ077","OJO LALI ASAL-USUL","M","Jangan melupakan asal-usul dan orang yang pernah membantu.","orang sukses kembali menemui guru lamanya.","D"],["NJ078","OJO NGELUH REJEKI","M","Jangan hanya mengeluh; evaluasi usaha dan peluang.","pedagang memperbaiki cara berjualan.","D"],["NJ079","OJO LALI KERJA KERAS","M","Hasil baik memerlukan usaha dan ketekunan.","petani merawat tanaman sampai panen.","D"],["NJ080","OJO NGAPUSI DAGANG","M","Jangan menipu pembeli atau memanipulasi kualitas barang.","pedagang mengembalikan timbangan ke ukuran benar.","D"],["NJ081","OJO LALI NABUNG","M","Sisihkan penghasilan untuk kebutuhan mendatang.","keluarga memasukkan uang ke tabungan.","D"],["NJ082","OJO BOROS","M","Bedakan kebutuhan dan keinginan.","tokoh membatalkan pembelian yang tidak diperlukan.","D"],["NJ083","OJO PAMER REJEKI","M","Jangan memamerkan harta demi pengakuan.","tokoh memilih membantu daripada memamerkan barang baru.","D"],["NJ084","OJO NGIRI REJEKINE WONG","M","Jangan iri pada rezeki orang lain.","pedagang fokus memperbaiki dagangannya sendiri.","D"],["NJ085","OJO NGREMEHKE PEMBELI","M","Hargai pembeli dengan pelayanan yang jujur.","pedagang melayani pelanggan lanjut usia dengan sabar.","D"],["NJ086","OJO NUNDA-NUNDA KERJA","M","Selesaikan tugas tepat waktu.","pekerja menyelesaikan tugas sebelum tenggat.","D"],["NJ087","OJO LALI ISTIRAHAT","M","Kerja perlu diimbangi istirahat.","pekerja berhenti sejenak setelah pekerjaan berat.","D"],["NJ088","OJO NGAPUSI BOS","M","Jangan memanipulasi laporan atau pekerjaan.","karyawan memilih jujur tentang kesalahan kerja.","D"],["NJ089","OJO NGREMEHKE KANCA KERJA","M","Hargai kontribusi setiap rekan kerja.","tim mengakui peran petugas kebersihan.","D"],["NJ090","OJO TEKAN TELAT","M","Hargai waktu dan kesepakatan.","pekerja datang lebih awal untuk menyiapkan tugas.","D"],["NJ091","KERJA KANGGO URIP, DUDU URIP KANGGO KERJA","N/M","Pekerjaan penting, tetapi bukan seluruh kehidupan.","tokoh menutup laptop dan menghabiskan waktu bersama keluarga.","D"],["NJ092","NRIMA ING PANDUM","N","Menerima bagian atau keadaan dengan lapang hati, bukan berhenti berusaha.","petani menerima hasil panen sederhana sambil merencanakan musim berikutnya.","D"],["NJ093","JER BASUKI MAWA BEYA","P","Keberhasilan memerlukan biaya, usaha, atau pengorbanan yang sepadan.","pemuda berlatih tekun untuk mencapai keahlian.","D"],["NJ094","SEPI ING PAMRIH, RAME ING GAWE","N","Bekerja sungguh-sungguh tanpa menjadikan pujian sebagai tujuan utama.","warga menyelesaikan pekerjaan sosial tanpa mencari sorotan.","D"],["NJ095","OJO NGGAMPANGKE DUIT","M","Hargai uang hasil kerja dan gunakan dengan bijak.","seseorang menghitung pengeluaran sebelum membeli.","D"],["NJ096","OJO NGUTANG KANGGO GAYA","M","Jangan berutang demi mempertahankan penampilan.","tokoh menolak membeli barang mewah dengan pinjaman.","D"],["NJ097","OJO NGAPUSI TIMBANGAN","M","Jangan mengurangi hak pembeli dalam transaksi.","pedagang mengoreksi timbangan yang tidak tepat.","D"],["NJ098","OJO NGGAMPANGKE PEKERJAAN WONG","M","Jangan meremehkan pekerjaan orang lain.","seseorang menghargai pekerja kasar yang menyelesaikan tugas penting.","D"],["NJ099","OJO NYALAHGUNAKKE WEWENANG","M","Jangan memakai jabatan atau kuasa untuk menekan orang lain atau mengambil keuntungan pribadi.","Seorang atasan menolak permintaan curang dan menggunakan kewenangannya untuk melindungi anggota tim.","D"],["NJ100","OJO LALI TANGGUNG JAWAB","M","Jangan meninggalkan kewajiban saat keadaan tidak nyaman.","pekerja menyelesaikan tugas yang sudah diterima.","D"],["NJ101","OJO LALI NGAJENI GURU","M","Hormati orang yang mengajarkan ilmu.","murid dewasa kembali mengucapkan terima kasih kepada gurunya.","E"],["NJ102","OJO LALI SINAU","M","Jangan berhenti belajar meskipun sudah dewasa.","seorang ayah belajar keterampilan baru bersama anaknya.","E"],["NJ103","OJO NYONTEK","M","Jangan mengambil hasil kerja orang lain sebagai milik sendiri.","siswa memilih mengerjakan ujian dengan jujur.","E"],["NJ104","OJO LALI TATA KRAMA","N","Jaga kesopanan dalam sikap dan perilaku sesuai situasi serta lawan bicara.","Pemuda bersikap sopan saat bertamu dan menghormati tuan rumah.","E"],["NJ105","OJO NGOMONG KASAR","M","Ucapan kasar dapat melukai orang meskipun tidak ada kekerasan fisik.","seseorang memperbaiki ucapannya setelah melihat temannya tersinggung.","E"],["NJ106","OJO LALI PAMIT","M","Beri tahu orang rumah ketika hendak pergi.","anak berpamitan kepada orang tua sebelum berangkat.","E"],["NJ107","OJO NYELA WONG NGOMONG","M","Dengarkan orang sampai selesai sebelum menanggapi.","tokoh menahan diri untuk tidak memotong pembicaraan.","E"],["NJ108","OJO TAKON SING NGLARANI","M","Jangan bertanya dengan cara mempermalukan atau melukai perasaan.","seseorang mengganti pertanyaan sensitif dengan ucapan empatik.","E"],["NJ109","OJO LALI NGAJENI TAMU","N","Sambut tamu dengan ramah dan hormat.","keluarga menyambut tamu yang datang ke rumah.","E"],["NJ110","OJO LALI MATUR NUWUN","M","Biasakan berterima kasih atas bantuan sekecil apa pun.","anak berterima kasih kepada petugas kebersihan.","E"],["NJ111","AJINING DIRI SAKA LATHI","P","Kehormatan seseorang tercermin dari tutur katanya.","Tokoh memilih kata yang santun ketika berbeda pendapat.","E"],["NJ112","AJINING RAGA SAKA BUSANA","P","Penampilan yang pantas menunjukkan penghormatan terhadap diri dan situasi.","pemuda berpakaian rapi saat menghadiri acara adat.","E"],["NJ113","EMPAN PAPAN","N","Tahu menempatkan diri sesuai keadaan dan tempat.","tokoh menyesuaikan perilaku ketika berada di rumah duka dan pesta.","E"],["NJ114","TANGGAP ING SASMITA","N","Peka terhadap isyarat dan perasaan orang lain.","seseorang menyadari temannya sedang tidak nyaman lalu mengubah topik.","E"],["NJ115","AJA WATON OMONG","P/N","Jangan berbicara sembarangan tanpa memikirkan kebenaran dan akibatnya.","tokoh menghentikan rumor sebelum menyebarkannya.","E"],["NJ116","MENENG KUWI EMAS","P/N","Dalam keadaan tertentu, diam lebih bijaksana daripada membalas provokasi atau memperpanjang pertengkaran.","Tokoh memilih tidak membalas hinaan, menenangkan diri, lalu mengajak bicara saat suasana membaik.","E"],["NJ117","NGONO YO NGONO, NING OJO NGONO","P/N","Sesuatu yang boleh dilakukan tetap memiliki batas kepantasan.","bercanda yang berlebihan membuat teman terluka, lalu tokoh meminta maaf.","E"],["NJ118","KEBO NUSU GUDEL","P","Orang yang lebih tua pun dapat belajar dari generasi muda.","Kakek belajar menggunakan teknologi dari cucunya.","E"],["NJ119","NGELMU KUWI KALAKONE KANTHI LAKU","P/N","Ilmu harus diwujudkan dalam perilaku, bukan hanya diucapkan.","orang yang mengajarkan kejujuran terlihat jujur dalam transaksi.","E"],["NJ120","AJA MUNG NGERTI, NING KUDU NGERTENI","M","Jangan hanya mengetahui informasi; pahami keadaan dan akibatnya.","tokoh mencari tahu latar belakang sebelum menghakimi.","E"],["NJ121","WANI NGAKU SALAH","M","Berani mengakui kesalahan merupakan awal perbaikan.","pemimpin meminta maaf kepada timnya.","E"],["NJ122","OJO KAGETAN, OJO GUMUNAN","N","Jangan mudah silau oleh hal baru, kemewahan, atau pujian.","tokoh tetap sederhana ketika melihat tetangga membeli barang mahal.","E"],["NJ123","OJO NGASORKE WONG SING LAGI SINAU","M","Jangan merendahkan orang yang belum menguasai sesuatu; beri ruang untuk belajar dan berkembang.","Seorang pemula melakukan kesalahan, lalu rekan yang lebih berpengalaman membimbingnya tanpa mengejek.","E"],["NJ124","OJO NGOMONG JANJI PALSU","M","Jangan mengucapkan janji yang tidak sungguh-sungguh ingin ditepati.","tokoh memilih berkata jujur daripada menjanjikan sesuatu.","E"],["NJ125","OJO NYEBARKE KABAR DURUNG CETHA","M","Jangan menyebarkan kabar yang belum jelas kebenarannya karena dapat merugikan orang lain.","Tokoh menghentikan pesan berantai yang belum terverifikasi dan memilih memeriksa sumbernya.","E"],["NJ126","SABAR NING KANGELAN","N/M","Hadapi kesulitan dengan tenang sambil tetap berikhtiar.","petani menghadapi gagal panen lalu menyiapkan penanaman berikutnya.","F"],["NJ127","OJO NYALAHKE GUSTI","M","Jangan menjadikan kesulitan sebagai alasan berhenti berusaha dan memperbaiki diri.","seseorang berdoa lalu mengambil langkah nyata menyelesaikan masalah.","F"],["NJ128","OJO PUTUS ASA NING SAKIT","M","Saat sakit, tetap berusaha menjalani perawatan dan menjaga harapan.","pasien menjalani pemulihan dengan dukungan keluarga.","F"],["NJ129","OJO LALI NDONGA","N","Berdoa dan berharap sembari melakukan usaha yang dapat dikerjakan.","tokoh berdoa sebelum kembali bekerja.","F"],["NJ130","OJO NGELUH TERUS","M","Jangan terjebak dalam keluhan; cari langkah kecil yang bisa dilakukan.","tokoh berhenti mengeluh lalu mulai membereskan masalah.","F"],["NJ131","OJO NGUNGKIT MUSIBAH","M","Jangan memakai musibah masa lalu untuk menyakiti orang lain.","seseorang menahan diri agar tidak mengungkit kejadian lama.","F"],["NJ132","OJO NGREMEHKE UJIAN WONG","M","Jangan meremehkan beban yang sedang ditanggung orang lain.","warga mendengarkan masalah tetangganya tanpa menghakimi.","F"],["NJ133","OJO NYALAHKE WONG NING MUSIBAH","M","Jangan terburu-buru mencari kambing hitam ketika musibah terjadi.","warga lebih dulu menolong korban sebelum mencari penyebab.","F"],["NJ134","OJO LALI BANGKIT MANEH","M","Setelah jatuh, evaluasi dan mulai kembali.","pedagang membuka warung kembali setelah mengalami kerugian.","F"],["NJ135","OJO MERASA PALING SUSAH","M","Jangan menganggap hanya diri sendiri yang memiliki penderitaan.","dua orang saling mendengarkan dan menyadari beban masing-masing.","F"],["NJ136","OJO NGILANGKE PANGAREP-AREP WONG LIYO","M","Jangan mematahkan harapan orang lain dengan ucapan sembrono ketika mereka sedang berjuang.","Seseorang hampir menyerah setelah diremehkan, lalu mendapat dukungan tulus untuk mencoba lagi.","F"],["NJ137","OJO NGELUH SAKIT TANPA USAHA","M","Keluhan perlu diikuti tindakan yang tepat, termasuk mencari bantuan saat dibutuhkan.","orang sakit memeriksakan diri dan mengikuti saran perawatan.","F"],["NJ138","OJO KEKEHAN MIKIR NASIB","M","Jangan menghabiskan tenaga untuk meratapi nasib tanpa bertindak.","pemuda mulai mencari pekerjaan setelah lama merasa putus asa.","F"],["NJ139","OJO KAPOK NGGAWE APIK","M","Jangan berhenti berbuat baik hanya karena pernah dikecewakan.","tokoh tetap menolong orang lain dengan batas yang sehat.","F"],["NJ140","IKHLAS TANPA NYERAH","N/M","Menerima hal yang tak bisa diubah sambil tetap memperjuangkan yang masih bisa diperbaiki.","tokoh menerima kegagalan dan menyusun rencana baru.","F"],["NJ141","OJO LALI SYUKUR NING SUSAH","M","Tetap mengenali hal baik di tengah kesulitan tanpa menyangkal rasa sedih.","keluarga sederhana saling menguatkan saat menghadapi masalah.","F"],["NJ142","OJO LALI SYUKUR NING SEHAT","M","Hargai kesehatan dengan menjaga tubuh dan kebiasaan sehari-hari.","seseorang mulai merawat tubuh setelah pulih dari sakit.","F"],["NJ143","SING SABAR BAKAL SUBUR","P/N","Kesabaran yang disertai usaha dapat menghasilkan sesuatu yang baik.","benih yang dirawat tumbuh menjadi tanaman.","F"],["NJ144","OJO NGREMEHKE PROSES","M","Hasil yang baik sering membutuhkan waktu dan tahapan.","tukang kayu mengerjakan perabot secara bertahap.","F"],["NJ145","OJO MUNG NYALAHKE NASIB","M","Jangan hanya menyalahkan keadaan; kenali pilihan yang masih tersedia.","tokoh mengubah strategi setelah gagal.","F"],["NJ146","ELING LAN WASPADA","P/N","Ingat tujuan dan jati diri, sekaligus waspada terhadap bahaya dari luar maupun dorongan diri sendiri.","tokoh menolak ajakan melakukan kecurangan.","F"],["NJ147","OJO KEPEPET NGANTI LALI AKAL","M","Dalam keadaan terdesak, tetap berpikir jernih.","tokoh mencari jalan aman ketika menghadapi masalah mendadak.","F"],["NJ148","OJO GAMPANG PANIK","M","Jangan membuat keadaan semakin buruk karena panik.","warga mengatur langkah saat menghadapi keadaan darurat.","F"],["NJ149","OJO NINGGALKE KANCA NING KANGELAN","M","Jangan meninggalkan teman yang sedang membutuhkan dukungan.","teman menemani sahabat melewati masa sulit.","F"],["NJ150","OJO LALI NYUWUN TULUNG","M","Meminta bantuan saat diperlukan bukan tanda kelemahan.","tokoh akhirnya meminta pertolongan kepada tetangga.","F"],["NJ151","URIP IKU URUP","N","Hidup hendaknya memberi manfaat dan menerangi kehidupan orang lain.","orang sederhana membantu banyak warga.","G"],["NJ152","MEMAYU HAYUNING BAWANA","N","Menjaga keharmonisan, keselamatan, dan kebaikan hubungan manusia dengan alam.","warga merawat sumber air dan lingkungan.","G"],["NJ153","SAPA NANDUR BAKAL NGUNDHUH","P","Setiap tindakan membawa akibat yang pada waktunya akan dirasakan.","seseorang yang menanam kebaikan menerima pertolongan saat membutuhkan.","G"],["NJ154","BECIK KETITIK, ALA KETARA","P","Kebaikan dan keburukan pada akhirnya akan tampak.","kebohongan terbongkar, sementara kejujuran terbukti.","G"],["NJ155","OJO KETUNGKUL MARANG KALUNGGUHAN","N","Jangan terobsesi pada jabatan hingga melupakan nilai kemanusiaan.","pejabat memilih mendengar keluhan warga daripada mengejar pujian.","G"],["NJ156","OJO KETUNGKUL MARANG KADONYAN","N","Jangan diperbudak harta dan kesenangan duniawi.","tokoh menyadari harta tidak menggantikan hubungan keluarga.","G"],["NJ157","URIP MUNG MAMPIR NGOMBE","P/N","Hidup di dunia bersifat sementara; gunakan waktu dengan bijak.","orang tua merenungkan perjalanan hidup bersama cucu.","G"],["NJ158","OJO LALI SANGKAN PARANING DUMADI","N","Ingat asal-usul dan tujuan kehidupan; jangan hidup tanpa arah.","tokoh merenungkan perjalanan hidup dan tanggung jawabnya.","G"],["NJ159","OJO NGENTEKKE WAKTU KANGGO DENDAM","M","Jangan menghabiskan hidup untuk memelihara dendam.","tokoh memilih menyelesaikan perselisihan dan melanjutkan hidup.","G"],["NJ160","OJO NGUKUR WONG SAKA BANDHA","M","Jangan menilai martabat seseorang hanya dari kekayaan.","orang sederhana menunjukkan ketulusan saat orang kaya membutuhkan bantuan.","G"],["NJ161","OJO NGUKUR WONG SAKA PAKAIAN","M","Jangan menilai karakter seseorang dari penampilan luar.","orang berpakaian sederhana ternyata memiliki keahlian dan kebaikan.","G"],["NJ162","OJO LALI WAKTU","M","Waktu yang berlalu tidak dapat dikembalikan.","seseorang menyadari kesempatan yang disia-siakan.","G"],["NJ163","OJO NUNDA KEBAIKAN","M","Lakukan kebaikan ketika kesempatan masih ada.","tokoh segera mengunjungi orang tua yang sedang menunggu.","G"],["NJ164","OJO NGENTEKKE URIP KANGGO PAMER","M","Jangan menjadikan hidup sebagai perlombaan pengakuan sosial.","tokoh berhenti membuat konten pamer dan mulai membantu sekitar.","G"],["NJ165","OJO LALI NGURI-URI KESENIAN JAWA","N","Rawat seni pertunjukan dan keterampilan tradisional agar tetap dikenal generasi berikutnya.","Anak muda belajar memainkan alat musik tradisional bersama seniman sepuh.","G"],["NJ166","OJO NGREMEHKE WONG CILIK","M","Hormati setiap orang tanpa melihat status sosial.","tokoh berkuasa meminta maaf kepada pekerja kecil.","G"],["NJ167","OJO NGANTI KALAH KARO KAREP","M","Kendalikan keinginan agar tidak menguasai keputusan.","tokoh menolak pembelian impulsif.","G"],["NJ168","URIP KUDU TANGGUNG JAWAB","M","Jalani hidup dengan bertanggung jawab atas pilihan, kewajiban, dan dampaknya terhadap orang lain.","Tokoh menepati kewajiban yang sempat diabaikan dan memperbaiki dampak tindakannya.","G"],["NJ169","OJO MUNG NGGOLEK PANGURIPAN, NING GOLEKNA PANGURIPAN SING APIK","M","Jangan sekadar mencari nafkah; bangun hidup yang bermakna dan bertanggung jawab.","pekerja memilih pekerjaan jujur meski hasilnya lebih sederhana.","G"],["NJ170","OJO LALI NGAPRESIASI WONG LIYO","M","Hargai kontribusi orang lain.","pemimpin menyebut nama semua anggota tim.","G"],["NJ171","OJO NGUNGKIT KEBAIKAN DEWE","M","Jangan terus mengungkit bantuan yang pernah diberikan.","tokoh menolong tanpa menagih pujian.","G"],["NJ172","OJO NGGOLEK MENANG DEWE","M","Hubungan baik lebih penting daripada selalu memenangkan perdebatan.","dua saudara mencari kesepakatan.","G"],["NJ173","OJO NGANTI KEKAYAAN NGILANGKE KELUARGA","M","Jangan sampai mengejar harta merusak hubungan keluarga.","tokoh menolak lembur yang tidak perlu demi hadir pada momen keluarga.","G"],["NJ174","OJO LALI NYAWANG DIRI","M","Luangkan waktu mengevaluasi perilaku dan tujuan hidup.","tokoh bercermin setelah menerima teguran.","G"],["NJ175","OJO LALI URIP KUWI ANA WATESÉ","M","Sadari keterbatasan manusia dan gunakan waktu dengan bijaksana.","orang tua mewariskan nasihat kepada cucunya.","G"],["NJ176","AJA LALI BASA LAN BUDAYA","N/M","Gunakan dan wariskan bahasa serta kebiasaan budaya yang baik dalam kehidupan sehari-hari.","Kakek mengajari cucu ungkapan Jawa dan menjelaskan kapan ungkapan itu digunakan.","H"],["NJ177","OJO NGREMEHKE BASA JAWA","M","Jangan malu mempelajari dan menggunakan bahasa Jawa.","anak muda berbicara Jawa dengan bangga kepada kakeknya.","H"],["NJ178","OJO LALI UNGGAH-UNGGUH BASA","N","Gunakan tingkat tutur bahasa Jawa secara tepat sebagai bentuk penghormatan kepada lawan bicara.","Pemuda memilih tutur krama ketika berbicara dengan orang yang lebih tua.","H"],["NJ179","OJO LALI TEMBUNG SING APIK","M","Pilih kata yang membangun dan tidak mempermalukan orang lain.","Tokoh mengganti kalimat kasar dengan ungkapan yang tegas tetapi tetap santun.","H"],["NJ180","OJO NGANTI ILANG TRADISI TULUNG-TINULUNG","N","Pertahankan kebiasaan saling membantu dalam masyarakat.","warga melakukan sambatan.","H"],["NJ181","OJO LALI REMBUG DESA","N","Keputusan masyarakat sebaiknya dibicarakan bersama.","warga duduk bermusyawarah di balai desa.","H"],["NJ182","OJO LALI NGURI-URI TEMBANG JAWA","N","Kenalkan tembang dan sastra lisan kepada generasi muda.","orang tua mengajarkan tembang dolanan.","H"],["NJ183","OJO LALI WAYANG LAN PIWULANGE","N","Kenali nilai moral dalam kisah pewayangan tanpa menyederhanakan tokohnya.","dalang memperlihatkan adegan wayang dan menjelaskan satu pelajaran.","H"],["NJ184","OJO NGREMEHKE GAMELAN","N","Hargai seni musik tradisional sebagai bagian warisan budaya.","anak muda belajar memainkan gamelan.","H"],["NJ185","OJO LALI ADAT SING APIK","N","Pertahankan adat yang membawa kebaikan dan hormati perbedaan praktik daerah.","keluarga menjalankan tradisi dengan penjelasan maknanya.","H"],["NJ186","OJO NGANTI RUSAK ALAM","N/M","Jangan merusak alam yang menopang kehidupan.","warga mencegah pencemaran sungai.","H"],["NJ187","NGREKSA BUMI, NGREKSA URIP","N/M","Menjaga bumi berarti menjaga kehidupan manusia.","warga menanam pohon dan menjaga mata air.","H"],["NJ188","OJO NGOTORI BANYU","M","Jangan mencemari sumber air bersama.","warga membersihkan sungai dari sampah.","H"],["NJ189","OJO NEBANG WIT SEMBARANGAN","M","Jangan merusak pohon tanpa pertimbangan dan pengelolaan.","warga menanam kembali pohon setelah penebangan terencana.","H"],["NJ190","OJO LALI NGURI-URI DESA","N/M","Rawat lingkungan desa dan fasilitas bersama.","pemuda memperbaiki jalan kampung.","H"],["NJ191","OJO NGANTI ILANG RASA HANDARBENI","N","Jangan kehilangan rasa memiliki terhadap lingkungan dan budaya.","warga merawat balai desa yang terbengkalai.","H"],["NJ192","OJO LALI NGHORMATI PANGURIPAN LIYO","N/M","Hormati kehidupan makhluk lain dan jangan bertindak semena-mena.","warga menjaga hewan ternak dan habitat sekitar.","H"],["NJ193","OJO NGREMEHKE PETANI","M","Hargai kerja petani yang menyediakan pangan.","keluarga menyadari perjalanan beras dari sawah ke meja makan.","H"],["NJ194","OJO LALI ASAL PANGAN","M","Jangan menyia-nyiakan makanan dan hargai proses produksinya.","anak mengambil makanan secukupnya.","H"],["NJ195","OJO MUNG GELEM DITULUNGI","M","Jangan hanya mau menerima bantuan; belajarlah ikut membantu ketika orang lain membutuhkan dan kita mampu.","Warga yang dulu sering dibantu kini datang membantu tetangga yang sedang kesusahan.","H"],["NJ196","OJO LALI NGAJENI SESEPUH","N/M","Hormati orang berpengalaman tanpa harus menerima semua pendapat tanpa berpikir kritis.","pemuda mendengarkan nasihat sesepuh lalu berdiskusi santun.","H"],["NJ197","OJO LALI SINAMBUNG GENERASI","N/M","Wariskan pengetahuan dan budaya kepada generasi selanjutnya.","kakek mengajari cucu membuat kerajinan tradisional.","H"],["NJ198","OJO LALI KENANGAN APIK","M","Tinggalkan kenangan baik melalui perilaku dan manfaat nyata.","warga mengenang seseorang yang dahulu suka membantu.","H"],["NJ199","OJO NINGGALKE UTANG LAN MASALAH","M","Selesaikan tanggung jawab agar tidak membebani keluarga yang ditinggalkan.","orang tua merapikan catatan kewajiban keluarga.","H"],["NJ200","NGERTI WATES, NGERTI PRIORITAS","M","Kenali batas kemampuan dan dahulukan hal yang paling penting agar hidup tetap seimbang.","Mbah Wiryo membantu Dimas menyusun prioritas antara pekerjaan, kesehatan, dan keluarga saat senja di pendopo.","H"]];
 
       const CHANGELOG = [
-        { version: "v2.31.0", date: "Beta Terbaru", summary: "NJ Series V2.0 Lengkap — Impor 4 Baris, Kunci Makna & Auditor Anti-Komplain (Ide 1 + 2 + 3): (1) Parser blok 4 baris NJ V2.0 (NJxxx / JUDUL / MAKNA / BRIEF VISUAL AI + tag kategori P/N/M & grup A–H) sekaligus tetap kompatibel format 1 baris VIA/DT/TKS + tombol 1-klik '⬇ Muat 200 Ep NJ V2.0' (4 koreksi ejaan/tag dirapikan otomatis: NJ074 NGALAH, NJ108 NGLARANI, NJ146 P/N, NJ196 SESEPUH + catatan verifikasi editorial NJ116) + badge kategori & tombol '🧹 Rapikan Koreksi Ejaan/Tag'. (2) Kontrak Prompt Kunci Makna NJ V2.0 (terisolasi dari VIA/Dapur Takeshi/Kids/Journey): mengunci MAKNA & BRIEF VISUAL AI sebagai peristiwa nyata (konflik→pilihan→aksi→akibat, anti-ceramah berdiri, anti-stereotip), melarang label 'pepatah Jawa kuno' untuk judul modern (M), & melarang klaim sejarah/dalil/asal-usul tanpa sumber. (3) Auditor Keselarasan Judul–Makna–Dialog otomatis (skor lokal instan + Audit Mendalam AI gratis via router Groq/Gemini) lengkap dengan tombol '↻ Revisi Dialog agar Sesuai Makna'." },
+        { version: "v2.32.0", date: "Beta Terbaru", summary: "Dalil Card PNG Zero-Typo, Isolasi Dalil per Seri (VIA, Ceramah & Podcast) & Ekspor .txt NJ V2.0: (1) Isolasi Dalil per seri: keranjang dalil VIA & DAKWAH/SIARAN (Ceramah, Podcast Islami, Tabligh) terpisah dan terlindungi anti-halusinasi otomatis, sementara NJ, Dapur Takeshi, TKS Kids & TKS Journey terkunci OFF (nol kebocoran lintas seri) + tombol rekomendasi cepat tema Al-Qur'an (EQuran.id v2 Kemenag RI) & Hadits (HadeethEnc ID). (2) Generator Dalil Card PNG presisi tinggi lokal browser (font Arab Amiri RTL, rasio 9:16/16:9/1:1, opsi transparan overlay CapCut) dengan 3 tema (VIA Pastel Anak, Zamrud Emas, Broadcast Lower-Third) langsung dari panel Dalil & hasil Storyboard. (3) Penanda 'Dalil Card Cue' per scene (nomor scene + detik tampil) & larangan AI menggambar huruf Arab sendiri di Google Flow + tombol '📤 Ekspor .txt NJ V2.0' di panel NJ." },
+        { version: "v2.31.0", date: "Beta Sebelumnya", summary: "NJ Series V2.0 Lengkap — Impor 4 Baris, Kunci Makna & Auditor Anti-Komplain (Ide 1 + 2 + 3): (1) Parser blok 4 baris NJ V2.0 (NJxxx / JUDUL / MAKNA / BRIEF VISUAL AI + tag kategori P/N/M & grup A–H) sekaligus tetap kompatibel format 1 baris VIA/DT/TKS + tombol 1-klik '⬇ Muat 200 Ep NJ V2.0' (4 koreksi ejaan/tag dirapikan otomatis: NJ074 NGALAH, NJ108 NGLARANI, NJ146 P/N, NJ196 SESEPUH + catatan verifikasi editorial NJ116) + badge kategori & tombol '🧹 Rapikan Koreksi Ejaan/Tag'. (2) Kontrak Prompt Kunci Makna NJ V2.0 (terisolasi dari VIA/Dapur Takeshi/Kids/Journey): mengunci MAKNA & BRIEF VISUAL AI sebagai peristiwa nyata (konflik→pilihan→aksi→akibat, anti-ceramah berdiri, anti-stereotip), melarang label 'pepatah Jawa kuno' untuk judul modern (M), & melarang klaim sejarah/dalil/asal-usul tanpa sumber. (3) Auditor Keselarasan Judul–Makna–Dialog otomatis (skor lokal instan + Audit Mendalam AI gratis via router Groq/Gemini) lengkap dengan tombol '↻ Revisi Dialog agar Sesuai Makna'." },
         { version: "v2.30.0", date: "Beta Sebelumnya", summary: "Dapur Takeshi Master Prompt Terkunci (10 Hero Bible + 7 Set Bible + Google Flow Guard): (1) Preset DAPUR_TAKESHI diselaraskan ke DIALOGUE (multi-karakter lip-sync ID, selesai 0,5 dtk sebelum akhir scene), tepat 10 dtk/scene (pilihan cepat 20/30/40/50 dtk), Overlay OFF (tanpa teks/subtitle/watermark di video), musik akustik pelan, 5 Pilar Konten + pola 5 babak, & 11 Negative Prompt wajib. (2) Tombol 1-klik '⬇ Muat 10 Hero Bible' (Bunda 43 th Sage Green #A8B8A0, Ayah TANPA kopiah/peci/batik/sarung, Tata 20 th Dusty Pink, Kenzie 6 th Biru Muda, Shirin 5 th Ungu Lavender BUKAN pink, Tukang Sayur plat B 4721 KZ, + 4 hewan pekarangan — terisolasi total dari DNA VIA/NJ) + pemilih 7 Set Lokasi terkunci (pemisah ketat Dapur Kotor vs Dapur Bersih) + format Hero Sheet 4-panel fotorealistik. (3) Formatter Caption Facebook khusus DT (awali DTxxx: Judul, sapa Sahabat, tutup 'Masak apa besok?', maks 6 hashtag wajib #FBreels #DapurTakeshi, hapus #DTxxx, affiliate default kosong) + tombol 'Seed DT001–DT002'." },
         { version: "v2.29.0", date: "Beta Sebelumnya", summary: "Ide 1 + 2 + 3 Lengkap — Antrean Multi-Seri Universal, Profil Brand + Grup DNA & Affiliate Caption Terpisah: (1) Antrean Judul terpisah per seri (NJ, VIA, Dapur Takeshi, TKS Kids, TKS Journey, + tambah seri kustom) dengan dukungan kode hingga 6 huruf + 6 angka (mis. VIA26001 : Doa Sebelum Makan), catatan episode opsional (setelah tanda |), dan deteksi duplikat per seri (data lama NJ otomatis bermigrasi aman). (2) Profil Brand 1-klik: meluncurkan episode menerapkan preset seri miliknya sendiri (bahasa, gaya 3D/Sinematik, genre, rasio, durasi, footer End-Card) tanpa memaksa Bahasa Jawa, sekaligus otomatis mengaktifkan hanya tokoh DNA yang memiliki Grup Seri cocok (mis. VIA → Taza/Kenzie/Shirin). (3) Preset khusus Kuliner (Bahan→Proses→Sizzle/Plating), Kids (Komedi Bersih + SFX Kartun), Travel (Hook Lokasi→Aksi/Rute→Fakta/Hikmah), & VIA + kolom Affiliate/CTA Keranjang terpisah di kartu Caption Medsos (dialog/VO tetap bersih tanpa nada jualan)." },
         { version: "v2.28.0", date: "Beta Sebelumnya", summary: "Dalil Terverifikasi, 5 Slot Provider Cepat, Hero Syar'i & Perbaikan Ceramah: (1) 5 Slot Cepat Groq/Cerebras/SambaNova + catatan jujur kuota per akun/organisasi + badge sumber (⚡ Groq / ✨ Gemini). (2) Modul Dalil Al-Qur'an (EQuran.id v2 Kemenag RI) & Hadits (HadeethEnc ID) gratis anti-halusinasi + sakelar Wajib Verifikasi Dalil & status pill. (3) Mode Kesopanan 'Islami Beradab (Hero Syar'i)' sebagai default baru + toggle Alur Hijrah per tokoh DNA. (4) Perbaikan Ceramah/Stand-Up/Keynote menjadi Orasi Langsung Orang Pertama (1 suara pembicara terkunci, bebas storytelling 'Ustadz menekankan...'). (5) Validator wajib 4 shot per scene + perbaikan otomatis / tombol '↺ Lengkapi 4 Shot' di Matriks & kartu scene. (6) Preset durasi 15 & 20 dtk untuk ceramah mengalir + perbaikan placeholder durasi kustom." },
@@ -2860,7 +2861,22 @@ function corsHeaders() {
         })(),
         dalilSettings: (() => {
           const d = loadJson(STORAGE_KEYS.DALIL_SETTINGS, null);
-          return { panelOpen: false, strictVerify: d ? d.strictVerify !== false : true, activeTab: "QURAN", pinnedDalils: Array.isArray(d?.pinnedDalils) ? d.pinnedDalils : [] };
+          const legacyPinned = Array.isArray(d?.pinnedDalils) ? d.pinnedDalils : [];
+          const scopedRaw = (d?.scopedDalils && typeof d.scopedDalils === "object") ? d.scopedDalils : null;
+          const scopedDalils = {
+            VIA: Array.isArray(scopedRaw?.VIA) ? scopedRaw.VIA : [],
+            ISLAM_MAIN: Array.isArray(scopedRaw?.ISLAM_MAIN) ? scopedRaw.ISLAM_MAIN : legacyPinned
+          };
+          return {
+            panelOpen: false,
+            strictVerify: d ? d.strictVerify !== false : true,
+            activeTab: "QURAN",
+            cardTheme: d?.cardTheme || "AUTO",
+            cardRatio: d?.cardRatio || "9:16",
+            cardTransparent: !!d?.cardTransparent,
+            scopedDalils,
+            pinnedDalils: scopedDalils.ISLAM_MAIN
+          };
         })(),
         lastBatchProviders: [],
         dracinGenre: DRAMA_GENRES[0],
@@ -3847,40 +3863,102 @@ function corsHeaders() {
       }
       function getDalilSettings() {
         if (!state.dalilSettings || typeof state.dalilSettings !== "object") {
-          state.dalilSettings = { panelOpen: false, strictVerify: true, activeTab: "QURAN", pinnedDalils: [] };
+          state.dalilSettings = {
+            panelOpen: false, strictVerify: true, activeTab: "QURAN",
+            cardTheme: "AUTO", cardRatio: "9:16", cardTransparent: false,
+            scopedDalils: { VIA: [], ISLAM_MAIN: [] }, pinnedDalils: []
+          };
+        }
+        if (!state.dalilSettings.scopedDalils || typeof state.dalilSettings.scopedDalils !== "object") {
+          state.dalilSettings.scopedDalils = {
+            VIA: [],
+            ISLAM_MAIN: Array.isArray(state.dalilSettings.pinnedDalils) ? state.dalilSettings.pinnedDalils : []
+          };
         }
         return state.dalilSettings;
       }
+      function getActiveDalilScope() {
+        const bid = String(state.activeQueueBrandId || state.activeBrandId || "").toUpperCase();
+        const bp = (typeof getBrandProfileObj === "function") ? getBrandProfileObj(bid) : null;
+        if (bp?.dalilMode === "OFF" || ["NJ", "DAPUR_TAKESHI", "TKS_KIDS", "TKS_JOURNEY"].includes(bid) || state.activeHouse === "JAWA") {
+          return { enabled: false, scope: "OFF", label: "Nonaktif (Seri Non-Dalil)", cardTheme: "EMERALD" };
+        }
+        if (bp?.dalilMode === "VIA" || bid === "VIA") {
+          return { enabled: true, scope: "VIA", label: "VIA • Video Islam Anak", cardTheme: "VIA_PASTEL" };
+        }
+        if (["DAKWAH", "SIARAN"].includes(state.activeHouse) || isBroadcastContextActive() || state.videoGenre?.id === "islamic" || state.videoGenre?.group === "SIARAN") {
+          return {
+            enabled: true,
+            scope: "ISLAM_MAIN",
+            label: isBroadcastContextActive() ? "Ceramah / Podcast / Siaran" : "Dakwah Islami",
+            cardTheme: isBroadcastContextActive() ? "BROADCAST_LT" : "EMERALD"
+          };
+        }
+        return { enabled: false, scope: "OFF", label: "Nonaktif", cardTheme: "EMERALD" };
+      }
+      function getScopedPinnedDalils(scopeOverride = null) {
+        const ds = getDalilSettings();
+        const sc = scopeOverride || getActiveDalilScope().scope;
+        if (!sc || sc === "OFF") return [];
+        if (!Array.isArray(ds.scopedDalils[sc])) ds.scopedDalils[sc] = [];
+        return ds.scopedDalils[sc];
+      }
+      function setScopedPinnedDalils(arr, scopeOverride = null) {
+        const ds = getDalilSettings();
+        const sc = scopeOverride || getActiveDalilScope().scope;
+        if (!sc || sc === "OFF") return;
+        ds.scopedDalils[sc] = (Array.isArray(arr) ? arr : []).slice(0, 12);
+        if (sc === "ISLAM_MAIN") ds.pinnedDalils = ds.scopedDalils[sc];
+      }
       function saveDalilSettings() {
         const ds = getDalilSettings();
-        saveJson(STORAGE_KEYS.DALIL_SETTINGS, { strictVerify: ds.strictVerify !== false, pinnedDalils: (ds.pinnedDalils || []).slice(0, 12) });
+        saveJson(STORAGE_KEYS.DALIL_SETTINGS, {
+          strictVerify: ds.strictVerify !== false,
+          cardTheme: ds.cardTheme || "AUTO",
+          cardRatio: ds.cardRatio || "9:16",
+          cardTransparent: !!ds.cardTransparent,
+          scopedDalils: {
+            VIA: (ds.scopedDalils?.VIA || []).slice(0, 12),
+            ISLAM_MAIN: (ds.scopedDalils?.ISLAM_MAIN || []).slice(0, 12)
+          },
+          pinnedDalils: (ds.scopedDalils?.ISLAM_MAIN || []).slice(0, 12)
+        });
       }
       function buildPinnedDalilDirectiveBlock() {
+        const scopeInfo = getActiveDalilScope();
+        if (!scopeInfo.enabled) return ""; // Hard isolation: NJ, Dapur Takeshi, TKS Kids, TKS Journey NEVER receive dalil
         const ds = getDalilSettings();
-        const pinned = Array.isArray(ds.pinnedDalils) ? ds.pinnedDalils : [];
+        const pinned = getScopedPinnedDalils(scopeInfo.scope);
         if (pinned.length) {
           const rows = pinned.map((d, i) => `${i + 1}. [${d.sourceLabel}] ${d.refTitle}\n   Arab: ${d.arab}\n   Terjemah Resmi: "${d.translation}"`);
-          return `DALIL RESMI TERVERIFIKASI (WAJIB IKUTI PERSIS, DILARANG MENGUBAH ARTI/NOMOR):\n${rows.join("\n")}\n- Sisipkan secara alami pada adegan yang paling relevan. Jangan pernah mengarang nomor ayat/hadits lain di luar daftar ini.`;
+          const styleHint = scopeInfo.scope === "VIA"
+            ? "- KHUSUS VIA ANAK: Sebutkan sumber/intinya dengan bahasa super ringan, lembut, dan mudah ditiru anak (maks 1 kalimat pendek agar pas durasi 5–10 dtk)."
+            : "- KHUSUS CERAMAH / PODCAST: Sampaikan terjemahan/intinya dengan tenang, akurat, dan berwibawa sesuai narasi.";
+          return `DALIL RESMI TERVERIFIKASI — ${scopeInfo.label} (WAJIB IKUTI PERSIS, DILARANG MENGUBAH ARTI/NOMOR):\n${rows.join("\n")}\n- Sisipkan secara alami pada adegan yang paling relevan. DILARANG mengarang nomor ayat/hadits lain di luar daftar ini.\n${styleHint}\n- ATURAN VISUAL DALIL CARD (ZERO-TYPO): JANGAN menyuruh AI video (Google Flow/Veo) menggambar teks Arab atau terjemahan di dalam gambar! Cukup beri ruang komposisi bersih agar PNG Dalil Card resmi dari aplikasi ini bisa ditempel saat editing.`;
         }
-        if (ds.strictVerify !== false && (isBroadcastContextActive() || state.videoGenre?.id === "islamic" || state.videoGenre?.group === "SIARAN")) {
-          return "ATURAN ANTI-HALUSINASI DALIL KETAT: Karena belum ada dalil resmi yang disematkan, DILARANG menulis nomor surah/ayat Al-Qur'an, nomor hadits, atau teks Arab. Cukup sampaikan pesan hikmah/prinsip umum yang benar tanpa klaim nomor ayat/hadits.";
+        if (ds.strictVerify !== false) {
+          return `ATURAN ANTI-HALUSINASI DALIL KETAT (${scopeInfo.label}): Karena belum ada dalil resmi yang disematkan, DILARANG menulis nomor surah/ayat Al-Qur'an, nomor hadits, atau teks Arab. Cukup sampaikan pesan akhlak/hikmah umum yang benar tanpa klaim nomor ayat/hadits.`;
         }
         return "";
       }
       function analyzeDalilVerification(sb) {
-        const pinned = Array.isArray(sb?.verifiedDalils) ? sb.verifiedDalils : (getDalilSettings().pinnedDalils || []);
+        if (sb?.dalilScope === "OFF" || ["NJ", "DAPUR_TAKESHI", "TKS_KIDS", "TKS_JOURNEY"].includes(String(sb?.brandProfileId || "").toUpperCase())) {
+          return { status: "NONE", label: "", count: 0, scope: "OFF" };
+        }
+        const scopeFallback = sb?.dalilScope || getActiveDalilScope().scope;
+        const pinned = Array.isArray(sb?.verifiedDalils) ? sb.verifiedDalils : getScopedPinnedDalils(scopeFallback);
         const fullText = (sb?.scenes || []).map(sc => [sc.dialogue || "", ...(Array.isArray(sc.dialogueLines) ? sc.dialogueLines.map(dl => dl.line || "") : [])].join(" ")).join(" ");
         const mentionsDalil = /\b(QS\.?|Q\.S\.?|surah|surat\s+[a-z\-]+|ayat\s+\d+|HR\.?|hadits|hadis|rasulullah bersabda|allah berfirman|al-?bukhari|muslim\s+no)\b/i.test(fullText);
         if (pinned.length && mentionsDalil) {
-          return { status: "VERIFIED", label: `✓ ${pinned.length} Dalil Terverifikasi (${pinned.map(d => d.apiShort || "Resmi").filter((v, i, a) => a.indexOf(v) === i).join(" + ")})`, count: pinned.length };
+          return { status: "VERIFIED", label: `✓ ${pinned.length} Dalil Card Siap (${pinned.map(d => d.apiShort || "Resmi").filter((v, i, a) => a.indexOf(v) === i).join(" + ")})`, count: pinned.length, scope: scopeFallback };
         }
         if (pinned.length) {
-          return { status: "VERIFIED", label: `✓ ${pinned.length} Dalil Resmi Siap`, count: pinned.length };
+          return { status: "VERIFIED", label: `✓ ${pinned.length} Dalil Card Resmi Siap`, count: pinned.length, scope: scopeFallback };
         }
         if (mentionsDalil) {
-          return { status: "WARN", label: "⚠ Dalil Perlu Cek Manual Kitab/Ustadz", count: 0 };
+          return { status: "WARN", label: "⚠ Dalil Disebut — Sematkan Kartu Resmi!", count: 0, scope: scopeFallback };
         }
-        return { status: "NONE", label: "○ Tanpa Kutipan Dalil Spesifik", count: 0 };
+        return { status: "NONE", label: "○ Tanpa Kutipan Dalil Spesifik", count: 0, scope: scopeFallback };
       }
 
       function buildBroadcastDirectiveBlock() {
@@ -6086,7 +6164,9 @@ function corsHeaders() {
             affiliateCta: (activeBrandObj?.defaultAffiliateCta || "").trim(),
             captionHashtags: (activeBrandObj?.defaultHashtags || "").trim(),
             aiProviders: [...(state.lastBatchProviders || [])],
-            verifiedDalils: [...(getDalilSettings().pinnedDalils || [])],
+            dalilScope: isAmbientRun ? "OFF" : getActiveDalilScope().scope,
+            dalilCardTheme: isAmbientRun ? "EMERALD" : getActiveDalilScope().cardTheme,
+            verifiedDalils: isAmbientRun ? [] : [...getScopedPinnedDalils()],
             createdAt: Date.now()
           };
           state.activeSceneNum = allScenes[0]?.sceneNumber || 1;
@@ -7187,8 +7267,8 @@ function corsHeaders() {
         if (queueNode) queueNode.style.display = "flex";
         const dalilNode = document.getElementById("dalilVerifyBox");
         if (dalilNode) {
-          const showDalil = showAll || ["DAKWAH", "SIARAN"].includes(state.activeHouse) || (getDalilSettings().pinnedDalils || []).length > 0;
-          dalilNode.style.display = showDalil ? "flex" : "none";
+          const scopeOn = getActiveDalilScope().enabled;
+          dalilNode.style.display = (showAll || scopeOn) ? "flex" : "none";
         }
       }
       function switchProductionHouse(houseId, applyDefaults = true) {
@@ -8019,6 +8099,271 @@ function corsHeaders() {
         }
       }
 
+      const DALIL_QUICK_THEMES = {
+        VIA: [
+          { label: "🤲 Doa Kebaikan", s: 2, a: 201 },
+          { label: "👪 Berbakti Ortu", s: 17, a: 23 },
+          { label: "🗣️ Berkata Baik", s: 17, a: 53 },
+          { label: "🤝 Tolong Menolong", s: 5, a: 2 },
+          { label: "💚 Jujur", s: 9, a: 119 },
+          { label: "🙏 Syukur", s: 14, a: 7 }
+        ],
+        ISLAM_MAIN: [
+          { label: "🌿 Tenang Hati", s: 13, a: 28 },
+          { label: "🌅 Kemudahan", s: 94, a: 5 },
+          { label: "🛡️ Ujian & Batas", s: 2, a: 286 },
+          { label: "🕌 Sabar & Shalat", s: 2, a: 153 },
+          { label: "✨ Berbuat Baik", s: 55, a: 60 },
+          { label: "💎 Ikhlas", s: 98, a: 5 }
+        ]
+      };
+      const DALIL_CARD_THEMES = [
+        { id: "VIA_PASTEL", label: "🧸 VIA Pastel Anak" },
+        { id: "EMERALD", label: "🕌 Zamrud Emas" },
+        { id: "BROADCAST_LT", label: "🎙️ Broadcast Lower-Third" }
+      ];
+      const DALIL_CARD_RATIOS = {
+        "9:16": { w: 1080, h: 1920 },
+        "16:9": { w: 1920, h: 1080 },
+        "1:1": { w: 1080, h: 1080 }
+      };
+
+      function wrapCanvasTextLines(ctx, text, maxWidth, maxLines = 12) {
+        const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          const test = cur ? `${cur} ${w}` : w;
+          if (ctx.measureText(test).width > maxWidth && cur) {
+            lines.push(cur);
+            cur = w;
+            if (lines.length >= maxLines - 1) break;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) {
+          let tail = cur;
+          const used = lines.join(" ").split(/\s+/).filter(Boolean).length;
+          if (used + cur.split(/\s+/).filter(Boolean).length < words.length) {
+            tail = cur.replace(/[.,;:!?]*$/, "") + "…";
+          }
+          lines.push(tail);
+        }
+        return lines;
+      }
+
+      function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+
+      function renderDalilCardCanvas(dalil, opts = {}) {
+        const ds = getDalilSettings();
+        const ratioKey = DALIL_CARD_RATIOS[opts.ratio || ds.cardRatio] ? (opts.ratio || ds.cardRatio) : "9:16";
+        const { w, h } = DALIL_CARD_RATIOS[ratioKey];
+        const rawTheme = opts.theme || (ds.cardTheme && ds.cardTheme !== "AUTO" ? ds.cardTheme : getActiveDalilScope().cardTheme);
+        const theme = DALIL_CARD_THEMES.some(t => t.id === rawTheme) ? rawTheme : "EMERALD";
+        const transparent = opts.transparent !== undefined ? !!opts.transparent : !!ds.cardTransparent;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, w, h);
+
+        const isLt = theme === "BROADCAST_LT";
+        const isPastel = theme === "VIA_PASTEL";
+        const padX = Math.round(w * (ratioKey === "16:9" ? 0.08 : 0.07));
+        const cardW = w - padX * 2;
+        const cardH = isLt ? Math.round(h * (ratioKey === "16:9" ? 0.34 : 0.32)) : Math.round(h * (ratioKey === "16:9" ? 0.72 : 0.56));
+        const cardX = padX;
+        const cardY = isLt ? h - cardH - Math.round(h * 0.055) : Math.round((h - cardH) / 2);
+
+        // Background
+        if (!transparent) {
+          const bg = ctx.createLinearGradient(0, 0, w, h);
+          if (isPastel) {
+            bg.addColorStop(0, "#FFF9EE");
+            bg.addColorStop(0.55, "#EEF8F2");
+            bg.addColorStop(1, "#FCEEF4");
+          } else {
+            bg.addColorStop(0, "#06251C");
+            bg.addColorStop(0.55, "#0B4232");
+            bg.addColorStop(1, "#041B14");
+          }
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // Card container
+        ctx.save();
+        drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, isPastel ? 48 : 34);
+        if (isPastel) {
+          ctx.fillStyle = transparent ? "rgba(255, 253, 247, 0.96)" : "#FFFDF7";
+        } else if (isLt) {
+          ctx.fillStyle = "rgba(6, 37, 28, 0.93)";
+        } else {
+          ctx.fillStyle = transparent ? "rgba(8, 52, 39, 0.95)" : "rgba(4, 28, 21, 0.72)";
+        }
+        ctx.fill();
+        ctx.lineWidth = isPastel ? 8 : 5;
+        ctx.strokeStyle = isPastel ? "#86B6A0" : "#D4AF6A";
+        ctx.stroke();
+
+        // Inner thin accent border for Emerald
+        if (!isPastel && !isLt) {
+          drawRoundedRectPath(ctx, cardX + 16, cardY + 16, cardW - 32, cardH - 32, 24);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "rgba(212, 175, 106, 0.45)";
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Header Pill
+        const pillText = isPastel ? "DALIL SAHABAT KECIL" : (dalil.apiShort === "HadeethEnc" ? "HADITS SHAHIH TERKURASI" : "AYAT AL-QUR'AN RESMI");
+        const pillFontSize = Math.round(Math.min(w, h) * 0.025);
+        ctx.font = `700 ${pillFontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+        const pillW = ctx.measureText(pillText).width + 58;
+        const pillH = Math.round(pillFontSize * 1.9);
+        const pillX = cardX + (cardW - pillW) / 2;
+        const pillY = cardY + (isLt ? 24 : 44);
+        drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, pillH / 2);
+        ctx.fillStyle = isPastel ? "#D9EFE4" : "#D4AF6A";
+        ctx.fill();
+        ctx.fillStyle = isPastel ? "#0B4232" : "#06251C";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(pillText, w / 2, pillY + pillH / 2 + 1);
+
+        // Arabic text (RTL, auto-sized to prevent clipping)
+        const innerPad = Math.round(cardW * 0.08);
+        const textMaxW = cardW - innerPad * 2;
+        const arabRaw = String(dalil.arab || "").trim();
+        let curY = pillY + pillH + (isLt ? 28 : 48);
+        const footReserve = isLt ? 68 : 112;
+        const bodyBottom = cardY + cardH - footReserve;
+        const availH = Math.max(120, bodyBottom - curY);
+
+        if (arabRaw) {
+          let arabSize = Math.round(Math.min(w, h) * (isLt ? 0.036 : 0.052));
+          let arabLines = [];
+          while (arabSize >= 24) {
+            ctx.font = `700 ${arabSize}px "Amiri", "Traditional Arabic", "Scheherazade New", serif`;
+            arabLines = wrapCanvasTextLines(ctx, arabRaw, textMaxW, isLt ? 2 : 5);
+            const estArabH = arabLines.length * arabSize * 1.55;
+            if (estArabH <= availH * (dalil.translation ? 0.56 : 0.92)) break;
+            arabSize -= 3;
+          }
+          ctx.save();
+          ctx.direction = "rtl";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillStyle = isPastel ? "#0B4232" : "#FDF6E3";
+          ctx.font = `700 ${arabSize}px "Amiri", "Traditional Arabic", "Scheherazade New", serif`;
+          const lineH = Math.round(arabSize * 1.55);
+          arabLines.forEach((ln, i) => {
+            ctx.fillText(ln, w / 2, curY + i * lineH);
+          });
+          ctx.restore();
+          curY += arabLines.length * lineH + (isLt ? 14 : 26);
+        }
+
+        // Divider line
+        ctx.strokeStyle = isPastel ? "rgba(11,66,50,0.22)" : "rgba(212,175,106,0.55)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(w / 2 - Math.round(cardW * 0.18), curY);
+        ctx.lineTo(w / 2 + Math.round(cardW * 0.18), curY);
+        ctx.stroke();
+        curY += isLt ? 16 : 28;
+
+        // Indonesian Translation
+        const trRaw = String(dalil.translation || "").trim();
+        if (trRaw) {
+          const remainH = Math.max(60, bodyBottom - curY);
+          let trSize = Math.round(Math.min(w, h) * (isLt ? 0.023 : 0.031));
+          let trLines = [];
+          while (trSize >= 18) {
+            ctx.font = `500 ${trSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+            trLines = wrapCanvasTextLines(ctx, `"${trRaw}"`, textMaxW, isLt ? 3 : 8);
+            if (trLines.length * trSize * 1.42 <= remainH) break;
+            trSize -= 2;
+          }
+          ctx.save();
+          ctx.direction = "ltr";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillStyle = isPastel ? "#2E4A3E" : "#E8EFE9";
+          ctx.font = `500 ${trSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+          const trLineH = Math.round(trSize * 1.42);
+          trLines.forEach((ln, i) => {
+            ctx.fillText(ln, w / 2, curY + i * trLineH);
+          });
+          ctx.restore();
+        }
+
+        // Footer reference & official API source
+        const refSize = Math.round(Math.min(w, h) * (isLt ? 0.022 : 0.026));
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillStyle = isPastel ? "#9E7427" : "#D4AF6A";
+        ctx.font = `700 ${refSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+        const refY = cardY + cardH - (isLt ? 28 : 54);
+        const refLines = wrapCanvasTextLines(ctx, String(dalil.refTitle || "Sumber Resmi"), textMaxW, 1);
+        ctx.fillText(refLines[0] || "", w / 2, refY);
+        const srcSize = Math.round(refSize * 0.72);
+        ctx.fillStyle = isPastel ? "rgba(11,66,50,0.65)" : "rgba(232,239,233,0.68)";
+        ctx.font = `500 ${srcSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+        ctx.fillText(dalil.sourceLabel || "Sumber Resmi Terverifikasi", w / 2, refY + Math.round(srcSize * 1.45));
+        ctx.restore();
+
+        return { canvas, theme, ratioKey, transparent };
+      }
+
+      async function downloadDalilCardPng(dalil, opts = {}) {
+        if (!dalil) return;
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 800))]);
+          }
+        } catch (_) {}
+        const { canvas, theme, ratioKey, transparent } = renderDalilCardCanvas(dalil, opts);
+        const slug = String(dalil.refTitle || dalil.id || "dalil").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 36);
+        const fileName = `dalil_card_${slug}_${ratioKey.replace(":", "x")}_${theme.toLowerCase()}${transparent ? "_overlay" : ""}.png`;
+        const a = document.createElement("a");
+        a.href = canvas.toDataURL("image/png");
+        a.download = fileName;
+        a.click();
+        showToast(`✓ Dalil Card PNG diunduh: ${fileName}`);
+      }
+
+      function detectBestDalilSceneCue(sb, dalil, idx = 0) {
+        const scenes = Array.isArray(sb?.scenes) ? sb.scenes : [];
+        if (!scenes.length) return { sceneNumber: 1, startSec: 0, endSec: 5, label: "Scene 1" };
+        const refClean = String(dalil?.refTitle || "").toLowerCase();
+        const refWords = refClean.split(/[^a-z0-9]+/).filter(w => w.length >= 4);
+        let hitIdx = scenes.findIndex(sc => {
+          const txt = `${sc.dialogue || ""} ${sc.subtitleTranslation || ""}`.toLowerCase();
+          return refWords.some(w => txt.includes(w)) || /\b(qs\.?|surah|hr\.?|hadits|hadis|rasulullah|allah berfirman)\b/i.test(txt);
+        });
+        if (hitIdx < 0) {
+          hitIdx = Math.min(scenes.length - 1, scenes.length >= 3 ? Math.min(scenes.length - 1, 1 + (idx % (scenes.length - 1))) : 0);
+        }
+        let startSec = 0;
+        for (let i = 0; i < hitIdx; i++) startSec += (parseInt(scenes[i].durationSec, 10) || 10);
+        const dur = parseInt(scenes[hitIdx].durationSec, 10) || 10;
+        const fmtT = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+        return { sceneNumber: scenes[hitIdx].sceneNumber, startSec, endSec: startSec + dur, label: `Scene ${scenes[hitIdx].sceneNumber} (${fmtT(startSec)}–${fmtT(startSec + dur)})` };
+      }
+
       const equranCache = new Map();
       const HADEETHENC_CATS = [
         { id: "1", label: "Al-Qur'an & Ilmu" },
@@ -8034,21 +8379,24 @@ function corsHeaders() {
         const box = document.getElementById("dalilVerifyBox");
         if (!box) return;
         const ds = getDalilSettings();
-        const pinned = Array.isArray(ds.pinnedDalils) ? ds.pinnedDalils : [];
+        const scopeInfo = getActiveDalilScope();
+        const activeScope = scopeInfo.enabled ? scopeInfo.scope : "ISLAM_MAIN";
+        const pinned = getScopedPinnedDalils(activeScope);
+        const effectiveTheme = (ds.cardTheme && ds.cardTheme !== "AUTO") ? ds.cardTheme : scopeInfo.cardTheme;
         const header = el("button", {
           type: "button",
           style: "background:none;border:none;color:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;width:100%;padding:0;text-align:left",
           onClick: () => { ds.panelOpen = !ds.panelOpen; renderDalilVerifyPanel(); }
         },
           el("div", { style: "min-width:0;flex:1" },
-            el("div", { className: "section-title", style: "font-size:13.5px;color:#0B4232", text: "📖 Dalil Al-Qur'an & Hadits Terverifikasi (Anti-Halusinasi)" }),
-            el("div", { className: "section-sub", style: "font-size:11.5px", text: "100% gratis tanpa API key: EQuran.id v2 (Kemenag RI) & HadeethEnc Open API (Bahasa Indonesia)." })
+            el("div", { className: "section-title", style: "font-size:13.5px;color:#0B4232", text: `📖 Dalil Card & Verifikasi — ${scopeInfo.enabled ? scopeInfo.label : "Dakwah / Siaran"}` }),
+            el("div", { className: "section-sub", style: "font-size:11.5px", text: "100% gratis (EQuran.id v2 Kemenag & HadeethEnc ID) + Generator PNG Dalil Card Zero-Typo Arab. Terpisah per seri (NJ & DT terkunci OFF)." })
           ),
           el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:nowrap" },
             el("span", {
               className: pinned.length ? "status-pill-on" : "badge",
               style: "white-space:nowrap",
-              text: pinned.length ? `✓ ${pinned.length} Tersemat` : (ds.strictVerify !== false ? "🔒 Ketat ON" : "○ Bebas")
+              text: pinned.length ? `✓ ${pinned.length} Kartu (${activeScope === "VIA" ? "VIA" : "Dakwah"})` : (ds.strictVerify !== false ? "🔒 Ketat ON" : "○ Bebas")
             }),
             el("span", { style: "font-size:12px;font-weight:700", text: ds.panelOpen ? "▲" : "▼" })
           )
@@ -8058,18 +8406,22 @@ function corsHeaders() {
           return;
         }
         const pinDalil = (item) => {
-          if (!ds.pinnedDalils.some(x => x.id === item.id)) {
-            ds.pinnedDalils.push(item);
+          const cur = [...getScopedPinnedDalils(activeScope)];
+          if (!cur.some(x => x.id === item.id)) {
+            cur.push(item);
+            setScopedPinnedDalils(cur, activeScope);
             saveDalilSettings();
-            showToast(`✓ Dalil disematkan: ${item.refTitle}`);
+            showToast(`✓ Dalil disematkan ke ${activeScope === "VIA" ? "VIA Anak" : "Ceramah/Podcast"}: ${item.refTitle}`);
             renderDalilVerifyPanel();
           } else {
-            showToast("Dalil ini sudah tersemat.");
+            showToast("Dalil ini sudah tersemat di seri ini.");
           }
         };
-        const fetchQuranAyat = async () => {
-          const sNum = Math.min(114, Math.max(1, parseInt(dalilLookupState.surahNum, 10) || 1));
-          const aNum = Math.max(1, parseInt(dalilLookupState.ayatNum, 10) || 1);
+        const fetchQuranAyat = async (overrideS = null, overrideA = null) => {
+          const sNum = Math.min(114, Math.max(1, parseInt(overrideS !== null ? overrideS : dalilLookupState.surahNum, 10) || 1));
+          const aNum = Math.max(1, parseInt(overrideA !== null ? overrideA : dalilLookupState.ayatNum, 10) || 1);
+          dalilLookupState.surahNum = String(sNum);
+          dalilLookupState.ayatNum = String(aNum);
           dalilLookupState.quranLoading = true; dalilLookupState.quranErr = ""; dalilLookupState.quranPreview = null;
           renderDalilVerifyPanel();
           try {
@@ -8139,11 +8491,20 @@ function corsHeaders() {
           }
         };
 
+        const quickThemes = DALIL_QUICK_THEMES[activeScope] || DALIL_QUICK_THEMES.ISLAM_MAIN;
         const bodyKids = [
           header,
           el("label", { className: "row", style: "cursor:pointer;font-size:12px;align-items:center;gap:6px;background:rgba(11,66,50,0.06);padding:7px 9px;border-radius:10px" },
             el("input", { type: "checkbox", checked: ds.strictVerify !== false, onChange: (e) => { ds.strictVerify = !!e.target.checked; saveDalilSettings(); renderDalilVerifyPanel(); } }),
-            el("span", { text: "🔒 Wajib Verifikasi Dalil (larang AI mengarang nomor ayat/hadits di luar daftar resmi di bawah)" })
+            el("span", { text: `🔒 Wajib Verifikasi Dalil (${activeScope === "VIA" ? "VIA Anak" : "Ceramah/Podcast"}) — larang AI mengarang nomor ayat/hadits & larang gambar huruf Arab sendiri.` })
+          ),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+            el("span", { style: "font-size:11px;font-weight:700;color:var(--muted)", text: "Tema Cepat:" }),
+            ...quickThemes.map(qt => el("button", {
+              className: "chip", type: "button", style: "min-height:28px;padding:2px 9px;font-size:11px",
+              text: qt.label,
+              onClick: () => { ds.activeTab = "QURAN"; fetchQuranAyat(qt.s, qt.a); }
+            }))
           ),
           el("div", { className: "row", style: "gap:6px" },
             el("button", { className: `chip ${ds.activeTab !== "HADITH" ? "active" : ""}`, type: "button", text: "📗 Al-Qur'an (EQuran.id v2)", onClick: () => { ds.activeTab = "QURAN"; renderDalilVerifyPanel(); } }),
@@ -8156,17 +8517,19 @@ function corsHeaders() {
             el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
               el("input", { type: "number", min: "1", max: "114", value: dalilLookupState.surahNum, placeholder: "No. Surat (1–114)", style: "width:125px;min-height:36px;font-size:12px", onInput: (e) => { dalilLookupState.surahNum = e.target.value; } }),
               el("input", { type: "number", min: "1", max: "286", value: dalilLookupState.ayatNum, placeholder: "No. Ayat", style: "width:105px;min-height:36px;font-size:12px", onInput: (e) => { dalilLookupState.ayatNum = e.target.value; } }),
-              el("button", { className: "btn-primary", type: "button", style: "width:auto;min-height:36px;padding:4px 12px;font-size:12px", text: dalilLookupState.quranLoading ? "⏳ Mengambil..." : "🔍 Ambil Ayat Resmi", onClick: fetchQuranAyat })
-            ),
-            el("div", { style: "font-size:11px;color:var(--muted)", text: "Contoh cepat: Surat 13 (Ar-Ra'd) Ayat 28 • Surat 94 (Al-Insyirah) Ayat 5 • Surat 2 (Al-Baqarah) Ayat 286." })
+              el("button", { className: "btn-primary", type: "button", style: "width:auto;min-height:36px;padding:4px 12px;font-size:12px", text: dalilLookupState.quranLoading ? "⏳ Mengambil..." : "🔍 Ambil Ayat Resmi", onClick: () => fetchQuranAyat() })
+            )
           );
           if (dalilLookupState.quranErr) bodyKids.push(el("div", { className: "inline-warn show", text: dalilLookupState.quranErr }));
           if (dalilLookupState.quranPreview) {
             const qp = dalilLookupState.quranPreview;
             bodyKids.push(el("div", { className: "dalil-card" },
-              el("div", { className: "row", style: "justify-content:space-between;align-items:center;flex-wrap:wrap" },
+              el("div", { className: "row", style: "justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px" },
                 el("strong", { style: "font-size:12.5px;color:#0B4232", text: qp.refTitle }),
-                el("button", { className: "btn-primary", type: "button", style: "width:auto;min-height:30px;padding:3px 10px;font-size:11.5px", text: "➕ Sematkan ke Naskah", onClick: () => pinDalil(qp) })
+                el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
+                  el("button", { className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 9px;font-size:11px", text: "⬇ PNG Card", onClick: () => downloadDalilCardPng(qp, { theme: effectiveTheme }) }),
+                  el("button", { className: "btn-primary", type: "button", style: "width:auto;min-height:30px;padding:3px 10px;font-size:11.5px", text: "➕ Sematkan", onClick: () => pinDalil(qp) })
+                )
               ),
               el("div", { className: "dalil-arab", text: qp.arab }),
               el("div", { style: "font-size:12px;line-height:1.45", text: `"${qp.translation}"` })
@@ -8194,9 +8557,12 @@ function corsHeaders() {
           if (dalilLookupState.hadithPreview) {
             const hp = dalilLookupState.hadithPreview;
             bodyKids.push(el("div", { className: "dalil-card" },
-              el("div", { className: "row", style: "justify-content:space-between;align-items:center;flex-wrap:wrap" },
+              el("div", { className: "row", style: "justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px" },
                 el("strong", { style: "font-size:12px;color:#0B4232;flex:1", text: hp.refTitle }),
-                el("button", { className: "btn-primary", type: "button", style: "width:auto;min-height:30px;padding:3px 10px;font-size:11.5px", text: "➕ Sematkan ke Naskah", onClick: () => pinDalil(hp) })
+                el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
+                  el("button", { className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 9px;font-size:11px", text: "⬇ PNG Card", onClick: () => downloadDalilCardPng(hp, { theme: effectiveTheme }) }),
+                  el("button", { className: "btn-primary", type: "button", style: "width:auto;min-height:30px;padding:3px 10px;font-size:11.5px", text: "➕ Sematkan", onClick: () => pinDalil(hp) })
+                )
               ),
               hp.arab ? el("div", { className: "dalil-arab", style: "font-size:16px", text: hp.arab.slice(0, 260) }) : null,
               el("div", { style: "font-size:12px;line-height:1.45", text: hp.translation.slice(0, 320) })
@@ -8204,16 +8570,40 @@ function corsHeaders() {
           }
         }
 
+        // Dalil Card PNG Style Controls
+        bodyKids.push(
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center;background:var(--surface-low);padding:7px 9px;border-radius:10px;border:1px solid var(--outline-var)" },
+            el("span", { style: "font-size:11px;font-weight:700;color:var(--primary)", text: "Gaya PNG:" }),
+            ...DALIL_CARD_THEMES.map(th => el("button", {
+              className: `chip ${effectiveTheme === th.id ? "active" : ""}`, type: "button", style: "min-height:26px;padding:2px 8px;font-size:10.5px",
+              text: th.label,
+              onClick: () => { ds.cardTheme = th.id; saveDalilSettings(); renderDalilVerifyPanel(); }
+            })),
+            ...["9:16", "16:9", "1:1"].map(rt => el("button", {
+              className: `chip ${(ds.cardRatio || "9:16") === rt ? "active" : ""}`, type: "button", style: "min-height:26px;padding:2px 8px;font-size:10.5px",
+              text: rt,
+              onClick: () => { ds.cardRatio = rt; saveDalilSettings(); renderDalilVerifyPanel(); }
+            })),
+            el("label", { className: "row", style: "cursor:pointer;font-size:11px;align-items:center;gap:4px" },
+              el("input", { type: "checkbox", checked: !!ds.cardTransparent, onChange: (e) => { ds.cardTransparent = !!e.target.checked; saveDalilSettings(); } }),
+              el("span", { text: "Transparan (CapCut)" })
+            )
+          )
+        );
+
         if (pinned.length) {
           bodyKids.push(
             el("div", { style: "display:flex;flex-direction:column;gap:5px;border-top:1px dashed var(--outline-var);padding-top:7px" },
-              el("span", { style: "font-size:11.5px;font-weight:800;color:#0B4232", text: `DALIL TERSEMAT (${pinned.length}) — Masuk Otomatis ke Naskah:` }),
-              ...pinned.map(d => el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;background:var(--surface-container);border:1px solid var(--outline-var);border-radius:8px;padding:5px 8px" },
+              el("span", { style: "font-size:11.5px;font-weight:800;color:#0B4232", text: `DALIL TERSEMAT (${pinned.length}) — Khusus ${activeScope === "VIA" ? "VIA Anak" : "Ceramah/Podcast/Dakwah"}:` }),
+              ...pinned.map(d => el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;background:var(--surface-container);border:1px solid var(--outline-var);border-radius:8px;padding:5px 8px;flex-wrap:wrap" },
                 el("div", { style: "min-width:0;flex:1;font-size:11.5px" },
                   el("strong", { text: `✓ ${d.refTitle}` }),
                   el("span", { className: "section-sub", style: "margin-left:5px", text: `[${d.apiShort || "Resmi"}]` })
                 ),
-                el("button", { className: "btn-danger", type: "button", style: "min-height:26px;padding:2px 8px;font-size:11px", text: "Hapus", onClick: () => { ds.pinnedDalils = ds.pinnedDalils.filter(x => x.id !== d.id); saveDalilSettings(); renderDalilVerifyPanel(); } })
+                el("div", { className: "row", style: "gap:5px" },
+                  el("button", { className: "btn-outline", type: "button", style: "min-height:26px;padding:2px 8px;font-size:11px", text: "⬇ PNG Card", onClick: () => downloadDalilCardPng(d, { theme: effectiveTheme }) }),
+                  el("button", { className: "btn-danger", type: "button", style: "min-height:26px;padding:2px 8px;font-size:11px", text: "Hapus", onClick: () => { setScopedPinnedDalils(pinned.filter(x => x.id !== d.id), activeScope); saveDalilSettings(); renderDalilVerifyPanel(); } })
+                )
               ))
             )
           );
@@ -9102,6 +9492,8 @@ function corsHeaders() {
 
         if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
         else { renderProductionHouseBar(); renderDirectorProfiles(); renderDnaList(); renderNjQueuePanel(); }
+        if (typeof applyHousePanelVisibility === "function") applyHousePanelVisibility();
+        if (typeof renderDalilVerifyPanel === "function") renderDalilVerifyPanel();
 
         if (notify) {
           const dnaMsg = dnaRes.matched > 0
@@ -9450,6 +9842,57 @@ function corsHeaders() {
 
         const njWarnCount = bp.id === "NJ" ? list.filter(it => detectNjTermWarnings(it).length > 0).length : 0;
         const njFixableCount = bp.id === "NJ" ? list.filter(it => detectNjTermWarnings(it).some(w => w.type === "FIX")).length : 0;
+        const buildNjV2TxtContent = (items) => {
+          const src = (items && items.some(x => x.makna))
+            ? items
+            : (NJ_V2_SEED_COMPACT || []).map(([code, title, categoryTag, makna, briefVisual, group]) => ({ code, title, categoryTag, makna, briefVisual, group }));
+          const header = [
+            "MASTER LIST NASIHAT JAWA TKS STUDIO — V2.0 CLEAN",
+            "STATUS: DIKUNCI — V2.0 CLEAN (SIAP IMPOR & PRODUKSI)",
+            `TARGET: ${src.length} EPISODE`,
+            "",
+            "CATATAN EVALUASI & PERAPIAN OTOMATIS",
+            "- NJ074: WANI NGALEH → WANI NGALAH LUHUR WEKASANE (P)",
+            "- NJ108: NGlarani → NGLARANI (kapitalisasi seragam)",
+            "- NJ146: tag (N/P) → (P/N)",
+            "- NJ196: SESUHU → SESEPUH",
+            "- NJ116: MENENG KUWI EMAS (P/N) — catatan verifikasi editorial (dekat saduran 'silence is golden').",
+            "",
+            "KODE KATEGORI",
+            "P = Paribasan/ungkapan tradisional baku.",
+            "N = Nilai, falsafah, atau kearifan budaya Jawa.",
+            "M = Nasihat modern/editorial (DILARANG diklaim sebagai pepatah/paribasan Jawa kuno!).",
+            "P/N atau N/M = gabungan/irisan kategori.",
+            "",
+            "============================================================",
+            "DAFTAR 200 EPISODE",
+            "============================================================"
+          ];
+          let lastGrp = "";
+          const grpRanges = { A: "NJ001–NJ025", B: "NJ026–NJ050", C: "NJ051–NJ075", D: "NJ076–NJ100", E: "NJ101–NJ125", F: "NJ126–NJ150", G: "NJ151–NJ175", H: "NJ176–NJ200" };
+          const body = [];
+          src.forEach(it => {
+            const g = String(it.group || "").toUpperCase();
+            if (g && g !== lastGrp) {
+              lastGrp = g;
+              body.push("", `${g}. ${NJ_V2_GROUPS[g] || g} | ${grpRanges[g] || ""}`, "------------------------------------------------------------");
+            }
+            const tag = it.categoryTag ? ` (${it.categoryTag})` : "";
+            body.push(it.code, `JUDUL: ${it.title}${tag}`, `MAKNA: ${it.makna || ""}`, `BRIEF VISUAL AI: ${it.briefVisual || ""}`, "");
+          });
+          return header.concat(body).join("\n").trim() + "\n";
+        };
+        const exportNjV2Txt = () => {
+          const content = buildNjV2TxtContent(list);
+          const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "MASTER_LIST_NASIHAT_JAWA_TKS_STUDIO_V2.0_CLEAN.txt";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast("✓ File MASTER_LIST_NASIHAT_JAWA_TKS_STUDIO_V2.0_CLEAN.txt diunduh!");
+        };
         const njExtraBlock = bp.id === "NJ" ? el("div", {
           style: "border-top:1px dashed var(--outline-var);padding-top:8px;display:flex;flex-direction:column;gap:6px"
         },
@@ -9464,6 +9907,11 @@ function corsHeaders() {
                 showToast(`Berhasil memuat ${res.total} episode NJ V2.0 lengkap (MAKNA + BRIEF VISUAL + 4 koreksi ejaan/tag dirapikan)!`);
               }
             }),
+            el("button", {
+              className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11px",
+              text: "📤 Ekspor .txt NJ V2.0",
+              onClick: exportNjV2Txt
+            }),
             njFixableCount > 0 ? el("button", {
               className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11px;border-color:#D97706;color:#92400E;background:#FEF3C7",
               text: `🧹 Rapikan Koreksi Ejaan/Tag (${njFixableCount})`,
@@ -9474,7 +9922,7 @@ function corsHeaders() {
               }
             }) : null
           ),
-          el("div", { className: "helper", style: "font-size:10.5px;color:var(--secondary);font-weight:600", text: "🔒 NJ V2.0: P = Paribasan • N = Nilai Budaya Jawa • M = Nasihat Modern (dilarang diklaim pepatah kuno!) • Visual wajib konflik→pilihan→aksi→akibat + Audit kesesuaian otomatis di hasil Storyboard." })
+          el("div", { className: "helper", style: "font-size:10.5px;color:var(--secondary);font-weight:600", text: "🔒 NJ V2.0: P = Paribasan • N = Nilai Budaya Jawa • M = Nasihat Modern (dilarang diklaim pepatah kuno!) • Dalil Al-Qur'an/Hadits TERKUNCI OFF • Visual wajib konflik→pilihan→aksi→akibat." })
         ) : null;
 
         const profileCard = el("div", {
@@ -10205,6 +10653,63 @@ function corsHeaders() {
               })
             ] : [el("div", { style: "font-size:11.5px;color:var(--primary);margin-top:2px", text: "✓ Tidak ditemukan panggilan nama depan langsung yang kurang sopan." })]))
           ));
+        }
+        // v2.32.0: Kartu Dalil Card PNG Siap Video (VIA, Ceramah, Podcast) + Cue Scene
+        if (!isAmbientSbUi && dalilEval.scope !== "OFF") {
+          const sbDalils = Array.isArray(sb.verifiedDalils) ? sb.verifiedDalils : [];
+          if (sbDalils.length || dalilEval.status === "WARN") {
+            const ds = getDalilSettings();
+            const activeCardTheme = (ds.cardTheme && ds.cardTheme !== "AUTO") ? ds.cardTheme : (sb.dalilCardTheme || "EMERALD");
+            const dalilBoxUi = el("div", {
+              style: `background:${dalilEval.status === "WARN" ? "#FFFBEB" : "rgba(11,66,50,0.06)"};border:1px solid ${dalilEval.status === "WARN" ? "#F59E0B" : "rgba(11,66,50,0.22)"};border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:6px`
+            },
+              el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap" },
+                el("strong", { style: "font-size:12px;color:#0B4232", text: sbDalils.length ? `📖 Dalil Card PNG Siap Video (${sbDalils.length}) — Zero-Typo Arab` : "⚠ Dialog Menyebut Dalil Tanpa Kartu Resmi!" }),
+                sbDalils.length ? el("div", { className: "row", style: "gap:4px;flex-wrap:wrap" },
+                  ...DALIL_CARD_THEMES.map(th => el("button", {
+                    className: `chip ${activeCardTheme === th.id ? "active" : ""}`, type: "button", style: "min-height:24px;padding:1px 7px;font-size:10px",
+                    text: th.label,
+                    onClick: () => { ds.cardTheme = th.id; saveDalilSettings(); renderStoryboardUI(); }
+                  })),
+                  ...["9:16", "16:9", "1:1"].map(rt => el("button", {
+                    className: `chip ${(ds.cardRatio || "9:16") === rt ? "active" : ""}`, type: "button", style: "min-height:24px;padding:1px 7px;font-size:10px",
+                    text: rt,
+                    onClick: () => { ds.cardRatio = rt; saveDalilSettings(); renderStoryboardUI(); }
+                  })),
+                  el("label", { className: "row", style: "cursor:pointer;font-size:10.5px;align-items:center;gap:3px" },
+                    el("input", { type: "checkbox", checked: !!ds.cardTransparent, onChange: (e) => { ds.cardTransparent = !!e.target.checked; saveDalilSettings(); } }),
+                    el("span", { text: "Transparan" })
+                  )
+                ) : el("button", {
+                  className: "btn-outline", type: "button", style: "min-height:28px;padding:2px 10px;font-size:11px;border-color:#D97706;color:#92400E",
+                  text: "📖 Pilih Dalil Resmi",
+                  onClick: () => {
+                    ds.panelOpen = true;
+                    applyHousePanelVisibility();
+                    renderDalilVerifyPanel();
+                    document.getElementById("dalilVerifyBox")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  }
+                })
+              ),
+              ...(sbDalils.length ? sbDalils.map((d, idx) => {
+                const cue = detectBestDalilSceneCue(sb, d, idx);
+                return el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--outline-var);border-radius:8px;padding:6px 9px;flex-wrap:wrap" },
+                  el("div", { style: "min-width:180px;flex:1;display:flex;flex-direction:column;gap:2px" },
+                    el("span", { style: "font-size:11.5px;font-weight:700;color:#0B4232", text: `✓ ${d.refTitle} [${d.apiShort || "Resmi"}]` }),
+                    el("span", { style: "font-size:10.5px;color:var(--muted)", text: `📍 Tampilkan kartu di ${cue.label} • jangan suruh AI video menulis Arab!` })
+                  ),
+                  el("button", {
+                    className: "btn-primary", type: "button", style: "min-height:28px;padding:2px 10px;font-size:11px;white-space:nowrap",
+                    text: "⬇ Unduh Dalil Card PNG",
+                    onClick: () => downloadDalilCardPng(d, { theme: activeCardTheme, ratio: ds.cardRatio || "9:16", transparent: !!ds.cardTransparent })
+                  })
+                );
+              }) : [
+                el("div", { style: "font-size:11px;color:#92400E", text: "Ambil ayat/hadits resmi dari EQuran.id v2 / HadeethEnc ID di panel Dalil agar teks Arab & terjemahan tidak salah tulis." })
+              ])
+            );
+            inspectorCard.appendChild(dalilBoxUi);
+          }
         }
         // v2.31.0: Auditor Keselarasan Judul–Makna–Dialog NJ Series V2.0
         if (njAlignEval.active) {
