@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "channels": [
     {
       "id": "stable",
@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.39.0",
+      "version": "v2.41.0",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.39.0 — Fix Peran Tetangga & Non-Penghuni di Drama Komedi: isNonHouseholdRole() mencegah tetangga/tamu/kurir/RT (mis. Pak Slamet) salah dianggap suami/ayah/penghuni rumah utama; detectSpousePairsFromDna(), buildFamilyRelationGuardText(), analyzeDialogueEtiquette(), autoFixDialogueSalutations(), buildDnaBlockText(), Series Bible, dan New Hero kini memisahkan tegas penghuni rumah utama vs non-penghuni."
+      "note": "TKS Studio Beta v2.41.0 — Backup, Restore & Library Episode Anti-Hilang (Hemat Token API): Backup penuh Drive & Ekspor JSON Lokal kini mencakup currentStoryboard, seriesBible, dan episodeStoryboards; Restore Drive lintas versi & pagination penuh (>30 file); badge status & tombol 'Buka (0 Token)' di Series Bible; sinkronisasi nomor episode & nama file Drive stabil per episode (anti-duplikat); auto-save IndexedDB untuk workspace + aset media (gambar scene, gambar shot, & audio VO/TTS) + opsi sidecar media di Google Drive."
     }
   ]
 }

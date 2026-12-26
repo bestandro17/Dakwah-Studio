@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>TKS Studio Beta v2.39.0 — Multi-Tema, Edukasi AI, UMKM UGC, Dalil &amp; Admin</title>
+  <title>TKS Studio Beta v2.41.0 — Multi-Tema, Edukasi AI, UMKM UGC, Dalil &amp; Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -839,7 +839,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.39.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.41.0</button>
           <button class="icon-btn" id="btnOpenTutorial" type="button" title="Tutorial 6 Tab &amp; Tips Kuota Gratis Gemini">❓</button>
           <button class="icon-btn" id="btnOpenAdminDash" type="button" title="Dashboard Admin &amp; Sakelar License Gate (Default: OPEN ALL)">🛡️</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
@@ -966,7 +966,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.39.0 • Multi-Tema • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.41.0 • Multi-Tema • CF FLUX.1</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Sutradara Multi-Genre ala Hollywood, Login Google Persisten (tanpa pop-up berulang), Storyboard 4-Shot, Master Prompt Google Flow All-in-One, serta kunci durasi 5 / 8 / 10 dtk + bebas.</p>
           </div>
@@ -1779,7 +1779,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.39.0";
+      const APP_VERSION = "v2.41.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -1897,6 +1897,7 @@ function corsHeaders() {
         GDRIVE_CLIENT_ID: "dakwah_studio_gdrive_client_id",
         GDRIVE_SESSION: "dakwah_studio_gdrive_session",
         GDRIVE_AUTO_SAVE: "dakwah_studio_gdrive_auto_save",
+        GDRIVE_INCLUDE_MEDIA: "dakwah_studio_gdrive_include_media",
         DIRECTOR_PROFILE: "dakwah_studio_director_profile",
         HOLLYWOOD_MODE: "dakwah_studio_hollywood_mode",
         VIDEO_RENDER_OPTS: "dakwah_studio_video_render_opts",
@@ -2482,7 +2483,9 @@ function corsHeaders() {
       const NJ_V2_SEED_COMPACT = [["NJ001","OJO DUMEH","P","Jangan mentang-mentang punya kelebihan lalu merendahkan orang.","orang kaya memperlakukan tetangga lamanya dengan buruk.","A"],["NJ002","OJO ADIGANG, ADIGUNG, ADIGUNA","P","Jangan menyombongkan kekuatan, kekuasaan, atau kepintaran.","orang berkuasa gagal karena meremehkan orang kecil.","A"],["NJ003","OJO KEMINTER","M","Jangan merasa paling pintar dan menolak pendapat orang lain.","orang sok tahu melakukan kesalahan karena tidak mau mendengar.","A"],["NJ004","DADI WONG KUDU ANDHAP ASOR","M","Rendah hati bukan merendahkan diri; tetap menghormati siapa pun tanpa merasa lebih tinggi.","Orang berilmu membantu warga sederhana dengan sopan dan tidak memamerkan kepintarannya.","A"],["NJ005","OJO KEMENTHUS","M","Jangan congkak atau merasa paling hebat.","seseorang membanggakan diri, lalu menyadari keterbatasannya.","A"],["NJ006","OJO NESU","M","Kendalikan amarah sebelum berbicara atau bertindak.","seseorang menahan emosi saat dipancing pertengkaran.","A"],["NJ007","OJO KESUSU","M","Jangan terburu-buru mengambil keputusan.","orang tergesa memilih jalan lalu menghadapi akibatnya.","A"],["NJ008","ALON-ALON WATON KELAKON","P","Bertindak cermat dan terarah, bukan asal lambat.","pekerjaan yang selesai rapi karena dikerjakan teliti.","A"],["NJ009","OJO NGERSULA","M","Jangan terus menggerutu tanpa mencari jalan keluar.","orang mengeluh tentang pekerjaan, sementara masalahnya tak diselesaikan.","A"],["NJ010","OJO IRI ATI","M","Jangan iri atas rezeki atau keberhasilan orang lain.","seseorang sibuk membandingkan hidup, lalu lupa mengembangkan dirinya.","A"],["NJ011","OJO KERAS KEPALA","M","Terbuka terhadap masukan yang masuk akal.","seseorang menolak saran, kemudian mengakui kesalahannya.","A"],["NJ012","OJO PLIN-PLAN","M","Jangan mudah berubah pendirian karena tekanan sesaat.","seseorang menepati keputusan yang sudah dipertimbangkan.","A"],["NJ013","OJO MALES","M","Jangan membiasakan diri menghindari usaha.","kesempatan datang, tetapi tokoh memilih bermalas-malasan.","A"],["NJ014","OJO KAKEHAN ALASAN","M","Jangan menjadikan alasan sebagai cara lari dari tanggung jawab.","pekerjaan terbengkalai karena selalu ditunda.","A"],["NJ015","OJO GAMPANG NYERAH","M","Jangan berhenti hanya karena mengalami kegagalan.","seseorang memperbaiki hasil kerja setelah percobaan pertama gagal.","A"],["NJ016","OJO NGEMIS PUJIAN","M","Berbuat baik bukan semata-mata untuk dipuji.","seseorang membantu diam-diam tanpa menunggu ucapan terima kasih.","A"],["NJ017","OJO SENENG NGECE","M","Jangan menjadikan kekurangan orang sebagai bahan ejekan.","seseorang diejek karena penampilannya, lalu dibela dengan bijak.","A"],["NJ018","OJO GAMPANG TERSINGGUNG","M","Jangan cepat bereaksi sebelum memahami maksud ucapan.","salah paham yang selesai setelah kedua pihak berbicara.","A"],["NJ019","OJO KAKEHAN MAIDO","M","Jangan hanya mencela; berikan solusi yang membangun.","orang yang mengkritik diminta ikut memperbaiki masalah.","A"],["NJ020","OJO NGAPUSI","M","Jangan berbohong untuk memperoleh keuntungan.","kebohongan dalam transaksi terbongkar.","A"],["NJ021","OJO NYINDIR","M","Sampaikan keberatan dengan jujur dan santun.","sindiran memicu salah paham, lalu tokoh belajar bicara langsung.","A"],["NJ022","OJO NGADU DOMBA","M","Jangan memecah hubungan dengan menyebarkan cerita.","dua sahabat hampir bertengkar akibat kabar yang dipelintir.","A"],["NJ023","OJO NGOMONG SAKAREPE DEWE","M","Pikirkan dampak ucapan sebelum berbicara.","kata-kata kasar melukai orang dekat.","A"],["NJ024","OJO MERASA PALING BENER","M","Jangan menutup diri dari fakta dan pendapat lain.","tokoh akhirnya mengakui bahwa ia salah.","A"],["NJ025","OJO LALI NGACA","M","Periksa kekurangan diri sebelum menghakimi orang lain.","tokoh mencela orang, lalu menyadari kesalahan serupa pada dirinya.","A"],["NJ026","NGAJENI WONG TUO","N","Hormati orang tua dengan ucapan dan tindakan.","anak dewasa merawat dan mendengarkan orang tuanya.","B"],["NJ027","OJO KASAR KARO BOJO","M","Jangan menyakiti pasangan dengan ucapan atau tindakan.","pertengkaran rumah tangga diselesaikan dengan komunikasi.","B"],["NJ028","OJO LALI KELUARGA","M","Jangan mengejar pekerjaan sampai melupakan keluarga.","seseorang pulang dan menyadari anaknya menunggu.","B"],["NJ029","OJO MUNG NUNTUT KARO BOJO","M","Jangan hanya menuntut pasangan; hargai perjuangannya.","suami dan istri saling memahami beban masing-masing.","B"],["NJ030","OJO MBEDAKKE ANAK","M","Berikan kasih sayang dan kesempatan secara adil.","orang tua menyadari perlakuan berbeda terhadap dua anak.","B"],["NJ031","OJO LALI NDIDIK ANAK","M","Pendidikan anak dimulai dari teladan keluarga.","anak meniru perilaku baik orang tuanya.","B"],["NJ032","OJO BENTAK ANAK","M","Tegas tanpa merendahkan atau menakut-nakuti.","orang tua mengganti bentakan dengan penjelasan.","B"],["NJ033","OJO LALI NGAJAK ANAK NGOBROL","M","Dengarkan perasaan dan cerita anak.","orang tua meletakkan ponsel untuk mendengarkan anak.","B"],["NJ034","OJO GENGSI NYUWUN SEPURO","M","Jangan gengsi meminta maaf kepada keluarga.","orang tua mengakui kesalahan kepada anak.","B"],["NJ035","NGAJENI MOROTUO","N","Hormati mertua dan jaga hubungan keluarga pasangan.","menantu menyambut dan membantu mertua.","B"],["NJ036","OJO LALI KIRIM KABAR","M","Perhatian sederhana menjaga kedekatan keluarga.","anak merantau menelepon orang tuanya.","B"],["NJ037","OJO REBUTAN KARO SEDULUR","M","Jangan biarkan persaingan merusak persaudaraan.","saudara berselisih soal harta, lalu berdamai.","B"],["NJ038","TULUNG-TINULUNG KARO SEDULUR","N","Saling membantu tanpa terus menghitung balasan.","saudara membantu ketika keluarga tertimpa kesulitan.","B"],["NJ039","OJO NGOMONG ELEK KARO SEDULUR","M","Jangan menjelekkan keluarga sendiri.","konflik saudara diselesaikan melalui musyawarah.","B"],["NJ040","OJO LALI SILATURAHMI","M","Rawat hubungan meskipun berjauhan.","keluarga lama bertemu kembali.","B"],["NJ041","OMAH KUWI PANGGONAN AYEM","M","Rumah harus menjadi tempat aman dan nyaman.","keluarga saling mendengarkan saat makan bersama.","B"],["NJ042","MIKUL DHUWUR, MENDHEM JERO","P/N","Junjung kebaikan orang tua dan jaga kehormatan keluarga secara bijaksana; bukan menutupi kejahatan.","anak mengenang jasa orang tua sambil menyelesaikan masalah keluarga dengan benar.","B"],["NJ043","OJO NGUNGKIT KESALAHAN LAWAS","M","Jangan terus menggunakan kesalahan lama untuk melukai pasangan atau keluarga.","pertengkaran berhenti ketika tokoh memilih fokus pada solusi.","B"],["NJ044","OJO MUNG NYALAHKE BOJO","M","Jangan menjadikan pasangan kambing hitam setiap masalah.","pasangan membagi tanggung jawab rumah tangga.","B"],["NJ045","OJO LALI NGAJENI ANAK","M","Hormati anak sebagai pribadi yang sedang belajar tumbuh.","orang tua meminta pendapat anak dengan sungguh-sungguh.","B"],["NJ046","OJO NGANCAM ANAK","M","Jangan menggunakan ancaman sebagai pola mendidik.","orang tua menjelaskan konsekuensi dengan tenang.","B"],["NJ047","OJO JANJI SING ORA BISA DITEPATI","M","Jangan memberi harapan palsu kepada anak.","anak menunggu janji yang tidak ditepati, lalu orang tua memperbaikinya.","B"],["NJ048","OJO LALI NGURUS WONG TUO","M","Perhatikan kebutuhan orang tua yang semakin lanjut usia.","anak membantu orang tua beraktivitas.","B"],["NJ049","OJO NGUTAMAKKE GENGSI TINIMBANG KELUARGA","M","Jangan mengorbankan kebutuhan keluarga demi penampilan sosial.","keluarga memilih kebutuhan pokok daripada pamer kemewahan.","B"],["NJ050","OJO LALI MATUR NUWUN KARO KELUARGA","M","Jangan menganggap pengorbanan keluarga sebagai hal biasa.","anggota keluarga saling berterima kasih atas pekerjaan kecil.","B"],["NJ051","TEPA SLIRA","N","Menimbang perasaan orang lain sebelum bertindak.","tokoh mengecilkan suara karena tetangga sedang sakit.","C"],["NJ052","GUYUB RUKUN","N","Menjaga kerukunan dan menyelesaikan perselisihan secara damai.","warga berbeda pendapat akhirnya bermusyawarah.","C"],["NJ053","GOTONG ROYONG","N","Beban bersama menjadi ringan ketika dikerjakan bersama.","warga memperbaiki jalan kampung.","C"],["NJ054","SAMBATAN","N","Saling membantu dalam pekerjaan atau hajatan warga.","tetangga membantu memasang tenda hajatan.","C"],["NJ055","GUGUR GUNUNG","N","Kerja bersama demi kepentingan masyarakat.","warga membersihkan saluran air bersama.","C"],["NJ056","OJO NGRASANI","M","Jangan membicarakan keburukan orang di belakangnya.","obrolan gosip dihentikan dengan ajakan bicara baik-baik.","C"],["NJ057","OJO NGUTANG TANPA ITUNG-ITUNGAN","M","Jangan berutang tanpa menghitung kemampuan membayar.","keluarga menyusun anggaran sebelum meminjam.","C"],["NJ058","OJO LALI BAYAR UTANG","M","Tunaikan kewajiban kepada orang yang telah membantu.","tokoh datang membayar utang sesuai kesepakatan.","C"],["NJ059","OJO PAMER KARO TETANGGA","M","Jangan membuat tetangga merasa rendah dengan pamer kekayaan.","tokoh memilih hidup sederhana.","C"],["NJ060","OJO NGATUR URIP TETANGGA","M","Hormati privasi dan keputusan rumah tangga orang lain.","warga menahan diri dari campur tangan.","C"],["NJ061","OJO NGALAHKE TETANGGA","M","Jangan menjadikan hidup bertetangga sebagai perlombaan.","dua keluarga berhenti saling pamer.","C"],["NJ062","OJO CURIGA TANPA BUKTI","M","Jangan menuduh tetangga tanpa dasar.","salah sangka diselesaikan setelah fakta diketahui.","C"],["NJ063","OJO LALI NYAPA","M","Sapaan menjaga keakraban dan rasa hormat.","tetangga yang lama tak bertegur sapa mulai menyapa.","C"],["NJ064","OJO NGOMONG MBURI","M","Selesaikan masalah secara langsung dan santun.","warga berbicara baik-baik dengan orang yang bersangkutan.","C"],["NJ065","OJO NOLAK REWANG TANPA ALASAN","M","Jangan menutup diri dari kebiasaan saling membantu jika mampu.","warga ikut membantu hajatan.","C"],["NJ066","OJO NGELUH TANPA SOLUSI","M","Sampaikan masalah kampung dengan usulan perbaikan.","warga mengusulkan solusi saat rapat.","C"],["NJ067","JAGA RESIK KAMPUNG","N","Kebersihan lingkungan adalah tanggung jawab bersama.","warga membersihkan selokan dan jalan.","C"],["NJ068","OJO BUANG SAMPAH SEMBARANGAN","M","Jangan merusak lingkungan yang digunakan bersama.","orang membuang sampah pada tempatnya.","C"],["NJ069","OJO NGAPUSI WARGA","M","Jangan menipu atau menyalahgunakan kepercayaan masyarakat.","pengurus mengembalikan uang kas secara transparan.","C"],["NJ070","OJO LALI MUSYAWARAH","N","Cari keputusan bersama dengan mendengarkan berbagai pihak.","rapat kampung yang semula tegang menjadi tertib.","C"],["NJ071","RUMANGSA MELU HANDARBENI","N","Merasa ikut memiliki dan bertanggung jawab atas lingkungan.","warga menjaga fasilitas umum.","C"],["NJ072","RUMANGSA WAJIB HANGRUNGKEBI","N","Merasa wajib menjaga sesuatu yang menjadi tanggung jawab bersama.","warga mencegah kerusakan fasilitas kampung.","C"],["NJ073","AJA MENANG DEWE","P/N","Jangan memaksakan kemenangan sendiri.","tokoh mengalah demi keputusan yang adil.","C"],["NJ074","WANI NGALAH LUHUR WEKASANE","P","Mengalah secara bijak dapat menjaga hubungan dan kehormatan.","dua orang berhenti bertengkar demi perdamaian.","C"],["NJ075","YEN MENANG AJA SAWENANG-WENANG","P","Jangan sewenang-wenang ketika berada di posisi unggul.","pemenang memberi kesempatan pihak yang kalah.","C"],["NJ076","OJO MBURU DUIT TOK","M","Jangan menjadikan uang satu-satunya tujuan hidup.","pekerja menyadari keluarganya membutuhkan waktu bersama.","D"],["NJ077","OJO LALI ASAL-USUL","M","Jangan melupakan asal-usul dan orang yang pernah membantu.","orang sukses kembali menemui guru lamanya.","D"],["NJ078","OJO NGELUH REJEKI","M","Jangan hanya mengeluh; evaluasi usaha dan peluang.","pedagang memperbaiki cara berjualan.","D"],["NJ079","OJO LALI KERJA KERAS","M","Hasil baik memerlukan usaha dan ketekunan.","petani merawat tanaman sampai panen.","D"],["NJ080","OJO NGAPUSI DAGANG","M","Jangan menipu pembeli atau memanipulasi kualitas barang.","pedagang mengembalikan timbangan ke ukuran benar.","D"],["NJ081","OJO LALI NABUNG","M","Sisihkan penghasilan untuk kebutuhan mendatang.","keluarga memasukkan uang ke tabungan.","D"],["NJ082","OJO BOROS","M","Bedakan kebutuhan dan keinginan.","tokoh membatalkan pembelian yang tidak diperlukan.","D"],["NJ083","OJO PAMER REJEKI","M","Jangan memamerkan harta demi pengakuan.","tokoh memilih membantu daripada memamerkan barang baru.","D"],["NJ084","OJO NGIRI REJEKINE WONG","M","Jangan iri pada rezeki orang lain.","pedagang fokus memperbaiki dagangannya sendiri.","D"],["NJ085","OJO NGREMEHKE PEMBELI","M","Hargai pembeli dengan pelayanan yang jujur.","pedagang melayani pelanggan lanjut usia dengan sabar.","D"],["NJ086","OJO NUNDA-NUNDA KERJA","M","Selesaikan tugas tepat waktu.","pekerja menyelesaikan tugas sebelum tenggat.","D"],["NJ087","OJO LALI ISTIRAHAT","M","Kerja perlu diimbangi istirahat.","pekerja berhenti sejenak setelah pekerjaan berat.","D"],["NJ088","OJO NGAPUSI BOS","M","Jangan memanipulasi laporan atau pekerjaan.","karyawan memilih jujur tentang kesalahan kerja.","D"],["NJ089","OJO NGREMEHKE KANCA KERJA","M","Hargai kontribusi setiap rekan kerja.","tim mengakui peran petugas kebersihan.","D"],["NJ090","OJO TEKAN TELAT","M","Hargai waktu dan kesepakatan.","pekerja datang lebih awal untuk menyiapkan tugas.","D"],["NJ091","KERJA KANGGO URIP, DUDU URIP KANGGO KERJA","N/M","Pekerjaan penting, tetapi bukan seluruh kehidupan.","tokoh menutup laptop dan menghabiskan waktu bersama keluarga.","D"],["NJ092","NRIMA ING PANDUM","N","Menerima bagian atau keadaan dengan lapang hati, bukan berhenti berusaha.","petani menerima hasil panen sederhana sambil merencanakan musim berikutnya.","D"],["NJ093","JER BASUKI MAWA BEYA","P","Keberhasilan memerlukan biaya, usaha, atau pengorbanan yang sepadan.","pemuda berlatih tekun untuk mencapai keahlian.","D"],["NJ094","SEPI ING PAMRIH, RAME ING GAWE","N","Bekerja sungguh-sungguh tanpa menjadikan pujian sebagai tujuan utama.","warga menyelesaikan pekerjaan sosial tanpa mencari sorotan.","D"],["NJ095","OJO NGGAMPANGKE DUIT","M","Hargai uang hasil kerja dan gunakan dengan bijak.","seseorang menghitung pengeluaran sebelum membeli.","D"],["NJ096","OJO NGUTANG KANGGO GAYA","M","Jangan berutang demi mempertahankan penampilan.","tokoh menolak membeli barang mewah dengan pinjaman.","D"],["NJ097","OJO NGAPUSI TIMBANGAN","M","Jangan mengurangi hak pembeli dalam transaksi.","pedagang mengoreksi timbangan yang tidak tepat.","D"],["NJ098","OJO NGGAMPANGKE PEKERJAAN WONG","M","Jangan meremehkan pekerjaan orang lain.","seseorang menghargai pekerja kasar yang menyelesaikan tugas penting.","D"],["NJ099","OJO NYALAHGUNAKKE WEWENANG","M","Jangan memakai jabatan atau kuasa untuk menekan orang lain atau mengambil keuntungan pribadi.","Seorang atasan menolak permintaan curang dan menggunakan kewenangannya untuk melindungi anggota tim.","D"],["NJ100","OJO LALI TANGGUNG JAWAB","M","Jangan meninggalkan kewajiban saat keadaan tidak nyaman.","pekerja menyelesaikan tugas yang sudah diterima.","D"],["NJ101","OJO LALI NGAJENI GURU","M","Hormati orang yang mengajarkan ilmu.","murid dewasa kembali mengucapkan terima kasih kepada gurunya.","E"],["NJ102","OJO LALI SINAU","M","Jangan berhenti belajar meskipun sudah dewasa.","seorang ayah belajar keterampilan baru bersama anaknya.","E"],["NJ103","OJO NYONTEK","M","Jangan mengambil hasil kerja orang lain sebagai milik sendiri.","siswa memilih mengerjakan ujian dengan jujur.","E"],["NJ104","OJO LALI TATA KRAMA","N","Jaga kesopanan dalam sikap dan perilaku sesuai situasi serta lawan bicara.","Pemuda bersikap sopan saat bertamu dan menghormati tuan rumah.","E"],["NJ105","OJO NGOMONG KASAR","M","Ucapan kasar dapat melukai orang meskipun tidak ada kekerasan fisik.","seseorang memperbaiki ucapannya setelah melihat temannya tersinggung.","E"],["NJ106","OJO LALI PAMIT","M","Beri tahu orang rumah ketika hendak pergi.","anak berpamitan kepada orang tua sebelum berangkat.","E"],["NJ107","OJO NYELA WONG NGOMONG","M","Dengarkan orang sampai selesai sebelum menanggapi.","tokoh menahan diri untuk tidak memotong pembicaraan.","E"],["NJ108","OJO TAKON SING NGLARANI","M","Jangan bertanya dengan cara mempermalukan atau melukai perasaan.","seseorang mengganti pertanyaan sensitif dengan ucapan empatik.","E"],["NJ109","OJO LALI NGAJENI TAMU","N","Sambut tamu dengan ramah dan hormat.","keluarga menyambut tamu yang datang ke rumah.","E"],["NJ110","OJO LALI MATUR NUWUN","M","Biasakan berterima kasih atas bantuan sekecil apa pun.","anak berterima kasih kepada petugas kebersihan.","E"],["NJ111","AJINING DIRI SAKA LATHI","P","Kehormatan seseorang tercermin dari tutur katanya.","Tokoh memilih kata yang santun ketika berbeda pendapat.","E"],["NJ112","AJINING RAGA SAKA BUSANA","P","Penampilan yang pantas menunjukkan penghormatan terhadap diri dan situasi.","pemuda berpakaian rapi saat menghadiri acara adat.","E"],["NJ113","EMPAN PAPAN","N","Tahu menempatkan diri sesuai keadaan dan tempat.","tokoh menyesuaikan perilaku ketika berada di rumah duka dan pesta.","E"],["NJ114","TANGGAP ING SASMITA","N","Peka terhadap isyarat dan perasaan orang lain.","seseorang menyadari temannya sedang tidak nyaman lalu mengubah topik.","E"],["NJ115","AJA WATON OMONG","P/N","Jangan berbicara sembarangan tanpa memikirkan kebenaran dan akibatnya.","tokoh menghentikan rumor sebelum menyebarkannya.","E"],["NJ116","MENENG KUWI EMAS","P/N","Dalam keadaan tertentu, diam lebih bijaksana daripada membalas provokasi atau memperpanjang pertengkaran.","Tokoh memilih tidak membalas hinaan, menenangkan diri, lalu mengajak bicara saat suasana membaik.","E"],["NJ117","NGONO YO NGONO, NING OJO NGONO","P/N","Sesuatu yang boleh dilakukan tetap memiliki batas kepantasan.","bercanda yang berlebihan membuat teman terluka, lalu tokoh meminta maaf.","E"],["NJ118","KEBO NUSU GUDEL","P","Orang yang lebih tua pun dapat belajar dari generasi muda.","Kakek belajar menggunakan teknologi dari cucunya.","E"],["NJ119","NGELMU KUWI KALAKONE KANTHI LAKU","P/N","Ilmu harus diwujudkan dalam perilaku, bukan hanya diucapkan.","orang yang mengajarkan kejujuran terlihat jujur dalam transaksi.","E"],["NJ120","AJA MUNG NGERTI, NING KUDU NGERTENI","M","Jangan hanya mengetahui informasi; pahami keadaan dan akibatnya.","tokoh mencari tahu latar belakang sebelum menghakimi.","E"],["NJ121","WANI NGAKU SALAH","M","Berani mengakui kesalahan merupakan awal perbaikan.","pemimpin meminta maaf kepada timnya.","E"],["NJ122","OJO KAGETAN, OJO GUMUNAN","N","Jangan mudah silau oleh hal baru, kemewahan, atau pujian.","tokoh tetap sederhana ketika melihat tetangga membeli barang mahal.","E"],["NJ123","OJO NGASORKE WONG SING LAGI SINAU","M","Jangan merendahkan orang yang belum menguasai sesuatu; beri ruang untuk belajar dan berkembang.","Seorang pemula melakukan kesalahan, lalu rekan yang lebih berpengalaman membimbingnya tanpa mengejek.","E"],["NJ124","OJO NGOMONG JANJI PALSU","M","Jangan mengucapkan janji yang tidak sungguh-sungguh ingin ditepati.","tokoh memilih berkata jujur daripada menjanjikan sesuatu.","E"],["NJ125","OJO NYEBARKE KABAR DURUNG CETHA","M","Jangan menyebarkan kabar yang belum jelas kebenarannya karena dapat merugikan orang lain.","Tokoh menghentikan pesan berantai yang belum terverifikasi dan memilih memeriksa sumbernya.","E"],["NJ126","SABAR NING KANGELAN","N/M","Hadapi kesulitan dengan tenang sambil tetap berikhtiar.","petani menghadapi gagal panen lalu menyiapkan penanaman berikutnya.","F"],["NJ127","OJO NYALAHKE GUSTI","M","Jangan menjadikan kesulitan sebagai alasan berhenti berusaha dan memperbaiki diri.","seseorang berdoa lalu mengambil langkah nyata menyelesaikan masalah.","F"],["NJ128","OJO PUTUS ASA NING SAKIT","M","Saat sakit, tetap berusaha menjalani perawatan dan menjaga harapan.","pasien menjalani pemulihan dengan dukungan keluarga.","F"],["NJ129","OJO LALI NDONGA","N","Berdoa dan berharap sembari melakukan usaha yang dapat dikerjakan.","tokoh berdoa sebelum kembali bekerja.","F"],["NJ130","OJO NGELUH TERUS","M","Jangan terjebak dalam keluhan; cari langkah kecil yang bisa dilakukan.","tokoh berhenti mengeluh lalu mulai membereskan masalah.","F"],["NJ131","OJO NGUNGKIT MUSIBAH","M","Jangan memakai musibah masa lalu untuk menyakiti orang lain.","seseorang menahan diri agar tidak mengungkit kejadian lama.","F"],["NJ132","OJO NGREMEHKE UJIAN WONG","M","Jangan meremehkan beban yang sedang ditanggung orang lain.","warga mendengarkan masalah tetangganya tanpa menghakimi.","F"],["NJ133","OJO NYALAHKE WONG NING MUSIBAH","M","Jangan terburu-buru mencari kambing hitam ketika musibah terjadi.","warga lebih dulu menolong korban sebelum mencari penyebab.","F"],["NJ134","OJO LALI BANGKIT MANEH","M","Setelah jatuh, evaluasi dan mulai kembali.","pedagang membuka warung kembali setelah mengalami kerugian.","F"],["NJ135","OJO MERASA PALING SUSAH","M","Jangan menganggap hanya diri sendiri yang memiliki penderitaan.","dua orang saling mendengarkan dan menyadari beban masing-masing.","F"],["NJ136","OJO NGILANGKE PANGAREP-AREP WONG LIYO","M","Jangan mematahkan harapan orang lain dengan ucapan sembrono ketika mereka sedang berjuang.","Seseorang hampir menyerah setelah diremehkan, lalu mendapat dukungan tulus untuk mencoba lagi.","F"],["NJ137","OJO NGELUH SAKIT TANPA USAHA","M","Keluhan perlu diikuti tindakan yang tepat, termasuk mencari bantuan saat dibutuhkan.","orang sakit memeriksakan diri dan mengikuti saran perawatan.","F"],["NJ138","OJO KEKEHAN MIKIR NASIB","M","Jangan menghabiskan tenaga untuk meratapi nasib tanpa bertindak.","pemuda mulai mencari pekerjaan setelah lama merasa putus asa.","F"],["NJ139","OJO KAPOK NGGAWE APIK","M","Jangan berhenti berbuat baik hanya karena pernah dikecewakan.","tokoh tetap menolong orang lain dengan batas yang sehat.","F"],["NJ140","IKHLAS TANPA NYERAH","N/M","Menerima hal yang tak bisa diubah sambil tetap memperjuangkan yang masih bisa diperbaiki.","tokoh menerima kegagalan dan menyusun rencana baru.","F"],["NJ141","OJO LALI SYUKUR NING SUSAH","M","Tetap mengenali hal baik di tengah kesulitan tanpa menyangkal rasa sedih.","keluarga sederhana saling menguatkan saat menghadapi masalah.","F"],["NJ142","OJO LALI SYUKUR NING SEHAT","M","Hargai kesehatan dengan menjaga tubuh dan kebiasaan sehari-hari.","seseorang mulai merawat tubuh setelah pulih dari sakit.","F"],["NJ143","SING SABAR BAKAL SUBUR","P/N","Kesabaran yang disertai usaha dapat menghasilkan sesuatu yang baik.","benih yang dirawat tumbuh menjadi tanaman.","F"],["NJ144","OJO NGREMEHKE PROSES","M","Hasil yang baik sering membutuhkan waktu dan tahapan.","tukang kayu mengerjakan perabot secara bertahap.","F"],["NJ145","OJO MUNG NYALAHKE NASIB","M","Jangan hanya menyalahkan keadaan; kenali pilihan yang masih tersedia.","tokoh mengubah strategi setelah gagal.","F"],["NJ146","ELING LAN WASPADA","P/N","Ingat tujuan dan jati diri, sekaligus waspada terhadap bahaya dari luar maupun dorongan diri sendiri.","tokoh menolak ajakan melakukan kecurangan.","F"],["NJ147","OJO KEPEPET NGANTI LALI AKAL","M","Dalam keadaan terdesak, tetap berpikir jernih.","tokoh mencari jalan aman ketika menghadapi masalah mendadak.","F"],["NJ148","OJO GAMPANG PANIK","M","Jangan membuat keadaan semakin buruk karena panik.","warga mengatur langkah saat menghadapi keadaan darurat.","F"],["NJ149","OJO NINGGALKE KANCA NING KANGELAN","M","Jangan meninggalkan teman yang sedang membutuhkan dukungan.","teman menemani sahabat melewati masa sulit.","F"],["NJ150","OJO LALI NYUWUN TULUNG","M","Meminta bantuan saat diperlukan bukan tanda kelemahan.","tokoh akhirnya meminta pertolongan kepada tetangga.","F"],["NJ151","URIP IKU URUP","N","Hidup hendaknya memberi manfaat dan menerangi kehidupan orang lain.","orang sederhana membantu banyak warga.","G"],["NJ152","MEMAYU HAYUNING BAWANA","N","Menjaga keharmonisan, keselamatan, dan kebaikan hubungan manusia dengan alam.","warga merawat sumber air dan lingkungan.","G"],["NJ153","SAPA NANDUR BAKAL NGUNDHUH","P","Setiap tindakan membawa akibat yang pada waktunya akan dirasakan.","seseorang yang menanam kebaikan menerima pertolongan saat membutuhkan.","G"],["NJ154","BECIK KETITIK, ALA KETARA","P","Kebaikan dan keburukan pada akhirnya akan tampak.","kebohongan terbongkar, sementara kejujuran terbukti.","G"],["NJ155","OJO KETUNGKUL MARANG KALUNGGUHAN","N","Jangan terobsesi pada jabatan hingga melupakan nilai kemanusiaan.","pejabat memilih mendengar keluhan warga daripada mengejar pujian.","G"],["NJ156","OJO KETUNGKUL MARANG KADONYAN","N","Jangan diperbudak harta dan kesenangan duniawi.","tokoh menyadari harta tidak menggantikan hubungan keluarga.","G"],["NJ157","URIP MUNG MAMPIR NGOMBE","P/N","Hidup di dunia bersifat sementara; gunakan waktu dengan bijak.","orang tua merenungkan perjalanan hidup bersama cucu.","G"],["NJ158","OJO LALI SANGKAN PARANING DUMADI","N","Ingat asal-usul dan tujuan kehidupan; jangan hidup tanpa arah.","tokoh merenungkan perjalanan hidup dan tanggung jawabnya.","G"],["NJ159","OJO NGENTEKKE WAKTU KANGGO DENDAM","M","Jangan menghabiskan hidup untuk memelihara dendam.","tokoh memilih menyelesaikan perselisihan dan melanjutkan hidup.","G"],["NJ160","OJO NGUKUR WONG SAKA BANDHA","M","Jangan menilai martabat seseorang hanya dari kekayaan.","orang sederhana menunjukkan ketulusan saat orang kaya membutuhkan bantuan.","G"],["NJ161","OJO NGUKUR WONG SAKA PAKAIAN","M","Jangan menilai karakter seseorang dari penampilan luar.","orang berpakaian sederhana ternyata memiliki keahlian dan kebaikan.","G"],["NJ162","OJO LALI WAKTU","M","Waktu yang berlalu tidak dapat dikembalikan.","seseorang menyadari kesempatan yang disia-siakan.","G"],["NJ163","OJO NUNDA KEBAIKAN","M","Lakukan kebaikan ketika kesempatan masih ada.","tokoh segera mengunjungi orang tua yang sedang menunggu.","G"],["NJ164","OJO NGENTEKKE URIP KANGGO PAMER","M","Jangan menjadikan hidup sebagai perlombaan pengakuan sosial.","tokoh berhenti membuat konten pamer dan mulai membantu sekitar.","G"],["NJ165","OJO LALI NGURI-URI KESENIAN JAWA","N","Rawat seni pertunjukan dan keterampilan tradisional agar tetap dikenal generasi berikutnya.","Anak muda belajar memainkan alat musik tradisional bersama seniman sepuh.","G"],["NJ166","OJO NGREMEHKE WONG CILIK","M","Hormati setiap orang tanpa melihat status sosial.","tokoh berkuasa meminta maaf kepada pekerja kecil.","G"],["NJ167","OJO NGANTI KALAH KARO KAREP","M","Kendalikan keinginan agar tidak menguasai keputusan.","tokoh menolak pembelian impulsif.","G"],["NJ168","URIP KUDU TANGGUNG JAWAB","M","Jalani hidup dengan bertanggung jawab atas pilihan, kewajiban, dan dampaknya terhadap orang lain.","Tokoh menepati kewajiban yang sempat diabaikan dan memperbaiki dampak tindakannya.","G"],["NJ169","OJO MUNG NGGOLEK PANGURIPAN, NING GOLEKNA PANGURIPAN SING APIK","M","Jangan sekadar mencari nafkah; bangun hidup yang bermakna dan bertanggung jawab.","pekerja memilih pekerjaan jujur meski hasilnya lebih sederhana.","G"],["NJ170","OJO LALI NGAPRESIASI WONG LIYO","M","Hargai kontribusi orang lain.","pemimpin menyebut nama semua anggota tim.","G"],["NJ171","OJO NGUNGKIT KEBAIKAN DEWE","M","Jangan terus mengungkit bantuan yang pernah diberikan.","tokoh menolong tanpa menagih pujian.","G"],["NJ172","OJO NGGOLEK MENANG DEWE","M","Hubungan baik lebih penting daripada selalu memenangkan perdebatan.","dua saudara mencari kesepakatan.","G"],["NJ173","OJO NGANTI KEKAYAAN NGILANGKE KELUARGA","M","Jangan sampai mengejar harta merusak hubungan keluarga.","tokoh menolak lembur yang tidak perlu demi hadir pada momen keluarga.","G"],["NJ174","OJO LALI NYAWANG DIRI","M","Luangkan waktu mengevaluasi perilaku dan tujuan hidup.","tokoh bercermin setelah menerima teguran.","G"],["NJ175","OJO LALI URIP KUWI ANA WATESÉ","M","Sadari keterbatasan manusia dan gunakan waktu dengan bijaksana.","orang tua mewariskan nasihat kepada cucunya.","G"],["NJ176","AJA LALI BASA LAN BUDAYA","N/M","Gunakan dan wariskan bahasa serta kebiasaan budaya yang baik dalam kehidupan sehari-hari.","Kakek mengajari cucu ungkapan Jawa dan menjelaskan kapan ungkapan itu digunakan.","H"],["NJ177","OJO NGREMEHKE BASA JAWA","M","Jangan malu mempelajari dan menggunakan bahasa Jawa.","anak muda berbicara Jawa dengan bangga kepada kakeknya.","H"],["NJ178","OJO LALI UNGGAH-UNGGUH BASA","N","Gunakan tingkat tutur bahasa Jawa secara tepat sebagai bentuk penghormatan kepada lawan bicara.","Pemuda memilih tutur krama ketika berbicara dengan orang yang lebih tua.","H"],["NJ179","OJO LALI TEMBUNG SING APIK","M","Pilih kata yang membangun dan tidak mempermalukan orang lain.","Tokoh mengganti kalimat kasar dengan ungkapan yang tegas tetapi tetap santun.","H"],["NJ180","OJO NGANTI ILANG TRADISI TULUNG-TINULUNG","N","Pertahankan kebiasaan saling membantu dalam masyarakat.","warga melakukan sambatan.","H"],["NJ181","OJO LALI REMBUG DESA","N","Keputusan masyarakat sebaiknya dibicarakan bersama.","warga duduk bermusyawarah di balai desa.","H"],["NJ182","OJO LALI NGURI-URI TEMBANG JAWA","N","Kenalkan tembang dan sastra lisan kepada generasi muda.","orang tua mengajarkan tembang dolanan.","H"],["NJ183","OJO LALI WAYANG LAN PIWULANGE","N","Kenali nilai moral dalam kisah pewayangan tanpa menyederhanakan tokohnya.","dalang memperlihatkan adegan wayang dan menjelaskan satu pelajaran.","H"],["NJ184","OJO NGREMEHKE GAMELAN","N","Hargai seni musik tradisional sebagai bagian warisan budaya.","anak muda belajar memainkan gamelan.","H"],["NJ185","OJO LALI ADAT SING APIK","N","Pertahankan adat yang membawa kebaikan dan hormati perbedaan praktik daerah.","keluarga menjalankan tradisi dengan penjelasan maknanya.","H"],["NJ186","OJO NGANTI RUSAK ALAM","N/M","Jangan merusak alam yang menopang kehidupan.","warga mencegah pencemaran sungai.","H"],["NJ187","NGREKSA BUMI, NGREKSA URIP","N/M","Menjaga bumi berarti menjaga kehidupan manusia.","warga menanam pohon dan menjaga mata air.","H"],["NJ188","OJO NGOTORI BANYU","M","Jangan mencemari sumber air bersama.","warga membersihkan sungai dari sampah.","H"],["NJ189","OJO NEBANG WIT SEMBARANGAN","M","Jangan merusak pohon tanpa pertimbangan dan pengelolaan.","warga menanam kembali pohon setelah penebangan terencana.","H"],["NJ190","OJO LALI NGURI-URI DESA","N/M","Rawat lingkungan desa dan fasilitas bersama.","pemuda memperbaiki jalan kampung.","H"],["NJ191","OJO NGANTI ILANG RASA HANDARBENI","N","Jangan kehilangan rasa memiliki terhadap lingkungan dan budaya.","warga merawat balai desa yang terbengkalai.","H"],["NJ192","OJO LALI NGHORMATI PANGURIPAN LIYO","N/M","Hormati kehidupan makhluk lain dan jangan bertindak semena-mena.","warga menjaga hewan ternak dan habitat sekitar.","H"],["NJ193","OJO NGREMEHKE PETANI","M","Hargai kerja petani yang menyediakan pangan.","keluarga menyadari perjalanan beras dari sawah ke meja makan.","H"],["NJ194","OJO LALI ASAL PANGAN","M","Jangan menyia-nyiakan makanan dan hargai proses produksinya.","anak mengambil makanan secukupnya.","H"],["NJ195","OJO MUNG GELEM DITULUNGI","M","Jangan hanya mau menerima bantuan; belajarlah ikut membantu ketika orang lain membutuhkan dan kita mampu.","Warga yang dulu sering dibantu kini datang membantu tetangga yang sedang kesusahan.","H"],["NJ196","OJO LALI NGAJENI SESEPUH","N/M","Hormati orang berpengalaman tanpa harus menerima semua pendapat tanpa berpikir kritis.","pemuda mendengarkan nasihat sesepuh lalu berdiskusi santun.","H"],["NJ197","OJO LALI SINAMBUNG GENERASI","N/M","Wariskan pengetahuan dan budaya kepada generasi selanjutnya.","kakek mengajari cucu membuat kerajinan tradisional.","H"],["NJ198","OJO LALI KENANGAN APIK","M","Tinggalkan kenangan baik melalui perilaku dan manfaat nyata.","warga mengenang seseorang yang dahulu suka membantu.","H"],["NJ199","OJO NINGGALKE UTANG LAN MASALAH","M","Selesaikan tanggung jawab agar tidak membebani keluarga yang ditinggalkan.","orang tua merapikan catatan kewajiban keluarga.","H"],["NJ200","NGERTI WATES, NGERTI PRIORITAS","M","Kenali batas kemampuan dan dahulukan hal yang paling penting agar hidup tetap seimbang.","Mbah Wiryo membantu Dimas menyusun prioritas antara pekerjaan, kesehatan, dan keluarga saat senja di pendopo.","H"]];
 
       const CHANGELOG = [
-        { version: "v2.39.0", date: "Beta Terbaru", summary: "TKS Studio Beta v2.39.0 — Fix Peran Tetangga & Non-Penghuni di Drama Komedi: (1) Tambah isNonHouseholdRole() agar karakter tetangga/tamu/kurir/RT/warung/teman (mis. Pak Slamet) TIDAK lagi salah dianggap suami, ayah, atau penghuni rumah utama hanya karena namanya diawali 'Pak/Bu'. (2) Perketat detectSpousePairsFromDna() & buildFamilyRelationGuardText() dengan batas tegas penghuni rumah utama vs non-penghuni (tetangga hanya bertamu di teras/pagar/pintu, tidak tinggal di rumah utama, dan tetap dipanggil dengan gelar sopan seperti 'Pak Slamet'). (3) Scope analyzeDialogueEtiquette() & autoFixDialogueSalutations() agar hanya memakai DNA tema aktif, menghapus fallback keras Pak Budi/Mak Ijah di luar tema NJ, dan tidak mengubah 'Pak Slamet' menjadi 'Bapak'. (4) Tambah status non-penghuni otomatis di buildDnaBlockText(), panduan peran di Series Bible, dan klasifikasi otomatis di New Hero." },
+        { version: "v2.41.0", date: "Beta Terbaru", summary: "TKS Studio Beta v2.41.0 — Backup, Restore & Library Episode Anti-Hilang (Hemat Token API): (1) Backup Drive & Ekspor JSON Lokal kini menyertakan currentStoryboard, seriesBible, episodeStoryboards, serta seluruh setting/queue. (2) Restore Google Drive mendukung pencarian lintas versi otomatis (tidak lagi terkunci ke APP_VERSION) & pagination penuh tanpa batas 30 file. (3) Series Bible menampilkan badge status tiap episode (✓ Tersimpan Lokal / ☁ Di Drive / ○ Belum) dengan tombol '📂 Buka Storyboard (0 Token)', sinkronisasi nomor episode agar tidak bentrok (kasus EPISODE 4 vs EP026), dan nama file Drive stabil per episode (anti-duplikat). (4) Penyimpanan otomatis IndexedDB untuk workspace + aset media (gambar scene, gambar shot, & audio VO/TTS) sehingga refresh browser tidak menghapus hasil generate, plus opsi backup/restore file media sidecar di Google Drive." },
+        { version: "v2.40.0", date: "Beta Sebelumnya", summary: "TKS Studio Beta v2.40.0 — Dialog & Suara Drama Komedi Lebih Hidup (Anti-Robot): (1) Tambah 3 gaya suara TTS baru: 'Santai & Komedi Natural', 'Dialog Hangat Sehari-hari', dan 'Lincah, Celetukan & Ekspresif'. (2) Auto-override cerdas: jika Drama Komedi / POV / Slice of Life masih memakai gaya default dakwah 'Tenang & Merenung', TTS otomatis memakai intonasi obrolan hidup (tidak datar/seperti membaca pengajian). (3) Jeda tektokan komedi dipercepat dari 350 ms menjadi 150 ms dinamis di Audio Stitcher maupun Master Prompt Google Flow (tetap 350 ms untuk tema muhasabah/dakwah). (4) Tambah arahan dialog lisan santai, celetukan alami, punchline, variasi emosi spesifik, dan rekomendasi suara lincah (Puck/Zubenelgenubi/Sadachbia/Laomedeia) untuk komedi tanpa mengorbankan aturan anti-salah peran/non-penghuni." },
+        { version: "v2.39.0", date: "Sebelumnya", summary: "TKS Studio Beta v2.39.0 — Fix Peran Tetangga & Non-Penghuni di Drama Komedi: (1) Tambah isNonHouseholdRole() agar karakter tetangga/tamu/kurir/RT/warung/teman (mis. Pak Slamet) TIDAK lagi salah dianggap suami, ayah, atau penghuni rumah utama hanya karena namanya diawali 'Pak/Bu'. (2) Perketat detectSpousePairsFromDna() & buildFamilyRelationGuardText() dengan batas tegas penghuni rumah utama vs non-penghuni (tetangga hanya bertamu di teras/pagar/pintu, tidak tinggal di rumah utama, dan tetap dipanggil dengan gelar sopan seperti 'Pak Slamet'). (3) Scope analyzeDialogueEtiquette() & autoFixDialogueSalutations() agar hanya memakai DNA tema aktif, menghapus fallback keras Pak Budi/Mak Ijah di luar tema NJ, dan tidak mengubah 'Pak Slamet' menjadi 'Bapak'. (4) Tambah status non-penghuni otomatis di buildDnaBlockText(), panduan peran di Series Bible, dan klasifikasi otomatis di New Hero." },
         { version: "v2.38.0", date: "Sebelumnya", summary: "TKS Studio Beta v2.38.0 — Audit Prompt Engineering & Red-Team: (1) Hapus kontradiksi Master Prompt Google Flow (mode PURE_AMBIENT kini 100% bebas wardrobe/VO/overlay/negative manusia, overlay text dinamis mengikuti bahasa aktif, blok Jawa & Broadcast terkunci per storyboard, safe zone subtitle diperjelas agar Flow tidak membakar teks). (2) Hapus 4 fallback diam-diam getBrandProfileObj()→NJ pada pembuatan Storyboard, Brand Directive, Caption Medsos & Inspector sehingga Drama/Siaran/Dakwah tidak lagi terstempel NJ atau #NasihatJawa. (3) Proteksi QuotaExceededError pada saveJson() agar penyimpanan lokal penuh tidak membuat aplikasi crash. (4) Tombol Aktifkan/Matikan/Hapus di DNA Studio kini mengikuti tema aktif (tidak lagi menghapus/mengaktifkan tema lain secara tidak sengaja). (5) Guard tambahan pada buildJawaProDirectiveBlock() agar NJ/tksNjRules tidak bocor ke Edukasi/UMKM/Nature/VIA/Dapur Takeshi." },
         { version: "v2.37.0", date: "Sebelumnya", summary: "TKS Studio Beta v2.37.0 — Audit Runtime Mendalam & Fix Kritis Isolasi: (1) Fix getActiveDnaList(), detectSpousePairsFromDna(), dan syncDialogueVoicesWithDna() agar benar-benar memfilter DNA sesuai tema aktif — mengakhiri kebocoran karakter (Pak Budi/Mak Ijah/Raka) ke prompt Edukasi/UMKM/Drama/Siaran/ASMR. (2) Tambah findBrandProfileExact() agar nilai 'NONE'/'DRAMA'/'SIARAN'/'DAKWAH' tidak diam-diam fallback ke profil NJ (Nasihat Jawa). (3) Fix switchProductionHouse() untuk DRAMA, SIARAN, VIRAL, dan DAKWAH agar tidak nyangkut di profil & Dalil VIA. (4) Tambah fetchWithTimeout() (AbortController) untuk seluruh panggilan eksternal: EQuran.id, HadeethEnc, Wikimedia Commons, Cloudflare Workers, Google UserInfo & Google Drive API. (5) Hardening keamanan: proteksi CSV Formula Injection pada ekspor log Admin, validasi resp.ok di Service Worker, perluas filter New Hero agar tidak memicu prompt pada penceramah/komika live lintas versi, dan tambah styling .quote-text." },
         { version: "v2.36.0", date: "Sebelumnya", summary: "TKS Studio Beta v2.36.0 — Audit Menyeluruh & 16 Perbaikan Sistemik: (1) Cegah kehilangan data: membuat Series Bible tidak lagi menghapus DNA karakter tema lain (kini digabung & diberi tag tema aktif). (2) Hapus sumber kebocoran lintas tema: activeQueueBrandId selalu disinkronkan saat pindah Rumah Produksi, Profil Brand, tab antrean seri, atau memuat 13 Ep Edukasi — DNA, Dalil, Overlay-OFF & Antrean tidak lagi nyangkut di seri sebelumnya. (3) Fix visual seluruh modal dinamis (Admin, Tutorial 6 Tab, Gate Preview, Impor Riwayat Karakter, Pre-Flight Cek Dialog) yang sebelumnya memakai class CSS '.modal-sheet' tidak terdaftar → diganti '.modal', plus 4 alias variabel warna terang/gelap (--surface-container, --surface-high, --surface-container-high, --text). (4) Fix DNA kosong di NJ Mode BAHAN (baca c.desc), bahasa dialog Master Prompt Google Flow dinamis mengikuti bahasa aktif (Jawa/Inggris/Indonesia), proteksi JSON.parse draf proyek, sinkron otomatis durasi Edukasi & pratinjau PNG, filter New Hero agar tidak memicu dialog untuk penceramah live, klasifikasi Drive edukasi/umkm, CSV newline escape, dan bersih-bersih label/versi lama." },
@@ -2825,7 +2828,15 @@ function corsHeaders() {
         { name: "Sports Ambition", icon: "🏆", desc: "Keringat latihan, rivalitas sportif & comeback juara legendaris.", bg: "linear-gradient(135deg,#991B1B,#F97316)" }
       ];
       const DRAMA_GENRES = DRAMA_GENRE_META.map(x => x.name);
-      const VOICE_STYLES = ["Tenang & Merenung", "Hangat & Bercerita", "Tegas & Berwibawa", "Semangat & Menginspirasi"];
+      const VOICE_STYLES = [
+        "Tenang & Merenung",
+        "Hangat & Bercerita",
+        "Tegas & Berwibawa",
+        "Semangat & Menginspirasi",
+        "Santai & Komedi Natural",
+        "Dialog Hangat Sehari-hari",
+        "Lincah, Celetukan & Ekspresif"
+      ];
       const VOICE_SAMPLES = [
         { label: "Muhasabah singkat", text: "Terkadang hati kita bukan lelah karena pekerjaan, melainkan karena terlalu banyak memikul sesuatu yang seharusnya kita titipkan kepada Allah." },
         { label: "Pengingat Jumat", text: "Jangan lupa bershalawat hari ini. Semoga setiap langkah kecil kita diberkahi, dilapangkan rezekinya, dan diberi ketenangan hati." },
@@ -2896,6 +2907,7 @@ function corsHeaders() {
         videoRatio: "9:16",
         seriesEpisodeCount: 10,
         seriesBible: null,
+        episodeStoryboards: {},
         characterDna: loadJson(STORAGE_KEYS.DNA_LIST, []),
         useDnaInGenerate: localStorage.getItem(STORAGE_KEYS.USE_DNA) !== "false",
         editingDnaId: null,
@@ -3009,6 +3021,8 @@ function corsHeaders() {
         gdriveStatus: "Belum terhubung ke Google Drive. Isi Client ID OAuth Web lalu klik Masuk Google.",
         gdriveFiles: [],
         gdriveAutoSave: localStorage.getItem(STORAGE_KEYS.GDRIVE_AUTO_SAVE) !== "false",
+        gdriveIncludeMedia: localStorage.getItem(STORAGE_KEYS.GDRIVE_INCLUDE_MEDIA) === "true",
+        gdriveMediaFileName: "",
         directorProfile: localStorage.getItem(STORAGE_KEYS.DIRECTOR_PROFILE) || "AUTO",
         hollywoodMode: ["AUTO", "ON", "OFF"].includes(localStorage.getItem(STORAGE_KEYS.HOLLYWOOD_MODE)) ? localStorage.getItem(STORAGE_KEYS.HOLLYWOOD_MODE) : "AUTO",
         jawaPro: { ...DEFAULT_JAWA_PRO, ...(loadJson(STORAGE_KEYS.JAWA_PRO, {}) || {}) },
@@ -4792,10 +4806,41 @@ function corsHeaders() {
         window.open(GOOGLE_FLOW_URL, "_blank", "noopener,noreferrer");
       }
 
-      async function callGeminiTts(text, voice, language, style, customStyle = "") {
+      function isComedyDialogueContext(sb = null) {
+        const hay = [
+          sb?.genre || "",
+          sb?.title || "",
+          sb?.synopsis || "",
+          state.videoGenre?.id || "",
+          state.videoGenre?.name || "",
+          state.videoGenre?.desc || "",
+          state.seriesBible?.genre || "",
+          state.seriesBible?.seriesTitle || ""
+        ].join(" ");
+        return /\b(komedi|comedy|slice of life|sitkom|ngakak|receh|lucu|nyeleneh|kocak|parodi|standup|stand-up|pov)\b/i.test(hay);
+      }
+
+      function getDialoguePauseMs(sb = null) {
+        return isComedyDialogueContext(sb) ? 150 : 350;
+      }
+
+      function resolveEffectiveVoiceStyle(rawStyle = null, sb = null) {
+        const chosen = String(rawStyle || state.selectedVoiceStyle || VOICE_STYLES[0]).trim();
+        if (isComedyDialogueContext(sb) && chosen === "Tenang & Merenung") {
+          return "Santai & Komedi Natural (intonasi obrolan sehari-hari yang hidup, spontan, ekspresif, tidak datar, dan bukan gaya pidato/ceramah)";
+        }
+        return chosen;
+      }
+
+      async function callGeminiTts(text, voice, language, style, customStyle = "", sbContext = null) {
+        const resolvedStyle = resolveEffectiveVoiceStyle(style, sbContext);
+        const isComedy = isComedyDialogueContext(sbContext) || /komedi|celetukan|santai|sehari-hari/i.test(resolvedStyle);
+        const actingNote = isComedy
+          ? " Akting vokal harus terasa natural seperti manusia asli mengobrol (ada dinamika naik-turun nada, tempo hidup, jeda spontan wajar, ekspresif, JANGAN kaku atau datar seperti robot/pembaca berita)."
+          : "";
         const extra = customStyle ? ` (instruksi gaya tambahan: ${customStyle})` : "";
         const data = await fetchGeminiWithRotation(TTS_MODEL, {
-          contents: [{ role: "user", parts: [{ text: `Bacakan naskah berikut dengan pelafalan alami dalam bahasa ${language.label} (${language.code}), gaya suara ${style}${extra}. Baca hanya isi naskah:\n\n${text}` }] }],
+          contents: [{ role: "user", parts: [{ text: `Bacakan naskah berikut dengan pelafalan alami dalam bahasa ${language.label} (${language.code}), gaya suara ${resolvedStyle}${extra}.${actingNote} Baca hanya isi naskah:\n\n${text}` }] }],
           generationConfig: {
             responseModalities: ["AUDIO"],
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice.id } } }
@@ -4813,22 +4858,24 @@ function corsHeaders() {
         return { pcmBytes, sampleRate: sr, blob, url: URL.createObjectURL(blob), durationSec: Math.max(0.8, pcmBytes.length / (sr * 2)), voiceLabel: voice.id };
       }
 
-      // Multi-Voice Dialogue Stitcher (24 kHz 16-bit mono PCM + 350 ms silence)
-      async function stitchDialogueAudioLines(lines, language, style, customStyle = "", onProgress = null) {
+      // Multi-Voice Dialogue Stitcher (24 kHz 16-bit mono PCM + dynamic pause: 150ms comedy / 350ms reflective)
+      async function stitchDialogueAudioLines(lines, language, style, customStyle = "", onProgress = null, sbContext = null) {
         const valid = (Array.isArray(lines) ? lines : []).filter(l => l && String(l.line || "").trim());
         if (!valid.length) throw new Error("Baris dialog kosong.");
         const TARGET_SR = 24000;
-        const PAUSE_BYTES = Math.round(TARGET_SR * 0.35) * 2; // 350 ms 16-bit mono
+        const pauseMs = getDialoguePauseMs(sbContext);
+        const PAUSE_BYTES = Math.round(TARGET_SR * (pauseMs / 1000)) * 2;
+        const baseStyle = resolveEffectiveVoiceStyle(style, sbContext);
         const chunks = [];
         const usedVoices = [];
         for (let i = 0; i < valid.length; i++) {
           const dl = valid[i];
           const voice = VOICE_PERSONAS.find(v => v.id === dl.voiceId) || VOICE_PERSONAS[0];
-          const lineStyle = dl.emotion ? `${style}, ekspresi ${dl.emotion}` : style;
+          const lineStyle = dl.emotion ? `${baseStyle}, ekspresi ${dl.emotion}` : baseStyle;
           const msg = `Dialog ${i + 1}/${valid.length}: ${dl.speaker || "Pembicara"} (${voice.id})...`;
           if (onProgress) onProgress(msg);
           logDiag(`TTS ${msg}`);
-          const res = await callGeminiTts(dl.line, voice, language, lineStyle, customStyle);
+          const res = await callGeminiTts(dl.line, voice, language, lineStyle, customStyle, sbContext);
           const norm = resamplePcm16Mono(res.pcmBytes, res.sampleRate, TARGET_SR);
           chunks.push(norm);
           URL.revokeObjectURL(res.url);
@@ -4841,7 +4888,7 @@ function corsHeaders() {
         for (const c of chunks) { merged.set(c, offset); offset += c.length; }
         const wav = wrapPcm16MonoAsWav(merged, TARGET_SR);
         const blob = new Blob([wav], { type: "audio/wav" });
-        const voiceSummary = `${usedVoices.length} suara: ${usedVoices.join(", ")}`;
+        const voiceSummary = `${usedVoices.length} suara: ${usedVoices.join(", ")} • jeda ${pauseMs}ms`;
         logDiag(`Multi-Voice selesai (${valid.length} dialog, ${voiceSummary}).`, "ok");
         return {
           blob,
@@ -5189,6 +5236,7 @@ function corsHeaders() {
         nonResidents.forEach(nr => {
           rules.push(`- NON-PENGHUNI RUMAH UTAMA (WAJIB): ${nr.name} (${nr.role || "Tetangga/Tamu"}) BUKAN suami/istri/orang tua/penghuni rumah utama! Dalam adegan rumah utama, ${nr.name} HANYA boleh hadir sebagai tetangga/tamu/pengunjung (mis. di teras/pagar, mengetuk pintu, bertamu sebentar lalu pamit), DILARANG berperan seolah tinggal/memiliki rumah tersebut. Panggil dengan gelar sopan ("${nr.name}"), DILARANG menyebutnya "Bapak"/"Ayah"/"Ibu"/"Suami"/"Istri".`);
         });
+        rules.push("- NADA NATURAL (ANTI-ROBOT): Aturan sapaan & peran di atas hanya menjaga logika hubungan tokoh — JANGAN mengubah dialog menjadi baku/kaku seperti pidato! Tetap gunakan bahasa lisan sehari-hari yang cair, hidup, dan sesuai karakter.");
         return `ATURAN RELASI KELUARGA, SAPAAN & ANTI-SELF-CALL:\n${rules.join("\n")}`;
       }
 
@@ -5381,6 +5429,443 @@ function corsHeaders() {
           return "";
         }
       }
+      // --- v2.41.0: IndexedDB Persistent Workspace, Episode Storyboard Library & Media Store ---
+      const TKS_DB_NAME = "tks_studio_beta_db";
+      const TKS_DB_VER = 1;
+      const TKS_MEDIA_BACKUP_MAX_BYTES = 12 * 1024 * 1024;
+      let _tksDbPromise = null;
+      let _wsSaveTimer = null;
+
+      function openTksDb() {
+        if (typeof indexedDB === "undefined") return Promise.resolve(null);
+        if (_tksDbPromise) return _tksDbPromise;
+        _tksDbPromise = new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(TKS_DB_NAME, TKS_DB_VER);
+            req.onupgradeneeded = (ev) => {
+              const db = ev.target.result;
+              if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+              if (!db.objectStoreNames.contains("media")) db.createObjectStore("media", { keyPath: "key" });
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch { resolve(null); }
+        });
+        return _tksDbPromise;
+      }
+      async function tksKvGet(key) {
+        const db = await openTksDb();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction("kv", "readonly");
+            const r = tx.objectStore("kv").get(key);
+            r.onsuccess = () => resolve(r.result ?? null);
+            r.onerror = () => resolve(null);
+          } catch { resolve(null); }
+        });
+      }
+      async function tksKvSet(key, val) {
+        const db = await openTksDb();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction("kv", "readwrite");
+            tx.objectStore("kv").put(val, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch { resolve(false); }
+        });
+      }
+      async function tksMediaPut(record) {
+        const db = await openTksDb();
+        if (!db || !record?.key) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction("media", "readwrite");
+            tx.objectStore("media").put(record);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch { resolve(false); }
+        });
+      }
+      async function tksMediaDelete(key) {
+        const db = await openTksDb();
+        if (!db || !key) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction("media", "readwrite");
+            tx.objectStore("media").delete(key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch { resolve(false); }
+        });
+      }
+      async function tksMediaListByProject(projectKey) {
+        const db = await openTksDb();
+        if (!db || !projectKey) return [];
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction("media", "readonly");
+            const out = [];
+            const prefix = `${projectKey}::`;
+            const curReq = tx.objectStore("media").openCursor();
+            curReq.onsuccess = (ev) => {
+              const cur = ev.target.result;
+              if (!cur) return resolve(out);
+              if (String(cur.key || "").startsWith(prefix)) out.push(cur.value);
+              cur.continue();
+            };
+            curReq.onerror = () => resolve(out);
+          } catch { resolve([]); }
+        });
+      }
+
+      function stripEpisodeSuffixForKey(title) {
+        return String(title || "")
+          .replace(/\s*[—–\-:,]?\s*(?:ep(?:isode)?)\s*\d+\s*[:\-–—.]?.*$/i, "")
+          .trim();
+      }
+      function getProjectStableKey(sb) {
+        if (!sb) return "";
+        const houseTag = inferHouseTagFromStoryboard(sb) || "dakwah";
+        const epRaw = Number(sb.episodeNumber);
+        const epNum = Number.isFinite(epRaw) && epRaw > 0 ? Math.floor(epRaw) : 0;
+        const seriesBase = stripEpisodeSuffixForKey(sb.seriesTitle || state.seriesBible?.seriesTitle || sb.title || "");
+        const seriesSlug = slugWordSafe(seriesBase, 24) || "proyek";
+        if (epNum > 0) return `ep::${houseTag}::${seriesSlug}::ep${String(epNum).padStart(2, "0")}`;
+        const titleSlug = slugWordSafe(sb.title || "storyboard", 32) || "storyboard";
+        return `proj::${houseTag}::${titleSlug}`;
+      }
+      function syncEpisodeTitleNumber(rawTitle, episodeNum, fallbackTitle = "") {
+        const t = String(rawTitle || fallbackTitle || "").trim();
+        const epNum = Number(episodeNum);
+        if (!Number.isFinite(epNum) || epNum <= 0) return t;
+        const padEp = `Ep ${Math.floor(epNum)}`;
+        // Fix AI hallucinated EP026 / Episode 26 mismatch when generating a specific episode number
+        if (/\bep(?:isode)?\s*0*\d+\b/i.test(t)) {
+          return t.replace(/\bep(?:isode)?\s*0*\d+\b/i, padEp);
+        }
+        return t || fallbackTitle || padEp;
+      }
+      function countLoadedMediaForCurrent() {
+        return Object.keys(state.sceneImages || {}).length
+          + Object.keys(state.shotImages || {}).length
+          + Object.keys(state.sceneAudios || {}).length;
+      }
+      function serializeStoryboardLight(sb) {
+        if (!sb || typeof sb !== "object") return null;
+        try { return JSON.parse(JSON.stringify(sb)); } catch { return sb; }
+      }
+      function saveActiveWorkspaceDebounced() {
+        if (_wsSaveTimer) clearTimeout(_wsSaveTimer);
+        _wsSaveTimer = setTimeout(() => { saveActiveWorkspaceNow(); }, 280);
+      }
+      async function saveActiveWorkspaceNow() {
+        try {
+          const payload = {
+            version: APP_VERSION,
+            updatedAt: Date.now(),
+            activeHouse: state.activeHouse,
+            activeBrandId: state.activeBrandId,
+            activeSeriesEpNum: state.activeSeriesEpNum || 1,
+            activeSceneNum: state.activeSceneNum || 1,
+            selectedSceneNums: Array.isArray(state.selectedSceneNums) ? state.selectedSceneNums : null,
+            selectedShotKeys: (state.selectedShotKeys && typeof state.selectedShotKeys === "object") ? state.selectedShotKeys : {},
+            seriesBible: state.seriesBible || null,
+            currentStoryboard: serializeStoryboardLight(state.currentStoryboard),
+            projectSettings: state.currentStoryboard ? captureProjectSettings() : null
+          };
+          await tksKvSet("active_workspace", payload);
+          await tksKvSet("episode_storyboards", state.episodeStoryboards || {});
+        } catch {}
+      }
+      function registerEpisodeStoryboard(sb, extra = {}) {
+        if (!sb || !Array.isArray(sb.scenes) || !sb.scenes.length) return "";
+        const key = extra.key || getProjectStableKey(sb);
+        if (!key) return "";
+        if (!state.episodeStoryboards || typeof state.episodeStoryboards !== "object") state.episodeStoryboards = {};
+        const prev = state.episodeStoryboards[key] || {};
+        const mediaCountNow = typeof extra.mediaCount === "number"
+          ? extra.mediaCount
+          : (state.currentStoryboard === sb ? countLoadedMediaForCurrent() : (prev.mediaCount || 0));
+        const epRaw = Number(sb.episodeNumber || extra.episodeNumber || prev.episodeNumber || 0);
+        state.episodeStoryboards[key] = {
+          key,
+          episodeNumber: Number.isFinite(epRaw) && epRaw > 0 ? Math.floor(epRaw) : 0,
+          seriesTitle: String(sb.seriesTitle || state.seriesBible?.seriesTitle || prev.seriesTitle || stripEpisodeSuffixForKey(sb.title) || "").trim(),
+          title: String(sb.title || prev.title || "Storyboard").trim(),
+          synopsis: String(sb.synopsis || prev.synopsis || "").slice(0, 320),
+          houseTag: inferHouseTagFromStoryboard(sb) || prev.houseTag || "dakwah",
+          sceneCount: sb.scenes.length,
+          storyboard: serializeStoryboardLight(sb),
+          projectSettings: extra.projectSettings || (state.currentStoryboard === sb ? captureProjectSettings() : prev.projectSettings) || null,
+          hasMedia: mediaCountNow > 0 || !!prev.hasMedia,
+          mediaCount: Math.max(mediaCountNow, prev.mediaCount || 0),
+          driveFileId: extra.driveFileId || prev.driveFileId || "",
+          driveFileName: extra.driveFileName || prev.driveFileName || "",
+          mediaDriveFileId: extra.mediaDriveFileId || prev.mediaDriveFileId || "",
+          mediaDriveFileName: extra.mediaDriveFileName || prev.mediaDriveFileName || "",
+          updatedAt: Date.now()
+        };
+        if (Object.keys(state.episodeStoryboards).length > 160) {
+          const sorted = Object.values(state.episodeStoryboards).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 140);
+          const next = {};
+          sorted.forEach(item => { next[item.key] = item; });
+          state.episodeStoryboards = next;
+        }
+        saveActiveWorkspaceDebounced();
+        return key;
+      }
+      function extractEpNumFromFileName(fileName = "") {
+        const m = String(fileName || "").match(/(?:_|-)ep0*(\d+)(?:_|-|\.)/i);
+        return m ? parseInt(m[1], 10) : 0;
+      }
+      function findSavedEpisodeEntry(seriesBibleObj, episodeNumber) {
+        const epNum = Math.floor(Number(episodeNumber) || 0);
+        if (!epNum) return { local: null, drive: null };
+        const sSlug = slugWordSafe(seriesBibleObj?.seriesTitle || "", 20);
+        const locals = Object.values(state.episodeStoryboards || {});
+        let localMatch = locals.find(it =>
+          Number(it.episodeNumber) === epNum &&
+          (!sSlug || slugWordSafe(it.seriesTitle || it.title || "", 24).includes(sSlug.slice(0, 12)))
+        ) || locals.find(it => Number(it.episodeNumber) === epNum && it.seriesTitle === (seriesBibleObj?.seriesTitle || ""));
+        if (!localMatch && Array.isArray(state.drafts)) {
+          const draftMatch = state.drafts.find(d => {
+            if (d?.draftType !== "VIDEO_PROJECT") return false;
+            const titleLow = String(d.title || "").toLowerCase();
+            const epHit = new RegExp(`\\bep(?:isode)?\\s*0*${epNum}\\b`, "i").test(titleLow);
+            return epHit && (!sSlug || slugWordSafe(d.title || "", 40).includes(sSlug.slice(0, 10)));
+          });
+          if (draftMatch) {
+            localMatch = { fromDraft: draftMatch, title: draftMatch.title, hasMedia: !!draftMatch.hasMedia, mediaCount: draftMatch.mediaCount || 0 };
+          }
+        }
+        const driveFiles = (state.gdriveFiles || []).filter(f => f.kind !== "BACKUP" && !/dakwah-studio-backup/i.test(f.name) && !/^media_/i.test(f.name));
+        const driveMatch = driveFiles.find(f => {
+          const fEp = extractEpNumFromFileName(f.name);
+          if (fEp !== epNum) return false;
+          if (!sSlug) return true;
+          return slugWordSafe(f.name, 80).includes(sSlug.slice(0, 10));
+        }) || null;
+        return { local: localMatch || null, drive: driveMatch };
+      }
+
+      async function blobToDataUrl(blob) {
+        return new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result || ""));
+          r.onerror = () => reject(new Error("Gagal baca media."));
+          r.readAsDataURL(blob);
+        });
+      }
+      async function dataUrlToBlob(dataUrl) {
+        const res = await fetch(dataUrl);
+        return res.blob();
+      }
+      async function persistMediaSlot(sb, kind, slotKey, entry) {
+        try {
+          if (!sb || !entry) return;
+          const projectKey = getProjectStableKey(sb);
+          if (!projectKey) return;
+          const recKey = `${projectKey}::${kind}::${slotKey}`;
+          let blob = null;
+          let dataUrl = "";
+          if (entry.blob instanceof Blob) {
+            blob = entry.blob;
+          } else if (entry.url && /^data:/i.test(entry.url)) {
+            dataUrl = entry.url;
+          } else if (entry.imgEl) {
+            dataUrl = imgElToDataUrl(entry.imgEl, 960, 0.82);
+          } else if (entry.url && /^blob:/i.test(entry.url)) {
+            try { blob = await fetch(entry.url).then(r => r.blob()); } catch {}
+          }
+          if (!blob && !dataUrl) return;
+          await tksMediaPut({
+            key: recKey,
+            projectKey,
+            kind,
+            slotKey: String(slotKey),
+            blob: blob || null,
+            dataUrl: blob ? "" : dataUrl,
+            mime: blob ? (blob.type || "") : (dataUrl.match(/^data:([^;]+)/i)?.[1] || ""),
+            durationSec: entry.durationSec || 0,
+            voiceLabel: entry.voiceLabel || "",
+            ratio: entry.ratio || "",
+            isUpload: !!entry.isUpload,
+            updatedAt: Date.now()
+          });
+          registerEpisodeStoryboard(sb, { mediaCount: countLoadedMediaForCurrent() });
+        } catch {}
+      }
+      async function deleteMediaSlot(sb, kind, slotKey) {
+        try {
+          const projectKey = getProjectStableKey(sb);
+          if (!projectKey) return;
+          await tksMediaDelete(`${projectKey}::${kind}::${slotKey}`);
+          if (state.episodeStoryboards?.[projectKey]) {
+            const cnt = countLoadedMediaForCurrent();
+            state.episodeStoryboards[projectKey].mediaCount = cnt;
+            state.episodeStoryboards[projectKey].hasMedia = cnt > 0;
+            saveActiveWorkspaceDebounced();
+          }
+        } catch {}
+      }
+      async function restoreMediaForStoryboard(sb, options = {}) {
+        if (!sb) return 0;
+        const projectKey = getProjectStableKey(sb);
+        if (!projectKey) return 0;
+        const records = await tksMediaListByProject(projectKey);
+        if (!records.length) return 0;
+        if (state.currentStoryboard !== sb && !options.force) return 0;
+        let restored = 0;
+        for (const rec of records) {
+          if (state.currentStoryboard !== sb && !options.force) break;
+          try {
+            if (rec.kind === "sceneAud") {
+              if (state.sceneAudios[rec.slotKey] && !options.overwrite) continue;
+              const blob = rec.blob instanceof Blob ? rec.blob : (rec.dataUrl ? await dataUrlToBlob(rec.dataUrl) : null);
+              if (!blob) continue;
+              if (state.sceneAudios[rec.slotKey]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.sceneAudios[rec.slotKey].url);
+              state.sceneAudios[rec.slotKey] = {
+                blob,
+                url: URL.createObjectURL(blob),
+                durationSec: rec.durationSec || 0,
+                voiceLabel: rec.voiceLabel || "Audio Tersimpan"
+              };
+              restored++;
+            } else if (rec.kind === "sceneImg") {
+              if (state.sceneImages[rec.slotKey] && !options.overwrite) continue;
+              const url = rec.blob instanceof Blob ? URL.createObjectURL(rec.blob) : rec.dataUrl;
+              if (!url) continue;
+              const imgEl = await loadImageEl(url);
+              if (state.sceneImages[rec.slotKey]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.sceneImages[rec.slotKey].url);
+              state.sceneImages[rec.slotKey] = { url, imgEl };
+              restored++;
+            } else if (rec.kind === "shotImg") {
+              if (state.shotImages[rec.slotKey] && !options.overwrite) continue;
+              const url = rec.blob instanceof Blob ? URL.createObjectURL(rec.blob) : rec.dataUrl;
+              if (!url) continue;
+              const imgEl = await loadImageEl(url);
+              if (state.shotImages[rec.slotKey]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.shotImages[rec.slotKey].url);
+              state.shotImages[rec.slotKey] = { url, imgEl, ratio: rec.ratio || sb.ratio || "9:16", isUpload: !!rec.isUpload };
+              restored++;
+            }
+          } catch {}
+        }
+        if (restored > 0 && state.currentStoryboard === sb) {
+          if (state.episodeStoryboards?.[projectKey]) {
+            state.episodeStoryboards[projectKey].hasMedia = true;
+            state.episodeStoryboards[projectKey].mediaCount = countLoadedMediaForCurrent();
+          }
+          renderStoryboardUI();
+          logDiag(`Pulih ${restored} aset media (gambar/VO) dari penyimpanan lokal.`, "ok");
+        }
+        return restored;
+      }
+      async function buildEmbeddedMediaPayload(sb) {
+        if (!sb) return null;
+        const sceneImages = {};
+        const shotImages = {};
+        const sceneAudios = {};
+        let totalBytes = 0;
+        let count = 0;
+        for (const [k, v] of Object.entries(state.sceneImages || {})) {
+          const dUrl = (v?.url && /^data:/i.test(v.url)) ? v.url : imgElToDataUrl(v?.imgEl, 768, 0.72);
+          if (dUrl && totalBytes + dUrl.length <= TKS_MEDIA_BACKUP_MAX_BYTES) {
+            sceneImages[k] = dUrl;
+            totalBytes += dUrl.length;
+            count++;
+          }
+        }
+        for (const [k, v] of Object.entries(state.shotImages || {})) {
+          const dUrl = (v?.url && /^data:/i.test(v.url)) ? v.url : imgElToDataUrl(v?.imgEl, 640, 0.68);
+          if (dUrl && totalBytes + dUrl.length <= TKS_MEDIA_BACKUP_MAX_BYTES) {
+            shotImages[k] = { dataUrl: dUrl, ratio: v?.ratio || sb.ratio || "9:16" };
+            totalBytes += dUrl.length;
+            count++;
+          }
+        }
+        for (const [k, v] of Object.entries(state.sceneAudios || {})) {
+          if (!(v?.blob instanceof Blob)) continue;
+          const dUrl = await blobToDataUrl(v.blob);
+          if (dUrl && totalBytes + dUrl.length <= TKS_MEDIA_BACKUP_MAX_BYTES) {
+            sceneAudios[k] = { dataUrl: dUrl, durationSec: v.durationSec || 0, voiceLabel: v.voiceLabel || "" };
+            totalBytes += dUrl.length;
+            count++;
+          }
+        }
+        if (!count) return null;
+        return { kind: "tks_studio_media_sidecar", version: APP_VERSION, projectKey: getProjectStableKey(sb), count, sceneImages, shotImages, sceneAudios };
+      }
+      async function restoreEmbeddedMediaPayload(sb, mediaPayload) {
+        if (!sb || !mediaPayload || typeof mediaPayload !== "object") return 0;
+        let restored = 0;
+        for (const [k, dUrl] of Object.entries(mediaPayload.sceneImages || {})) {
+          try {
+            if (!dUrl) continue;
+            const imgEl = await loadImageEl(dUrl);
+            if (state.sceneImages[k]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.sceneImages[k].url);
+            state.sceneImages[k] = { url: dUrl, imgEl };
+            await persistMediaSlot(sb, "sceneImg", k, state.sceneImages[k]);
+            restored++;
+          } catch {}
+        }
+        for (const [k, obj] of Object.entries(mediaPayload.shotImages || {})) {
+          try {
+            const dUrl = typeof obj === "string" ? obj : obj?.dataUrl;
+            if (!dUrl) continue;
+            const imgEl = await loadImageEl(dUrl);
+            if (state.shotImages[k]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.shotImages[k].url);
+            state.shotImages[k] = { url: dUrl, imgEl, ratio: obj?.ratio || sb.ratio || "9:16" };
+            await persistMediaSlot(sb, "shotImg", k, state.shotImages[k]);
+            restored++;
+          } catch {}
+        }
+        for (const [k, obj] of Object.entries(mediaPayload.sceneAudios || {})) {
+          try {
+            if (!obj?.dataUrl) continue;
+            const blob = await dataUrlToBlob(obj.dataUrl);
+            if (state.sceneAudios[k]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.sceneAudios[k].url);
+            state.sceneAudios[k] = { blob, url: URL.createObjectURL(blob), durationSec: obj.durationSec || 0, voiceLabel: obj.voiceLabel || "Audio Drive" };
+            await persistMediaSlot(sb, "sceneAud", k, state.sceneAudios[k]);
+            restored++;
+          } catch {}
+        }
+        if (restored > 0 && state.currentStoryboard === sb) {
+          renderStoryboardUI();
+        }
+        return restored;
+      }
+      async function restoreActiveWorkspaceFromDb() {
+        try {
+          const epMap = await tksKvGet("episode_storyboards");
+          if (epMap && typeof epMap === "object") {
+            state.episodeStoryboards = { ...(state.episodeStoryboards || {}), ...epMap };
+          }
+          const ws = await tksKvGet("active_workspace");
+          if (!ws || typeof ws !== "object") return;
+          if (!state.seriesBible && ws.seriesBible) {
+            state.seriesBible = ws.seriesBible;
+            if (ws.activeSeriesEpNum) state.activeSeriesEpNum = Number(ws.activeSeriesEpNum) || 1;
+            renderSeriesBibleUI();
+          }
+          if (!state.currentStoryboard && ws.currentStoryboard && Array.isArray(ws.currentStoryboard.scenes) && ws.currentStoryboard.scenes.length) {
+            state.currentStoryboard = ws.currentStoryboard;
+            state.currentStoryboard.scenes = state.currentStoryboard.scenes.map(sc => ensureSceneMeta(sc));
+            state.activeSceneNum = ws.activeSceneNum || state.currentStoryboard.scenes[0]?.sceneNumber || 1;
+            state.selectedSceneNums = Array.isArray(ws.selectedSceneNums) ? ws.selectedSceneNums : null;
+            state.selectedShotKeys = (ws.selectedShotKeys && typeof ws.selectedShotKeys === "object") ? { ...ws.selectedShotKeys } : {};
+            syncSelectionDefaults(state.currentStoryboard);
+            renderStoryboardUI();
+            restoreMediaForStoryboard(state.currentStoryboard);
+            logDiag(`Workspace & storyboard "${state.currentStoryboard.title}" dipulihkan otomatis (0 token).`, "ok");
+          } else if (state.seriesBible) {
+            renderSeriesBibleUI();
+          }
+        } catch {}
+      }
+
       function resetStoryboardMediaState() {
         Object.values(state.sceneImages || {}).forEach(im => { try { if (im?.url?.startsWith("blob:")) URL.revokeObjectURL(im.url); } catch {} });
         Object.values(state.shotImages || {}).forEach(im => { try { if (im?.url?.startsWith("blob:")) URL.revokeObjectURL(im.url); } catch {} });
@@ -5875,6 +6360,7 @@ function corsHeaders() {
             (json.episodes || []).forEach(ep => allEpisodes.push(ep));
           }
           state.seriesBible = { ...meta, episodes: allEpisodes, genre: state.videoGenre.name };
+          saveActiveWorkspaceDebounced();
           if (meta.characters.length) {
             const targetTag = getActiveDnaScopeTag();
             const safeTag = (targetTag && targetTag !== "NONE") ? targetTag : "SERIES";
@@ -5966,6 +6452,44 @@ function corsHeaders() {
               const isOpen = state.expandAllSeriesEps || state.activeSeriesEpNum === ep.episodeNumber;
               const prevEp = eps[idx - 1];
               const nextEp = eps[idx + 1];
+              const savedInfo = findSavedEpisodeEntry(sb, ep.episodeNumber);
+              const hasLocal = !!savedInfo.local;
+              const hasDrive = !!savedInfo.drive;
+              const statusBadge = hasLocal
+                ? el("span", { className: "badge", style: "font-size:10px;padding:1px 7px;background:var(--primary-container);color:var(--on-primary-container)", text: savedInfo.local.hasMedia ? `✓ Tersimpan (${savedInfo.local.mediaCount || 1} media)` : "✓ Tersimpan" })
+                : (hasDrive
+                  ? el("span", { className: "badge accent", style: "font-size:10px;padding:1px 7px", text: "☁ Di Drive" })
+                  : el("span", { className: "badge", style: "font-size:10px;padding:1px 7px;background:var(--surface-low);color:var(--muted)", text: "○ Belum" }));
+              const openSavedEpisode = () => {
+                if (savedInfo.local?.storyboard) {
+                  const payload = {
+                    kind: "dakwah_studio_full_project",
+                    storyboard: savedInfo.local.storyboard,
+                    seriesBible: state.seriesBible,
+                    projectSettings: savedInfo.local.projectSettings || null,
+                    characterDna: state.characterDna
+                  };
+                  const msg = applyFullProjectPayload(payload, savedInfo.local.title || `Ep ${ep.episodeNumber}`);
+                  showToast(`${msg} (0 token API!)`);
+                  return;
+                }
+                if (savedInfo.local?.fromDraft) {
+                  try {
+                    const parsed = JSON.parse(savedInfo.local.fromDraft.content);
+                    const msg = applyFullProjectPayload(parsed, savedInfo.local.fromDraft.title);
+                    showToast(`${msg} (0 token API!)`);
+                    return;
+                  } catch {}
+                }
+                if (savedInfo.drive) {
+                  gdriveLoadProjectById(savedInfo.drive.id, savedInfo.drive.name, "PROJECT");
+                }
+              };
+              const genBtnLabel = (hasLocal || hasDrive) ? `↻ Buat Ulang` : `🎬 Buat Storyboard Ep ${ep.episodeNumber}`;
+              const triggerGenerate = () => {
+                if ((hasLocal || hasDrive) && !confirm(`Episode ${ep.episodeNumber} sudah tersimpan. Buat ulang akan memanggil AI (memakai kuota token API). Lanjutkan?`)) return;
+                handleGenerateStoryboard(`${sb.seriesTitle} — Ep ${ep.episodeNumber}: ${ep.title}`, ep.episodeNumber, ep.synopsis);
+              };
               return el("div", { className: "key-row", style: `flex-direction:column;align-items:stretch;gap:7px;${isOpen ? "border-color:var(--primary);border-width:1.5px" : ""}` },
                 el("div", {
                   className: "collapse-head",
@@ -5975,16 +6499,26 @@ function corsHeaders() {
                     renderSeriesBibleUI();
                   }
                 },
-                  el("strong", { style: "font-size:13.5px;flex:1", text: `Ep ${ep.episodeNumber}: ${ep.title}` }),
+                  el("div", { style: "display:flex;align-items:center;gap:6px;flex:1;min-width:0;flex-wrap:wrap" },
+                    el("strong", { style: "font-size:13.5px", text: `Ep ${ep.episodeNumber}: ${ep.title}` }),
+                    statusBadge
+                  ),
                   el("span", { className: `collapse-pill ${isOpen ? "open" : ""}`, text: isOpen ? "▲ Tutup" : "▼ Buka" })
                 ),
                 isOpen ? el("div", { style: "display:flex;flex-direction:column;gap:6px" },
                   el("div", { style: "font-size:12.5px;color:var(--muted)", text: ep.synopsis }),
                   el("div", { style: "font-size:12px;color:var(--tertiary);font-weight:600", text: `Cliffhanger: ${ep.cliffhanger}` }),
                   el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+                    (hasLocal || hasDrive) ? el("button", {
+                      className: "btn-primary", type: "button", style: "flex:1;min-height:36px;padding:6px 10px;font-size:12px",
+                      text: hasLocal ? `📂 Buka Ep ${ep.episodeNumber} (0 Token)` : `☁ Muat Ep ${ep.episodeNumber} dari Drive`,
+                      onClick: openSavedEpisode
+                    }) : null,
                     el("button", {
-                      className: "btn-primary", type: "button", style: "flex:1;min-height:36px;padding:6px 10px;font-size:12px", text: `🎬 Buat Storyboard Ep ${ep.episodeNumber}`,
-                      onClick: () => handleGenerateStoryboard(`${sb.seriesTitle} — Ep ${ep.episodeNumber}: ${ep.title}`, ep.episodeNumber, ep.synopsis)
+                      className: (hasLocal || hasDrive) ? "btn-outline" : "btn-primary", type: "button",
+                      style: `${(hasLocal || hasDrive) ? "" : "flex:1;"}min-height:36px;padding:6px 10px;font-size:12px`,
+                      text: genBtnLabel,
+                      onClick: triggerGenerate
                     }),
                     prevEp ? el("button", { className: "btn-outline", type: "button", style: "min-height:36px;padding:4px 10px;font-size:11.5px", text: `⏮ Ep ${prevEp.episodeNumber}`, onClick: () => { state.expandAllSeriesEps = false; state.activeSeriesEpNum = prevEp.episodeNumber; renderSeriesBibleUI(); } }) : null,
                     nextEp ? el("button", { className: "btn-outline", type: "button", style: "min-height:36px;padding:4px 10px;font-size:11.5px", text: `Ep ${nextEp.episodeNumber} ⏭`, onClick: () => { state.expandAllSeriesEps = false; state.activeSeriesEpNum = nextEp.episodeNumber; renderSeriesBibleUI(); } }) : null
@@ -6220,6 +6754,7 @@ function corsHeaders() {
             createdAt: Date.now()
           };
           state.editingTitle = false;
+          registerEpisodeStoryboard(state.currentStoryboard);
           renderStoryboardUI();
           logDiag(`Auto-Dracin selesai: "${concept.title}" (${allScenes.length} panel)`, "ok");
           recordActivity("AUTO-DRACIN", concept.title, `${allScenes.length} panel • ${blockCount} blok`);
@@ -6293,7 +6828,9 @@ function corsHeaders() {
             : state.videoFormat === "MOVIE_STORYTELLING"
               ? `Format FILM STORYTELLING (Movie Maker): BUKAN dialog 2 orang! Gunakan 1 narator sinematik yang bercerita mendalam (dialogueLines cukup 1 baris narator konsisten per scene dari ${voiceNames}) sementara visualnya adalah video film bergerak dinamis (tracking shot, dolly in, aerial/wide establishing, close-up atmosferik) pada imagePromptEn & videoPromptEn.`
               : state.videoFormat === "DIALOGUE"
-                ? `Format DIALOG TURN-TAKING ala drama/film: tiap scene wajib punya minimal 2 baris dialogueLines bergantian speaker & voiceId berbeda dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder pada videoPromptEn.`
+                ? (isComedyDialogueContext({ title, synopsis: hookContext })
+                    ? `Format DIALOG KOMEDI / POV NATURAL (TEKTOKAN HIDUP — ANTI-ROBOT): tiap scene wajib punya minimal 2 baris dialogueLines bergantian speaker & voiceId berbeda dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder / reaction close-up pada videoPromptEn.\n- GAYA DIALOG WAJIB: Bahasa Indonesia lisan sehari-hari yang cair, pendek (5–12 kata per baris), spontan, penuh celetukan wajar ("Lah", "Lho", "Astaga", "Bentar deh", "Eh", "Ya ampun"), reaksi natural, dan timing punchline komedi yang nendang. DILARANG menulis dialog kaku/baku seperti buku pelajaran atau membaca naskah berita!\n- PEMILIHAN SUARA KOMEDI: Prioritaskan suara lincah & kasual (Pria: Puck, Zubenelgenubi, Achird, Umbriel; Wanita: Sadachbia, Laomedeia, Zephyr, Leda, Callirrhoe) daripada suara dokumenter/berbisik (Charon/Enceladus/Orus).\n- EMOSI HIDUP: Isi field "emotion" dengan akting spesifik & lucu (mis. "nyamber kaget", "nggerutu kocak", "panik salah tingkah", "nyengir jahil", "pasrah santai"), bukan sekadar "Tenang"/"Marah".`
+                    : `Format DIALOG TURN-TAKING ala drama/film: tiap scene wajib punya minimal 2 baris dialogueLines bergantian speaker & voiceId berbeda dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder pada videoPromptEn. Dialog wajib terdengar lisan alami seperti manusia sungguhan mengobrol (bukan kalimat baku kaku), dengan field "emotion" yang spesifik & ekspresif.`)
                 : `Format VIDEO CAROUSEL NARASI padat: 1 narator konsisten + 4 visual shot dinamis per scene.`;
         const allScenes = [];
         state.lastBatchProviders = [];
@@ -6391,7 +6928,13 @@ function corsHeaders() {
               renderLoading(box, `Auto-Degrade: menyusun ulang batch ${bIdx + 1}/${totalBatches} (Mode Ringan & Cepat)...`);
               json = await buildBatchCall(true);
             }
-            if (bIdx === 0) meta = { title: json.title || title, synopsis: json.synopsis || meta.synopsis, cta: json.cta || (isAmbientRun ? "" : state.brand.defaultCta) };
+            if (bIdx === 0) {
+              const rawAiTitle = json.title || title;
+              const canonicalTitle = (episodeNum && Number(episodeNum) > 0)
+                ? (overrideTitle ? syncEpisodeTitleNumber(overrideTitle, episodeNum, rawAiTitle) : syncEpisodeTitleNumber(rawAiTitle, episodeNum, title))
+                : rawAiTitle;
+              meta = { title: canonicalTitle, synopsis: json.synopsis || meta.synopsis, cta: json.cta || (isAmbientRun ? "" : state.brand.defaultCta) };
+            }
             normalizeScenesPayload(json).forEach(sc => {
               const norm = ensureSceneMeta(sc, lockedDur);
               if (isAmbientRun) {
@@ -6498,6 +7041,7 @@ function corsHeaders() {
             visualStyleName: styleSpec.name,
             directorProfile: getDirectorProfileObj().id,
             episodeNumber: episodeNum,
+            seriesTitle: (episodeNum && state.seriesBible?.seriesTitle) ? state.seriesBible.seriesTitle : "",
             seoPack,
             ambientMeta,
             broadcastMeta,
@@ -6516,6 +7060,8 @@ function corsHeaders() {
           state.activeSceneNum = allScenes[0]?.sceneNumber || 1;
           state.expandAllScenes = false;
           state.editingTitle = false;
+          registerEpisodeStoryboard(state.currentStoryboard);
+          if (state.seriesBible) renderSeriesBibleUI();
           recordActivity("STORYBOARD", meta.title, `${allScenes.length} adegan • ${state.videoFormat}`);
           registerOrUpdateProject({
             title: (episodeNum && state.seriesBible?.seriesTitle) ? state.seriesBible.seriesTitle : meta.title,
@@ -6831,14 +7377,19 @@ function corsHeaders() {
         out.push("");
 
         const dlgLangName = String(state.selectedLanguage?.label || "Indonesian").trim();
+        const isComedySb = isComedyDialogueContext(sb);
+        const sbPauseMs = getDialoguePauseMs(sb);
+        const deliveryCue = isComedySb
+          ? `spontaneous lively ${dlgLangName} conversational comedy timing, expressive human intonation (NOT flat, stiff, or robotic), quick ${sbPauseMs}ms reaction pause`
+          : `natural expressive ${dlgLangName} delivery, ${sbPauseMs}ms pause`;
         if (!isAmbientSb && opts.voiceOver) {
           out.push("[VOICE OVER / SPOKEN DIALOG — ON]");
           if (Array.isArray(s.dialogueLines) && s.dialogueLines.length) {
             s.dialogueLines.forEach(dl => {
-              out.push(`- ${dl.speaker || s.speaker} (Voice ${dl.voiceId || s.suggestedVoiceId}${dl.emotion ? `, ${dl.emotion}` : ""}, natural ${dlgLangName} delivery, 350ms pause): "${dl.line || ""}"`);
+              out.push(`- ${dl.speaker || s.speaker} (Voice ${dl.voiceId || s.suggestedVoiceId}${dl.emotion ? `, ${dl.emotion}` : ""}, ${deliveryCue}): "${dl.line || ""}"`);
             });
           } else {
-            out.push(`- ${s.speaker} (Voice ${s.suggestedVoiceId}, natural ${dlgLangName} delivery): "${s.dialogue}"`);
+            out.push(`- ${s.speaker} (Voice ${s.suggestedVoiceId}, ${deliveryCue}): "${s.dialogue}"`);
           }
         } else {
           out.push("[VOICE OVER — OFF]");
@@ -7785,6 +8336,9 @@ function corsHeaders() {
             state.defaultSceneOptions.voiceOver = true;
             state.defaultSceneOptions.wardrobeLock = true;
             state.customEpisodeDurationSec = null;
+            if (isComedyDialogueContext() && state.selectedVoiceStyle === "Tenang & Merenung") {
+              state.selectedVoiceStyle = "Santai & Komedi Natural";
+            }
           } else {
             // DAKWAH
             jp.enabled = false; jp.tksNjRules = false;
@@ -7863,33 +8417,37 @@ function corsHeaders() {
         applyHousePanelVisibility();
       }
 
-      function buildSmartProjectFileName(sb) {
+      function buildSmartProjectFileName(sb, options = {}) {
         const raw = String(sb?.title || "proyek").trim();
-        const ts = formatLocalFileTimestamp(new Date());
         const houseTag = inferHouseTagFromStoryboard(sb);
+        const explicitEp = (Number.isFinite(Number(sb?.episodeNumber)) && Number(sb.episodeNumber) > 0)
+          ? Math.floor(Number(sb.episodeNumber))
+          : 0;
+        const tsPart = options.withTimestamp ? formatLocalFileTimestamp(new Date()) : "";
         // Pattern 1: NJ014 - OJO LALI ASAL / VIA26001 - Doa Sebelum Makan
         const njMatch = raw.match(/^([A-Za-z]{1,6}\d{1,6})\s*[-:–—]\s*(.+)$/);
         if (njMatch) {
           const code = njMatch[1].toLowerCase();
           const rest = slugWordSafe(njMatch[2], 26) || "episode";
-          return `projek_${houseTag}_${code}_${rest}_${ts}_${APP_VERSION}.json`;
+          return `${["projek", houseTag, code, rest, tsPart].filter(Boolean).join("_")}.json`;
         }
         // Pattern 2: Serial Komedi POV Keluarga Indonesia — Ep 2: Diet Kilat Berakhir Nyeleneh
         const epMatch = raw.match(/^(.*?)\s*[—–\-:,]?\s*(?:ep(?:isode)?)\s*(\d+)\s*[:\-–—.]?\s*(.*)$/i);
-        if (epMatch) {
-          const seriesSlug = slugWordSafe(epMatch[1], 20) || "serial";
-          const epNumRaw = parseInt(epMatch[2], 10);
-          const epTag = Number.isFinite(epNumRaw) && epNumRaw > 0 ? `ep${String(epNumRaw).padStart(2, "0")}` : "";
-          const epTitleSlug = slugWordSafe(epMatch[3], 20);
-          const parts = ["projek", houseTag, seriesSlug, epTag, epTitleSlug, ts, APP_VERSION].filter(Boolean);
+        if (epMatch || explicitEp > 0) {
+          const epNumFinal = explicitEp > 0 ? explicitEp : parseInt(epMatch?.[2], 10);
+          const epTag = Number.isFinite(epNumFinal) && epNumFinal > 0 ? `ep${String(epNumFinal).padStart(2, "0")}` : "";
+          const seriesBase = sb?.seriesTitle || epMatch?.[1] || stripEpisodeSuffixForKey(raw) || "serial";
+          const seriesSlug = slugWordSafe(seriesBase, 22) || "serial";
+          const epTitleSlug = slugWordSafe(epMatch?.[3] || (epMatch ? "" : raw), 22);
+          const parts = ["projek", houseTag, seriesSlug, epTag, epTitleSlug, tsPart].filter(Boolean);
           return `${parts.join("_")}.json`;
         }
-        // Fallback: word-safe clean slug + optional sb.episodeNumber
+        // Fallback: word-safe clean stable slug
         const base = slugWordSafe(raw.replace(/\bep\s*[:\-–—_]*$/i, ""), 28) || "storyboard";
-        const epFallback = (Number.isFinite(Number(sb?.episodeNumber)) && Number(sb.episodeNumber) > 0)
-          ? `ep${String(Number(sb.episodeNumber)).padStart(2, "0")}`
-          : "";
-        return `${["projek", houseTag, base, epFallback, ts, APP_VERSION].filter(Boolean).join("_")}.json`;
+        return `${["projek", houseTag, base, tsPart].filter(Boolean).join("_")}.json`;
+      }
+      function buildMediaSidecarFileName(sb) {
+        return `media_${buildSmartProjectFileName(sb).replace(/^projek_/, "")}`;
       }
 
       // v2.35.0: Family & Spouse Salutation, Self-Call, Child->Parent & DNA Voice Sync Checker / Auto-Fixer
@@ -11117,7 +11675,8 @@ function corsHeaders() {
           restored.push(`${p.characterDna.length} DNA`);
         }
 
-        // 10) Storyboard & Series Bible
+        // 10) Storyboard & Series Bible (reset stale media first to prevent cross-project bleeding)
+        resetStoryboardMediaState();
         state.currentStoryboard = sb;
         state.currentStoryboard.scenes = (sb.scenes || []).map(sc => ensureSceneMeta(sc));
         if (p.seriesBible) state.seriesBible = p.seriesBible;
@@ -11126,32 +11685,50 @@ function corsHeaders() {
         syncSelectionDefaults(state.currentStoryboard);
         state.activeSceneNum = state.currentStoryboard.scenes[0]?.sceneNumber || 1;
         state.expandAllScenes = false;
+        registerEpisodeStoryboard(state.currentStoryboard, {
+          projectSettings: ps,
+          driveFileId: p.driveFileId || "",
+          driveFileName: p.driveFileName || "",
+          mediaDriveFileId: p.mediaDriveFileId || "",
+          mediaDriveFileName: p.mediaDriveFileName || ""
+        });
 
         if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
-        if (p.seriesBible) renderSeriesBibleUI();
+        if (state.seriesBible) renderSeriesBibleUI();
         switchTab("visual");
         switchVisualSub("video");
         renderStoryboardUI();
+        restoreMediaForStoryboard(state.currentStoryboard);
         const tag = restored.length ? ` • Setting ikut pulih (${restored.join(", ")})` : "";
         return `Proyek "${sb.title || fallbackTitle}" dimuat${tag}`;
       }
 
       function saveVideoProject(sb) {
+        const mediaCount = state.currentStoryboard === sb ? countLoadedMediaForCurrent() : 0;
+        const projKey = registerEpisodeStoryboard(sb, { mediaCount });
         const payload = JSON.stringify(buildFullProjectPayload(sb));
-        state.drafts.unshift({
-          id: `vp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        const existingIdx = state.drafts.findIndex(d => d.draftType === "VIDEO_PROJECT" && d.projectKey && d.projectKey === projKey);
+        const draftObj = {
+          id: existingIdx >= 0 ? state.drafts[existingIdx].id : `vp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           draftType: "VIDEO_PROJECT",
+          projectKey: projKey,
           title: sb.title.slice(0, 140),
           category: sb.genre,
           framework: `${sb.durationLabel || `${sb.scenes.length} Sc`} • ${sb.ratio}`,
           content: payload,
           promptSummary: sb.synopsis.slice(0, 300),
-          favorite: false,
+          hasMedia: mediaCount > 0,
+          mediaCount,
+          driveFileId: existingIdx >= 0 ? (state.drafts[existingIdx].driveFileId || "") : "",
+          favorite: existingIdx >= 0 ? !!state.drafts[existingIdx].favorite : false,
           createdAt: Date.now()
-        });
+        };
+        if (existingIdx >= 0) state.drafts.splice(existingIdx, 1);
+        state.drafts.unshift(draftObj);
         saveJson(STORAGE_KEYS.DRAFTS, state.drafts);
-        recordActivity("SIMPAN PROYEK", sb.title, `${(sb.scenes || []).length} adegan + setting proyek disimpan ke Pustaka`);
-        showToast("Proyek & seluruh setting tersimpan! Bisa dimuat ulang dari tab Pustaka.");
+        if (state.seriesBible) renderSeriesBibleUI();
+        recordActivity("SIMPAN PROYEK", sb.title, `${(sb.scenes || []).length} adegan${mediaCount ? ` + ${mediaCount} media` : ""} disimpan ke Pustaka & Library Episode`);
+        showToast("Proyek & seluruh setting tersimpan! Bisa dibuka langsung dari Series Bible atau Pustaka (0 token).");
       }
 
       function stopBatchQueue() {
@@ -11215,6 +11792,7 @@ function corsHeaders() {
             try {
               const res = await generateImageBySelectedEngine(s.imagePromptEn, s.negativePrompt, sb.ratio);
               state.sceneImages[s.sceneNumber] = res;
+              persistMediaSlot(sb, "sceneImg", s.sceneNumber, res);
             } catch (err) { showToast(`Gambar Sc ${s.sceneNumber}: ${err.message}`); }
           }
           if (state.batchAbort) break;
@@ -11225,10 +11803,11 @@ function corsHeaders() {
               : `Scene ${s.sceneNumber}: merekam Voice Over (${s.suggestedVoiceId})...`;
             try {
               const res = hasMulti
-                ? await stitchDialogueAudioLines(s.dialogueLines, state.selectedLanguage, state.selectedVoiceStyle, customStyle, (m) => { if (st) st.textContent = `Scene ${s.sceneNumber}: ${m}`; })
-                : await callGeminiTts(s.dialogue, VOICE_PERSONAS.find(v => v.id === s.suggestedVoiceId) || VOICE_PERSONAS[0], state.selectedLanguage, state.selectedVoiceStyle, customStyle);
+                ? await stitchDialogueAudioLines(s.dialogueLines, state.selectedLanguage, state.selectedVoiceStyle, customStyle, (m) => { if (st) st.textContent = `Scene ${s.sceneNumber}: ${m}`; }, sb)
+                : await callGeminiTts(s.dialogue, VOICE_PERSONAS.find(v => v.id === s.suggestedVoiceId) || VOICE_PERSONAS[0], state.selectedLanguage, state.selectedVoiceStyle, customStyle, sb);
               if (state.sceneAudios[s.sceneNumber]) URL.revokeObjectURL(state.sceneAudios[s.sceneNumber].url);
               state.sceneAudios[s.sceneNumber] = res;
+              persistMediaSlot(sb, "sceneAud", s.sceneNumber, res);
             } catch (err) { logDiag(`Audio Sc ${s.sceneNumber} gagal: ${err.message}`, "error"); showToast(`Audio Sc ${s.sceneNumber}: ${err.message}`); }
           }
           done++;
@@ -12061,6 +12640,7 @@ function corsHeaders() {
               try {
                 const imgEl = await loadImageEl(url);
                 state.sceneImages[s.sceneNumber] = { url, imgEl };
+                persistMediaSlot(sb, "sceneImg", s.sceneNumber, state.sceneImages[s.sceneNumber]);
                 renderStoryboardUI();
                 showToast(`Gambar scene ${s.sceneNumber} dimuat.`);
               } catch { showToast("File gambar tidak valid."); }
@@ -12081,6 +12661,7 @@ function corsHeaders() {
               try {
                 const res = await generateImageBySelectedEngine(s.imagePromptEn, s.negativePrompt, sb.ratio);
                 state.sceneImages[s.sceneNumber] = res;
+                persistMediaSlot(sb, "sceneImg", s.sceneNumber, res);
                 renderStoryboardUI();
                 showToast(`Gambar scene ${s.sceneNumber} (${eng.label}) selesai!`);
               } catch (err) { showToast(err.message); b.disabled = false; b.textContent = `🖼 Gambar (${eng.label})`; }
@@ -12099,10 +12680,11 @@ function corsHeaders() {
               const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Merekam...";
               try {
                 const res = validTurns.length > 0
-                  ? await stitchDialogueAudioLines(validTurns, state.selectedLanguage, state.selectedVoiceStyle, getCustomVoiceStyle(), (m) => { b.textContent = `⏳ ${m}`; })
-                  : await callGeminiTts(s.dialogue, VOICE_PERSONAS.find(v => v.id === s.suggestedVoiceId) || VOICE_PERSONAS[0], state.selectedLanguage, state.selectedVoiceStyle, getCustomVoiceStyle());
+                  ? await stitchDialogueAudioLines(validTurns, state.selectedLanguage, state.selectedVoiceStyle, getCustomVoiceStyle(), (m) => { b.textContent = `⏳ ${m}`; }, sb)
+                  : await callGeminiTts(s.dialogue, VOICE_PERSONAS.find(v => v.id === s.suggestedVoiceId) || VOICE_PERSONAS[0], state.selectedLanguage, state.selectedVoiceStyle, getCustomVoiceStyle(), sb);
                 if (state.sceneAudios[s.sceneNumber]) URL.revokeObjectURL(state.sceneAudios[s.sceneNumber].url);
                 state.sceneAudios[s.sceneNumber] = res;
+                persistMediaSlot(sb, "sceneAud", s.sceneNumber, res);
                 renderStoryboardUI();
                 showToast(hasMultiDlg ? `Dialog scene ${s.sceneNumber} (${validTurns.length} suara) digabung 1 .wav!` : `Audio scene ${s.sceneNumber} siap.`);
               } catch (err) { logDiag(`Audio Sc ${s.sceneNumber} gagal: ${err.message}`, "error"); showToast(err.message); b.disabled = false; b.textContent = audioBtnLabel; }
@@ -12110,13 +12692,14 @@ function corsHeaders() {
           });
 
           const sceneEtqIssues = isAmbientSbUi ? [] : etqEval.issues.filter(x => x.sceneNumber === s.sceneNumber);
+          const sbPauseMsUi = getDialoguePauseMs(sb);
           const dialogueTurns = validTurns.length
             ? el("div", { style: "display:flex;flex-direction:column;gap:6px;background:var(--surface-low);padding:10px;border-radius:10px" },
                 el("div", { className: "idea-head", style: "flex-wrap:wrap;gap:6px" },
                   el("div", { className: "quote-label", text: "DIALOG TURN-TAKING (MULTI-VOICE)" }),
                   el("div", { className: "row", style: "gap:5px;flex-wrap:wrap;align-items:center" },
                     sceneEtqIssues.length ? el("span", { className: "badge", style: "background:#FEF3C7;color:#92400E;font-size:10px;padding:2px 7px", text: `⚠ ${sceneEtqIssues.length} Cek` }) : el("span", { className: "status-pill-on", style: "font-size:10px;padding:2px 7px", text: "✓ Sinkron" }),
-                    hasMultiDlg ? el("span", { className: "badge accent", style: "font-size:10px;padding:2px 7px", text: `${validTurns.length} Suara • Jeda 350ms` }) : null
+                    hasMultiDlg ? el("span", { className: "badge accent", style: "font-size:10px;padding:2px 7px", text: `${validTurns.length} Suara • Jeda ${sbPauseMsUi}ms` }) : null
                   )
                 ),
                 ...validTurns.map((dl, dlIdx) => {
@@ -12146,7 +12729,7 @@ function corsHeaders() {
                       const pb = ev.currentTarget; pb.disabled = true; pb.textContent = "⏳";
                       try {
                         const voice = VOICE_PERSONAS.find(v => v.id === dl.voiceId) || VOICE_PERSONAS[0];
-                        const r = await callGeminiTts(dl.line, voice, state.selectedLanguage, dl.emotion ? `${state.selectedVoiceStyle}, ekspresi ${dl.emotion}` : state.selectedVoiceStyle, getCustomVoiceStyle());
+                        const r = await callGeminiTts(dl.line, voice, state.selectedLanguage, dl.emotion ? `${resolveEffectiveVoiceStyle(state.selectedVoiceStyle, sb)}, ekspresi ${dl.emotion}` : resolveEffectiveVoiceStyle(state.selectedVoiceStyle, sb), getCustomVoiceStyle(), sb);
                         const audio = new Audio(r.url);
                         audio.onended = () => URL.revokeObjectURL(r.url);
                         await audio.play();
@@ -12242,6 +12825,7 @@ function corsHeaders() {
                           const imgEl = await loadImageEl(url);
                           if (state.shotImages[sk]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.shotImages[sk].url);
                           state.shotImages[sk] = { url, imgEl, ratio: shRatio, isUpload: true };
+                          persistMediaSlot(sb, "shotImg", sk, state.shotImages[sk]);
                           state.selectedShotKeys[sk] = true;
                           renderStoryboardUI();
                           showToast(`Gambar Scene ${s.sceneNumber} Shot ${sh.shotNumber} diperbarui!`);
@@ -12297,6 +12881,7 @@ function corsHeaders() {
                               const res = await generateImageBySelectedEngine(sh.imagePromptEn, s.negativePrompt, shRatio);
                               if (state.shotImages[sk]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.shotImages[sk].url);
                               state.shotImages[sk] = { ...res, ratio: shRatio };
+                              persistMediaSlot(sb, "shotImg", sk, state.shotImages[sk]);
                               state.selectedShotKeys[sk] = true;
                               renderStoryboardUI();
                               showToast(`Scene ${s.sceneNumber} Shot ${sh.shotNumber} (${shRatio}) selesai!`);
@@ -12309,6 +12894,7 @@ function corsHeaders() {
                           text: "★ Ke Scene",
                           onClick: () => {
                             state.sceneImages[s.sceneNumber] = { url: shImg.url, imgEl: shImg.imgEl };
+                            persistMediaSlot(sb, "sceneImg", s.sceneNumber, state.sceneImages[s.sceneNumber]);
                             renderStoryboardUI();
                             showToast(`Shot ${sh.shotNumber} dipasang sebagai gambar utama Scene ${s.sceneNumber}!`);
                           }
@@ -12331,6 +12917,7 @@ function corsHeaders() {
                           onClick: () => {
                             if (state.shotImages[sk]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.shotImages[sk].url);
                             delete state.shotImages[sk];
+                            deleteMediaSlot(sb, "shotImg", sk);
                             renderStoryboardUI();
                           }
                         }) : null
@@ -13621,7 +14208,7 @@ function corsHeaders() {
             el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
               el("span", { className: typeBadgeClass(d.draftType), text: typeLabel(d.draftType) }),
               el("span", { className: "badge", style: "font-size:10px;padding:1px 7px", text: d.driveFileId ? "☁ Google Drive" : "💾 Lokal Browser" }),
-              d.draftType === "VIDEO_PROJECT" ? el("span", { className: "badge", style: "font-size:10px;padding:1px 7px;background:var(--surface-low);color:var(--muted)", text: (d.hasMedia || d.projectSnapshot?.scenes?.some(s => s.audioUrl || s.imageUrl)) ? "✓ Ada Media/VO" : "📄 Hanya Naskah & Prompt" }) : null,
+              d.draftType === "VIDEO_PROJECT" ? el("span", { className: "badge", style: "font-size:10px;padding:1px 7px;background:var(--surface-low);color:var(--muted)", text: (d.hasMedia || d.mediaCount > 0 || d.projectSnapshot?.scenes?.some(s => s.audioUrl || s.imageUrl)) ? `✓ Ada Media/VO${d.mediaCount ? ` (${d.mediaCount})` : ""}` : "📄 Hanya Naskah & Prompt" }) : null,
               el("span", { className: "section-sub", text: d.framework })
             ),
             el("button", { className: "icon-btn", type: "button", text: d.favorite ? "♥" : "♡", style: d.favorite ? "color:var(--tertiary)" : "", onClick: (e) => { e.stopPropagation(); d.favorite = !d.favorite; saveJson(STORAGE_KEYS.DRAFTS, state.drafts); renderLibrary(); } })
@@ -13837,6 +14424,7 @@ function corsHeaders() {
           try {
             const res = await generateImageBySelectedEngine(scene.imagePromptEn, scene.negativePrompt, sb.ratio);
             state.sceneImages[scene.sceneNumber] = res;
+            persistMediaSlot(sb, "sceneImg", scene.sceneNumber, res);
             closeModal("editPromptModal");
             renderStoryboardUI();
             showToast(`Scene ${scene.sceneNumber} berhasil dirender ulang!`);
@@ -14626,10 +15214,11 @@ function corsHeaders() {
           saveJson(STORAGE_KEYS.DRAFTS, state.drafts); closeModal("draftModal"); renderLibrary(); showToast("Draf dihapus.");
         });
         document.getElementById("btnExportBackup").addEventListener("click", () => {
-          const blob = new Blob([JSON.stringify({ version: APP_VERSION, brand: state.brand, drafts: state.drafts, dna: state.characterDna, activityLog: state.activityLog, productionProjects: state.productionProjects }, null, 2)], { type: "application/json" });
+          const blob = new Blob([JSON.stringify(buildFullAppBackupObject(), null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = el("a", { href: url, download: `dakwah-studio-${APP_VERSION}-backup.json` }); a.click(); URL.revokeObjectURL(url);
-          recordActivity("BACKUP JSON", `Ekspor ${APP_VERSION}`, `${state.drafts.length} draf • ${state.productionProjects.length} proyek`);
+          const epCnt = Object.keys(state.episodeStoryboards || {}).length;
+          recordActivity("BACKUP JSON", `Ekspor ${APP_VERSION}`, `${state.drafts.length} draf • ${epCnt} storyboard • ${state.productionProjects.length} proyek`);
         });
         document.getElementById("btnImportBackup").addEventListener("click", () => document.getElementById("importFileInput").click());
         document.getElementById("importFileInput").addEventListener("change", (e) => {
@@ -14643,12 +15232,8 @@ function corsHeaders() {
                 showToast(msg);
                 return;
               }
-              if (p.brand?.studioName) { state.brand = { ...DEFAULT_BRAND, ...p.brand }; saveJson(STORAGE_KEYS.BRAND, state.brand); renderBrandUI(); }
-              if (Array.isArray(p.drafts)) { state.drafts = p.drafts; saveJson(STORAGE_KEYS.DRAFTS, state.drafts); renderLibrary(); }
-              if (Array.isArray(p.dna)) { state.characterDna = p.dna; saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna); renderDnaList(); }
-              if (Array.isArray(p.activityLog)) { state.activityLog = p.activityLog; saveJson(STORAGE_KEYS.ACTIVITY_LOG, state.activityLog); renderActivityLog(); }
-              if (Array.isArray(p.productionProjects)) { state.productionProjects = p.productionProjects; saveJson(STORAGE_KEYS.PROJECTS, state.productionProjects); renderProductionDashboard(); }
-              showToast("Backup berhasil diimpor.");
+              const restoredCount = applyBackupPayload(p);
+              showToast(restoredCount ? `Backup berhasil diimpor (${restoredCount} bagian dipulihkan, 0 token API).` : "Backup berhasil diimpor.");
             } catch { showToast("JSON tidak valid."); }
           };
           r.readAsText(f); e.target.value = "";
@@ -15053,7 +15638,7 @@ function corsHeaders() {
         return created.id;
       }
 
-      async function gdriveUploadJson(fileName, jsonString) {
+      async function gdriveUploadJsonEx(fileName, jsonString) {
         const folderId = await gdriveEnsureFolder();
         const safeName = fileName.replace(/'/g, "\\'");
         const q = encodeURIComponent(`name = '${safeName}' and trashed = false and '${folderId}' in parents`);
@@ -15073,34 +15658,77 @@ function corsHeaders() {
           body
         });
         if (!upRes.ok) throw new Error("Upload ke Drive gagal (HTTP " + upRes.status + ").");
-        return existingId ? "diperbarui" : "dibuat";
+        const upJson = await upRes.json().catch(() => ({}));
+        return { id: upJson.id || existingId || "", action: existingId ? "diperbarui" : "dibuat" };
+      }
+      async function gdriveUploadJson(fileName, jsonString) {
+        const r = await gdriveUploadJsonEx(fileName, jsonString);
+        return r.action;
+      }
+
+      function buildFullAppBackupObject() {
+        const epMap = {};
+        Object.entries(state.episodeStoryboards || {}).forEach(([k, v]) => {
+          if (v && v.storyboard && Array.isArray(v.storyboard.scenes)) {
+            epMap[k] = {
+              key: v.key || k,
+              episodeNumber: v.episodeNumber || 0,
+              seriesTitle: v.seriesTitle || "",
+              title: v.title || "",
+              synopsis: v.synopsis || "",
+              houseTag: v.houseTag || "dakwah",
+              sceneCount: v.storyboard.scenes.length,
+              storyboard: serializeStoryboardLight(v.storyboard),
+              projectSettings: v.projectSettings || null,
+              hasMedia: !!v.hasMedia,
+              mediaCount: v.mediaCount || 0,
+              driveFileId: v.driveFileId || "",
+              driveFileName: v.driveFileName || "",
+              mediaDriveFileId: v.mediaDriveFileId || "",
+              mediaDriveFileName: v.mediaDriveFileName || "",
+              updatedAt: v.updatedAt || Date.now()
+            };
+          }
+        });
+        return {
+          kind: "tks_studio_full_backup",
+          version: APP_VERSION,
+          exportedAt: new Date().toISOString(),
+          activeHouse: state.activeHouse,
+          brand: state.brand,
+          drafts: state.drafts,
+          dna: state.characterDna,
+          activityLog: state.activityLog,
+          productionProjects: state.productionProjects,
+          jawaPro: state.jawaPro,
+          njQueue: getActiveSeriesQueue("NJ"),
+          seriesQueues: state.seriesQueues,
+          brandProfiles: state.brandProfiles,
+          activeBrandId: state.activeBrandId,
+          viralCreator: state.viralCreator,
+          natureStudio: state.natureStudio,
+          broadcastStudio: state.broadcastStudio,
+          seriesBible: state.seriesBible || null,
+          activeSeriesEpNum: state.activeSeriesEpNum || 1,
+          currentStoryboard: serializeStoryboardLight(state.currentStoryboard),
+          projectSettings: state.currentStoryboard ? captureProjectSettings() : null,
+          selectedSceneNums: Array.isArray(state.selectedSceneNums) ? state.selectedSceneNums : null,
+          selectedShotKeys: (state.selectedShotKeys && typeof state.selectedShotKeys === "object") ? state.selectedShotKeys : {},
+          episodeStoryboards: epMap
+        };
       }
 
       async function gdriveBackupAll() {
         try {
-          state.gdriveStatus = "Mengunggah backup ke My Drive / " + GDRIVE_FOLDER_NAME + "...";
+          state.gdriveStatus = "Mengunggah backup penuh (+ storyboard & Series Bible) ke My Drive / " + GDRIVE_FOLDER_NAME + "...";
           renderWebDriveSyncCard();
-          const payload = JSON.stringify({
-            version: APP_VERSION,
-            activeHouse: state.activeHouse,
-            brand: state.brand,
-            drafts: state.drafts,
-            dna: state.characterDna,
-            activityLog: state.activityLog,
-            productionProjects: state.productionProjects,
-            jawaPro: state.jawaPro,
-            njQueue: getActiveSeriesQueue("NJ"),
-            seriesQueues: state.seriesQueues,
-            brandProfiles: state.brandProfiles,
-            activeBrandId: state.activeBrandId,
-            viralCreator: state.viralCreator,
-            natureStudio: state.natureStudio,
-            broadcastStudio: state.broadcastStudio
-          }, null, 2);
+          const backupObj = buildFullAppBackupObject();
+          const payload = JSON.stringify(backupObj, null, 2);
           const act = await gdriveUploadJson(GDRIVE_BACKUP_FILE, payload);
-          state.gdriveStatus = `✓ Backup '${GDRIVE_BACKUP_FILE}' berhasil ${act} di My Drive / ${GDRIVE_FOLDER_NAME}.`;
-          recordActivity("BACKUP DRIVE", GDRIVE_BACKUP_FILE, `My Drive / ${GDRIVE_FOLDER_NAME}`);
-          showToast("Backup terkirim ke Google Drive!");
+          const epCnt = Object.keys(backupObj.episodeStoryboards || {}).length;
+          state.gdriveStatus = `✓ Backup penuh '${GDRIVE_BACKUP_FILE}' berhasil ${act} (${epCnt} storyboard${backupObj.seriesBible ? " + Series Bible" : ""}).`;
+          recordActivity("BACKUP DRIVE", GDRIVE_BACKUP_FILE, `${epCnt} storyboard • ${state.drafts.length} draf • ${state.productionProjects.length} proyek`);
+          showToast(`Backup penuh terkirim ke Google Drive (${epCnt} storyboard tersimpan)!`);
         } catch (err) {
           state.gdriveStatus = "⚠ " + (err.message || String(err));
           showToast(err.message || "Gagal backup ke Drive.");
@@ -15115,12 +15743,40 @@ function corsHeaders() {
           state.gdriveStatus = `${options.silent ? "Auto-saving" : "Menyimpan"} '${sb.title}' ke My Drive / ${GDRIVE_FOLDER_NAME}...`;
           renderWebDriveSyncCard();
           const fileName = buildSmartProjectFileName(sb);
-          const payload = JSON.stringify(buildFullProjectPayload(sb), null, 2);
-          const act = await gdriveUploadJson(fileName, payload);
-          state.gdriveStatus = `✓ Proyek '${fileName}' (+ setting & DNA) berhasil ${act} di My Drive / ${GDRIVE_FOLDER_NAME}.`;
-          recordActivity(options.silent ? "AUTO-SAVE DRIVE" : "SIMPAN DRIVE", sb.title, `${fileName} (${sb.scenes?.length || 0} scene + setting)`);
-          logDiag(`${options.silent ? "Auto-Save Drive" : "Simpan Drive"} OK: ${fileName}`, "ok");
-          showToast(options.silent ? `☁ Auto-saved ke Drive: ${fileName}` : `Tersimpan lengkap di Google Drive: ${GDRIVE_FOLDER_NAME}/${fileName}`);
+          const projPayloadObj = buildFullProjectPayload(sb);
+          let mediaSavedMsg = "";
+          if (options.includeMedia || state.gdriveIncludeMedia) {
+            const mediaObj = await buildEmbeddedMediaPayload(sb);
+            if (mediaObj) {
+              const mediaName = buildMediaSidecarFileName(sb);
+              const mediaRes = await gdriveUploadJsonEx(mediaName, JSON.stringify(mediaObj));
+              projPayloadObj.mediaDriveFileId = mediaRes.id;
+              projPayloadObj.mediaDriveFileName = mediaName;
+              mediaSavedMsg = ` + ${mediaObj.count} media`;
+            }
+          }
+          const payload = JSON.stringify(projPayloadObj, null, 2);
+          const upRes = await gdriveUploadJsonEx(fileName, payload);
+          const projKey = registerEpisodeStoryboard(sb, {
+            driveFileId: upRes.id,
+            driveFileName: fileName,
+            mediaDriveFileId: projPayloadObj.mediaDriveFileId || "",
+            mediaDriveFileName: projPayloadObj.mediaDriveFileName || "",
+            mediaCount: countLoadedMediaForCurrent()
+          });
+          if (Array.isArray(state.drafts)) {
+            const di = state.drafts.findIndex(d => d.draftType === "VIDEO_PROJECT" && (d.projectKey === projKey || d.title === sb.title));
+            if (di >= 0) {
+              state.drafts[di].driveFileId = upRes.id;
+              saveJson(STORAGE_KEYS.DRAFTS, state.drafts);
+              renderLibrary();
+            }
+          }
+          if (state.seriesBible) renderSeriesBibleUI();
+          state.gdriveStatus = `✓ Proyek '${fileName}'${mediaSavedMsg} berhasil ${upRes.action} di My Drive / ${GDRIVE_FOLDER_NAME}.`;
+          recordActivity(options.silent ? "AUTO-SAVE DRIVE" : "SIMPAN DRIVE", sb.title, `${fileName}${mediaSavedMsg}`);
+          logDiag(`${options.silent ? "Auto-Save Drive" : "Simpan Drive"} OK: ${fileName}${mediaSavedMsg}`, "ok");
+          showToast(options.silent ? `☁ Auto-saved ke Drive: ${fileName}` : `Tersimpan di Drive: ${fileName}${mediaSavedMsg}`);
         } catch (err) {
           state.gdriveStatus = "⚠ " + (err.message || String(err));
           logDiag(`Simpan Drive gagal: ${err.message || err}`, "warn");
@@ -15169,30 +15825,79 @@ function corsHeaders() {
         if (p.viralCreator && typeof p.viralCreator === "object") { state.viralCreator = { ...DEFAULT_VIRAL_CREATOR, ...p.viralCreator }; saveViralCreator(); count++; }
         if (p.natureStudio && typeof p.natureStudio === "object") { state.natureStudio = { ...DEFAULT_NATURE_STUDIO, ...p.natureStudio }; saveNatureStudio(); count++; }
         if (p.broadcastStudio && typeof p.broadcastStudio === "object") { state.broadcastStudio = { ...DEFAULT_BROADCAST_STUDIO, ...p.broadcastStudio }; saveBroadcastStudio(); count++; }
+        // v2.41.0: Restore episode storyboards library (merge keeping newer updatedAt!)
+        if (p.episodeStoryboards && typeof p.episodeStoryboards === "object") {
+          if (!state.episodeStoryboards || typeof state.episodeStoryboards !== "object") state.episodeStoryboards = {};
+          Object.entries(p.episodeStoryboards).forEach(([k, incoming]) => {
+            if (!incoming || !incoming.storyboard || !Array.isArray(incoming.storyboard.scenes)) return;
+            const existing = state.episodeStoryboards[k];
+            if (!existing || (incoming.updatedAt || 0) >= (existing.updatedAt || 0)) {
+              state.episodeStoryboards[k] = incoming;
+            }
+          });
+          count++;
+        }
+        if (p.seriesBible && typeof p.seriesBible === "object") {
+          state.seriesBible = p.seriesBible;
+          if (p.activeSeriesEpNum) state.activeSeriesEpNum = Number(p.activeSeriesEpNum) || 1;
+          renderSeriesBibleUI();
+          count++;
+        }
+        if (p.currentStoryboard && Array.isArray(p.currentStoryboard.scenes) && p.currentStoryboard.scenes.length) {
+          applyFullProjectPayload({
+            kind: "dakwah_studio_full_project",
+            storyboard: p.currentStoryboard,
+            seriesBible: p.seriesBible || state.seriesBible || null,
+            projectSettings: p.projectSettings || null,
+            selectedSceneNums: p.selectedSceneNums || null,
+            selectedShotKeys: p.selectedShotKeys || {},
+            characterDna: Array.isArray(p.dna) ? p.dna : state.characterDna
+          }, p.currentStoryboard.title || "Backup");
+          count++;
+        }
+        // Fallback: if backup had VIDEO_PROJECT drafts from older versions (v2.21.0), index them into episodeStoryboards!
+        if (Array.isArray(p.drafts)) {
+          p.drafts.forEach(d => {
+            if (d?.draftType !== "VIDEO_PROJECT" || !d.content) return;
+            try {
+              const dp = JSON.parse(d.content);
+              const dsb = dp?.storyboard && Array.isArray(dp.storyboard.scenes) ? dp.storyboard : (Array.isArray(dp?.scenes) ? dp : null);
+              if (dsb) registerEpisodeStoryboard(dsb, { projectSettings: dp.projectSettings || null });
+            } catch {}
+          });
+        }
+        if (state.seriesBible) renderSeriesBibleUI();
+        saveActiveWorkspaceDebounced();
         return count;
       }
 
       async function gdriveRestoreBackup(fileId = null) {
         try {
-          state.gdriveStatus = "Memulihkan backup dari My Drive / " + GDRIVE_FOLDER_NAME + "...";
+          state.gdriveStatus = "Mencari backup terbaru lintas versi di My Drive / " + GDRIVE_FOLDER_NAME + "...";
           renderWebDriveSyncCard();
           let targetId = fileId;
+          let targetName = GDRIVE_BACKUP_FILE;
           if (!targetId) {
-            const safeName = GDRIVE_BACKUP_FILE.replace(/'/g, "\\'");
-            const q = encodeURIComponent(`name = '${safeName}' and trashed = false`);
-            const findRes = await gdriveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&pageSize=1`);
+            // Cross-version lookup: pick newest dakwah-studio-backup* across ANY APP_VERSION!
+            const q = encodeURIComponent(`name contains 'dakwah-studio-backup' and mimeType = 'application/json' and trashed = false`);
+            const findRes = await gdriveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&pageSize=10`);
             const found = await findRes.json().catch(() => ({}));
-            targetId = found.files && found.files.length ? found.files[0].id : null;
+            if (found.files && found.files.length) {
+              targetId = found.files[0].id;
+              targetName = found.files[0].name;
+            }
           }
-          if (!targetId) throw new Error(`File '${GDRIVE_BACKUP_FILE}' belum ditemukan di Google Drive Anda.`);
+          if (!targetId) throw new Error("Belum ditemukan file backup 'dakwah-studio-backup*.json' di Google Drive Anda.");
           const dl = await gdriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(targetId)}?alt=media`);
           if (!dl.ok) throw new Error("Gagal mengunduh backup (HTTP " + dl.status + ").");
           const parsed = await dl.json();
           const sections = applyBackupPayload(parsed);
           if (!sections) throw new Error("Isi backup kosong atau format tidak dikenali.");
-          state.gdriveStatus = `✓ Backup '${GDRIVE_BACKUP_FILE}' berhasil dipulihkan (${state.drafts.length} draf • ${state.productionProjects.length} proyek).`;
-          recordActivity("PULIHKAN DRIVE", GDRIVE_BACKUP_FILE, `${state.drafts.length} draf • ${state.productionProjects.length} proyek`);
-          showToast("Seluruh data berhasil dipulihkan dari Google Drive!");
+          const epCnt = Object.keys(state.episodeStoryboards || {}).length;
+          const verTag = parsed.version || extractVersionBadge(targetName) || "";
+          state.gdriveStatus = `✓ Backup '${targetName}'${verTag ? ` (${verTag})` : ""} berhasil dipulihkan (${epCnt} storyboard • ${state.drafts.length} draf • ${state.productionProjects.length} proyek).`;
+          recordActivity("PULIHKAN DRIVE", targetName, `${epCnt} storyboard • ${state.drafts.length} draf • ${state.productionProjects.length} proyek`);
+          showToast(`Data & ${epCnt} storyboard berhasil dipulihkan dari Drive${verTag ? ` (${verTag})` : ""}!`);
         } catch (err) {
           state.gdriveStatus = "⚠ " + (err.message || String(err));
           showToast(err.message || "Gagal memulihkan backup.");
@@ -15203,13 +15908,21 @@ function corsHeaders() {
 
       async function gdriveListProjects() {
         try {
-          state.gdriveStatus = "Membaca semua file di My Drive / " + GDRIVE_FOLDER_NAME + "...";
+          state.gdriveStatus = "Membaca seluruh file di My Drive / " + GDRIVE_FOLDER_NAME + "...";
           renderWebDriveSyncCard();
           const q = encodeURIComponent(`mimeType = 'application/json' and trashed = false and (name contains 'dakwah-studio-backup' or name contains 'projek_')`);
-          const res = await gdriveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&pageSize=30`);
-          if (!res.ok) throw new Error("Gagal membaca Drive (HTTP " + res.status + ").");
-          const data = await res.json();
-          const files = (data.files || []).map(f => ({
+          let allRaw = [];
+          let pageToken = "";
+          for (let page = 0; page < 5; page++) {
+            const tokParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "";
+            const res = await gdriveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&fields=nextPageToken,files(id,name,modifiedTime)&pageSize=100${tokParam}`);
+            if (!res.ok) throw new Error("Gagal membaca Drive (HTTP " + res.status + ").");
+            const data = await res.json();
+            allRaw = allRaw.concat(data.files || []);
+            if (!data.nextPageToken) break;
+            pageToken = data.nextPageToken;
+          }
+          const files = allRaw.map(f => ({
             ...f,
             verBadge: extractVersionBadge(f.name),
             houseTag: inferHouseFromFileName(f.name),
@@ -15223,6 +15936,7 @@ function corsHeaders() {
           } else {
             state.gdriveStatus = `✓ Ditemukan ${bCount} Backup Penuh & ${pCount} Proyek Studio di Drive.` + (pCount === 0 ? " (Tips: aktifkan Auto-Save atau klik '☁ Simpan ke Drive' di hasil Storyboard.)" : "");
           }
+          if (state.seriesBible) renderSeriesBibleUI();
         } catch (err) {
           state.gdriveStatus = "⚠ " + (err.message || String(err));
         }
@@ -15242,6 +15956,7 @@ function corsHeaders() {
           state.gdriveFiles = (state.gdriveFiles || []).filter(f => f.id !== fileId);
           state.gdriveStatus = `✓ File '${fileName}' dipindah ke Sampah Google Drive.`;
           showToast(`File "${fileName}" dihapus dari daftar Drive.`);
+          if (state.seriesBible) renderSeriesBibleUI();
         } catch (err) {
           showToast(err.message || "Gagal menghapus file di Drive.");
         }
@@ -15261,8 +15976,22 @@ function corsHeaders() {
             showToast(`Backup "${fileName}" berhasil dipulihkan!`);
             return;
           }
+          p.driveFileId = fileId;
+          p.driveFileName = fileName;
           const msg = applyFullProjectPayload(p, fileName);
           showToast(`${msg} (dari Google Drive)`);
+          // Optional sidecar media restore if local IndexedDB didn't have media for this project
+          const sbRef = state.currentStoryboard;
+          if (sbRef && p.mediaDriveFileId && countLoadedMediaForCurrent() === 0) {
+            try {
+              const mRes = await gdriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(p.mediaDriveFileId)}?alt=media`);
+              if (mRes.ok) {
+                const mJson = await mRes.json();
+                const mCnt = await restoreEmbeddedMediaPayload(sbRef, mJson);
+                if (mCnt > 0) showToast(`+${mCnt} aset media/VO ikut dipulihkan dari Drive!`);
+              }
+            } catch {}
+          }
         } catch (err) {
           showToast(err.message || "Gagal memuat proyek dari Drive.");
         }
@@ -15307,24 +16036,38 @@ function corsHeaders() {
               el("button", { className: "btn-primary", type: "button", style: "min-height:34px;padding:5px 12px;font-size:12px", text: "🔑 Masuk Google", onClick: () => gdriveLogin(false) })
             );
 
-        const autoSaveToggleRow = el("label", { className: "row", style: "cursor:pointer;font-size:12.5px;background:var(--surface-low);border:1px solid var(--outline-var);border-radius:10px;padding:7px 10px;align-items:center;gap:8px" },
-          el("input", {
-            type: "checkbox",
-            checked: state.gdriveAutoSave,
-            onChange: (e) => {
-              state.gdriveAutoSave = !!e.target.checked;
-              localStorage.setItem(STORAGE_KEYS.GDRIVE_AUTO_SAVE, state.gdriveAutoSave ? "true" : "false");
-              showToast(state.gdriveAutoSave ? "Auto-Save ke Google Drive aktif!" : "Auto-Save Google Drive dimatikan.");
-            }
-          }),
-          el("span", { text: `Auto-Save proyek ke Drive setiap selesai produksi (${APP_VERSION})` })
+        const autoSaveToggleRow = el("div", { style: "display:flex;flex-direction:column;gap:6px" },
+          el("label", { className: "row", style: "cursor:pointer;font-size:12.5px;background:var(--surface-low);border:1px solid var(--outline-var);border-radius:10px;padding:7px 10px;align-items:center;gap:8px" },
+            el("input", {
+              type: "checkbox",
+              checked: state.gdriveAutoSave,
+              onChange: (e) => {
+                state.gdriveAutoSave = !!e.target.checked;
+                localStorage.setItem(STORAGE_KEYS.GDRIVE_AUTO_SAVE, state.gdriveAutoSave ? "true" : "false");
+                showToast(state.gdriveAutoSave ? "Auto-Save ke Google Drive aktif!" : "Auto-Save Google Drive dimatikan.");
+              }
+            }),
+            el("span", { text: `Auto-Save proyek ke Drive setiap selesai produksi (${APP_VERSION})` })
+          ),
+          el("label", { className: "row", style: "cursor:pointer;font-size:12px;background:var(--surface-low);border:1px solid var(--outline-var);border-radius:10px;padding:6px 10px;align-items:center;gap:8px" },
+            el("input", {
+              type: "checkbox",
+              checked: !!state.gdriveIncludeMedia,
+              onChange: (e) => {
+                state.gdriveIncludeMedia = !!e.target.checked;
+                localStorage.setItem(STORAGE_KEYS.GDRIVE_INCLUDE_MEDIA, state.gdriveIncludeMedia ? "true" : "false");
+                showToast(state.gdriveIncludeMedia ? "Backup media (gambar/VO) sidecar ke Drive aktif (maks 12 MB/proyek)." : "Hanya naskah/prompt yang dikirim ke Drive (lebih cepat).");
+              }
+            }),
+            el("span", { text: "Sertakan file media gambar & audio VO (sidecar terpisah, maks 12 MB)" })
+          )
         );
 
         const children = [
           el("div", { className: "section-head" },
             el("div", {},
               el("div", { className: "section-title", text: `☁ Google Drive: Folder '${GDRIVE_FOLDER_NAME}'` }),
-              el("div", { className: "section-sub", text: `Backup Inti (${GDRIVE_BACKUP_FILE}) & Proyek bertag House (projek_<house>_*_${APP_VERSION}.json).` })
+              el("div", { className: "section-sub", text: `Backup Penuh lintas versi (dakwah-studio-backup*.json) & Proyek stabil per episode (projek_<house>_<serial>_epXX.json).` })
             ),
             el("span", { className: hasFreshToken ? "status-pill-on" : "status-pill-accent", text: hasFreshToken ? `✓ Aktif (${minsLeft}m)` : (validCid ? "Siap Login" : "○ Setup 1×") })
           ),
@@ -16475,6 +17218,7 @@ function corsHeaders() {
 
       init();
       initV233Modules();
+      restoreActiveWorkspaceFromDb();
     })();
   </script>
 </body>
