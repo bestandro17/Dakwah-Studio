@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.38.0",
+      "version": "v2.39.0",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.38.0 — Audit Prompt Engineering & Red-Team: (1) Hapus seluruh kontradiksi Master Prompt Google Flow (mode PURE_AMBIENT kini 100% bebas wardrobe/VO/overlay/negative manusia, overlay text dinamis mengikuti bahasa aktif, blok Jawa/Broadcast dikunci per storyboard, safe zone subtitle diperjelas agar tidak bakar teks). (2) Hapus 4 fallback diam-diam getBrandProfileObj()→NJ pada Storyboard, Brand Directive, Caption Medsos & Inspector (storyboard Drama/Siaran/Dakwah tidak lagi terstempel NJ atau #NasihatJawa). (3) Proteksi QuotaExceededError pada saveJson() agar penyimpanan lokal penuh tidak membuat aplikasi crash. (4) Tombol Aktifkan/Matikan/Hapus di DNA Studio kini aman mengikuti tema aktif (tidak lagi menghapus/mengaktifkan tema lain tanpa sengaja). (5) Guard tambahan buildJawaProDirectiveBlock() anti-bocor ke Edukasi/UMKM/Nature/VIA."
+      "note": "TKS Studio Beta v2.39.0 — Fix Peran Tetangga & Non-Penghuni di Drama Komedi: isNonHouseholdRole() mencegah tetangga/tamu/kurir/RT (mis. Pak Slamet) salah dianggap suami/ayah/penghuni rumah utama; detectSpousePairsFromDna(), buildFamilyRelationGuardText(), analyzeDialogueEtiquette(), autoFixDialogueSalutations(), buildDnaBlockText(), Series Bible, dan New Hero kini memisahkan tegas penghuni rumah utama vs non-penghuni."
     }
   ]
 }
