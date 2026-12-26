@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.41.0",
+      "version": "v2.42.0",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.41.0 — Backup, Restore & Library Episode Anti-Hilang (Hemat Token API): Backup penuh Drive & Ekspor JSON Lokal kini mencakup currentStoryboard, seriesBible, dan episodeStoryboards; Restore Drive lintas versi & pagination penuh (>30 file); badge status & tombol 'Buka (0 Token)' di Series Bible; sinkronisasi nomor episode & nama file Drive stabil per episode (anti-duplikat); auto-save IndexedDB untuk workspace + aset media (gambar scene, gambar shot, & audio VO/TTS) + opsi sidecar media di Google Drive."
+      "note": "TKS Studio Beta v2.42.0 — Audit & Pengaman 5 Slot Provider Cepat (Groq / Cerebras / SambaNova): Kolom Model ID per slot dengan default otomatis (cerebras gpt-oss-120b tanpa prefix openai/, SambaNova Meta-Llama-3.3-70B-Instruct); tombol tes per-slot ⚡ dan Tes Custom Endpoint kini menguji seluruh slot aktif beserta ringkasan status; cooldown pintar (35 dtk untuk 429, 5 mnt untuk error 401/403/404 agar tidak mengulang kegagalan)."
     }
   ]
 }
