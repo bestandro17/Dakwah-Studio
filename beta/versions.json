@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.37.0",
+      "version": "v2.38.0",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.37.0 — Audit Runtime Mendalam & Fix Kritis Isolasi: (1) Fix getActiveDnaList(), detectSpousePairsFromDna(), syncDialogueVoicesWithDna() agar benar-benar memfilter DNA sesuai tema aktif (akhir dari kebocoran Pak Budi/Mak Ijah/Raka ke tema Edukasi/UMKM/Drama/Siaran/ASMR). (2) Tambah findBrandProfileExact() agar activeBrandId 'NONE'/'DRAMA'/'SIARAN'/'DAKWAH' tidak diam-diam fallback ke NJ. (3) Fix switchProductionHouse() DRAMA/SIARAN/VIRAL/DAKWAH agar tidak nyangkut di VIA/Dalil VIA. (4) Timeout penuh (AbortController) untuk fetch EQuran, HadeethEnc, Wikimedia, CF Worker, dan Google Drive. (5) Proteksi CSV Formula Injection, validasi resp.ok di Service Worker, filter New Hero Ceramah/Stand-Up lintas versi, dan styling .quote-text."
+      "note": "TKS Studio Beta v2.38.0 — Audit Prompt Engineering & Red-Team: (1) Hapus seluruh kontradiksi Master Prompt Google Flow (mode PURE_AMBIENT kini 100% bebas wardrobe/VO/overlay/negative manusia, overlay text dinamis mengikuti bahasa aktif, blok Jawa/Broadcast dikunci per storyboard, safe zone subtitle diperjelas agar tidak bakar teks). (2) Hapus 4 fallback diam-diam getBrandProfileObj()→NJ pada Storyboard, Brand Directive, Caption Medsos & Inspector (storyboard Drama/Siaran/Dakwah tidak lagi terstempel NJ atau #NasihatJawa). (3) Proteksi QuotaExceededError pada saveJson() agar penyimpanan lokal penuh tidak membuat aplikasi crash. (4) Tombol Aktifkan/Matikan/Hapus di DNA Studio kini aman mengikuti tema aktif (tidak lagi menghapus/mengaktifkan tema lain tanpa sengaja). (5) Guard tambahan buildJawaProDirectiveBlock() anti-bocor ke Edukasi/UMKM/Nature/VIA."
     }
   ]
 }
