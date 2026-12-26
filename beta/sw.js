@@ -1,4 +1,4 @@
-const CACHE_NAME = "tks-studio-beta-v2-35-0";
+const CACHE_NAME = "tks-studio-beta-v2-37-0";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./versions.json"];
 
 self.addEventListener("install", (event) => {
@@ -22,12 +22,13 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-
   event.respondWith(
     fetch(req)
       .then((resp) => {
-        const clone = resp.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+        if (resp && resp.ok && resp.type === "basic") {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+        }
         return resp;
       })
       .catch(() => caches.match(req).then((cached) => cached || caches.match("./index.html")))

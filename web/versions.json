@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.35.0",
+      "version": "v2.37.0",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.35.0: Perbaikan Kritis Dropdown Suara DNA (Mak Ijah/Pak Budi tak lagi jatuh ke Charon), Edit Dialog Inline per baris + Unduh .txt Master Prompt, Aturan Anti-Self-Call & Sapaan Anak→Ortu + Sinkron Suara DNA Otomatis, serta Pre-Flight Cek Dialog 0-detik sebelum Salin/Unduh/Buka Google Flow."
+      "note": "TKS Studio Beta v2.37.0 — Audit Runtime Mendalam & Fix Kritis Isolasi: (1) Fix getActiveDnaList(), detectSpousePairsFromDna(), syncDialogueVoicesWithDna() agar benar-benar memfilter DNA sesuai tema aktif (akhir dari kebocoran Pak Budi/Mak Ijah/Raka ke tema Edukasi/UMKM/Drama/Siaran/ASMR). (2) Tambah findBrandProfileExact() agar activeBrandId 'NONE'/'DRAMA'/'SIARAN'/'DAKWAH' tidak diam-diam fallback ke NJ. (3) Fix switchProductionHouse() DRAMA/SIARAN/VIRAL/DAKWAH agar tidak nyangkut di VIA/Dalil VIA. (4) Timeout penuh (AbortController) untuk fetch EQuran, HadeethEnc, Wikimedia, CF Worker, dan Google Drive. (5) Proteksi CSV Formula Injection, validasi resp.ok di Service Worker, filter New Hero Ceramah/Stand-Up lintas versi, dan styling .quote-text."
     }
   ]
 }
