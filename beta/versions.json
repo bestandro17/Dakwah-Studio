@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.43.0",
+      "version": "v2.44.0",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.43.0 — Export Video MP4 Gratis Langsung di Browser: Engine 3-lapis otomatis (WebCodecs + Mediabunny H.264/AAC dengan OfflineAudioContext untuk sinkronisasi VO & BGM auto-ducking → fallback MediaRecorder MP4 native → WebM), pilihan Format (MP4 / WebM) & Kualitas (Standar Cepat / HD Tajam), badge cek dukungan browser, tombol Batal Render, pratinjau pemutar <video> langsung sebelum unduh, info ukuran file & nama file rapi otomatis."
+      "note": "TKS Studio Beta v2.44.0 — Isolasi Ketat Video Tunggal vs Serial & Tombol Proyek Baru (Layar Bersih): Panel Series Bible kini otomatis tersembunyi di mode Tunggal/Auto-Dracin tanpa menghapus data tersimpan di Pustaka/Drive; tombol '🧹 Proyek Baru (Layar Bersih)' & '✕ Tutup Serial' mengosongkan layar kerja; tutup kebocoran seriesTitle, seriesBible 100 ep, dan nada komedi ke Video Tunggal baru; simpan & pulihkan workflowMode di IndexedDB."
     }
   ]
 }
