@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.46.0",
+      "version": "v2.47.0",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.46.0 — Fix Intonasi Komedi POV, Restore Kategori Google Drive & Isolasi Hero Bersih: Perbaiki prosodi/intonasi TTS dialog komedi (konteks giliran sebelum/sesudah tanpa dibacakan, panduan tanda baca & kata berulang, disambiguasi homograf Indonesia, trim hening mati PCM & jeda dinamis 115–260ms); simpan & pulihkan activeHouse, activeBrandId, selectedVoiceStyle, selectedVoiceId, dnaSeriesFilter, serta resolusi alias genre saat load Drive agar POV Komedi tidak jatuh ke 'Kisah Islami & Hikmah'; sanitasi nama/peran Hero & isolasi lintas proyek agar dialog/adegan/hero asing tidak masuk ke POV."
+      "note": "TKS Studio Beta v2.47.0 — Kunci Hapus Admin, Edit Judul Ep, Filter Cast Poster & Anti-Duplikat Dialog: Pengaman hapus kredensial (toggle Kunci Hapus Kredensial default ON, modal konfirmasi fokus Batal, ketik 'HAPUS' untuk aksi massal, Undo Toast 10 dtk, & Sampah Pemulihan Lokal 10 item), edit judul/sinopsis/cliffhanger per episode di Series Bible sebelum generate, filter otomatis + chip manual cast Poster Hollywood & Master Prompt Scene + pembersih catatan editor/Jawa, riwayat dialog antar-batch & detektor duplikat lintas scene, jeda dinamis komedi di Prompt Arahan Suara, judul pendek Thumbnail High-CTR, dan header Antrean Multi-Seri netral di mode Bebas/Drama."
     }
   ]
 }
