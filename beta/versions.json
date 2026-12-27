@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.42.0",
+      "version": "v2.43.0",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.42.0 — Audit & Pengaman 5 Slot Provider Cepat (Groq / Cerebras / SambaNova): Kolom Model ID per slot dengan default otomatis (cerebras gpt-oss-120b tanpa prefix openai/, SambaNova Meta-Llama-3.3-70B-Instruct); tombol tes per-slot ⚡ dan Tes Custom Endpoint kini menguji seluruh slot aktif beserta ringkasan status; cooldown pintar (35 dtk untuk 429, 5 mnt untuk error 401/403/404 agar tidak mengulang kegagalan)."
+      "note": "TKS Studio Beta v2.43.0 — Export Video MP4 Gratis Langsung di Browser: Engine 3-lapis otomatis (WebCodecs + Mediabunny H.264/AAC dengan OfflineAudioContext untuk sinkronisasi VO & BGM auto-ducking → fallback MediaRecorder MP4 native → WebM), pilihan Format (MP4 / WebM) & Kualitas (Standar Cepat / HD Tajam), badge cek dukungan browser, tombol Batal Render, pratinjau pemutar <video> langsung sebelum unduh, info ukuran file & nama file rapi otomatis."
     }
   ]
 }
