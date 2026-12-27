@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "channels": [
     {
       "id": "stable",
@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.44.0",
+      "version": "v2.46.0",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.44.0 — Isolasi Ketat Video Tunggal vs Serial & Tombol Proyek Baru (Layar Bersih): Panel Series Bible kini otomatis tersembunyi di mode Tunggal/Auto-Dracin tanpa menghapus data tersimpan di Pustaka/Drive; tombol '🧹 Proyek Baru (Layar Bersih)' & '✕ Tutup Serial' mengosongkan layar kerja; tutup kebocoran seriesTitle, seriesBible 100 ep, dan nada komedi ke Video Tunggal baru; simpan & pulihkan workflowMode di IndexedDB."
+      "note": "TKS Studio Beta v2.46.0 — Fix Intonasi Komedi POV, Restore Kategori Google Drive & Isolasi Hero Bersih: Perbaiki prosodi/intonasi TTS dialog komedi (konteks giliran sebelum/sesudah tanpa dibacakan, panduan tanda baca & kata berulang, disambiguasi homograf Indonesia, trim hening mati PCM & jeda dinamis 115–260ms); simpan & pulihkan activeHouse, activeBrandId, selectedVoiceStyle, selectedVoiceId, dnaSeriesFilter, serta resolusi alias genre saat load Drive agar POV Komedi tidak jatuh ke 'Kisah Islami & Hikmah'; sanitasi nama/peran Hero & isolasi lintas proyek agar dialog/adegan/hero asing tidak masuk ke POV."
     }
   ]
 }
