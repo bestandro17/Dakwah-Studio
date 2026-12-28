@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>TKS Studio Beta v2.47.0 — Kunci Hapus Admin, Edit Judul Ep, Filter Cast Poster &amp; Anti-Duplikat Dialog</title>
+  <title>TKS Studio Beta v2.48.0 — SFX Komedi, Ambience Lokasi &amp; Auto-Cue Dialog</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -624,6 +624,31 @@
     .dialogue-turn-head {
       display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
     }
+    .sfx-chip-row {
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 2px;
+    }
+    .sfx-mini-sel {
+      width: auto; max-width: 195px; min-height: 28px; padding: 2px 7px; font-size: 11px;
+      border-radius: 999px; border: 1px solid var(--outline-var); background: var(--surface-low);
+      color: var(--on-surface); cursor: pointer;
+    }
+    .sfx-mini-sel.has-sfx {
+      border-color: var(--primary); background: rgba(11, 66, 50, 0.08); font-weight: 700; color: var(--primary);
+    }
+    .sfx-play-btn {
+      min-height: 28px; padding: 2px 8px; font-size: 11px; font-weight: 700;
+      border-radius: 999px; border: 1px solid var(--outline-var); background: var(--surface);
+      color: var(--primary); cursor: pointer;
+    }
+    .sfx-play-btn:hover { background: rgba(11, 66, 50, 0.08); }
+    .audio-preset-row {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      padding: 8px 10px; border-radius: 10px; background: var(--surface-low); border: 1px solid var(--outline-var);
+    }
+    .audio-section-lbl {
+      font-size: 11px; font-weight: 800; color: var(--primary); letter-spacing: 0.02em;
+      display: flex; align-items: center; gap: 6px; margin-top: 4px;
+    }
     /* v2.5.0 Auto-Dracin & v2.6.0 Production UX */
     .dracin-box {
       display: none; flex-direction: column; gap: 10px;
@@ -852,7 +877,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.47.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.48.0</button>
           <button class="icon-btn" id="btnOpenTutorial" type="button" title="Tutorial 6 Tab &amp; Tips Kuota Gratis Gemini">❓</button>
           <button class="icon-btn" id="btnOpenAdminDash" type="button" title="Dashboard Admin &amp; Sakelar License Gate (Default: OPEN ALL)">🛡️</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
@@ -979,7 +1004,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.47.0 • Multi-Tema • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.48.0 • Multi-Tema • CF FLUX.1</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Sutradara Multi-Genre ala Hollywood, Login Google Persisten (tanpa pop-up berulang), Storyboard 4-Shot, Master Prompt Google Flow All-in-One, serta kunci durasi 5 / 8 / 10 dtk + bebas.</p>
           </div>
@@ -1803,7 +1828,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.47.0";
+      const APP_VERSION = "v2.48.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -2011,6 +2036,11 @@ function corsHeaders() {
         bgmVolumePct: 22,
         voVolumePct: 100,
         bgmAutoDuck: true,
+        ambiencePresetId: "none",
+        ambienceVolumePct: 18,
+        ambienceAutoDuck: true,
+        sfxEnabled: true,
+        sfxVolumePct: 68,
         dualSubtitleEnabled: true,
         endCardEnabled: false,
         endCardDurationSec: 2.8,
@@ -2511,7 +2541,8 @@ function corsHeaders() {
       const NJ_V2_SEED_COMPACT = [["NJ001","OJO DUMEH","P","Jangan mentang-mentang punya kelebihan lalu merendahkan orang.","orang kaya memperlakukan tetangga lamanya dengan buruk.","A"],["NJ002","OJO ADIGANG, ADIGUNG, ADIGUNA","P","Jangan menyombongkan kekuatan, kekuasaan, atau kepintaran.","orang berkuasa gagal karena meremehkan orang kecil.","A"],["NJ003","OJO KEMINTER","M","Jangan merasa paling pintar dan menolak pendapat orang lain.","orang sok tahu melakukan kesalahan karena tidak mau mendengar.","A"],["NJ004","DADI WONG KUDU ANDHAP ASOR","M","Rendah hati bukan merendahkan diri; tetap menghormati siapa pun tanpa merasa lebih tinggi.","Orang berilmu membantu warga sederhana dengan sopan dan tidak memamerkan kepintarannya.","A"],["NJ005","OJO KEMENTHUS","M","Jangan congkak atau merasa paling hebat.","seseorang membanggakan diri, lalu menyadari keterbatasannya.","A"],["NJ006","OJO NESU","M","Kendalikan amarah sebelum berbicara atau bertindak.","seseorang menahan emosi saat dipancing pertengkaran.","A"],["NJ007","OJO KESUSU","M","Jangan terburu-buru mengambil keputusan.","orang tergesa memilih jalan lalu menghadapi akibatnya.","A"],["NJ008","ALON-ALON WATON KELAKON","P","Bertindak cermat dan terarah, bukan asal lambat.","pekerjaan yang selesai rapi karena dikerjakan teliti.","A"],["NJ009","OJO NGERSULA","M","Jangan terus menggerutu tanpa mencari jalan keluar.","orang mengeluh tentang pekerjaan, sementara masalahnya tak diselesaikan.","A"],["NJ010","OJO IRI ATI","M","Jangan iri atas rezeki atau keberhasilan orang lain.","seseorang sibuk membandingkan hidup, lalu lupa mengembangkan dirinya.","A"],["NJ011","OJO KERAS KEPALA","M","Terbuka terhadap masukan yang masuk akal.","seseorang menolak saran, kemudian mengakui kesalahannya.","A"],["NJ012","OJO PLIN-PLAN","M","Jangan mudah berubah pendirian karena tekanan sesaat.","seseorang menepati keputusan yang sudah dipertimbangkan.","A"],["NJ013","OJO MALES","M","Jangan membiasakan diri menghindari usaha.","kesempatan datang, tetapi tokoh memilih bermalas-malasan.","A"],["NJ014","OJO KAKEHAN ALASAN","M","Jangan menjadikan alasan sebagai cara lari dari tanggung jawab.","pekerjaan terbengkalai karena selalu ditunda.","A"],["NJ015","OJO GAMPANG NYERAH","M","Jangan berhenti hanya karena mengalami kegagalan.","seseorang memperbaiki hasil kerja setelah percobaan pertama gagal.","A"],["NJ016","OJO NGEMIS PUJIAN","M","Berbuat baik bukan semata-mata untuk dipuji.","seseorang membantu diam-diam tanpa menunggu ucapan terima kasih.","A"],["NJ017","OJO SENENG NGECE","M","Jangan menjadikan kekurangan orang sebagai bahan ejekan.","seseorang diejek karena penampilannya, lalu dibela dengan bijak.","A"],["NJ018","OJO GAMPANG TERSINGGUNG","M","Jangan cepat bereaksi sebelum memahami maksud ucapan.","salah paham yang selesai setelah kedua pihak berbicara.","A"],["NJ019","OJO KAKEHAN MAIDO","M","Jangan hanya mencela; berikan solusi yang membangun.","orang yang mengkritik diminta ikut memperbaiki masalah.","A"],["NJ020","OJO NGAPUSI","M","Jangan berbohong untuk memperoleh keuntungan.","kebohongan dalam transaksi terbongkar.","A"],["NJ021","OJO NYINDIR","M","Sampaikan keberatan dengan jujur dan santun.","sindiran memicu salah paham, lalu tokoh belajar bicara langsung.","A"],["NJ022","OJO NGADU DOMBA","M","Jangan memecah hubungan dengan menyebarkan cerita.","dua sahabat hampir bertengkar akibat kabar yang dipelintir.","A"],["NJ023","OJO NGOMONG SAKAREPE DEWE","M","Pikirkan dampak ucapan sebelum berbicara.","kata-kata kasar melukai orang dekat.","A"],["NJ024","OJO MERASA PALING BENER","M","Jangan menutup diri dari fakta dan pendapat lain.","tokoh akhirnya mengakui bahwa ia salah.","A"],["NJ025","OJO LALI NGACA","M","Periksa kekurangan diri sebelum menghakimi orang lain.","tokoh mencela orang, lalu menyadari kesalahan serupa pada dirinya.","A"],["NJ026","NGAJENI WONG TUO","N","Hormati orang tua dengan ucapan dan tindakan.","anak dewasa merawat dan mendengarkan orang tuanya.","B"],["NJ027","OJO KASAR KARO BOJO","M","Jangan menyakiti pasangan dengan ucapan atau tindakan.","pertengkaran rumah tangga diselesaikan dengan komunikasi.","B"],["NJ028","OJO LALI KELUARGA","M","Jangan mengejar pekerjaan sampai melupakan keluarga.","seseorang pulang dan menyadari anaknya menunggu.","B"],["NJ029","OJO MUNG NUNTUT KARO BOJO","M","Jangan hanya menuntut pasangan; hargai perjuangannya.","suami dan istri saling memahami beban masing-masing.","B"],["NJ030","OJO MBEDAKKE ANAK","M","Berikan kasih sayang dan kesempatan secara adil.","orang tua menyadari perlakuan berbeda terhadap dua anak.","B"],["NJ031","OJO LALI NDIDIK ANAK","M","Pendidikan anak dimulai dari teladan keluarga.","anak meniru perilaku baik orang tuanya.","B"],["NJ032","OJO BENTAK ANAK","M","Tegas tanpa merendahkan atau menakut-nakuti.","orang tua mengganti bentakan dengan penjelasan.","B"],["NJ033","OJO LALI NGAJAK ANAK NGOBROL","M","Dengarkan perasaan dan cerita anak.","orang tua meletakkan ponsel untuk mendengarkan anak.","B"],["NJ034","OJO GENGSI NYUWUN SEPURO","M","Jangan gengsi meminta maaf kepada keluarga.","orang tua mengakui kesalahan kepada anak.","B"],["NJ035","NGAJENI MOROTUO","N","Hormati mertua dan jaga hubungan keluarga pasangan.","menantu menyambut dan membantu mertua.","B"],["NJ036","OJO LALI KIRIM KABAR","M","Perhatian sederhana menjaga kedekatan keluarga.","anak merantau menelepon orang tuanya.","B"],["NJ037","OJO REBUTAN KARO SEDULUR","M","Jangan biarkan persaingan merusak persaudaraan.","saudara berselisih soal harta, lalu berdamai.","B"],["NJ038","TULUNG-TINULUNG KARO SEDULUR","N","Saling membantu tanpa terus menghitung balasan.","saudara membantu ketika keluarga tertimpa kesulitan.","B"],["NJ039","OJO NGOMONG ELEK KARO SEDULUR","M","Jangan menjelekkan keluarga sendiri.","konflik saudara diselesaikan melalui musyawarah.","B"],["NJ040","OJO LALI SILATURAHMI","M","Rawat hubungan meskipun berjauhan.","keluarga lama bertemu kembali.","B"],["NJ041","OMAH KUWI PANGGONAN AYEM","M","Rumah harus menjadi tempat aman dan nyaman.","keluarga saling mendengarkan saat makan bersama.","B"],["NJ042","MIKUL DHUWUR, MENDHEM JERO","P/N","Junjung kebaikan orang tua dan jaga kehormatan keluarga secara bijaksana; bukan menutupi kejahatan.","anak mengenang jasa orang tua sambil menyelesaikan masalah keluarga dengan benar.","B"],["NJ043","OJO NGUNGKIT KESALAHAN LAWAS","M","Jangan terus menggunakan kesalahan lama untuk melukai pasangan atau keluarga.","pertengkaran berhenti ketika tokoh memilih fokus pada solusi.","B"],["NJ044","OJO MUNG NYALAHKE BOJO","M","Jangan menjadikan pasangan kambing hitam setiap masalah.","pasangan membagi tanggung jawab rumah tangga.","B"],["NJ045","OJO LALI NGAJENI ANAK","M","Hormati anak sebagai pribadi yang sedang belajar tumbuh.","orang tua meminta pendapat anak dengan sungguh-sungguh.","B"],["NJ046","OJO NGANCAM ANAK","M","Jangan menggunakan ancaman sebagai pola mendidik.","orang tua menjelaskan konsekuensi dengan tenang.","B"],["NJ047","OJO JANJI SING ORA BISA DITEPATI","M","Jangan memberi harapan palsu kepada anak.","anak menunggu janji yang tidak ditepati, lalu orang tua memperbaikinya.","B"],["NJ048","OJO LALI NGURUS WONG TUO","M","Perhatikan kebutuhan orang tua yang semakin lanjut usia.","anak membantu orang tua beraktivitas.","B"],["NJ049","OJO NGUTAMAKKE GENGSI TINIMBANG KELUARGA","M","Jangan mengorbankan kebutuhan keluarga demi penampilan sosial.","keluarga memilih kebutuhan pokok daripada pamer kemewahan.","B"],["NJ050","OJO LALI MATUR NUWUN KARO KELUARGA","M","Jangan menganggap pengorbanan keluarga sebagai hal biasa.","anggota keluarga saling berterima kasih atas pekerjaan kecil.","B"],["NJ051","TEPA SLIRA","N","Menimbang perasaan orang lain sebelum bertindak.","tokoh mengecilkan suara karena tetangga sedang sakit.","C"],["NJ052","GUYUB RUKUN","N","Menjaga kerukunan dan menyelesaikan perselisihan secara damai.","warga berbeda pendapat akhirnya bermusyawarah.","C"],["NJ053","GOTONG ROYONG","N","Beban bersama menjadi ringan ketika dikerjakan bersama.","warga memperbaiki jalan kampung.","C"],["NJ054","SAMBATAN","N","Saling membantu dalam pekerjaan atau hajatan warga.","tetangga membantu memasang tenda hajatan.","C"],["NJ055","GUGUR GUNUNG","N","Kerja bersama demi kepentingan masyarakat.","warga membersihkan saluran air bersama.","C"],["NJ056","OJO NGRASANI","M","Jangan membicarakan keburukan orang di belakangnya.","obrolan gosip dihentikan dengan ajakan bicara baik-baik.","C"],["NJ057","OJO NGUTANG TANPA ITUNG-ITUNGAN","M","Jangan berutang tanpa menghitung kemampuan membayar.","keluarga menyusun anggaran sebelum meminjam.","C"],["NJ058","OJO LALI BAYAR UTANG","M","Tunaikan kewajiban kepada orang yang telah membantu.","tokoh datang membayar utang sesuai kesepakatan.","C"],["NJ059","OJO PAMER KARO TETANGGA","M","Jangan membuat tetangga merasa rendah dengan pamer kekayaan.","tokoh memilih hidup sederhana.","C"],["NJ060","OJO NGATUR URIP TETANGGA","M","Hormati privasi dan keputusan rumah tangga orang lain.","warga menahan diri dari campur tangan.","C"],["NJ061","OJO NGALAHKE TETANGGA","M","Jangan menjadikan hidup bertetangga sebagai perlombaan.","dua keluarga berhenti saling pamer.","C"],["NJ062","OJO CURIGA TANPA BUKTI","M","Jangan menuduh tetangga tanpa dasar.","salah sangka diselesaikan setelah fakta diketahui.","C"],["NJ063","OJO LALI NYAPA","M","Sapaan menjaga keakraban dan rasa hormat.","tetangga yang lama tak bertegur sapa mulai menyapa.","C"],["NJ064","OJO NGOMONG MBURI","M","Selesaikan masalah secara langsung dan santun.","warga berbicara baik-baik dengan orang yang bersangkutan.","C"],["NJ065","OJO NOLAK REWANG TANPA ALASAN","M","Jangan menutup diri dari kebiasaan saling membantu jika mampu.","warga ikut membantu hajatan.","C"],["NJ066","OJO NGELUH TANPA SOLUSI","M","Sampaikan masalah kampung dengan usulan perbaikan.","warga mengusulkan solusi saat rapat.","C"],["NJ067","JAGA RESIK KAMPUNG","N","Kebersihan lingkungan adalah tanggung jawab bersama.","warga membersihkan selokan dan jalan.","C"],["NJ068","OJO BUANG SAMPAH SEMBARANGAN","M","Jangan merusak lingkungan yang digunakan bersama.","orang membuang sampah pada tempatnya.","C"],["NJ069","OJO NGAPUSI WARGA","M","Jangan menipu atau menyalahgunakan kepercayaan masyarakat.","pengurus mengembalikan uang kas secara transparan.","C"],["NJ070","OJO LALI MUSYAWARAH","N","Cari keputusan bersama dengan mendengarkan berbagai pihak.","rapat kampung yang semula tegang menjadi tertib.","C"],["NJ071","RUMANGSA MELU HANDARBENI","N","Merasa ikut memiliki dan bertanggung jawab atas lingkungan.","warga menjaga fasilitas umum.","C"],["NJ072","RUMANGSA WAJIB HANGRUNGKEBI","N","Merasa wajib menjaga sesuatu yang menjadi tanggung jawab bersama.","warga mencegah kerusakan fasilitas kampung.","C"],["NJ073","AJA MENANG DEWE","P/N","Jangan memaksakan kemenangan sendiri.","tokoh mengalah demi keputusan yang adil.","C"],["NJ074","WANI NGALAH LUHUR WEKASANE","P","Mengalah secara bijak dapat menjaga hubungan dan kehormatan.","dua orang berhenti bertengkar demi perdamaian.","C"],["NJ075","YEN MENANG AJA SAWENANG-WENANG","P","Jangan sewenang-wenang ketika berada di posisi unggul.","pemenang memberi kesempatan pihak yang kalah.","C"],["NJ076","OJO MBURU DUIT TOK","M","Jangan menjadikan uang satu-satunya tujuan hidup.","pekerja menyadari keluarganya membutuhkan waktu bersama.","D"],["NJ077","OJO LALI ASAL-USUL","M","Jangan melupakan asal-usul dan orang yang pernah membantu.","orang sukses kembali menemui guru lamanya.","D"],["NJ078","OJO NGELUH REJEKI","M","Jangan hanya mengeluh; evaluasi usaha dan peluang.","pedagang memperbaiki cara berjualan.","D"],["NJ079","OJO LALI KERJA KERAS","M","Hasil baik memerlukan usaha dan ketekunan.","petani merawat tanaman sampai panen.","D"],["NJ080","OJO NGAPUSI DAGANG","M","Jangan menipu pembeli atau memanipulasi kualitas barang.","pedagang mengembalikan timbangan ke ukuran benar.","D"],["NJ081","OJO LALI NABUNG","M","Sisihkan penghasilan untuk kebutuhan mendatang.","keluarga memasukkan uang ke tabungan.","D"],["NJ082","OJO BOROS","M","Bedakan kebutuhan dan keinginan.","tokoh membatalkan pembelian yang tidak diperlukan.","D"],["NJ083","OJO PAMER REJEKI","M","Jangan memamerkan harta demi pengakuan.","tokoh memilih membantu daripada memamerkan barang baru.","D"],["NJ084","OJO NGIRI REJEKINE WONG","M","Jangan iri pada rezeki orang lain.","pedagang fokus memperbaiki dagangannya sendiri.","D"],["NJ085","OJO NGREMEHKE PEMBELI","M","Hargai pembeli dengan pelayanan yang jujur.","pedagang melayani pelanggan lanjut usia dengan sabar.","D"],["NJ086","OJO NUNDA-NUNDA KERJA","M","Selesaikan tugas tepat waktu.","pekerja menyelesaikan tugas sebelum tenggat.","D"],["NJ087","OJO LALI ISTIRAHAT","M","Kerja perlu diimbangi istirahat.","pekerja berhenti sejenak setelah pekerjaan berat.","D"],["NJ088","OJO NGAPUSI BOS","M","Jangan memanipulasi laporan atau pekerjaan.","karyawan memilih jujur tentang kesalahan kerja.","D"],["NJ089","OJO NGREMEHKE KANCA KERJA","M","Hargai kontribusi setiap rekan kerja.","tim mengakui peran petugas kebersihan.","D"],["NJ090","OJO TEKAN TELAT","M","Hargai waktu dan kesepakatan.","pekerja datang lebih awal untuk menyiapkan tugas.","D"],["NJ091","KERJA KANGGO URIP, DUDU URIP KANGGO KERJA","N/M","Pekerjaan penting, tetapi bukan seluruh kehidupan.","tokoh menutup laptop dan menghabiskan waktu bersama keluarga.","D"],["NJ092","NRIMA ING PANDUM","N","Menerima bagian atau keadaan dengan lapang hati, bukan berhenti berusaha.","petani menerima hasil panen sederhana sambil merencanakan musim berikutnya.","D"],["NJ093","JER BASUKI MAWA BEYA","P","Keberhasilan memerlukan biaya, usaha, atau pengorbanan yang sepadan.","pemuda berlatih tekun untuk mencapai keahlian.","D"],["NJ094","SEPI ING PAMRIH, RAME ING GAWE","N","Bekerja sungguh-sungguh tanpa menjadikan pujian sebagai tujuan utama.","warga menyelesaikan pekerjaan sosial tanpa mencari sorotan.","D"],["NJ095","OJO NGGAMPANGKE DUIT","M","Hargai uang hasil kerja dan gunakan dengan bijak.","seseorang menghitung pengeluaran sebelum membeli.","D"],["NJ096","OJO NGUTANG KANGGO GAYA","M","Jangan berutang demi mempertahankan penampilan.","tokoh menolak membeli barang mewah dengan pinjaman.","D"],["NJ097","OJO NGAPUSI TIMBANGAN","M","Jangan mengurangi hak pembeli dalam transaksi.","pedagang mengoreksi timbangan yang tidak tepat.","D"],["NJ098","OJO NGGAMPANGKE PEKERJAAN WONG","M","Jangan meremehkan pekerjaan orang lain.","seseorang menghargai pekerja kasar yang menyelesaikan tugas penting.","D"],["NJ099","OJO NYALAHGUNAKKE WEWENANG","M","Jangan memakai jabatan atau kuasa untuk menekan orang lain atau mengambil keuntungan pribadi.","Seorang atasan menolak permintaan curang dan menggunakan kewenangannya untuk melindungi anggota tim.","D"],["NJ100","OJO LALI TANGGUNG JAWAB","M","Jangan meninggalkan kewajiban saat keadaan tidak nyaman.","pekerja menyelesaikan tugas yang sudah diterima.","D"],["NJ101","OJO LALI NGAJENI GURU","M","Hormati orang yang mengajarkan ilmu.","murid dewasa kembali mengucapkan terima kasih kepada gurunya.","E"],["NJ102","OJO LALI SINAU","M","Jangan berhenti belajar meskipun sudah dewasa.","seorang ayah belajar keterampilan baru bersama anaknya.","E"],["NJ103","OJO NYONTEK","M","Jangan mengambil hasil kerja orang lain sebagai milik sendiri.","siswa memilih mengerjakan ujian dengan jujur.","E"],["NJ104","OJO LALI TATA KRAMA","N","Jaga kesopanan dalam sikap dan perilaku sesuai situasi serta lawan bicara.","Pemuda bersikap sopan saat bertamu dan menghormati tuan rumah.","E"],["NJ105","OJO NGOMONG KASAR","M","Ucapan kasar dapat melukai orang meskipun tidak ada kekerasan fisik.","seseorang memperbaiki ucapannya setelah melihat temannya tersinggung.","E"],["NJ106","OJO LALI PAMIT","M","Beri tahu orang rumah ketika hendak pergi.","anak berpamitan kepada orang tua sebelum berangkat.","E"],["NJ107","OJO NYELA WONG NGOMONG","M","Dengarkan orang sampai selesai sebelum menanggapi.","tokoh menahan diri untuk tidak memotong pembicaraan.","E"],["NJ108","OJO TAKON SING NGLARANI","M","Jangan bertanya dengan cara mempermalukan atau melukai perasaan.","seseorang mengganti pertanyaan sensitif dengan ucapan empatik.","E"],["NJ109","OJO LALI NGAJENI TAMU","N","Sambut tamu dengan ramah dan hormat.","keluarga menyambut tamu yang datang ke rumah.","E"],["NJ110","OJO LALI MATUR NUWUN","M","Biasakan berterima kasih atas bantuan sekecil apa pun.","anak berterima kasih kepada petugas kebersihan.","E"],["NJ111","AJINING DIRI SAKA LATHI","P","Kehormatan seseorang tercermin dari tutur katanya.","Tokoh memilih kata yang santun ketika berbeda pendapat.","E"],["NJ112","AJINING RAGA SAKA BUSANA","P","Penampilan yang pantas menunjukkan penghormatan terhadap diri dan situasi.","pemuda berpakaian rapi saat menghadiri acara adat.","E"],["NJ113","EMPAN PAPAN","N","Tahu menempatkan diri sesuai keadaan dan tempat.","tokoh menyesuaikan perilaku ketika berada di rumah duka dan pesta.","E"],["NJ114","TANGGAP ING SASMITA","N","Peka terhadap isyarat dan perasaan orang lain.","seseorang menyadari temannya sedang tidak nyaman lalu mengubah topik.","E"],["NJ115","AJA WATON OMONG","P/N","Jangan berbicara sembarangan tanpa memikirkan kebenaran dan akibatnya.","tokoh menghentikan rumor sebelum menyebarkannya.","E"],["NJ116","MENENG KUWI EMAS","P/N","Dalam keadaan tertentu, diam lebih bijaksana daripada membalas provokasi atau memperpanjang pertengkaran.","Tokoh memilih tidak membalas hinaan, menenangkan diri, lalu mengajak bicara saat suasana membaik.","E"],["NJ117","NGONO YO NGONO, NING OJO NGONO","P/N","Sesuatu yang boleh dilakukan tetap memiliki batas kepantasan.","bercanda yang berlebihan membuat teman terluka, lalu tokoh meminta maaf.","E"],["NJ118","KEBO NUSU GUDEL","P","Orang yang lebih tua pun dapat belajar dari generasi muda.","Kakek belajar menggunakan teknologi dari cucunya.","E"],["NJ119","NGELMU KUWI KALAKONE KANTHI LAKU","P/N","Ilmu harus diwujudkan dalam perilaku, bukan hanya diucapkan.","orang yang mengajarkan kejujuran terlihat jujur dalam transaksi.","E"],["NJ120","AJA MUNG NGERTI, NING KUDU NGERTENI","M","Jangan hanya mengetahui informasi; pahami keadaan dan akibatnya.","tokoh mencari tahu latar belakang sebelum menghakimi.","E"],["NJ121","WANI NGAKU SALAH","M","Berani mengakui kesalahan merupakan awal perbaikan.","pemimpin meminta maaf kepada timnya.","E"],["NJ122","OJO KAGETAN, OJO GUMUNAN","N","Jangan mudah silau oleh hal baru, kemewahan, atau pujian.","tokoh tetap sederhana ketika melihat tetangga membeli barang mahal.","E"],["NJ123","OJO NGASORKE WONG SING LAGI SINAU","M","Jangan merendahkan orang yang belum menguasai sesuatu; beri ruang untuk belajar dan berkembang.","Seorang pemula melakukan kesalahan, lalu rekan yang lebih berpengalaman membimbingnya tanpa mengejek.","E"],["NJ124","OJO NGOMONG JANJI PALSU","M","Jangan mengucapkan janji yang tidak sungguh-sungguh ingin ditepati.","tokoh memilih berkata jujur daripada menjanjikan sesuatu.","E"],["NJ125","OJO NYEBARKE KABAR DURUNG CETHA","M","Jangan menyebarkan kabar yang belum jelas kebenarannya karena dapat merugikan orang lain.","Tokoh menghentikan pesan berantai yang belum terverifikasi dan memilih memeriksa sumbernya.","E"],["NJ126","SABAR NING KANGELAN","N/M","Hadapi kesulitan dengan tenang sambil tetap berikhtiar.","petani menghadapi gagal panen lalu menyiapkan penanaman berikutnya.","F"],["NJ127","OJO NYALAHKE GUSTI","M","Jangan menjadikan kesulitan sebagai alasan berhenti berusaha dan memperbaiki diri.","seseorang berdoa lalu mengambil langkah nyata menyelesaikan masalah.","F"],["NJ128","OJO PUTUS ASA NING SAKIT","M","Saat sakit, tetap berusaha menjalani perawatan dan menjaga harapan.","pasien menjalani pemulihan dengan dukungan keluarga.","F"],["NJ129","OJO LALI NDONGA","N","Berdoa dan berharap sembari melakukan usaha yang dapat dikerjakan.","tokoh berdoa sebelum kembali bekerja.","F"],["NJ130","OJO NGELUH TERUS","M","Jangan terjebak dalam keluhan; cari langkah kecil yang bisa dilakukan.","tokoh berhenti mengeluh lalu mulai membereskan masalah.","F"],["NJ131","OJO NGUNGKIT MUSIBAH","M","Jangan memakai musibah masa lalu untuk menyakiti orang lain.","seseorang menahan diri agar tidak mengungkit kejadian lama.","F"],["NJ132","OJO NGREMEHKE UJIAN WONG","M","Jangan meremehkan beban yang sedang ditanggung orang lain.","warga mendengarkan masalah tetangganya tanpa menghakimi.","F"],["NJ133","OJO NYALAHKE WONG NING MUSIBAH","M","Jangan terburu-buru mencari kambing hitam ketika musibah terjadi.","warga lebih dulu menolong korban sebelum mencari penyebab.","F"],["NJ134","OJO LALI BANGKIT MANEH","M","Setelah jatuh, evaluasi dan mulai kembali.","pedagang membuka warung kembali setelah mengalami kerugian.","F"],["NJ135","OJO MERASA PALING SUSAH","M","Jangan menganggap hanya diri sendiri yang memiliki penderitaan.","dua orang saling mendengarkan dan menyadari beban masing-masing.","F"],["NJ136","OJO NGILANGKE PANGAREP-AREP WONG LIYO","M","Jangan mematahkan harapan orang lain dengan ucapan sembrono ketika mereka sedang berjuang.","Seseorang hampir menyerah setelah diremehkan, lalu mendapat dukungan tulus untuk mencoba lagi.","F"],["NJ137","OJO NGELUH SAKIT TANPA USAHA","M","Keluhan perlu diikuti tindakan yang tepat, termasuk mencari bantuan saat dibutuhkan.","orang sakit memeriksakan diri dan mengikuti saran perawatan.","F"],["NJ138","OJO KEKEHAN MIKIR NASIB","M","Jangan menghabiskan tenaga untuk meratapi nasib tanpa bertindak.","pemuda mulai mencari pekerjaan setelah lama merasa putus asa.","F"],["NJ139","OJO KAPOK NGGAWE APIK","M","Jangan berhenti berbuat baik hanya karena pernah dikecewakan.","tokoh tetap menolong orang lain dengan batas yang sehat.","F"],["NJ140","IKHLAS TANPA NYERAH","N/M","Menerima hal yang tak bisa diubah sambil tetap memperjuangkan yang masih bisa diperbaiki.","tokoh menerima kegagalan dan menyusun rencana baru.","F"],["NJ141","OJO LALI SYUKUR NING SUSAH","M","Tetap mengenali hal baik di tengah kesulitan tanpa menyangkal rasa sedih.","keluarga sederhana saling menguatkan saat menghadapi masalah.","F"],["NJ142","OJO LALI SYUKUR NING SEHAT","M","Hargai kesehatan dengan menjaga tubuh dan kebiasaan sehari-hari.","seseorang mulai merawat tubuh setelah pulih dari sakit.","F"],["NJ143","SING SABAR BAKAL SUBUR","P/N","Kesabaran yang disertai usaha dapat menghasilkan sesuatu yang baik.","benih yang dirawat tumbuh menjadi tanaman.","F"],["NJ144","OJO NGREMEHKE PROSES","M","Hasil yang baik sering membutuhkan waktu dan tahapan.","tukang kayu mengerjakan perabot secara bertahap.","F"],["NJ145","OJO MUNG NYALAHKE NASIB","M","Jangan hanya menyalahkan keadaan; kenali pilihan yang masih tersedia.","tokoh mengubah strategi setelah gagal.","F"],["NJ146","ELING LAN WASPADA","P/N","Ingat tujuan dan jati diri, sekaligus waspada terhadap bahaya dari luar maupun dorongan diri sendiri.","tokoh menolak ajakan melakukan kecurangan.","F"],["NJ147","OJO KEPEPET NGANTI LALI AKAL","M","Dalam keadaan terdesak, tetap berpikir jernih.","tokoh mencari jalan aman ketika menghadapi masalah mendadak.","F"],["NJ148","OJO GAMPANG PANIK","M","Jangan membuat keadaan semakin buruk karena panik.","warga mengatur langkah saat menghadapi keadaan darurat.","F"],["NJ149","OJO NINGGALKE KANCA NING KANGELAN","M","Jangan meninggalkan teman yang sedang membutuhkan dukungan.","teman menemani sahabat melewati masa sulit.","F"],["NJ150","OJO LALI NYUWUN TULUNG","M","Meminta bantuan saat diperlukan bukan tanda kelemahan.","tokoh akhirnya meminta pertolongan kepada tetangga.","F"],["NJ151","URIP IKU URUP","N","Hidup hendaknya memberi manfaat dan menerangi kehidupan orang lain.","orang sederhana membantu banyak warga.","G"],["NJ152","MEMAYU HAYUNING BAWANA","N","Menjaga keharmonisan, keselamatan, dan kebaikan hubungan manusia dengan alam.","warga merawat sumber air dan lingkungan.","G"],["NJ153","SAPA NANDUR BAKAL NGUNDHUH","P","Setiap tindakan membawa akibat yang pada waktunya akan dirasakan.","seseorang yang menanam kebaikan menerima pertolongan saat membutuhkan.","G"],["NJ154","BECIK KETITIK, ALA KETARA","P","Kebaikan dan keburukan pada akhirnya akan tampak.","kebohongan terbongkar, sementara kejujuran terbukti.","G"],["NJ155","OJO KETUNGKUL MARANG KALUNGGUHAN","N","Jangan terobsesi pada jabatan hingga melupakan nilai kemanusiaan.","pejabat memilih mendengar keluhan warga daripada mengejar pujian.","G"],["NJ156","OJO KETUNGKUL MARANG KADONYAN","N","Jangan diperbudak harta dan kesenangan duniawi.","tokoh menyadari harta tidak menggantikan hubungan keluarga.","G"],["NJ157","URIP MUNG MAMPIR NGOMBE","P/N","Hidup di dunia bersifat sementara; gunakan waktu dengan bijak.","orang tua merenungkan perjalanan hidup bersama cucu.","G"],["NJ158","OJO LALI SANGKAN PARANING DUMADI","N","Ingat asal-usul dan tujuan kehidupan; jangan hidup tanpa arah.","tokoh merenungkan perjalanan hidup dan tanggung jawabnya.","G"],["NJ159","OJO NGENTEKKE WAKTU KANGGO DENDAM","M","Jangan menghabiskan hidup untuk memelihara dendam.","tokoh memilih menyelesaikan perselisihan dan melanjutkan hidup.","G"],["NJ160","OJO NGUKUR WONG SAKA BANDHA","M","Jangan menilai martabat seseorang hanya dari kekayaan.","orang sederhana menunjukkan ketulusan saat orang kaya membutuhkan bantuan.","G"],["NJ161","OJO NGUKUR WONG SAKA PAKAIAN","M","Jangan menilai karakter seseorang dari penampilan luar.","orang berpakaian sederhana ternyata memiliki keahlian dan kebaikan.","G"],["NJ162","OJO LALI WAKTU","M","Waktu yang berlalu tidak dapat dikembalikan.","seseorang menyadari kesempatan yang disia-siakan.","G"],["NJ163","OJO NUNDA KEBAIKAN","M","Lakukan kebaikan ketika kesempatan masih ada.","tokoh segera mengunjungi orang tua yang sedang menunggu.","G"],["NJ164","OJO NGENTEKKE URIP KANGGO PAMER","M","Jangan menjadikan hidup sebagai perlombaan pengakuan sosial.","tokoh berhenti membuat konten pamer dan mulai membantu sekitar.","G"],["NJ165","OJO LALI NGURI-URI KESENIAN JAWA","N","Rawat seni pertunjukan dan keterampilan tradisional agar tetap dikenal generasi berikutnya.","Anak muda belajar memainkan alat musik tradisional bersama seniman sepuh.","G"],["NJ166","OJO NGREMEHKE WONG CILIK","M","Hormati setiap orang tanpa melihat status sosial.","tokoh berkuasa meminta maaf kepada pekerja kecil.","G"],["NJ167","OJO NGANTI KALAH KARO KAREP","M","Kendalikan keinginan agar tidak menguasai keputusan.","tokoh menolak pembelian impulsif.","G"],["NJ168","URIP KUDU TANGGUNG JAWAB","M","Jalani hidup dengan bertanggung jawab atas pilihan, kewajiban, dan dampaknya terhadap orang lain.","Tokoh menepati kewajiban yang sempat diabaikan dan memperbaiki dampak tindakannya.","G"],["NJ169","OJO MUNG NGGOLEK PANGURIPAN, NING GOLEKNA PANGURIPAN SING APIK","M","Jangan sekadar mencari nafkah; bangun hidup yang bermakna dan bertanggung jawab.","pekerja memilih pekerjaan jujur meski hasilnya lebih sederhana.","G"],["NJ170","OJO LALI NGAPRESIASI WONG LIYO","M","Hargai kontribusi orang lain.","pemimpin menyebut nama semua anggota tim.","G"],["NJ171","OJO NGUNGKIT KEBAIKAN DEWE","M","Jangan terus mengungkit bantuan yang pernah diberikan.","tokoh menolong tanpa menagih pujian.","G"],["NJ172","OJO NGGOLEK MENANG DEWE","M","Hubungan baik lebih penting daripada selalu memenangkan perdebatan.","dua saudara mencari kesepakatan.","G"],["NJ173","OJO NGANTI KEKAYAAN NGILANGKE KELUARGA","M","Jangan sampai mengejar harta merusak hubungan keluarga.","tokoh menolak lembur yang tidak perlu demi hadir pada momen keluarga.","G"],["NJ174","OJO LALI NYAWANG DIRI","M","Luangkan waktu mengevaluasi perilaku dan tujuan hidup.","tokoh bercermin setelah menerima teguran.","G"],["NJ175","OJO LALI URIP KUWI ANA WATESÉ","M","Sadari keterbatasan manusia dan gunakan waktu dengan bijaksana.","orang tua mewariskan nasihat kepada cucunya.","G"],["NJ176","AJA LALI BASA LAN BUDAYA","N/M","Gunakan dan wariskan bahasa serta kebiasaan budaya yang baik dalam kehidupan sehari-hari.","Kakek mengajari cucu ungkapan Jawa dan menjelaskan kapan ungkapan itu digunakan.","H"],["NJ177","OJO NGREMEHKE BASA JAWA","M","Jangan malu mempelajari dan menggunakan bahasa Jawa.","anak muda berbicara Jawa dengan bangga kepada kakeknya.","H"],["NJ178","OJO LALI UNGGAH-UNGGUH BASA","N","Gunakan tingkat tutur bahasa Jawa secara tepat sebagai bentuk penghormatan kepada lawan bicara.","Pemuda memilih tutur krama ketika berbicara dengan orang yang lebih tua.","H"],["NJ179","OJO LALI TEMBUNG SING APIK","M","Pilih kata yang membangun dan tidak mempermalukan orang lain.","Tokoh mengganti kalimat kasar dengan ungkapan yang tegas tetapi tetap santun.","H"],["NJ180","OJO NGANTI ILANG TRADISI TULUNG-TINULUNG","N","Pertahankan kebiasaan saling membantu dalam masyarakat.","warga melakukan sambatan.","H"],["NJ181","OJO LALI REMBUG DESA","N","Keputusan masyarakat sebaiknya dibicarakan bersama.","warga duduk bermusyawarah di balai desa.","H"],["NJ182","OJO LALI NGURI-URI TEMBANG JAWA","N","Kenalkan tembang dan sastra lisan kepada generasi muda.","orang tua mengajarkan tembang dolanan.","H"],["NJ183","OJO LALI WAYANG LAN PIWULANGE","N","Kenali nilai moral dalam kisah pewayangan tanpa menyederhanakan tokohnya.","dalang memperlihatkan adegan wayang dan menjelaskan satu pelajaran.","H"],["NJ184","OJO NGREMEHKE GAMELAN","N","Hargai seni musik tradisional sebagai bagian warisan budaya.","anak muda belajar memainkan gamelan.","H"],["NJ185","OJO LALI ADAT SING APIK","N","Pertahankan adat yang membawa kebaikan dan hormati perbedaan praktik daerah.","keluarga menjalankan tradisi dengan penjelasan maknanya.","H"],["NJ186","OJO NGANTI RUSAK ALAM","N/M","Jangan merusak alam yang menopang kehidupan.","warga mencegah pencemaran sungai.","H"],["NJ187","NGREKSA BUMI, NGREKSA URIP","N/M","Menjaga bumi berarti menjaga kehidupan manusia.","warga menanam pohon dan menjaga mata air.","H"],["NJ188","OJO NGOTORI BANYU","M","Jangan mencemari sumber air bersama.","warga membersihkan sungai dari sampah.","H"],["NJ189","OJO NEBANG WIT SEMBARANGAN","M","Jangan merusak pohon tanpa pertimbangan dan pengelolaan.","warga menanam kembali pohon setelah penebangan terencana.","H"],["NJ190","OJO LALI NGURI-URI DESA","N/M","Rawat lingkungan desa dan fasilitas bersama.","pemuda memperbaiki jalan kampung.","H"],["NJ191","OJO NGANTI ILANG RASA HANDARBENI","N","Jangan kehilangan rasa memiliki terhadap lingkungan dan budaya.","warga merawat balai desa yang terbengkalai.","H"],["NJ192","OJO LALI NGHORMATI PANGURIPAN LIYO","N/M","Hormati kehidupan makhluk lain dan jangan bertindak semena-mena.","warga menjaga hewan ternak dan habitat sekitar.","H"],["NJ193","OJO NGREMEHKE PETANI","M","Hargai kerja petani yang menyediakan pangan.","keluarga menyadari perjalanan beras dari sawah ke meja makan.","H"],["NJ194","OJO LALI ASAL PANGAN","M","Jangan menyia-nyiakan makanan dan hargai proses produksinya.","anak mengambil makanan secukupnya.","H"],["NJ195","OJO MUNG GELEM DITULUNGI","M","Jangan hanya mau menerima bantuan; belajarlah ikut membantu ketika orang lain membutuhkan dan kita mampu.","Warga yang dulu sering dibantu kini datang membantu tetangga yang sedang kesusahan.","H"],["NJ196","OJO LALI NGAJENI SESEPUH","N/M","Hormati orang berpengalaman tanpa harus menerima semua pendapat tanpa berpikir kritis.","pemuda mendengarkan nasihat sesepuh lalu berdiskusi santun.","H"],["NJ197","OJO LALI SINAMBUNG GENERASI","N/M","Wariskan pengetahuan dan budaya kepada generasi selanjutnya.","kakek mengajari cucu membuat kerajinan tradisional.","H"],["NJ198","OJO LALI KENANGAN APIK","M","Tinggalkan kenangan baik melalui perilaku dan manfaat nyata.","warga mengenang seseorang yang dahulu suka membantu.","H"],["NJ199","OJO NINGGALKE UTANG LAN MASALAH","M","Selesaikan tanggung jawab agar tidak membebani keluarga yang ditinggalkan.","orang tua merapikan catatan kewajiban keluarga.","H"],["NJ200","NGERTI WATES, NGERTI PRIORITAS","M","Kenali batas kemampuan dan dahulukan hal yang paling penting agar hidup tetap seimbang.","Mbah Wiryo membantu Dimas menyusun prioritas antara pekerjaan, kesehatan, dan keluarga saat senja di pendopo.","H"]];
 
       const CHANGELOG = [
-        { version: "v2.47.0", date: "Beta Terbaru", summary: "TKS Studio Beta v2.47.0 — Kunci Hapus Admin, Edit Judul Episode, Filter Cast Poster & Anti-Duplikat Dialog: (1) Pengaman hapus kredensial ala menu Admin: tambah toggle '🔒 Kunci Hapus Kredensial' (default ON) di modal API Key, modal konfirmasi kustom dengan fokus aman di Batal, verifikasi ketik kata 'HAPUS' untuk aksi massal (Hapus Semua Key, Hapus Tema DNA, Kosongkan Antrean), Undo Toast 10 detik ('↩ Urungkan'), dan Sampah Pemulihan Lokal (10 item terakhir untuk Gemini Key, Cloudflare Worker URL/Token, & DNA). Melindungi 7 tombol hapus yang sebelumnya 1-klik tanpa konfirmasi. (2) Tambah tombol '✎ Edit Judul / Premis' langsung di setiap kartu episode Series Bible 100 Episode (ubah judul, sinopsis & cliffhanger sebelum generate storyboard). (3) Fix Poster Film Hollywood & Master Prompt Google Flow yang kemasukan karakter tidak relevan (mis. Pak Slamet/Kurir/Sinta): filter otomatis cast relevan episode/scene + chip centang tokoh manual di atas Poster + pembersih catatan editor/Jawa & teks 'from ... Ep X' lama. (4) Cegah dialog berulang antar-batch (mis. Scene 2 → Scene 3 beda tokoh): kirim riwayat dialog terpakai ke batch berikutnya + detektor kemiripan dialog otomatis & banner lompat cepat. (5) Sinkron jeda dinamis komedi di Prompt Arahan Suara (tidak lagi mengunci 350ms), judul pendek rapi di Thumbnail High-CTR, dan header Antrean Multi-Seri netral saat di mode Bebas/Drama." },
+        { version: "v2.48.0", date: "Beta Terbaru", summary: "TKS Studio Beta v2.48.0 — Paket Audio Pro (SFX Synthesizer + Ambience Lokasi + Auto-Cue Dialog): (1) 14 SFX bawaan Web Audio API 100% gratis & bebas copyright (Ba-Dum-Tss, Slide Whistle Naik/Turun, Boing, Dun-Dun-Dun, Sad Trombone, Krik-Krik, Whoosh, Ding!, Record Scratch, Bubble Pop, Bonk, Shock Chord, Tepuk Tangan Halus) yang berbunyi identik di Live Preview Player maupun Export MP4 (OfflineAudioContext) & WebM. (2) 7 Ambience / Suara Lokasi prosedural seamless loop (Ruang Tamu/Kipas, Pagi Kampung/Burung, Hujan Rintik, Malam Jangkrik, Warung/Pasar Halus, Dapur Memasak, Kelas/Studio Tenang) lengkap dengan slider volume & Auto-Ducking saat dialog berjalan. (3) Kontrol '+ SFX' & tombol dengar cepat '▶' di setiap baris Dialog Turn-Taking serta level Scene, tombol 1-klik '✨ Auto-Pasang SFX' (menganalisis emosi, teks punchline, & sfxCue), sinkronisasi timing akurat dari stitcher dialog multi-suara, limiter anti-distorsi, serta tersimpan otomatis di workspace & backup Google Drive." },
+        { version: "v2.47.0", date: "Beta Sebelumnya", summary: "TKS Studio Beta v2.47.0 — Kunci Hapus Admin, Edit Judul Episode, Filter Cast Poster & Anti-Duplikat Dialog: (1) Pengaman hapus kredensial ala menu Admin: tambah toggle '🔒 Kunci Hapus Kredensial' (default ON) di modal API Key, modal konfirmasi kustom dengan fokus aman di Batal, verifikasi ketik kata 'HAPUS' untuk aksi massal (Hapus Semua Key, Hapus Tema DNA, Kosongkan Antrean), Undo Toast 10 detik ('↩ Urungkan'), dan Sampah Pemulihan Lokal (10 item terakhir untuk Gemini Key, Cloudflare Worker URL/Token, & DNA). Melindungi 7 tombol hapus yang sebelumnya 1-klik tanpa konfirmasi. (2) Tambah tombol '✎ Edit Judul / Premis' langsung di setiap kartu episode Series Bible 100 Episode (ubah judul, sinopsis & cliffhanger sebelum generate storyboard). (3) Fix Poster Film Hollywood & Master Prompt Google Flow yang kemasukan karakter tidak relevan (mis. Pak Slamet/Kurir/Sinta): filter otomatis cast relevan episode/scene + chip centang tokoh manual di atas Poster + pembersih catatan editor/Jawa & teks 'from ... Ep X' lama. (4) Cegah dialog berulang antar-batch (mis. Scene 2 → Scene 3 beda tokoh): kirim riwayat dialog terpakai ke batch berikutnya + detektor kemiripan dialog otomatis & banner lompat cepat. (5) Sinkron jeda dinamis komedi di Prompt Arahan Suara (tidak lagi mengunci 350ms), judul pendek rapi di Thumbnail High-CTR, dan header Antrean Multi-Seri netral saat di mode Bebas/Drama." },
         { version: "v2.46.0", date: "Beta Sebelumnya", summary: "TKS Studio Beta v2.46.0 — Fix Intonasi Komedi POV, Restore Kategori Google Drive & Isolasi Hero Bersih: (1) Perbaiki intonasi/prosodi TTS Dialog Komedi POV: setiap baris kini membawa konteks giliran sebelumnya (tanpa dibacakan), panduan nada tanda baca (?/!/.../—), pembeda kata kembar/berulang, dan disambiguasi homograf Indonesia (tahu, bisa, apel, masa, kali, mental, serang, teras, kecap, seri) agar kata pendek tidak datar atau berubah makna; trim hening mati PCM + jeda dinamis 115–260 ms. (2) Fix bug load Google Drive yang memunculkan kategori 'Kisah Islami & Hikmah' pada proyek POV Komedi: captureProjectSettings() & buildFullProjectPayload() kini menyimpan activeHouse, activeBrandId, selectedVoiceStyle, selectedVoiceId, dan dnaSeriesFilter; applyFullProjectPayload() & restoreActiveWorkspaceFromDb() memulihkan seluruh riwayat terakhir plus resolusi alias genre otomatis untuk file Drive lama. (3) Perketat isolasi & sanitasi Hero POV: tambah cleanSpeakerName(), isValidHeroSpeakerName(), dan sanitizeHeroRole() agar dialog/nomor adegan tidak pernah terbawa ke peran/nama Hero; getActiveDnaList() & merge DNA saat load Drive mencegah Hero proyek/serial lain ikut masuk ke POV aktif." },
         { version: "v2.45.0", date: "Beta Sebelumnya", summary: "TKS Studio Beta v2.45.0 — Live Preview Player Pra-Render MP4 + Fix Kebocoran Brand TKS Kids & Poster Hollywood: (1) Tambah Live Preview Player real-time tepat di bawah canvas sebelum Render MP4 (tombol ▶ Putar Preview / ⏸ Jeda / ↺ Ulang, slider timeline scrubber, timecode & badge scene aktif, memutar visual + gerak kamera + subtitle + End-Card + audio VO & BGM auto-ducking langsung tanpa perlu render file dulu!). (2) Fix bug switchProductionHouse('VIRAL') yang sebelumnya memaksa activeBrandId='TKS_KIDS' sehingga Hero baru (mis. Budi/Siti di cerita dewasa 'Seduh Cerita di Trotoar') & Caption Medsos (#TKSKids) ikut terstempel TKS Kids. (3) Bersihkan kalimat instruksi editor '(update peran & deskripsi visual...)' agar tidak lagi bocor ke prompt Poster Film Hollywood bahasa Inggris, sekaligus perbaiki titik ganda ('..') setelah sinopsis. (4) Label 'ALTERNATIF JUDUL VIRAL' di Paket SEO kini dinamis mengikuti jumlah judul sebenarnya (3/5)." },
         { version: "v2.44.0", date: "Beta Sebelumnya", summary: "TKS Studio Beta v2.44.0 — Isolasi Ketat Video Tunggal vs Serial & Tombol Proyek Baru (Layar Bersih): (1) Fix kebocoran Series Bible (mis. Drama POV 100 Episode) saat pindah ke mode Video Tunggal / Auto-Dracin — panel #seriesBibleBox kini otomatis tersembunyi di mode non-serial tanpa menghapus data tersimpan di Pustaka/Drive. (2) Tambah tombol '🧹 Proyek Baru (Layar Bersih)' di bar proyek aktif & '✕ Tutup Panel Serial' di header Series Bible untuk mengosongkan judul lama, panel episode, & storyboard aktif secara bersih (tetap aman di Library Episode & Google Drive). (3) Tutup 4 kebocoran metadata tersembunyi: getProjectStableKey(), registerEpisodeStoryboard(), buildFullProjectPayload(), dan isComedyDialogueContext() kini tidak lagi menempelkan seriesTitle, 100 episode seriesBible, atau gaya suara komedi dari seri lama ke Video Tunggal baru. (4) Simpan & pulihkan workflowMode (Tunggal/Berseri/Auto-Dracin) di IndexedDB agar refresh tetap sesuai mode terakhir." },
@@ -5260,6 +5291,9 @@ function corsHeaders() {
         const baseStyle = resolveEffectiveVoiceStyle(style, sbContext);
         const chunks = [];
         const usedVoices = [];
+        const turnTimings = [];
+        let cursorBytes = 0;
+        const bytesPerSec = TARGET_SR * 2;
         for (let i = 0; i < valid.length; i++) {
           const dl = valid[i];
           const prevDl = i > 0 ? valid[i - 1] : null;
@@ -5280,12 +5314,18 @@ function corsHeaders() {
           };
           const res = await callGeminiTts(dl.line, voice, language, lineStyle, customStyle, sbContext, turnCtx);
           const norm = trimPcmSilenceSafe(resamplePcm16Mono(res.pcmBytes, res.sampleRate, TARGET_SR), TARGET_SR);
+          const startSec = cursorBytes / bytesPerSec;
           chunks.push(norm);
+          cursorBytes += norm.length;
+          const endSec = cursorBytes / bytesPerSec;
+          turnTimings.push({ lineIndex: i, speaker: dl.speaker || "", startSec, endSec });
           URL.revokeObjectURL(res.url);
           if (!usedVoices.includes(voice.id)) usedVoices.push(voice.id);
           if (nextDl) {
             const pMs = getTurnPauseMs(dl, nextDl, sbContext);
-            chunks.push(new Uint8Array(Math.round(TARGET_SR * (pMs / 1000)) * 2));
+            const pad = new Uint8Array(Math.round(TARGET_SR * (pMs / 1000)) * 2);
+            chunks.push(pad);
+            cursorBytes += pad.length;
           }
         }
         const totalLen = chunks.reduce((acc, c) => acc + c.length, 0);
@@ -5300,7 +5340,8 @@ function corsHeaders() {
           blob,
           url: URL.createObjectURL(blob),
           durationSec: Math.max(0.8, merged.length / (TARGET_SR * 2)),
-          voiceLabel: voiceSummary
+          voiceLabel: voiceSummary,
+          turnTimings
         };
       }
 
@@ -12468,6 +12509,15 @@ function corsHeaders() {
           localStorage.setItem(STORAGE_KEYS.USE_DNA, ps.useDnaInGenerate ? "true" : "false");
         }
         if (ps.dnaSeriesFilter) state.dnaSeriesFilter = String(ps.dnaSeriesFilter).toUpperCase();
+        if (ps.audioMix && typeof ps.audioMix === "object") {
+          const am = ps.audioMix;
+          if (typeof am.ambiencePresetId === "string") state.videoRenderOpts.ambiencePresetId = am.ambiencePresetId;
+          if (Number.isFinite(Number(am.ambienceVolumePct))) state.videoRenderOpts.ambienceVolumePct = Math.max(0, Math.min(100, Number(am.ambienceVolumePct)));
+          if (typeof am.ambienceAutoDuck === "boolean") state.videoRenderOpts.ambienceAutoDuck = am.ambienceAutoDuck;
+          if (typeof am.sfxEnabled === "boolean") state.videoRenderOpts.sfxEnabled = am.sfxEnabled;
+          if (Number.isFinite(Number(am.sfxVolumePct))) state.videoRenderOpts.sfxVolumePct = Math.max(0, Math.min(150, Number(am.sfxVolumePct)));
+          if (typeof saveVideoRenderOpts === "function") saveVideoRenderOpts();
+        }
         return restored;
       }
 
@@ -12507,6 +12557,13 @@ function corsHeaders() {
             location: state.dracinLocation || "",
             audience: state.dracinAudience || "",
             mood: state.dracinMood || ""
+          },
+          audioMix: {
+            ambiencePresetId: state.videoRenderOpts?.ambiencePresetId || "none",
+            ambienceVolumePct: state.videoRenderOpts?.ambienceVolumePct ?? 18,
+            ambienceAutoDuck: state.videoRenderOpts?.ambienceAutoDuck !== false,
+            sfxEnabled: state.videoRenderOpts?.sfxEnabled !== false,
+            sfxVolumePct: state.videoRenderOpts?.sfxVolumePct ?? 68
           }
         };
       }
@@ -13602,7 +13659,29 @@ function corsHeaders() {
               el("span", { className: "section-sub", style: "font-size:10.5px;white-space:nowrap", text: "🎞 Timeline" }),
               previewScrubber
             ),
-            el("div", { className: "section-sub", style: "font-size:10.5px", text: "Cek visual, animasi gerak kamera, subtitle, End-Card & sinkron suara VO/BGM langsung di sini (0 detik render, 0 MB) sebelum tekan Render MP4." })
+            el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between" },
+              el("div", { className: "section-sub", style: "font-size:10.5px;flex:1;min-width:180px", text: "Cek visual, gerak kamera, subtitle, End-Card & sinkron VO + BGM + Ambience + SFX langsung di sini (0 dtk render) sebelum tekan Render MP4." }),
+              el("button", {
+                className: "sfx-play-btn", type: "button",
+                id: "btnQuickAutoSfxPreview",
+                title: "Pasang SFX & rekomendasi ambience otomatis untuk seluruh adegan",
+                text: `✨ Auto SFX (${countStoryboardSfx(sb)})`,
+                onClick: () => {
+                  const res = autoAssignSfxForStoryboard(sb);
+                  if ((state.videoRenderOpts.ambiencePresetId || "none") === "none") {
+                    const sugAmb = autoSuggestAmbienceForStoryboard(sb);
+                    if (sugAmb && sugAmb !== "none") {
+                      state.videoRenderOpts.ambiencePresetId = sugAmb;
+                      saveVideoRenderOpts();
+                    }
+                  }
+                  saveActiveWorkspaceDebounced();
+                  renderStoryboardUI();
+                  const ambLbl = AMBIENCE_LIBRARY.find(a => a.id === state.videoRenderOpts.ambiencePresetId)?.label || "Tanpa Ambience";
+                  showToast(`✨ ${res.assigned} SFX terpasang (${res.scenesTouched} sc) • Ambience: ${ambLbl}. Tekan ▶ Putar Preview!`);
+                }
+              })
+            )
           );
           const proPanel = buildVideoRenderProPanel(sb, canvas);
           nodes.push(el("div", { className: "render-box", id: "motionRenderBox" },
@@ -13853,7 +13932,18 @@ function corsHeaders() {
                   el("div", { className: "quote-label", text: "DIALOG TURN-TAKING (MULTI-VOICE)" }),
                   el("div", { className: "row", style: "gap:5px;flex-wrap:wrap;align-items:center" },
                     sceneEtqIssues.length ? el("span", { className: "badge", style: "background:#FEF3C7;color:#92400E;font-size:10px;padding:2px 7px", text: `⚠ ${sceneEtqIssues.length} Cek` }) : el("span", { className: "status-pill-on", style: "font-size:10px;padding:2px 7px", text: "✓ Sinkron" }),
-                    hasMultiDlg ? el("span", { className: "badge accent", style: "font-size:10px;padding:2px 7px", text: `${validTurns.length} Suara • Jeda ${sbPauseMsUi}ms` }) : null
+                    hasMultiDlg ? el("span", { className: "badge accent", style: "font-size:10px;padding:2px 7px", text: `${validTurns.length} Suara • Jeda ${sbPauseMsUi}ms` }) : null,
+                    el("button", {
+                      className: "sfx-play-btn", type: "button",
+                      title: "Pasang SFX komedi/reaksi otomatis khusus scene ini",
+                      text: "✨ Auto SFX Sc",
+                      onClick: () => {
+                        const cnt = autoAssignSfxForScene(s, sb);
+                        saveActiveWorkspaceDebounced();
+                        renderStoryboardUI();
+                        showToast(cnt > 0 ? `✨ ${cnt} SFX otomatis terpasang di Scene ${s.sceneNumber}!` : `Scene ${s.sceneNumber} tidak butuh SFX tambahan.`);
+                      }
+                    })
                   )
                 ),
                 ...validTurns.map((dl, dlIdx) => {
@@ -13952,12 +14042,33 @@ function corsHeaders() {
                       )
                     );
                   }
+                  const sfxSel = el("select", {
+                    className: `sfx-mini-sel ${dl.sfxId ? "has-sfx" : ""}`,
+                    title: "Pilih efek suara (SFX) untuk baris dialog ini",
+                    onChange: (ev) => {
+                      dl.sfxId = ev.target.value || "";
+                      if (dl.sfxId) previewSfxSound(dl.sfxId);
+                      saveActiveWorkspaceDebounced();
+                      renderStoryboardUI();
+                    }
+                  }, ...SFX_LIBRARY.map(fx => el("option", {
+                    value: fx.id,
+                    text: fx.id ? `${fx.icon} ${fx.label}` : "+ SFX (Kosong)",
+                    ...(fx.id === (dl.sfxId || "") ? { selected: "" } : {})
+                  })));
+                  const sfxHearBtn = dl.sfxId ? el("button", {
+                    className: "sfx-play-btn", type: "button",
+                    title: "Dengarkan efek suara ini",
+                    text: "▶ SFX",
+                    onClick: () => previewSfxSound(dl.sfxId)
+                  }) : null;
                   return el("div", { className: "dialogue-turn-row", style: rowIssues.length ? "border:1px solid #F59E0B" : "" },
                     el("div", { className: "dialogue-turn-head" },
                       el("strong", { style: "font-size:12.5px;color:var(--primary)", text: `${dl.speaker || "Pembicara"}${dl.emotion ? ` • ${dl.emotion}` : ""}` }),
                       el("div", { className: "row", style: "gap:4px;flex-wrap:wrap" }, lineSel, editBtn, playBtn)
                     ),
                     el("div", { style: "font-size:13px;line-height:1.4", text: `"${dl.line}"` }),
+                    el("div", { className: "sfx-chip-row" }, sfxSel, sfxHearBtn),
                     rowIssues.length ? el("div", { style: "display:flex;flex-direction:column;gap:3px;margin-top:4px" },
                       ...rowIssues.map(ri => el("div", {
                         style: `font-size:11px;padding:3px 7px;border-radius:6px;background:${ri.type === "SELF_CALL" ? "#FEE2E2" : "#FEF3C7"};color:${ri.type === "SELF_CALL" ? "#991B1B" : "#92400E"}`,
@@ -14298,6 +14409,28 @@ function corsHeaders() {
                         metaScene.actingSubtext ? el("span", { className: "cine-pill", text: `🎭 ${metaScene.actingSubtext}` }) : null,
                         metaScene.matchCutTransition ? el("span", { className: "cine-pill", text: `✂ ${metaScene.matchCutTransition}` }) : null,
                         metaScene.sfxCue ? el("span", { className: "cine-pill", text: `🔊 ${metaScene.sfxCue}` }) : null,
+                        el("span", { className: "cine-pill", style: "display:inline-flex;align-items:center;gap:4px;padding:2px 6px" },
+                          el("select", {
+                            className: `sfx-mini-sel ${s.sceneSfxId ? "has-sfx" : ""}`,
+                            style: "min-height:24px;padding:1px 6px;font-size:10.5px;border:none;background:transparent",
+                            title: "SFX tambahan level adegan (transisi/narasi)",
+                            onChange: (ev) => {
+                              s.sceneSfxId = ev.target.value || "";
+                              if (s.sceneSfxId) previewSfxSound(s.sceneSfxId);
+                              saveActiveWorkspaceDebounced();
+                              renderStoryboardUI();
+                            }
+                          }, ...SFX_LIBRARY.map(fx => el("option", {
+                            value: fx.id,
+                            text: fx.id ? `${fx.icon} Sc SFX: ${fx.label}` : "+ SFX Scene",
+                            ...(fx.id === (s.sceneSfxId || "") ? { selected: "" } : {})
+                          }))),
+                          s.sceneSfxId ? el("button", {
+                            type: "button", className: "sfx-play-btn", style: "min-height:22px;padding:0 6px;font-size:10px",
+                            text: "▶", title: "Dengarkan SFX Scene",
+                            onClick: () => previewSfxSound(s.sceneSfxId)
+                          }) : null
+                        ),
                         metaScene.screenLeft ? el("span", { className: "cine-pill", text: `⬅ Kiri: ${metaScene.screenLeft}` }) : null,
                         metaScene.screenRight ? el("span", { className: "cine-pill", text: `➡ Kanan: ${metaScene.screenRight}` }) : null,
                         (metaScene.propStateStart || metaScene.propStateEnd) ? el("span", { className: "cine-pill", text: `🪴 Prop: ${metaScene.propStateStart || "-"} → ${metaScene.propStateEnd || "-"}` }) : null,
@@ -14856,7 +14989,7 @@ function corsHeaders() {
           ["SUBTITLE", "💬 Subtitle (15)"],
           ["MOTION", "🎬 Gerak & Filter"],
           ["WATERMARK", "🏷 Watermark & Logo"],
-          ["BGM", "🎵 Musik BGM"],
+          ["BGM", "🔊 BGM, Ambience & SFX"],
           ["ENDCARD", "🎴 End-Card Seri"]
         ];
         const tabsBar = el("div", { className: "render-tabs" });
@@ -15014,19 +15147,118 @@ function corsHeaders() {
                 } catch { showToast("File audio BGM tidak dapat dibaca."); }
               }
             });
+            const sfxCountNow = countStoryboardSfx(sb);
+            const curAmbId = opts.ambiencePresetId || "none";
+            const curAmbInfo = AMBIENCE_LIBRARY.find(a => a.id === curAmbId) || AMBIENCE_LIBRARY[0];
+            const isAuditioningAmb = !!(_ambAudition.playing && _ambAudition.ambienceId === curAmbId && curAmbId !== "none");
+            const ambSel = el("select", {
+              id: "ambiencePresetSelect",
+              style: "flex:1;min-width:190px;min-height:34px;font-size:12px;padding:4px 8px",
+              onChange: (ev) => {
+                opts.ambiencePresetId = ev.target.value || "none";
+                saveVideoRenderOpts();
+                if (_ambAudition.playing) {
+                  stopAmbienceAudition();
+                  if (opts.ambiencePresetId !== "none") toggleAmbienceAudition(opts.ambiencePresetId, () => renderTabBody());
+                }
+                renderTabBody();
+              }
+            }, ...AMBIENCE_LIBRARY.map(a => el("option", {
+              value: a.id,
+              text: `${a.icon} ${a.label}${a.hint ? ` — ${a.hint}` : ""}`,
+              ...(a.id === curAmbId ? { selected: "" } : {})
+            })));
+            const ambAudBtn = el("button", {
+              className: "sfx-play-btn", type: "button",
+              disabled: curAmbId === "none",
+              text: isAuditioningAmb ? "⏹ Stop" : "▶ Dengar",
+              onClick: () => {
+                if (curAmbId === "none") return;
+                toggleAmbienceAudition(curAmbId, () => renderTabBody());
+              }
+            });
+            const ambSuggestBtn = el("button", {
+              className: "btn-outline", type: "button",
+              style: "min-height:30px;padding:3px 10px;font-size:11px",
+              text: "✨ Cocokkan Lokasi",
+              onClick: () => {
+                const pick = autoSuggestAmbienceForStoryboard(sb);
+                opts.ambiencePresetId = pick;
+                saveVideoRenderOpts();
+                renderTabBody();
+                const lbl = AMBIENCE_LIBRARY.find(a => a.id === pick)?.label || pick;
+                showToast(`Ambience otomatis dipilih: ${lbl}`);
+              }
+            });
             bodyBox.replaceChildren(
+              // --- SECTION 1: AMBIENCE / SUARA LOKASI ---
+              el("div", { className: "audio-section-lbl", text: "🌿 1. Ambience / Suara Lokasi (Loop Otomatis • 0 MB)" }),
               el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
-                bgmInput,
-                el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px", text: state.renderBgm ? "↻ Ganti BGM MP3/WAV" : "🎵 Upload BGM MP3/WAV", onClick: () => bgmInput.click() }),
-                state.renderBgm ? el("span", { className: "badge", text: `♪ ${state.renderBgm.name} (${state.renderBgm.sizeKb} KB)` }) : el("span", { className: "section-sub", text: "Belum ada musik latar." }),
-                state.renderBgm ? el("button", { className: "btn-ghost", type: "button", style: "color:var(--error);font-size:11.5px", text: "Hapus", onClick: () => { state.renderBgm = null; renderTabBody(); } }) : null
+                ambSel, ambAudBtn, ambSuggestBtn
               ),
               el("div", { className: "render-grid" },
                 el("div", { className: "render-field" },
-                  el("label", { text: `Volume BGM (${opts.bgmVolumePct ?? 22}%)` }),
+                  el("label", { text: `Volume Ambience (${opts.ambienceVolumePct ?? 18}%)` }),
                   el("input", {
-                    type: "range", min: "0", max: "100", step: "2", value: String(opts.bgmVolumePct ?? 22),
-                    onInput: (ev) => { opts.bgmVolumePct = Number(ev.target.value); saveVideoRenderOpts(); ev.target.previousSibling.textContent = `Volume BGM (${opts.bgmVolumePct}%)`; }
+                    type: "range", min: "0", max: "80", step: "2", value: String(opts.ambienceVolumePct ?? 18),
+                    onInput: (ev) => {
+                      opts.ambienceVolumePct = Number(ev.target.value);
+                      saveVideoRenderOpts();
+                      ev.target.previousSibling.textContent = `Volume Ambience (${opts.ambienceVolumePct}%)`;
+                      updateAmbienceAuditionGain();
+                    }
+                  })
+                ),
+                el("div", { className: "render-field", style: "justify-content:flex-end" },
+                  el("button", {
+                    className: `chip ${opts.ambienceAutoDuck !== false ? "active" : ""}`, type: "button",
+                    text: opts.ambienceAutoDuck !== false ? "✓ Ambience Auto-Duck ON" : "○ Ambience Auto-Duck OFF",
+                    onClick: () => { opts.ambienceAutoDuck = opts.ambienceAutoDuck === false; saveVideoRenderOpts(); renderTabBody(); }
+                  })
+                )
+              ),
+              curAmbInfo.hint ? el("div", { className: "helper", style: "font-size:10.5px", text: `Aktif: ${curAmbInfo.icon} ${curAmbInfo.label} (${curAmbInfo.hint}). Ikut terputar di Live Preview & MP4.` }) : null,
+
+              // --- SECTION 2: SFX KOMEDI & REAKSI ---
+              el("div", { className: "audio-section-lbl", text: `😂 2. Efek Suara (SFX) Komedi & Reaksi • ${sfxCountNow} terpasang` }),
+              el("div", { className: "audio-preset-row" },
+                el("button", {
+                  className: `chip ${opts.sfxEnabled !== false ? "active" : ""}`, type: "button",
+                  text: opts.sfxEnabled !== false ? "✓ SFX ON" : "○ SFX OFF",
+                  onClick: () => { opts.sfxEnabled = opts.sfxEnabled === false; saveVideoRenderOpts(); renderTabBody(); }
+                }),
+                el("button", {
+                  className: "btn-primary", type: "button",
+                  style: "min-height:30px;padding:3px 11px;font-size:11.5px",
+                  id: "btnAutoAssignAllSfx",
+                  text: "✨ Auto-Pasang SFX Semua Adegan",
+                  onClick: () => {
+                    const res = autoAssignSfxForStoryboard(sb);
+                    saveActiveWorkspaceDebounced();
+                    renderTabBody();
+                    renderStoryboardUI();
+                    showToast(`✨ ${res.assigned} SFX otomatis terpasang di ${res.scenesTouched} adegan!`);
+                  }
+                }),
+                sfxCountNow > 0 ? el("button", {
+                  className: "btn-ghost", type: "button",
+                  style: "color:var(--error);font-size:11px;min-height:28px;padding:2px 8px",
+                  text: "🧹 Bersihkan SFX",
+                  onClick: () => {
+                    const cleared = clearAllStoryboardSfx(sb);
+                    saveActiveWorkspaceDebounced();
+                    renderTabBody();
+                    renderStoryboardUI();
+                    showToast(`${cleared} SFX dihapus dari storyboard.`);
+                  }
+                }) : null
+              ),
+              el("div", { className: "render-grid" },
+                el("div", { className: "render-field" },
+                  el("label", { text: `Volume SFX (${opts.sfxVolumePct ?? 68}%)` }),
+                  el("input", {
+                    type: "range", min: "10", max: "140", step: "2", value: String(opts.sfxVolumePct ?? 68),
+                    onInput: (ev) => { opts.sfxVolumePct = Number(ev.target.value); saveVideoRenderOpts(); ev.target.previousSibling.textContent = `Volume SFX (${opts.sfxVolumePct}%)`; }
                   })
                 ),
                 el("div", { className: "render-field" },
@@ -15037,10 +15269,37 @@ function corsHeaders() {
                   })
                 )
               ),
-              el("div", { className: "row", style: "gap:6px" },
-                el("button", { className: `chip ${opts.bgmAutoDuck ? "active" : ""}`, type: "button", text: opts.bgmAutoDuck ? "✓ Auto-Ducking saat VO ON" : "○ Auto-Ducking OFF", onClick: () => { opts.bgmAutoDuck = !opts.bgmAutoDuck; saveVideoRenderOpts(); renderTabBody(); } })
+              el("div", { className: "section-sub", style: "font-size:10.5px;margin-bottom:-2px", text: "Tes cepat soundboard (klik untuk dengar): pasang per baris di panel Dialog Turn-Taking tiap scene." }),
+              el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
+                ...SFX_LIBRARY.filter(fx => !!fx.id).map(fx => el("button", {
+                  className: "sfx-play-btn", type: "button",
+                  title: fx.hint || fx.label,
+                  text: `${fx.icon} ${fx.label}`,
+                  onClick: () => previewSfxSound(fx.id)
+                }))
               ),
-              el("div", { className: "helper", style: "font-size:11px", text: "BGM otomatis loop sepanjang video dengan fade-in 1 dtk & fade-out 1,5 dtk. Saat Auto-Ducking aktif, BGM turun halus ketika narasi VO berjalan." })
+
+              // --- SECTION 3: MUSIK BGM (UPLOAD MANUAL) ---
+              el("div", { className: "audio-section-lbl", text: "🎵 3. Musik Latar / BGM (Upload MP3/WAV Opsional)" }),
+              el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+                bgmInput,
+                el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px", text: state.renderBgm ? "↻ Ganti BGM MP3/WAV" : "🎵 Upload BGM MP3/WAV", onClick: () => bgmInput.click() }),
+                state.renderBgm ? el("span", { className: "badge", text: `♪ ${state.renderBgm.name} (${state.renderBgm.sizeKb} KB)` }) : el("span", { className: "section-sub", text: "Opsional (bisa tanpa BGM jika pakai Ambience + SFX)." }),
+                state.renderBgm ? el("button", { className: "btn-ghost", type: "button", style: "color:var(--error);font-size:11.5px", text: "Hapus", onClick: () => { state.renderBgm = null; renderTabBody(); } }) : null
+              ),
+              el("div", { className: "render-grid" },
+                el("div", { className: "render-field" },
+                  el("label", { text: `Volume BGM (${opts.bgmVolumePct ?? 22}%)` }),
+                  el("input", {
+                    type: "range", min: "0", max: "100", step: "2", value: String(opts.bgmVolumePct ?? 22),
+                    onInput: (ev) => { opts.bgmVolumePct = Number(ev.target.value); saveVideoRenderOpts(); ev.target.previousSibling.textContent = `Volume BGM (${opts.bgmVolumePct}%)`; }
+                  })
+                ),
+                el("div", { className: "render-field", style: "justify-content:flex-end" },
+                  el("button", { className: `chip ${opts.bgmAutoDuck ? "active" : ""}`, type: "button", text: opts.bgmAutoDuck ? "✓ BGM Auto-Duck ON" : "○ BGM Auto-Duck OFF", onClick: () => { opts.bgmAutoDuck = !opts.bgmAutoDuck; saveVideoRenderOpts(); renderTabBody(); } })
+                )
+              ),
+              el("div", { className: "helper", style: "font-size:10.5px", text: "100% gratis & bebas copyright. Ambience & SFX disintesis langsung oleh Web Audio API browser — berbunyi sama persis di Live Preview Player maupun file MP4/WebM hasil render, lengkap dengan limiter anti-pecah." })
             );
           } else if (state.renderPanelTab === "ENDCARD") {
             const downloadEndCardPng = () => {
@@ -15183,6 +15442,576 @@ function corsHeaders() {
         drawMotionFrame(ctx, W, H, s, activeIdx, sb.scenes.length, imgEntry?.imgEl || null, localP, elapsed);
       }
 
+      // v2.48.0: Built-in Web Audio SFX Synthesizer + Procedural Ambience Bed + Auto-Cue Engine (0 KB, 0 Copyright)
+      const SFX_LIBRARY = [
+        { id: "", label: "Tanpa SFX", icon: "○", group: "none", timing: "END", durSec: 0, hint: "" },
+        { id: "badum", label: "Ba-Dum-Tss!", icon: "🥁", group: "comedy", timing: "END", durSec: 1.25, hint: "Punchline komedi klasik" },
+        { id: "slide_up", label: "Slide Whistle Naik", icon: "📈", group: "comedy", timing: "END", durSec: 0.55, hint: "Kaget, melongo, atau ide naik" },
+        { id: "slide_down", label: "Slide Whistle Turun", icon: "📉", group: "comedy", timing: "END", durSec: 0.65, hint: "Gagal, malu, atau lemas" },
+        { id: "boing", label: "Boing!", icon: "🎾", group: "comedy", timing: "END", durSec: 0.6, hint: "Reaksi kocak / memantul" },
+        { id: "bonk", label: "Bonk!", icon: "🔨", group: "comedy", timing: "END", durSec: 0.28, hint: "Ketok lucu / salah paham" },
+        { id: "trombone", label: "Sad Trombone", icon: "🎺", group: "comedy", timing: "END", durSec: 1.75, hint: "Apes / gagal total (wah-wah)" },
+        { id: "cricket", label: "Krik-Krik", icon: "🦗", group: "comedy", timing: "END", durSec: 1.65, hint: "Hening canggung / garing" },
+        { id: "scratch", label: "Record Scratch", icon: "💿", group: "comedy", timing: "START", durSec: 0.42, hint: "Interupsi / berhenti mendadak" },
+        { id: "dundun", label: "Dun-Dun-Dun!", icon: "😱", group: "drama", timing: "END", durSec: 1.45, hint: "Plot twist / tegang dramatis" },
+        { id: "gasp_chord", label: "Shock Chord", icon: "⚡", group: "drama", timing: "START", durSec: 0.9, hint: "Terkejut / terbongkar" },
+        { id: "whoosh", label: "Whoosh", icon: "💨", group: "transition", timing: "START", durSec: 0.36, hint: "Transisi cepat / gerakan" },
+        { id: "pop", label: "Bubble Pop", icon: "🫧", group: "light", timing: "START", durSec: 0.16, hint: "Celetukan ringan / muncul teks" },
+        { id: "ding", label: "Ding! (Benar/Ide)", icon: "🔔", group: "edu", timing: "END", durSec: 0.78, hint: "Ide cemerlang / jawaban benar" },
+        { id: "applause_lite", label: "Tepuk Tangan Halus", icon: "👏", group: "edu", timing: "END", durSec: 1.55, hint: "Apresiasi / sukses / edukasi" }
+      ];
+
+      const AMBIENCE_LIBRARY = [
+        { id: "none", label: "Tanpa Ambience", icon: "○", hint: "" },
+        { id: "room_fan", label: "Ruang Tamu / Kipas", icon: "🌀", hint: "Room tone hangat + desau kipas lembut" },
+        { id: "village_morning", label: "Pagi Kampung / Burung", icon: "🐦", hint: "Angin pagi halus + kicau burung jauh" },
+        { id: "rain_soft", label: "Hujan Rintik", icon: "🌧", hint: "Suara rintik hujan lembut menenangkan" },
+        { id: "night_cricket", label: "Malam Jangkrik", icon: "🌙", hint: "Suasana malam + jangkrik berirama" },
+        { id: "warung_busy", label: "Warung / Pasar Halus", icon: "☕", hint: "Gumam ramai lembut + denting cangkir" },
+        { id: "kitchen", label: "Dapur Memasak", icon: "🍳", hint: "Desis kompor/tumis hangat di latar" },
+        { id: "classroom", label: "Kelas / Studio Tenang", icon: "🏫", hint: "Room tone studio bersih & hening" }
+      ];
+
+      function _seededRand(seedObj) {
+        seedObj.s = (Math.imul(seedObj.s, 1664525) + 1013904223) >>> 0;
+        return seedObj.s / 4294967296;
+      }
+
+      function _createNoiseBuffer(ctx, durSec, mode = "white", seedVal = 1337) {
+        const sr = ctx.sampleRate || 48000;
+        const len = Math.max(128, Math.floor(sr * durSec));
+        const buf = ctx.createBuffer(1, len, sr);
+        const data = buf.getChannelData(0);
+        const seed = { s: seedVal >>> 0 };
+        let b0 = 0, b1 = 0, b2 = 0, last = 0;
+        for (let i = 0; i < len; i++) {
+          const w = _seededRand(seed) * 2 - 1;
+          if (mode === "pink") {
+            b0 = 0.997 * b0 + w * 0.029;
+            b1 = 0.985 * b1 + w * 0.032;
+            b2 = 0.950 * b2 + w * 0.048;
+            data[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + w * 0.14) * 1.45));
+          } else if (mode === "brown") {
+            last = (last + 0.028 * w) / 1.028;
+            data[i] = Math.max(-1, Math.min(1, last * 3.1));
+          } else {
+            data[i] = w;
+          }
+        }
+        return buf;
+      }
+
+      function _makeMasterLimiter(ctx, destination) {
+        try {
+          if (typeof ctx.createDynamicsCompressor === "function") {
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.setValueAtTime(-4, ctx.currentTime || 0);
+            comp.knee.setValueAtTime(12, ctx.currentTime || 0);
+            comp.ratio.setValueAtTime(4, ctx.currentTime || 0);
+            comp.attack.setValueAtTime(0.004, ctx.currentTime || 0);
+            comp.release.setValueAtTime(0.14, ctx.currentTime || 0);
+            comp.connect(destination);
+            return comp;
+          }
+        } catch {}
+        return destination;
+      }
+
+      const _ambienceBufCache = new Map();
+      function createAmbienceLoopBuffer(ctx, ambienceId, durSec = 4.0) {
+        if (!ambienceId || ambienceId === "none") return null;
+        const sr = ctx.sampleRate || 48000;
+        const cacheKey = `${ambienceId}@${sr}@${durSec}`;
+        if (_ambienceBufCache.has(cacheKey)) return _ambienceBufCache.get(cacheKey);
+        const frames = Math.floor(sr * durSec);
+        const fadeFrames = Math.floor(sr * 0.28);
+        const rawFrames = frames + fadeFrames;
+        const buf = ctx.createBuffer(2, frames, sr);
+        const seed = { s: (ambienceId.split("").reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0) || 42 };
+        const tmpL = new Float32Array(rawFrames);
+        const tmpR = new Float32Array(rawFrames);
+
+        let pL0 = 0, pL1 = 0, pL2 = 0, pR0 = 0, pR1 = 0, pR2 = 0;
+        let lpL = 0, lpR = 0, brL = 0, brR = 0;
+
+        for (let i = 0; i < rawFrames; i++) {
+          const t = i / sr;
+          const wL = _seededRand(seed) * 2 - 1;
+          const wR = _seededRand(seed) * 2 - 1;
+          let sL = 0, sR = 0;
+
+          if (ambienceId === "room_fan") {
+            brL = (brL + 0.03 * wL) / 1.03;
+            brR = (brR + 0.03 * wR) / 1.03;
+            const bladeMod = 0.72 + 0.28 * Math.sin(2 * Math.PI * 2.5 * t);
+            const hum = 0.06 * Math.sin(2 * Math.PI * 60 * t) + 0.03 * Math.sin(2 * Math.PI * 120 * t);
+            sL = brL * 0.9 * bladeMod + hum;
+            sR = brR * 0.9 * (0.72 + 0.28 * Math.sin(2 * Math.PI * 2.5 * t + 0.7)) + hum;
+          } else if (ambienceId === "rain_soft") {
+            pL0 = 0.996 * pL0 + wL * 0.032; pL1 = 0.98 * pL1 + wL * 0.035; pL2 = 0.92 * pL2 + wL * 0.05;
+            pR0 = 0.996 * pR0 + wR * 0.032; pR1 = 0.98 * pR1 + wR * 0.035; pR2 = 0.92 * pR2 + wR * 0.05;
+            const drop = (Math.abs(wL) > 0.996 ? (wL * 0.22) : 0);
+            const dropR = (Math.abs(wR) > 0.996 ? (wR * 0.22) : 0);
+            sL = (pL0 + pL1 + pL2 + wL * 0.07) * 0.65 + drop;
+            sR = (pR0 + pR1 + pR2 + wR * 0.07) * 0.65 + dropR;
+          } else if (ambienceId === "night_cricket") {
+            brL = (brL + 0.025 * wL) / 1.025;
+            brR = (brR + 0.025 * wR) / 1.025;
+            const chirpCycle = (t % 1.0);
+            let cr1 = 0, cr2 = 0;
+            if (chirpCycle < 0.26) {
+              const env = Math.sin(Math.PI * (chirpCycle / 0.26));
+              const pulse = 0.5 + 0.5 * Math.sin(2 * Math.PI * 36 * t);
+              cr1 = env * pulse * Math.sin(2 * Math.PI * 4120 * t) * 0.14;
+            }
+            const c2 = ((t + 0.53) % 1.25);
+            if (c2 < 0.22) {
+              const env2 = Math.sin(Math.PI * (c2 / 0.22));
+              const pulse2 = 0.5 + 0.5 * Math.sin(2 * Math.PI * 32 * t);
+              cr2 = env2 * pulse2 * Math.sin(2 * Math.PI * 3840 * t) * 0.10;
+            }
+            sL = brL * 0.35 + cr1 * 0.8 + cr2 * 0.35;
+            sR = brR * 0.35 + cr1 * 0.35 + cr2 * 0.85;
+          } else if (ambienceId === "village_morning") {
+            brL = (brL + 0.018 * wL) / 1.018;
+            brR = (brR + 0.018 * wR) / 1.018;
+            const breeze = 0.55 + 0.45 * Math.sin(2 * Math.PI * 0.25 * t);
+            let bird = 0;
+            const b1 = t - 0.55;
+            if (b1 >= 0 && b1 < 0.16) {
+              bird += Math.sin(Math.PI * b1 / 0.16) * Math.sin(2 * Math.PI * (2500 + 950 * b1 / 0.16) * b1) * 0.13;
+            }
+            const b2 = t - 0.82;
+            if (b2 >= 0 && b2 < 0.13) {
+              bird += Math.sin(Math.PI * b2 / 0.13) * Math.sin(2 * Math.PI * (3100 - 600 * b2 / 0.13) * b2) * 0.10;
+            }
+            const b3 = t - 2.45;
+            if (b3 >= 0 && b3 < 0.18) {
+              bird += Math.sin(Math.PI * b3 / 0.18) * Math.sin(2 * Math.PI * (2200 + 700 * Math.sin(18 * b3)) * b3) * 0.09;
+            }
+            sL = brL * 0.45 * breeze + bird * 0.78;
+            sR = brR * 0.45 * breeze + bird * 0.55;
+          } else if (ambienceId === "warung_busy") {
+            brL = (brL + 0.04 * wL) / 1.04;
+            brR = (brR + 0.04 * wR) / 1.04;
+            const mur1 = 0.5 + 0.5 * Math.sin(2 * Math.PI * 0.5 * t) * Math.sin(2 * Math.PI * 1.25 * t);
+            const mur2 = 0.5 + 0.5 * Math.sin(2 * Math.PI * 0.75 * t + 1.1);
+            let clink = 0;
+            const ck = t - 1.7;
+            if (ck >= 0 && ck < 0.18) {
+              clink = Math.exp(-ck * 28) * (Math.sin(2 * Math.PI * 2650 * ck) + 0.5 * Math.sin(2 * Math.PI * 4180 * ck)) * 0.11;
+            }
+            sL = brL * (0.48 + 0.35 * mur1) + clink * 0.7;
+            sR = brR * (0.48 + 0.35 * mur2) + clink * 0.4;
+          } else if (ambienceId === "kitchen") {
+            lpL = lpL * 0.65 + wL * 0.35;
+            lpR = lpR * 0.65 + wR * 0.35;
+            const hpL = wL - lpL;
+            const hpR = wR - lpR;
+            const simmer = 0.7 + 0.3 * Math.sin(2 * Math.PI * 1.5 * t + Math.sin(2 * Math.PI * 0.5 * t));
+            const popS = Math.abs(wL) > 0.992 ? wL * 0.15 : 0;
+            sL = (hpL * 0.22 + lpL * 0.14) * simmer + popS;
+            sR = (hpR * 0.22 + lpR * 0.14) * simmer + (Math.abs(wR) > 0.992 ? wR * 0.14 : 0);
+          } else {
+            // classroom / studio clean soft AC room tone
+            brL = (brL + 0.02 * wL) / 1.02;
+            brR = (brR + 0.02 * wR) / 1.02;
+            sL = brL * 0.38;
+            sR = brR * 0.38;
+          }
+          tmpL[i] = Math.max(-0.95, Math.min(0.95, sL));
+          tmpR[i] = Math.max(-0.95, Math.min(0.95, sR));
+        }
+        const chL = buf.getChannelData(0);
+        const chR = buf.getChannelData(1);
+        for (let i = 0; i < frames; i++) {
+          if (i < fadeFrames) {
+            const p = i / fadeFrames;
+            const a = Math.sin(p * Math.PI * 0.5);
+            const b = Math.cos(p * Math.PI * 0.5);
+            chL[i] = tmpL[i] * a + tmpL[frames + i] * b;
+            chR[i] = tmpR[i] * a + tmpR[frames + i] * b;
+          } else {
+            chL[i] = tmpL[i];
+            chR[i] = tmpR[i];
+          }
+        }
+        _ambienceBufCache.set(cacheKey, buf);
+        return buf;
+      }
+
+      function scheduleSfxOnAudioContext(ctx, dest, sfxId, startTime, volume = 0.65) {
+        if (!ctx || !dest || !sfxId) return;
+        const v = Math.max(0.02, Math.min(1.4, Number(volume) || 0.65));
+        const t = Math.max(ctx.currentTime || 0, Number(startTime) || 0);
+
+        const mkGain = (val) => {
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(Math.max(0.0001, val), t);
+          g.connect(dest);
+          return g;
+        };
+        const playTone = (type, f0, f1, dur, amp, delay = 0, expFreq = true) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          const st = t + delay;
+          osc.frequency.setValueAtTime(Math.max(20, f0), st);
+          if (f1 && f1 !== f0) {
+            if (expFreq && f1 > 0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), st + dur);
+            else osc.frequency.linearRampToValueAtTime(Math.max(20, f1), st + dur);
+          }
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.linearRampToValueAtTime(Math.max(0.0001, amp * v), st + Math.min(0.015, dur * 0.25));
+          g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+          osc.connect(g); g.connect(dest);
+          osc.start(st); osc.stop(st + dur + 0.03);
+        };
+        const playNoiseBurst = (dur, filterType, freq, Q, amp, delay = 0, mode = "white") => {
+          const src = ctx.createBufferSource();
+          src.buffer = _createNoiseBuffer(ctx, Math.max(0.05, dur + 0.05), mode, 2048 + Math.round(delay * 1000));
+          const flt = ctx.createBiquadFilter();
+          flt.type = filterType;
+          const st = t + delay;
+          flt.frequency.setValueAtTime(freq, st);
+          flt.Q.setValueAtTime(Q, st);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.linearRampToValueAtTime(Math.max(0.0001, amp * v), st + Math.min(0.012, dur * 0.2));
+          g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+          src.connect(flt); flt.connect(g); g.connect(dest);
+          src.start(st); src.stop(st + dur + 0.04);
+          return { flt, g, st };
+        };
+
+        if (sfxId === "badum") {
+          playTone("sine", 165, 62, 0.14, 0.55, 0);
+          playNoiseBurst(0.11, "bandpass", 1800, 1.2, 0.18, 0.01);
+          playTone("sine", 125, 48, 0.20, 0.62, 0.20);
+          playNoiseBurst(0.13, "bandpass", 1400, 1.1, 0.24, 0.20);
+          playNoiseBurst(0.75, "highpass", 4200, 0.7, 0.30, 0.42);
+        } else if (sfxId === "slide_up") {
+          playTone("sine", 390, 1680, 0.48, 0.26, 0, true);
+        } else if (sfxId === "slide_down") {
+          playTone("sine", 1520, 290, 0.56, 0.26, 0, true);
+        } else if (sfxId === "boing") {
+          const osc = ctx.createOscillator();
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          const g = mkGain(0.0001);
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(190, t);
+          osc.frequency.exponentialRampToValueAtTime(520, t + 0.18);
+          osc.frequency.exponentialRampToValueAtTime(240, t + 0.55);
+          lfo.frequency.setValueAtTime(18, t);
+          lfoGain.gain.setValueAtTime(48, t);
+          lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+          g.gain.linearRampToValueAtTime(0.36 * v, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.56);
+          osc.connect(g); osc.start(t); lfo.start(t);
+          osc.stop(t + 0.60); lfo.stop(t + 0.60);
+        } else if (sfxId === "bonk") {
+          playTone("sine", 340, 118, 0.18, 0.52, 0, true);
+          playTone("triangle", 680, 210, 0.12, 0.22, 0, true);
+        } else if (sfxId === "trombone") {
+          playTone("sawtooth", 293.66, 286, 0.30, 0.16, 0, false);
+          playTone("sawtooth", 277.18, 270, 0.30, 0.16, 0.34, false);
+          playTone("sawtooth", 261.63, 254, 0.30, 0.16, 0.68, false);
+          playTone("sawtooth", 246.94, 218, 0.72, 0.19, 1.02, true);
+          playTone("triangle", 146.83, 123, 0.72, 0.13, 1.02, true);
+        } else if (sfxId === "cricket") {
+          [0, 0.34, 0.92, 1.26].forEach((d, idx) => {
+            const base = idx % 2 === 0 ? 4150 : 3950;
+            for (let k = 0; k < 4; k++) {
+              playTone("sine", base, base * 0.97, 0.042, 0.14, d + k * 0.056, false);
+            }
+          });
+        } else if (sfxId === "scratch") {
+          const nb = playNoiseBurst(0.36, "bandpass", 600, 3.2, 0.36, 0);
+          nb.flt.frequency.exponentialRampToValueAtTime(2400, nb.st + 0.11);
+          nb.flt.frequency.exponentialRampToValueAtTime(280, nb.st + 0.24);
+          nb.flt.frequency.exponentialRampToValueAtTime(1600, nb.st + 0.34);
+          playTone("sawtooth", 380, 110, 0.28, 0.11, 0.02, true);
+        } else if (sfxId === "dundun") {
+          [0, 0.36, 0.74].forEach((d, idx) => {
+            const f = idx === 0 ? 110 : (idx === 1 ? 103.8 : 77.78);
+            const dur = idx === 2 ? 0.68 : 0.31;
+            playTone("sawtooth", f, f * 0.985, dur, 0.22, d, false);
+            playTone("triangle", f * 2, f * 1.98, dur, 0.12, d, false);
+          });
+        } else if (sfxId === "gasp_chord") {
+          [261.6, 311.1, 370, 523.2].forEach(f => {
+            playTone("sawtooth", f * 0.98, f, 0.58, 0.10, 0, false);
+          });
+          playNoiseBurst(0.18, "highpass", 1800, 0.8, 0.15, 0);
+        } else if (sfxId === "whoosh") {
+          const nb = playNoiseBurst(0.34, "bandpass", 280, 1.4, 0.34, 0, "pink");
+          nb.flt.frequency.exponentialRampToValueAtTime(2100, nb.st + 0.16);
+          nb.flt.frequency.exponentialRampToValueAtTime(340, nb.st + 0.33);
+        } else if (sfxId === "pop") {
+          playTone("sine", 260, 740, 0.09, 0.36, 0, true);
+        } else if (sfxId === "ding") {
+          playTone("sine", 1318.5, 1318.5, 0.68, 0.26, 0, false);
+          playTone("sine", 1975.5, 1975.5, 0.48, 0.12, 0.02, false);
+        } else if (sfxId === "applause_lite") {
+          for (let i = 0; i < 18; i++) {
+            const delay = 0.04 + i * 0.068 + (i % 3) * 0.019;
+            const env = Math.sin(Math.PI * Math.min(1, i / 17));
+            playNoiseBurst(0.065, "bandpass", 1100 + (i % 5) * 280, 1.1, 0.11 + env * 0.16, delay);
+          }
+        }
+      }
+
+      let _sfxPreviewCtx = null;
+      function previewSfxSound(sfxId) {
+        if (!sfxId) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) { showToast("Browser tidak mendukung Web Audio."); return; }
+          if (!_sfxPreviewCtx || _sfxPreviewCtx.state === "closed") _sfxPreviewCtx = new AudioCtx();
+          if (_sfxPreviewCtx.state === "suspended") _sfxPreviewCtx.resume().catch(() => {});
+          const master = _makeMasterLimiter(_sfxPreviewCtx, _sfxPreviewCtx.destination);
+          const vol = Math.max(0.1, Math.min(1.4, (Number(state.videoRenderOpts?.sfxVolumePct) ?? 68) / 100));
+          scheduleSfxOnAudioContext(_sfxPreviewCtx, master, sfxId, _sfxPreviewCtx.currentTime + 0.02, vol);
+        } catch (err) {
+          showToast("Gagal memutar SFX: " + (err.message || err));
+        }
+      }
+
+      let _ambAudition = { playing: false, ctx: null, src: null, gain: null, ambienceId: "none" };
+      function stopAmbienceAudition() {
+        if (_ambAudition.src) { try { _ambAudition.src.stop(); } catch {} _ambAudition.src = null; }
+        if (_ambAudition.ctx) { try { _ambAudition.ctx.close(); } catch {} _ambAudition.ctx = null; }
+        _ambAudition.gain = null;
+        _ambAudition.playing = false;
+        _ambAudition.ambienceId = "none";
+      }
+      function updateAmbienceAuditionGain() {
+        if (_ambAudition.playing && _ambAudition.gain && _ambAudition.ctx) {
+          const vol = Math.max(0, Math.min(0.85, (Number(state.videoRenderOpts?.ambienceVolumePct) ?? 18) / 100));
+          _ambAudition.gain.gain.setTargetAtTime(vol, _ambAudition.ctx.currentTime, 0.06);
+        }
+      }
+      function toggleAmbienceAudition(ambienceId, onStateChange = null) {
+        if (_ambAudition.playing && _ambAudition.ambienceId === ambienceId) {
+          stopAmbienceAudition();
+          if (onStateChange) onStateChange();
+          return;
+        }
+        stopAmbienceAudition();
+        if (!ambienceId || ambienceId === "none") { if (onStateChange) onStateChange(); return; }
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const buf = createAmbienceLoopBuffer(ctx, ambienceId, 4.0);
+          if (!buf) { ctx.close().catch(() => {}); return; }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          const g = ctx.createGain();
+          const vol = Math.max(0, Math.min(0.85, (Number(state.videoRenderOpts?.ambienceVolumePct) ?? 18) / 100));
+          g.gain.setValueAtTime(0.001, ctx.currentTime);
+          g.gain.linearRampToValueAtTime(vol, ctx.currentTime + 0.25);
+          src.connect(g); g.connect(ctx.destination);
+          src.start();
+          _ambAudition = { playing: true, ctx, src, gain: g, ambienceId };
+          if (onStateChange) onStateChange();
+        } catch {}
+      }
+
+      function countStoryboardSfx(sb) {
+        if (!sb || !Array.isArray(sb.scenes)) return 0;
+        let cnt = 0;
+        sb.scenes.forEach(s => {
+          if (s?.sceneSfxId) cnt++;
+          if (Array.isArray(s?.dialogueLines)) {
+            s.dialogueLines.forEach(dl => { if (dl?.sfxId) cnt++; });
+          }
+        });
+        return cnt;
+      }
+
+      function clearAllStoryboardSfx(sb) {
+        if (!sb || !Array.isArray(sb.scenes)) return 0;
+        let cnt = 0;
+        sb.scenes.forEach(s => {
+          if (s?.sceneSfxId) { s.sceneSfxId = ""; cnt++; }
+          if (Array.isArray(s?.dialogueLines)) {
+            s.dialogueLines.forEach(dl => { if (dl?.sfxId) { dl.sfxId = ""; cnt++; } });
+          }
+        });
+        return cnt;
+      }
+
+      function suggestSfxForLine(dl, scene, sb, isLastTurn = false, prevSfx = "") {
+        const em = String(dl?.emotion || "").toLowerCase();
+        const tx = String(dl?.line || "").toLowerCase();
+        const cue = String(scene?.sfxCue || "").toLowerCase();
+        const genreLow = String(sb?.genre || state.videoGenre?.name || "").toLowerCase();
+        const isComedy = (typeof isComedyDialogueContext === "function" && isComedyDialogueContext(sb)) || /komedi|comedy|lucu|sitkom|pov|guyon/.test(genreLow);
+        const isEdu = /edukasi|belajar|sekolah|tips|fakta|tutorial|umkm/.test(genreLow);
+        const isHorror = /horor|horror|misteri|thriller|tegang|detektif/.test(genreLow);
+
+        const pick = (cands) => cands.find(c => c && c !== prevSfx) || "";
+        if (/\b(gagal|apes|salah beli|bocor|habis|bangkrut|miskin|nyesel|ketipu|tekor|kosong)\b/.test(tx) || /gagal|kecewa|pasrah|apes|lesu|malu|sedih/.test(em)) {
+          return pick(isComedy ? ["trombone", "slide_down", "cricket"] : ["slide_down"]);
+        }
+        if (/\b(krik|hening|diem|garing|aneh|canggung|bengong|hah\?|apaan sih)\b/.test(tx) || /canggung|bengong|datar|bingung/.test(em)) {
+          return pick(["cricket", "slide_up", "pop"]);
+        }
+        if (/\b(ternyata|astaga|waduh|ya ampun|hah!|gawat|ketahuan|rahasia|beneran\?|bohong)\b/.test(tx) || /plot twist|kaget|terkejut|syok|panik|dramatis/.test(em)) {
+          return pick(isHorror ? ["dundun", "gasp_chord"] : (isComedy ? ["scratch", "gasp_chord", "dundun", "slide_up"] : ["dundun", "gasp_chord"]));
+        }
+        if (/\b(nah|ketemu|ide|solusi|benar|betul|paham|hebat|sukses|tips|trik|kesimpulan)\b/.test(tx) || /senang|bangga|pintar|semangat|yakin/.test(em)) {
+          return pick(isEdu ? ["ding", "applause_lite", "pop"] : (isComedy ? ["ding", "pop"] : ["ding"]));
+        }
+        if (/\b(jatuh|kepleset|tabrak|mentok|lempar|loncat|kabur|lari|geprak|ketok|jebret)\b/.test(tx)) {
+          return pick(["boing", "bonk", "whoosh"]);
+        }
+        if (/\b(tapi|tunggu|bentar|stop|hei|eh!)\b/.test(tx) && !isLastTurn && isComedy) {
+          return pick(["scratch", "pop"]);
+        }
+        if (isLastTurn) {
+          if (isComedy) return pick(["badum", "boing", "cricket", "slide_up"]);
+          if (isEdu && /\b(selamat|bisa|jadi|coba)\b/.test(tx)) return pick(["applause_lite", "ding"]);
+          if (isHorror) return pick(["dundun", "whoosh"]);
+          if (/laugh|funny|comedy|comic|boing|rimshot/.test(cue)) return pick(["badum", "boing"]);
+          if (/whoosh|swipe|fast/.test(cue)) return pick(["whoosh"]);
+        }
+        return "";
+      }
+
+      function autoAssignSfxForScene(scene, sb) {
+        if (!scene) return 0;
+        let assigned = 0;
+        let lastSfx = "";
+        const turns = Array.isArray(scene.dialogueLines) ? scene.dialogueLines.filter(l => l && String(l.line || "").trim()) : [];
+        if (turns.length) {
+          // Keep audio balanced: max 2 SFX per dialogue scene (1 mid reaction + 1 ending punchline)
+          let sceneHits = 0;
+          turns.forEach((dl, idx) => {
+            const isLast = idx === turns.length - 1;
+            const prevTurnSfx = idx > 0 ? (turns[idx - 1].sfxId || "") : lastSfx;
+            if (!isLast && sceneHits >= 1) return;
+            const sug = suggestSfxForLine(dl, scene, sb, isLast, prevTurnSfx);
+            if (sug) {
+              dl.sfxId = sug;
+              lastSfx = sug;
+              sceneHits++;
+              assigned++;
+            } else {
+              dl.sfxId = "";
+            }
+          });
+        } else {
+          const fakeTurn = { line: scene.dialogue || "", emotion: scene.actingSubtext || "" };
+          const sug = suggestSfxForLine(fakeTurn, scene, sb, true, "");
+          if (sug) {
+            scene.sceneSfxId = sug;
+            assigned++;
+          }
+        }
+        return assigned;
+      }
+
+      function autoAssignSfxForStoryboard(sb) {
+        if (!sb || !Array.isArray(sb.scenes)) return { assigned: 0, scenesTouched: 0 };
+        let assigned = 0, scenesTouched = 0;
+        sb.scenes.forEach(sc => {
+          const c = autoAssignSfxForScene(sc, sb);
+          if (c > 0) { assigned += c; scenesTouched++; }
+        });
+        return { assigned, scenesTouched };
+      }
+
+      function autoSuggestAmbienceForStoryboard(sb) {
+        const blob = [
+          sb?.title || "", sb?.synopsis || "", sb?.genre || "",
+          ...(sb?.scenes || []).map(s => `${s.location || ""} ${s.sfxCue || ""} ${s.lightingMood || ""}`)
+        ].join(" ").toLowerCase();
+        if (/hujan|rain|gerimis|badai/.test(blob)) return "rain_soft";
+        if (/dapur|masak|goreng|rebus|tumis|kompor|kitchen|sambal|kopi seduh/.test(blob)) return "kitchen";
+        if (/warung|pasar|kedai|kafe|cafe|angkringan|market|toko|kasir|trotoar/.test(blob)) return "warung_busy";
+        if (/malam|night|jangkrik|ronda|pos kamling|begadang|larut/.test(blob)) return "night_cricket";
+        if (/kelas|sekolah|kantor|studio|podcast|edukasi|ujian|perpustakaan|classroom/.test(blob)) return "classroom";
+        if (/desa|kampung|sawah|pagi|burung|halaman|kebun|teras pagi|morning/.test(blob)) return "village_morning";
+        if (/rumah|ruang tamu|keluarga|kamar|sofa|tv|kipas|wifi|listrik|home|living/.test(blob)) return "room_fan";
+        return "room_fan";
+      }
+
+      function collectTimelineSfxEvents(timeline, opts) {
+        if (opts?.sfxEnabled === false || !timeline?.sceneMeta?.length) return [];
+        const events = [];
+        timeline.sceneMeta.forEach(m => {
+          const s = m.scene;
+          if (!s) return;
+          const sceneAudioDur = m.audioBuf?.duration || m.dur || 5;
+          const turns = Array.isArray(s.dialogueLines) ? s.dialogueLines.filter(l => l && String(l.line || "").trim()) : [];
+          const storedTimings = state.sceneAudios[s.sceneNumber]?.turnTimings || null;
+          if (s.sceneSfxId) {
+            const def = SFX_LIBRARY.find(fx => fx.id === s.sceneSfxId);
+            const tSec = def?.timing === "START"
+              ? m.start + 0.06
+              : m.start + Math.max(0.25, sceneAudioDur - 0.12);
+            events.push({ sfxId: s.sceneSfxId, timeSec: Math.max(0, Math.min(timeline.totalDur - 0.05, tSec)), sceneNumber: s.sceneNumber, source: "scene" });
+          }
+          if (turns.length) {
+            const totalChars = Math.max(1, turns.reduce((a, dl) => a + Math.max(4, String(dl.line || "").length), 0));
+            let cursor = 0;
+            turns.forEach((dl, idx) => {
+              const segDur = (Math.max(4, String(dl.line || "").length) / totalChars) * sceneAudioDur;
+              const exact = Array.isArray(storedTimings) ? storedTimings.find(tt => tt.lineIndex === idx) : null;
+              const lineStart = exact ? exact.startSec : cursor;
+              const lineEnd = exact ? exact.endSec : (cursor + segDur);
+              cursor += segDur;
+              if (!dl.sfxId) return;
+              const def = SFX_LIBRARY.find(fx => fx.id === dl.sfxId);
+              const tSec = def?.timing === "START"
+                ? m.start + Math.max(0, lineStart - 0.04)
+                : m.start + lineEnd + 0.05;
+              events.push({ sfxId: dl.sfxId, timeSec: Math.max(0, Math.min(timeline.totalDur - 0.05, tSec)), sceneNumber: s.sceneNumber, lineIndex: idx, source: "line" });
+            });
+          }
+        });
+        events.sort((a, b) => a.timeSec - b.timeSec);
+        return events;
+      }
+
+      function scheduleAmbienceTrack(ctx, dest, ambienceBuf, opts, sceneMeta, totalDur, offsetSec, t0) {
+        if (!ambienceBuf) return;
+        const baseVol = Math.max(0, Math.min(0.85, (Number(opts.ambienceVolumePct) ?? 18) / 100));
+        if (baseVol <= 0.001) return;
+        const autoDuck = opts.ambienceAutoDuck !== false;
+        const duckVol = autoDuck ? baseVol * 0.48 : baseVol;
+        const src = ctx.createBufferSource();
+        src.buffer = ambienceBuf;
+        src.loop = true;
+        const g = ctx.createGain();
+        const remain = Math.max(0.05, totalDur - offsetSec);
+        if (offsetSec < 0.05) {
+          g.gain.setValueAtTime(0.001, t0);
+          g.gain.linearRampToValueAtTime(baseVol, t0 + Math.min(0.8, remain * 0.2));
+        } else {
+          g.gain.setValueAtTime(baseVol, t0);
+        }
+        (sceneMeta || []).forEach(m => {
+          if (!m.audioBuf || !autoDuck) return;
+          const sRel = m.start - offsetSec;
+          const eRel = m.start + m.audioBuf.duration - offsetSec;
+          if (eRel <= 0) return;
+          g.gain.setTargetAtTime(duckVol, t0 + Math.max(0, sRel), 0.16);
+          g.gain.setTargetAtTime(baseVol, t0 + Math.max(0, eRel), 0.26);
+        });
+        const fadeStart = Math.max(0, remain - 1.2);
+        g.gain.setValueAtTime(baseVol, t0 + fadeStart);
+        g.gain.linearRampToValueAtTime(0.001, t0 + remain);
+        src.connect(g); g.connect(dest);
+        const loopOff = ambienceBuf.duration > 0 ? (offsetSec % ambienceBuf.duration) : 0;
+        src.start(t0, loopOff);
+        src.stop(t0 + remain + 0.08);
+      }
+
       async function prepareRenderTimeline(sb, activeScenes, opts, sampleRate = 48000) {
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         try {
@@ -15218,8 +16047,11 @@ function corsHeaders() {
           if (state.renderBgm?.arrayBuffer) {
             try { bgmBuf = await audioCtx.decodeAudioData(state.renderBgm.arrayBuffer.slice(0)); } catch {}
           }
-          const hasAudio = sceneMeta.some(m => m.audioBuf) || !!bgmBuf;
-          return { sceneMeta, scenesDur, endCardDur, totalDur, endCardBgImg, bgmBuf, hasAudio, sampleRate };
+          const ambienceId = opts.ambiencePresetId || "none";
+          const ambienceBuf = (ambienceId && ambienceId !== "none") ? createAmbienceLoopBuffer(audioCtx, ambienceId, 4.0) : null;
+          const sfxEvents = collectTimelineSfxEvents({ sceneMeta, totalDur }, opts);
+          const hasAudio = sceneMeta.some(m => m.audioBuf) || !!bgmBuf || !!ambienceBuf || sfxEvents.length > 0;
+          return { sceneMeta, scenesDur, endCardDur, totalDur, endCardBgImg, bgmBuf, ambienceBuf, ambienceId, sfxEvents, hasAudio, sampleRate };
         } finally {
           audioCtx.close().catch(() => {});
         }
@@ -15232,6 +16064,7 @@ function corsHeaders() {
         const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
         if (!OfflineCtx) return null;
         const off = new OfflineCtx(2, length, sr);
+        const master = _makeMasterLimiter(off, off.destination);
         const voGainLevel = Math.max(0.2, Math.min(1.5, (Number(opts.voVolumePct) || 100) / 100));
         timeline.sceneMeta.forEach(m => {
           if (m.audioBuf) {
@@ -15240,10 +16073,17 @@ function corsHeaders() {
             const gNode = off.createGain();
             gNode.gain.setValueAtTime(voGainLevel, m.start);
             src.connect(gNode);
-            gNode.connect(off.destination);
+            gNode.connect(master);
             src.start(m.start);
           }
         });
+        if (timeline.ambienceBuf) {
+          scheduleAmbienceTrack(off, master, timeline.ambienceBuf, opts, timeline.sceneMeta, timeline.totalDur, 0, 0);
+        }
+        if (Array.isArray(timeline.sfxEvents) && timeline.sfxEvents.length && opts.sfxEnabled !== false) {
+          const sfxVol = Math.max(0.05, Math.min(1.4, (Number(opts.sfxVolumePct) ?? 68) / 100));
+          timeline.sfxEvents.forEach(ev => scheduleSfxOnAudioContext(off, master, ev.sfxId, ev.timeSec, sfxVol));
+        }
         if (timeline.bgmBuf) {
           const baseVol = Math.max(0, Math.min(1, (Number(opts.bgmVolumePct) ?? 22) / 100));
           const duckVol = opts.bgmAutoDuck ? baseVol * 0.42 : baseVol;
@@ -15263,7 +16103,7 @@ function corsHeaders() {
           bgmGain.gain.setValueAtTime(baseVol, fadeOutStart);
           bgmGain.gain.linearRampToValueAtTime(0.001, timeline.totalDur);
           bgmSrc.connect(bgmGain);
-          bgmGain.connect(off.destination);
+          bgmGain.connect(master);
           bgmSrc.start(0);
           bgmSrc.stop(timeline.totalDur);
         }
@@ -15303,7 +16143,7 @@ function corsHeaders() {
         let mixedAudio = null;
         let audioCodec = null;
         if (timeline.hasAudio) {
-          statusLbl.textContent = "Mencampur audio VO + BGM (Offline Audio Mix)...";
+          statusLbl.textContent = "Mencampur audio VO + BGM + Ambience + SFX (Offline Audio Mix)...";
           mixedAudio = await mixSceneAudioOffline(timeline, opts);
           if (mixedAudio && typeof mb.AudioBufferSource === "function") {
             if (typeof mb.getFirstEncodableAudioCodec === "function") {
@@ -15398,6 +16238,7 @@ function corsHeaders() {
         recorder.start(250);
 
         const t0Audio = audioCtx.currentTime + 0.05;
+        const master = _makeMasterLimiter(audioCtx, dest);
         const voGainLevel = Math.max(0.2, Math.min(1.5, (Number(opts.voVolumePct) || 100) / 100));
         timeline.sceneMeta.forEach(m => {
           if (m.audioBuf) {
@@ -15406,10 +16247,17 @@ function corsHeaders() {
             const gNode = audioCtx.createGain();
             gNode.gain.setValueAtTime(voGainLevel, t0Audio + m.start);
             src.connect(gNode);
-            gNode.connect(dest);
+            gNode.connect(master);
             src.start(t0Audio + m.start);
           }
         });
+        if (timeline.ambienceBuf) {
+          scheduleAmbienceTrack(audioCtx, master, timeline.ambienceBuf, opts, timeline.sceneMeta, timeline.totalDur, 0, t0Audio);
+        }
+        if (Array.isArray(timeline.sfxEvents) && timeline.sfxEvents.length && opts.sfxEnabled !== false) {
+          const sfxVol = Math.max(0.05, Math.min(1.4, (Number(opts.sfxVolumePct) ?? 68) / 100));
+          timeline.sfxEvents.forEach(ev => scheduleSfxOnAudioContext(audioCtx, master, ev.sfxId, t0Audio + ev.timeSec, sfxVol));
+        }
         if (timeline.bgmBuf) {
           const baseVol = Math.max(0, Math.min(1, (Number(opts.bgmVolumePct) ?? 22) / 100));
           const duckVol = opts.bgmAutoDuck ? baseVol * 0.42 : baseVol;
@@ -15429,7 +16277,7 @@ function corsHeaders() {
           bgmGain.gain.setValueAtTime(baseVol, fadeOutStart);
           bgmGain.gain.linearRampToValueAtTime(0.001, t0Audio + timeline.totalDur);
           bgmSrc.connect(bgmGain);
-          bgmGain.connect(dest);
+          bgmGain.connect(master);
           bgmSrc.start(t0Audio);
           bgmSrc.stop(t0Audio + timeline.totalDur + 0.1);
         }
@@ -15514,6 +16362,7 @@ function corsHeaders() {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return null;
         const audioCtx = new AudioCtx();
+        const master = _makeMasterLimiter(audioCtx, audioCtx.destination);
         const t0 = audioCtx.currentTime + 0.04;
         const voGainLevel = Math.max(0.2, Math.min(1.5, (Number(opts.voVolumePct) || 100) / 100));
         timeline.sceneMeta.forEach(m => {
@@ -15525,13 +16374,23 @@ function corsHeaders() {
           const gNode = audioCtx.createGain();
           gNode.gain.setValueAtTime(voGainLevel, t0);
           src.connect(gNode);
-          gNode.connect(audioCtx.destination);
+          gNode.connect(master);
           if (offsetSec > m.start) {
             src.start(t0, offsetSec - m.start);
           } else {
             src.start(t0 + (m.start - offsetSec));
           }
         });
+        if (timeline.ambienceBuf) {
+          scheduleAmbienceTrack(audioCtx, master, timeline.ambienceBuf, opts, timeline.sceneMeta, timeline.totalDur, offsetSec, t0);
+        }
+        if (Array.isArray(timeline.sfxEvents) && timeline.sfxEvents.length && opts.sfxEnabled !== false) {
+          const sfxVol = Math.max(0.05, Math.min(1.4, (Number(opts.sfxVolumePct) ?? 68) / 100));
+          timeline.sfxEvents.forEach(ev => {
+            if (ev.timeSec < offsetSec - 0.02 || ev.timeSec >= timeline.totalDur) return;
+            scheduleSfxOnAudioContext(audioCtx, master, ev.sfxId, t0 + Math.max(0, ev.timeSec - offsetSec), sfxVol);
+          });
+        }
         if (timeline.bgmBuf) {
           const baseVol = Math.max(0, Math.min(1, (Number(opts.bgmVolumePct) ?? 22) / 100));
           const duckVol = opts.bgmAutoDuck ? baseVol * 0.42 : baseVol;
@@ -15553,7 +16412,7 @@ function corsHeaders() {
           bgmGain.gain.setValueAtTime(baseVol, t0 + fadeStart);
           bgmGain.gain.linearRampToValueAtTime(0.001, t0 + remain);
           bgmSrc.connect(bgmGain);
-          bgmGain.connect(audioCtx.destination);
+          bgmGain.connect(master);
           const loopOffset = timeline.bgmBuf.duration > 0 ? (offsetSec % timeline.bgmBuf.duration) : 0;
           bgmSrc.start(t0, loopOffset);
           bgmSrc.stop(t0 + remain + 0.05);
@@ -15580,6 +16439,7 @@ function corsHeaders() {
           if (_livePreview.sb !== sb || _livePreview.offsetSec >= timeline.totalDur - 0.15) {
             _livePreview.offsetSec = 0;
           }
+          stopAmbienceAudition();
           stopLiveMotionPreview(false);
           _livePreview.sb = sb;
           _livePreview.canvas = canvas;
