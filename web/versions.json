@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.50.0",
+      "version": "v2.50.1",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.50.0 — Layout Preset-Pertama (Custom di Bawah), Detektor Bentrok Otomatis & Riset Gap Viral: (1) Susun ulang layar Visual & Video menjadi 2 zona jelas: ATAS = Preset & Produksi Cepat (Rumah Produksi, Mode, Ringkasan Preset vs Custom, Panel Kontekstual Preset, Judul/Premis, DNA & Tombol Generate); BAWAH = Pengaturan Custom / Lanjutan yang bisa dilipat (Format Video, 52 Genre, Sutradara, Dalil Card, Kontrol Durasi, Target Durasi, 16 Gaya Visual, Rasio & Engine Gambar) dengan penghitung berapa setting yang di-override. (2) Fix bug lintas Rumah Produksi dari analisa 7 screenshot: switchProductionHouse() otomatis mereset Format 'Orasi / Ceramah Langsung' (LIVE_STAGE_SPEECH) dan 'Tipe Serial' manual agar tidak nyangkut saat pindah dari Ceramah ke Dakwah/Jawa/Drama/Edukasi/UMKM. (3) Detektor Bentrok Otomatis di Ringkasan Preset dengan tombol 1-klik 'Sesuaikan ke Serial' / 'Ganti ke Berdialog' / 'Reset Tipe Otomatis' + pesan DNA lebih jelas saat serial terbuka sudah punya tokoh sendiri. (4) Fitur baru 'Riset Gap & Rencana Aksi' di Viral Short (10–30 dtk): input topik/tren, target penonton, tujuan (Komentar/Share/Follow/Jualan), & catatan kompetitor untuk menghasilkan Skor Kesiapan Viral, 3 Gap Analysis + Solusi, Rencana Aksi per Detik, dan tombol 1-klik 'Terapkan ke Produksi'."
+      "note": "TKS Studio Beta v2.50.1 — Semua Niche, Gaya Visual & Paket Kembali Tampil Penuh (Tidak Disembunyikan): Memperbaiki v2.50.0 yang sempat melipat Niche/Genre, Gaya Visual/Animasi, Format Video, Sutradara, Durasi, Rasio & Engine ke dalam laci tertutup. Kini alur kembali familiar & terbuka penuh: Preset Rumah Produksi di atas otomatis memilihkan saran awal + Ringkasan Preset vs Custom & Detektor Bentrok 1-Klik, sedangkan seluruh 52 Niche, 16 Gaya Visual/Animasi, Format Video, Sutradara, panel khusus (Jawa/Viral/Nature/Siaran/Dalil), Durasi, Rasio, Engine & DNA tetap langsung terlihat dan bebas diubah. Seluruh perbaikan bug (reset Orasi/Tipe Serial, pesan DNA lebih jelas, & Riset Gap Viral) tetap aktif."
     }
   ]
 }
