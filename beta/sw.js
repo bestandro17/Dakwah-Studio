@@ -1,4 +1,4 @@
-const CACHE_NAME = "tks-studio-beta-v2-50-1";
+const CACHE_NAME = "tks-studio-beta-v2-51-0";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./versions.json"];
 
 self.addEventListener("install", (event) => {

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "channels": [
     {
       "id": "stable",
@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.50.1",
+      "version": "v2.51.0",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.50.1 — Semua Niche, Gaya Visual & Paket Kembali Tampil Penuh (Tidak Disembunyikan): Memperbaiki v2.50.0 yang sempat melipat Niche/Genre, Gaya Visual/Animasi, Format Video, Sutradara, Durasi, Rasio & Engine ke dalam laci tertutup. Kini alur kembali familiar & terbuka penuh: Preset Rumah Produksi di atas otomatis memilihkan saran awal + Ringkasan Preset vs Custom & Detektor Bentrok 1-Klik, sedangkan seluruh 52 Niche, 16 Gaya Visual/Animasi, Format Video, Sutradara, panel khusus (Jawa/Viral/Nature/Siaran/Dalil), Durasi, Rasio, Engine & DNA tetap langsung terlihat dan bebas diubah. Seluruh perbaikan bug (reset Orasi/Tipe Serial, pesan DNA lebih jelas, & Riset Gap Viral) tetap aktif."
+      "note": "TKS Studio Beta v2.51.0 — Urutan Studio Rapi Selaras Alur AI, Panel Edukasi/UMKM Bisa Dilipat, Status Preset vs Custom Lengkap & Reset 1-Klik: (1) Susun ulang menu Visual & Video mengikuti alur kerja user & AI (semua pilihan tetap selalu terbuka, tanpa laci tertutup): Mode → Preset Rumah Produksi → Status Preset vs Custom (+ Detektor Bentrok & Reset 1-Klik) → Modul Khusus → Format → 52 Niche → 16 Gaya Visual/Animasi → Sutradara Hollywood → Kontrol & Target Durasi → Rasio & Engine → DNA → Judul/Topik & Generate. (2) Pindahkan Edukasi & Sekolah dan UMKM & Affiliate ke slot modul khusus dengan tombol lipat ▲/▼ yang seragam seperti panel Jawa/Viral/Nature/Siaran/Dalil. (3) Perluas deteksi Preset vs Custom ke seluruh 8 setelan utama (Format, Genre, Gaya Visual, Sutradara, Durasi/Scene, Rasio, Engine, Tipe Serial) + tombol 1-klik '↺ Reset ke Default Preset'. (4) Hapus duplikat tombol 'Buat 3 Angle Ide' & duplikat banner 'Panduan Cepat 4 Langkah', serta perbarui teks Panduan Cepat Pemula agar sesuai fitur terbaru (Preset, Export MP4 langsung, SFX/Ambience, Booking Serial & Google Drive)."
     }
   ]
 }
