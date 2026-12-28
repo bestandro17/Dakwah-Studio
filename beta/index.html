@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>TKS Studio Beta v2.49.0 — Serial Multi-Tema &amp; Booking Episode (Ceramah, Podcast, Edukasi &amp; Drama)</title>
+  <title>TKS Studio Beta v2.50.0 — Preset di Atas, Anti-Bentrok &amp; Riset Gap Viral</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -789,6 +789,55 @@
       100% { box-shadow: 0 0 0 0 rgba(196, 138, 42, 0); }
     }
     .pulse-highlight { animation: pulseRenderHighlight 1.2s ease-out 2; border-color: var(--secondary) !important; }
+    /* v2.50.0: Preset-First Summary, Conflict Detector, Custom Drawer & Viral Gap Plan */
+    .preset-summary-box {
+      background: var(--surface-low); border: 1.5px solid var(--outline-var);
+      border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .preset-summary-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .preset-chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px;
+      border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--surface); border: 1px solid var(--outline-var); color: var(--on-surface);
+    }
+    .preset-chip.is-preset {
+      background: #E7F3EE; border-color: #1F6E54; color: #0B4232;
+    }
+    .preset-chip.is-custom {
+      background: #FEF3C7; border-color: #B45309; color: #78350F;
+    }
+    .conflict-alert-box {
+      background: #FEF2F2; border: 1.5px solid #DC2626; border-radius: 12px;
+      padding: 9px 11px; display: flex; flex-direction: column; gap: 6px;
+      font-size: 12px; color: #7F1D1D;
+    }
+    .conflict-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; line-height: 1.4;
+    }
+    .conflict-fix-btn {
+      min-height: 30px; padding: 3px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 700;
+      background: #991B1B; color: #FFF; border: none; cursor: pointer; white-space: nowrap;
+    }
+    .conflict-fix-btn:hover { background: #7F1D1D; }
+    .custom-drawer-box {
+      background: var(--surface-low); border: 1.5px dashed var(--outline-var);
+      border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .custom-drawer-head {
+      background: none; border: none; color: inherit; cursor: pointer; width: 100%;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 0; text-align: left;
+    }
+    .gap-plan-card {
+      background: var(--surface); border: 1.5px solid var(--secondary);
+      border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+      font-size: 12px; line-height: 1.45;
+    }
+    .gap-row-item {
+      background: var(--surface-low); border-left: 3px solid var(--primary);
+      border-radius: 8px; padding: 6px 9px; font-size: 11.5px;
+    }
     /* v2.19.0 Tahap 3 (Ide C): Video Merger Pro Controls */
     .render-pro-panel {
       width: 100%; background: var(--surface); border: 1px solid var(--outline-var);
@@ -904,7 +953,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.49.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.50.0</button>
           <button class="icon-btn" id="btnOpenTutorial" type="button" title="Tutorial 6 Tab &amp; Tips Kuota Gratis Gemini">❓</button>
           <button class="icon-btn" id="btnOpenAdminDash" type="button" title="Dashboard Admin &amp; Sakelar License Gate (Default: OPEN ALL)">🛡️</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
@@ -1031,7 +1080,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.49.0 • Multi-Tema • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.50.0 • Multi-Tema • CF FLUX.1</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Sutradara Multi-Genre ala Hollywood, Login Google Persisten (tanpa pop-up berulang), Storyboard 4-Shot, Master Prompt Google Flow All-in-One, serta kunci durasi 5 / 8 / 10 dtk + bebas.</p>
           </div>
@@ -1050,17 +1099,42 @@
             </div>
           </div>
 
+          <!-- ZONA 1 (ATAS): PRESET & PRODUKSI CEPAT -->
           <div class="card">
+            <div class="section-head" style="margin-bottom:2px">
+              <div>
+                <div class="section-title" style="font-size:14px">1. Pilih Preset &amp; Mulai Produksi (Cepat)</div>
+                <div class="section-sub">Pilih Rumah Produksi di atas — pengaturan detail otomatis menyesuaikan. Ingin ubah manual? Buka <strong>Pengaturan Custom</strong> di bawah.</div>
+              </div>
+              <span class="badge accent" style="white-space:nowrap">Preset → Generate</span>
+            </div>
             <div id="productionHouseBar" class="house-bar"></div>
             <div class="seg-bar">
               <button class="seg-btn active" id="wfSingleBtn" type="button">🎬 Tunggal</button>
               <button class="seg-btn" id="wfSeriesBtn" type="button">📺 Berseri</button>
               <button class="seg-btn" id="wfDracinBtn" type="button">⚡ Auto-Dracin</button>
             </div>
+            <div id="presetSummaryBox" class="preset-summary-box"></div>
             <div id="activeWorkspaceBanner" style="display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 12px;border-radius:12px;background:var(--secondary-container);color:var(--on-secondary-container);border:1px solid var(--secondary);font-size:12px">
               <span id="activeWorkspaceLabel" style="flex:1;min-width:180px;line-height:1.35"></span>
               <button class="btn-outline" id="btnNewCleanProject" type="button" style="min-height:36px;padding:4px 12px;font-size:12px;background:var(--surface);border-color:var(--secondary);color:var(--on-secondary-container)">🧹 Proyek Baru (Layar Bersih)</button>
             </div>
+
+            <!-- Panel Kontekstual Preset Rumah Produksi (muncul otomatis sesuai rumah aktif) -->
+            <!-- v2.22.0 Budaya Jawa Pro & Continuity Lock (180° Axis / Prop State / Undhak-Usuk) -->
+            <div id="jawaProBox" style="background:var(--surface-low);border:1.5px solid #9E7427;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+
+            <!-- v2.23.0 Antrean List Judul Seri (Import .txt / Paste 200 Judul NJ001-NJ200) -->
+            <div id="njQueueBox" style="background:var(--surface-low);border:1.5px solid var(--outline-var);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+
+            <!-- v2.24.0 Professional Content Creator (Viral Short 10-30 dtk • IG Reels / YT Shorts / FB Reels) -->
+            <div id="viralCreatorBox" style="background:var(--surface-low);border:1.5px solid var(--secondary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+
+            <!-- v2.25.0 Nature & Village Healing Studio (Zero-VO Slow-Cinema, Soundscape & Loop Planner) -->
+            <div id="natureStudioBox" style="background:var(--surface-low);border:1.5px solid #2D6A4F;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+
+            <!-- v2.27.0 Panggung & Siaran Studio (Podcast Islami, Ceramah Akbar/Videotron, Stand-Up, TV News, Talkshow, Keynote) -->
+            <div id="broadcastStudioBox" style="background:var(--surface-low);border:1.5px solid #1E3A8A;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
 
             <div class="section-head">
               <div>
@@ -1148,83 +1222,6 @@
               </div>
             </div>
 
-            <div>
-              <div class="section-title" style="margin-bottom:7px">Format Video</div>
-              <div class="format-grid-2x2" id="videoFormatGrid"></div>
-            </div>
-
-            <div>
-              <div class="section-head" style="margin-bottom:7px">
-                <div class="section-title">🎭 Pilih Niche / Genre (<span id="genreCountLabel">52/52</span>)</div>
-                <span class="status-pill-on" id="activeGenreStatus">✓ Islami</span>
-              </div>
-              <div class="row" id="genreGroupChips" style="margin-bottom:8px"></div>
-              <input type="text" id="genreSearchInput" placeholder="🔎 Cari 52 genre (Podcast, Ceramah, Stand-Up, TV News, Jawa, Nature, Islami...)" style="margin-bottom:10px" />
-              <div class="genre-grid" id="videoGenreGrid"></div>
-            </div>
-
-            <!-- v2.14.0 Profil Sutradara Hollywood Multi-Genre -->
-            <div id="directorProfileBox" style="background:var(--surface-low);border:1.5px solid var(--secondary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
-
-            <!-- v2.22.0 Budaya Jawa Pro & Continuity Lock (180° Axis / Prop State / Undhak-Usuk) -->
-            <div id="jawaProBox" style="background:var(--surface-low);border:1.5px solid #9E7427;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
-
-            <!-- v2.23.0 Antrean List Judul Seri (Import .txt / Paste 200 Judul NJ001-NJ200) -->
-            <div id="njQueueBox" style="background:var(--surface-low);border:1.5px solid var(--outline-var);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
-
-            <!-- v2.24.0 Professional Content Creator (Viral Short 10-30 dtk • IG Reels / YT Shorts / FB Reels) -->
-            <div id="viralCreatorBox" style="background:var(--surface-low);border:1.5px solid var(--secondary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
-
-            <!-- v2.25.0 Nature & Village Healing Studio (Zero-VO Slow-Cinema, Soundscape & Loop Planner) -->
-            <div id="natureStudioBox" style="background:var(--surface-low);border:1.5px solid #2D6A4F;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
-
-            <!-- v2.27.0 Panggung & Siaran Studio (Podcast Islami, Ceramah Akbar/Videotron, Stand-Up, TV News, Talkshow, Keynote) -->
-            <div id="broadcastStudioBox" style="background:var(--surface-low);border:1.5px solid #1E3A8A;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
-
-            <!-- v2.28.0 Modul Dalil Al-Qur'an & Hadits Terverifikasi (Gratis: EQuran.id v2 & HadeethEnc ID) -->
-            <div id="dalilVerifyBox" style="background:var(--surface-low);border:1.5px solid #0B4232;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
-
-            <!-- v2.13.0 Standar Kunci Durasi & Toggle ON/OFF diletakkan SEBELUM Target Durasi & Generate -->
-            <div id="globalProdControlsBox" style="background:var(--surface-low);border:1.5px solid var(--primary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px"></div>
-
-            <div>
-              <div class="section-head" style="margin-bottom:7px">
-                <div class="section-title">Target Durasi (× 4 Visual Shot / Adegan)</div>
-                <span class="status-pill-on" id="activeDurationStatus">✓ 1 Menit (6 Sc × 10s)</span>
-              </div>
-              <div class="chips-scroll" id="videoDurationChips"></div>
-              <div style="margin-top:8px;background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px">
-                <div class="section-head" style="margin:0">
-                  <span style="font-size:12px;font-weight:700;color:var(--primary)">Durasi Bebas per Episode (detik)</span>
-                  <button class="chip" id="btnResetEpDurPreset" type="button">Pakai Preset</button>
-                </div>
-                <div class="row" style="gap:8px;align-items:center">
-                  <input id="customEpDurationInput" type="number" min="10" max="600" placeholder="Contoh: 50 atau 100" style="flex:1;min-width:140px;min-height:38px" />
-                  <button class="btn-outline" id="btnEpDurationIdeAi" type="button" style="min-height:38px;padding:6px 12px;white-space:nowrap">✨ Ide AI</button>
-                </div>
-                <div class="section-sub" id="customEpDurHint" style="font-size:11.5px">Opsional: ketik angka bebas (mis. 50 atau 100 dtk). Default scene tetap dikunci 10 dtk.</div>
-              </div>
-            </div>
-
-            <div>
-              <div class="section-head" style="margin-bottom:7px">
-                <div class="section-title">Gaya Visual (16 Pilihan Berikon &amp; Deskripsi)</div>
-                <span class="status-pill-accent" id="activeStyleStatus">✓ Sinematik Realistis</span>
-              </div>
-              <div class="style-grid" id="videoVisualStyleChips"></div>
-            </div>
-
-            <div class="row" style="justify-content:space-between">
-              <div class="row">
-                <span class="section-title" style="font-size:13.5px">Rasio:</span>
-                <div class="row" id="videoRatioChips"></div>
-              </div>
-              <div class="row">
-                <span class="section-title" style="font-size:13.5px">Engine Gambar:</span>
-                <div class="row" id="videoEngineChips"></div>
-              </div>
-            </div>
-
             <!-- Studio Kunci DNA Konsistensi (Adaptif Muslim Toggle) -->
             <div style="background:var(--surface-low);border:1px solid var(--outline-var);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px">
               <button id="btnToggleDna" type="button" style="background:none;border:none;color:inherit;display:flex;justify-content:space-between;align-items:center;cursor:pointer;width:100%;font-weight:700;font-size:13.5px;padding:0">
@@ -1261,10 +1258,87 @@
               </div>
             </div>
 
-            <!-- (globalProdControlsBox dipindahkan ke atas Target Durasi di v2.13.0) -->
-
             <div id="dnaActiveBanner" class="dna-active-banner" style="display:none"></div>
             <button class="btn-primary" id="btnGenStoryboard" type="button">🎬 Generate Paket Prompt + 4 Shot/Adegan</button>
+
+            <!-- ZONA 2 (BAWAH): PENGATURAN CUSTOM / LANJUTAN (OVERRIDE PRESET) -->
+            <div id="customSettingsBox" class="custom-drawer-box">
+              <button id="btnToggleCustomSettings" class="custom-drawer-head" type="button">
+                <div style="min-width:0;flex:1">
+                  <div class="section-title" style="font-size:13.5px">⚙️ 2. Pengaturan Custom / Lanjutan (Opsional)</div>
+                  <div class="section-sub" style="font-size:11.5px">Override manual untuk Format Video, 52 Genre, Sutradara, Dalil, Durasi, Gaya Visual, Rasio &amp; Engine Gambar.</div>
+                </div>
+                <div class="row" style="gap:6px;align-items:center;flex-wrap:nowrap">
+                  <span class="badge" id="customSettingsCountBadge" style="white-space:nowrap">Ikut Preset</span>
+                  <span id="customSettingsArrow" style="font-size:12px;font-weight:700">▼</span>
+                </div>
+              </button>
+              <div id="customSettingsBody" style="display:none;flex-direction:column;gap:14px">
+                <div>
+                  <div class="section-title" style="margin-bottom:7px">Format Video</div>
+                  <div class="format-grid-2x2" id="videoFormatGrid"></div>
+                </div>
+
+                <div>
+                  <div class="section-head" style="margin-bottom:7px">
+                    <div class="section-title">🎭 Pilih Niche / Genre (<span id="genreCountLabel">52/52</span>)</div>
+                    <span class="status-pill-on" id="activeGenreStatus">✓ Islami</span>
+                  </div>
+                  <div class="row" id="genreGroupChips" style="margin-bottom:8px"></div>
+                  <input type="text" id="genreSearchInput" placeholder="🔎 Cari 52 genre (Podcast, Ceramah, Stand-Up, TV News, Jawa, Nature, Islami...)" style="margin-bottom:10px" />
+                  <div class="genre-grid" id="videoGenreGrid"></div>
+                </div>
+
+                <!-- v2.14.0 Profil Sutradara Hollywood Multi-Genre -->
+                <div id="directorProfileBox" style="background:var(--surface);border:1.5px solid var(--secondary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+
+                <!-- v2.28.0 Modul Dalil Al-Qur'an & Hadits Terverifikasi (Gratis: EQuran.id v2 & HadeethEnc ID) -->
+                <div id="dalilVerifyBox" style="background:var(--surface);border:1.5px solid #0B4232;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+
+                <!-- v2.13.0 Standar Kunci Durasi & Toggle ON/OFF diletakkan SEBELUM Target Durasi -->
+                <div id="globalProdControlsBox" style="background:var(--surface);border:1.5px solid var(--primary);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px"></div>
+
+                <div>
+                  <div class="section-head" style="margin-bottom:7px">
+                    <div class="section-title">Target Durasi (× 4 Visual Shot / Adegan)</div>
+                    <span class="status-pill-on" id="activeDurationStatus">✓ 1 Menit (6 Sc × 10s)</span>
+                  </div>
+                  <div class="chips-scroll" id="videoDurationChips"></div>
+                  <div style="margin-top:8px;background:var(--surface);border:1px solid var(--outline-var);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px">
+                    <div class="section-head" style="margin:0">
+                      <span style="font-size:12px;font-weight:700;color:var(--primary)">Durasi Bebas per Episode (detik)</span>
+                      <button class="chip" id="btnResetEpDurPreset" type="button">Pakai Preset</button>
+                    </div>
+                    <div class="row" style="gap:8px;align-items:center">
+                      <input id="customEpDurationInput" type="number" min="10" max="600" placeholder="Contoh: 50 atau 100" style="flex:1;min-width:140px;min-height:38px" />
+                      <button class="btn-outline" id="btnEpDurationIdeAi" type="button" style="min-height:38px;padding:6px 12px;white-space:nowrap">✨ Ide AI</button>
+                    </div>
+                    <div class="section-sub" id="customEpDurHint" style="font-size:11.5px">Opsional: ketik angka bebas (mis. 50 atau 100 dtk). Default scene tetap dikunci 10 dtk.</div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="section-head" style="margin-bottom:7px">
+                    <div class="section-title">Gaya Visual (16 Pilihan Berikon &amp; Deskripsi)</div>
+                    <span class="status-pill-accent" id="activeStyleStatus">✓ Sinematik Realistis</span>
+                  </div>
+                  <div class="style-grid" id="videoVisualStyleChips"></div>
+                </div>
+
+                <div class="row" style="justify-content:space-between">
+                  <div class="row">
+                    <span class="section-title" style="font-size:13.5px">Rasio:</span>
+                    <div class="row" id="videoRatioChips"></div>
+                  </div>
+                  <div class="row">
+                    <span class="section-title" style="font-size:13.5px">Engine Gambar:</span>
+                    <div class="row" id="videoEngineChips"></div>
+                  </div>
+                </div>
+
+                <button class="btn-ghost" id="btnJumpBackToGenerate" type="button" style="align-self:flex-end;min-height:34px;font-size:12px">↑ Kembali ke Tombol Generate</button>
+              </div>
+            </div>
           </div>
 
           <div id="seriesBibleBox" class="result-box"></div>
@@ -1886,7 +1960,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.49.0";
+      const APP_VERSION = "v2.50.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -2154,6 +2228,10 @@ function corsHeaders() {
         durationSec: 15,
         platform: "ALL",
         nicheStyle: "STORY_HOOK",
+        gapGoal: "KOMENTAR",
+        gapAudience: "",
+        gapCompetitor: "",
+        lastGapPlan: null,
         lastIdeas: [],
         lastMultiPack: null,
         lastHooksAb: []
@@ -2599,7 +2677,8 @@ function corsHeaders() {
       const NJ_V2_SEED_COMPACT = [["NJ001","OJO DUMEH","P","Jangan mentang-mentang punya kelebihan lalu merendahkan orang.","orang kaya memperlakukan tetangga lamanya dengan buruk.","A"],["NJ002","OJO ADIGANG, ADIGUNG, ADIGUNA","P","Jangan menyombongkan kekuatan, kekuasaan, atau kepintaran.","orang berkuasa gagal karena meremehkan orang kecil.","A"],["NJ003","OJO KEMINTER","M","Jangan merasa paling pintar dan menolak pendapat orang lain.","orang sok tahu melakukan kesalahan karena tidak mau mendengar.","A"],["NJ004","DADI WONG KUDU ANDHAP ASOR","M","Rendah hati bukan merendahkan diri; tetap menghormati siapa pun tanpa merasa lebih tinggi.","Orang berilmu membantu warga sederhana dengan sopan dan tidak memamerkan kepintarannya.","A"],["NJ005","OJO KEMENTHUS","M","Jangan congkak atau merasa paling hebat.","seseorang membanggakan diri, lalu menyadari keterbatasannya.","A"],["NJ006","OJO NESU","M","Kendalikan amarah sebelum berbicara atau bertindak.","seseorang menahan emosi saat dipancing pertengkaran.","A"],["NJ007","OJO KESUSU","M","Jangan terburu-buru mengambil keputusan.","orang tergesa memilih jalan lalu menghadapi akibatnya.","A"],["NJ008","ALON-ALON WATON KELAKON","P","Bertindak cermat dan terarah, bukan asal lambat.","pekerjaan yang selesai rapi karena dikerjakan teliti.","A"],["NJ009","OJO NGERSULA","M","Jangan terus menggerutu tanpa mencari jalan keluar.","orang mengeluh tentang pekerjaan, sementara masalahnya tak diselesaikan.","A"],["NJ010","OJO IRI ATI","M","Jangan iri atas rezeki atau keberhasilan orang lain.","seseorang sibuk membandingkan hidup, lalu lupa mengembangkan dirinya.","A"],["NJ011","OJO KERAS KEPALA","M","Terbuka terhadap masukan yang masuk akal.","seseorang menolak saran, kemudian mengakui kesalahannya.","A"],["NJ012","OJO PLIN-PLAN","M","Jangan mudah berubah pendirian karena tekanan sesaat.","seseorang menepati keputusan yang sudah dipertimbangkan.","A"],["NJ013","OJO MALES","M","Jangan membiasakan diri menghindari usaha.","kesempatan datang, tetapi tokoh memilih bermalas-malasan.","A"],["NJ014","OJO KAKEHAN ALASAN","M","Jangan menjadikan alasan sebagai cara lari dari tanggung jawab.","pekerjaan terbengkalai karena selalu ditunda.","A"],["NJ015","OJO GAMPANG NYERAH","M","Jangan berhenti hanya karena mengalami kegagalan.","seseorang memperbaiki hasil kerja setelah percobaan pertama gagal.","A"],["NJ016","OJO NGEMIS PUJIAN","M","Berbuat baik bukan semata-mata untuk dipuji.","seseorang membantu diam-diam tanpa menunggu ucapan terima kasih.","A"],["NJ017","OJO SENENG NGECE","M","Jangan menjadikan kekurangan orang sebagai bahan ejekan.","seseorang diejek karena penampilannya, lalu dibela dengan bijak.","A"],["NJ018","OJO GAMPANG TERSINGGUNG","M","Jangan cepat bereaksi sebelum memahami maksud ucapan.","salah paham yang selesai setelah kedua pihak berbicara.","A"],["NJ019","OJO KAKEHAN MAIDO","M","Jangan hanya mencela; berikan solusi yang membangun.","orang yang mengkritik diminta ikut memperbaiki masalah.","A"],["NJ020","OJO NGAPUSI","M","Jangan berbohong untuk memperoleh keuntungan.","kebohongan dalam transaksi terbongkar.","A"],["NJ021","OJO NYINDIR","M","Sampaikan keberatan dengan jujur dan santun.","sindiran memicu salah paham, lalu tokoh belajar bicara langsung.","A"],["NJ022","OJO NGADU DOMBA","M","Jangan memecah hubungan dengan menyebarkan cerita.","dua sahabat hampir bertengkar akibat kabar yang dipelintir.","A"],["NJ023","OJO NGOMONG SAKAREPE DEWE","M","Pikirkan dampak ucapan sebelum berbicara.","kata-kata kasar melukai orang dekat.","A"],["NJ024","OJO MERASA PALING BENER","M","Jangan menutup diri dari fakta dan pendapat lain.","tokoh akhirnya mengakui bahwa ia salah.","A"],["NJ025","OJO LALI NGACA","M","Periksa kekurangan diri sebelum menghakimi orang lain.","tokoh mencela orang, lalu menyadari kesalahan serupa pada dirinya.","A"],["NJ026","NGAJENI WONG TUO","N","Hormati orang tua dengan ucapan dan tindakan.","anak dewasa merawat dan mendengarkan orang tuanya.","B"],["NJ027","OJO KASAR KARO BOJO","M","Jangan menyakiti pasangan dengan ucapan atau tindakan.","pertengkaran rumah tangga diselesaikan dengan komunikasi.","B"],["NJ028","OJO LALI KELUARGA","M","Jangan mengejar pekerjaan sampai melupakan keluarga.","seseorang pulang dan menyadari anaknya menunggu.","B"],["NJ029","OJO MUNG NUNTUT KARO BOJO","M","Jangan hanya menuntut pasangan; hargai perjuangannya.","suami dan istri saling memahami beban masing-masing.","B"],["NJ030","OJO MBEDAKKE ANAK","M","Berikan kasih sayang dan kesempatan secara adil.","orang tua menyadari perlakuan berbeda terhadap dua anak.","B"],["NJ031","OJO LALI NDIDIK ANAK","M","Pendidikan anak dimulai dari teladan keluarga.","anak meniru perilaku baik orang tuanya.","B"],["NJ032","OJO BENTAK ANAK","M","Tegas tanpa merendahkan atau menakut-nakuti.","orang tua mengganti bentakan dengan penjelasan.","B"],["NJ033","OJO LALI NGAJAK ANAK NGOBROL","M","Dengarkan perasaan dan cerita anak.","orang tua meletakkan ponsel untuk mendengarkan anak.","B"],["NJ034","OJO GENGSI NYUWUN SEPURO","M","Jangan gengsi meminta maaf kepada keluarga.","orang tua mengakui kesalahan kepada anak.","B"],["NJ035","NGAJENI MOROTUO","N","Hormati mertua dan jaga hubungan keluarga pasangan.","menantu menyambut dan membantu mertua.","B"],["NJ036","OJO LALI KIRIM KABAR","M","Perhatian sederhana menjaga kedekatan keluarga.","anak merantau menelepon orang tuanya.","B"],["NJ037","OJO REBUTAN KARO SEDULUR","M","Jangan biarkan persaingan merusak persaudaraan.","saudara berselisih soal harta, lalu berdamai.","B"],["NJ038","TULUNG-TINULUNG KARO SEDULUR","N","Saling membantu tanpa terus menghitung balasan.","saudara membantu ketika keluarga tertimpa kesulitan.","B"],["NJ039","OJO NGOMONG ELEK KARO SEDULUR","M","Jangan menjelekkan keluarga sendiri.","konflik saudara diselesaikan melalui musyawarah.","B"],["NJ040","OJO LALI SILATURAHMI","M","Rawat hubungan meskipun berjauhan.","keluarga lama bertemu kembali.","B"],["NJ041","OMAH KUWI PANGGONAN AYEM","M","Rumah harus menjadi tempat aman dan nyaman.","keluarga saling mendengarkan saat makan bersama.","B"],["NJ042","MIKUL DHUWUR, MENDHEM JERO","P/N","Junjung kebaikan orang tua dan jaga kehormatan keluarga secara bijaksana; bukan menutupi kejahatan.","anak mengenang jasa orang tua sambil menyelesaikan masalah keluarga dengan benar.","B"],["NJ043","OJO NGUNGKIT KESALAHAN LAWAS","M","Jangan terus menggunakan kesalahan lama untuk melukai pasangan atau keluarga.","pertengkaran berhenti ketika tokoh memilih fokus pada solusi.","B"],["NJ044","OJO MUNG NYALAHKE BOJO","M","Jangan menjadikan pasangan kambing hitam setiap masalah.","pasangan membagi tanggung jawab rumah tangga.","B"],["NJ045","OJO LALI NGAJENI ANAK","M","Hormati anak sebagai pribadi yang sedang belajar tumbuh.","orang tua meminta pendapat anak dengan sungguh-sungguh.","B"],["NJ046","OJO NGANCAM ANAK","M","Jangan menggunakan ancaman sebagai pola mendidik.","orang tua menjelaskan konsekuensi dengan tenang.","B"],["NJ047","OJO JANJI SING ORA BISA DITEPATI","M","Jangan memberi harapan palsu kepada anak.","anak menunggu janji yang tidak ditepati, lalu orang tua memperbaikinya.","B"],["NJ048","OJO LALI NGURUS WONG TUO","M","Perhatikan kebutuhan orang tua yang semakin lanjut usia.","anak membantu orang tua beraktivitas.","B"],["NJ049","OJO NGUTAMAKKE GENGSI TINIMBANG KELUARGA","M","Jangan mengorbankan kebutuhan keluarga demi penampilan sosial.","keluarga memilih kebutuhan pokok daripada pamer kemewahan.","B"],["NJ050","OJO LALI MATUR NUWUN KARO KELUARGA","M","Jangan menganggap pengorbanan keluarga sebagai hal biasa.","anggota keluarga saling berterima kasih atas pekerjaan kecil.","B"],["NJ051","TEPA SLIRA","N","Menimbang perasaan orang lain sebelum bertindak.","tokoh mengecilkan suara karena tetangga sedang sakit.","C"],["NJ052","GUYUB RUKUN","N","Menjaga kerukunan dan menyelesaikan perselisihan secara damai.","warga berbeda pendapat akhirnya bermusyawarah.","C"],["NJ053","GOTONG ROYONG","N","Beban bersama menjadi ringan ketika dikerjakan bersama.","warga memperbaiki jalan kampung.","C"],["NJ054","SAMBATAN","N","Saling membantu dalam pekerjaan atau hajatan warga.","tetangga membantu memasang tenda hajatan.","C"],["NJ055","GUGUR GUNUNG","N","Kerja bersama demi kepentingan masyarakat.","warga membersihkan saluran air bersama.","C"],["NJ056","OJO NGRASANI","M","Jangan membicarakan keburukan orang di belakangnya.","obrolan gosip dihentikan dengan ajakan bicara baik-baik.","C"],["NJ057","OJO NGUTANG TANPA ITUNG-ITUNGAN","M","Jangan berutang tanpa menghitung kemampuan membayar.","keluarga menyusun anggaran sebelum meminjam.","C"],["NJ058","OJO LALI BAYAR UTANG","M","Tunaikan kewajiban kepada orang yang telah membantu.","tokoh datang membayar utang sesuai kesepakatan.","C"],["NJ059","OJO PAMER KARO TETANGGA","M","Jangan membuat tetangga merasa rendah dengan pamer kekayaan.","tokoh memilih hidup sederhana.","C"],["NJ060","OJO NGATUR URIP TETANGGA","M","Hormati privasi dan keputusan rumah tangga orang lain.","warga menahan diri dari campur tangan.","C"],["NJ061","OJO NGALAHKE TETANGGA","M","Jangan menjadikan hidup bertetangga sebagai perlombaan.","dua keluarga berhenti saling pamer.","C"],["NJ062","OJO CURIGA TANPA BUKTI","M","Jangan menuduh tetangga tanpa dasar.","salah sangka diselesaikan setelah fakta diketahui.","C"],["NJ063","OJO LALI NYAPA","M","Sapaan menjaga keakraban dan rasa hormat.","tetangga yang lama tak bertegur sapa mulai menyapa.","C"],["NJ064","OJO NGOMONG MBURI","M","Selesaikan masalah secara langsung dan santun.","warga berbicara baik-baik dengan orang yang bersangkutan.","C"],["NJ065","OJO NOLAK REWANG TANPA ALASAN","M","Jangan menutup diri dari kebiasaan saling membantu jika mampu.","warga ikut membantu hajatan.","C"],["NJ066","OJO NGELUH TANPA SOLUSI","M","Sampaikan masalah kampung dengan usulan perbaikan.","warga mengusulkan solusi saat rapat.","C"],["NJ067","JAGA RESIK KAMPUNG","N","Kebersihan lingkungan adalah tanggung jawab bersama.","warga membersihkan selokan dan jalan.","C"],["NJ068","OJO BUANG SAMPAH SEMBARANGAN","M","Jangan merusak lingkungan yang digunakan bersama.","orang membuang sampah pada tempatnya.","C"],["NJ069","OJO NGAPUSI WARGA","M","Jangan menipu atau menyalahgunakan kepercayaan masyarakat.","pengurus mengembalikan uang kas secara transparan.","C"],["NJ070","OJO LALI MUSYAWARAH","N","Cari keputusan bersama dengan mendengarkan berbagai pihak.","rapat kampung yang semula tegang menjadi tertib.","C"],["NJ071","RUMANGSA MELU HANDARBENI","N","Merasa ikut memiliki dan bertanggung jawab atas lingkungan.","warga menjaga fasilitas umum.","C"],["NJ072","RUMANGSA WAJIB HANGRUNGKEBI","N","Merasa wajib menjaga sesuatu yang menjadi tanggung jawab bersama.","warga mencegah kerusakan fasilitas kampung.","C"],["NJ073","AJA MENANG DEWE","P/N","Jangan memaksakan kemenangan sendiri.","tokoh mengalah demi keputusan yang adil.","C"],["NJ074","WANI NGALAH LUHUR WEKASANE","P","Mengalah secara bijak dapat menjaga hubungan dan kehormatan.","dua orang berhenti bertengkar demi perdamaian.","C"],["NJ075","YEN MENANG AJA SAWENANG-WENANG","P","Jangan sewenang-wenang ketika berada di posisi unggul.","pemenang memberi kesempatan pihak yang kalah.","C"],["NJ076","OJO MBURU DUIT TOK","M","Jangan menjadikan uang satu-satunya tujuan hidup.","pekerja menyadari keluarganya membutuhkan waktu bersama.","D"],["NJ077","OJO LALI ASAL-USUL","M","Jangan melupakan asal-usul dan orang yang pernah membantu.","orang sukses kembali menemui guru lamanya.","D"],["NJ078","OJO NGELUH REJEKI","M","Jangan hanya mengeluh; evaluasi usaha dan peluang.","pedagang memperbaiki cara berjualan.","D"],["NJ079","OJO LALI KERJA KERAS","M","Hasil baik memerlukan usaha dan ketekunan.","petani merawat tanaman sampai panen.","D"],["NJ080","OJO NGAPUSI DAGANG","M","Jangan menipu pembeli atau memanipulasi kualitas barang.","pedagang mengembalikan timbangan ke ukuran benar.","D"],["NJ081","OJO LALI NABUNG","M","Sisihkan penghasilan untuk kebutuhan mendatang.","keluarga memasukkan uang ke tabungan.","D"],["NJ082","OJO BOROS","M","Bedakan kebutuhan dan keinginan.","tokoh membatalkan pembelian yang tidak diperlukan.","D"],["NJ083","OJO PAMER REJEKI","M","Jangan memamerkan harta demi pengakuan.","tokoh memilih membantu daripada memamerkan barang baru.","D"],["NJ084","OJO NGIRI REJEKINE WONG","M","Jangan iri pada rezeki orang lain.","pedagang fokus memperbaiki dagangannya sendiri.","D"],["NJ085","OJO NGREMEHKE PEMBELI","M","Hargai pembeli dengan pelayanan yang jujur.","pedagang melayani pelanggan lanjut usia dengan sabar.","D"],["NJ086","OJO NUNDA-NUNDA KERJA","M","Selesaikan tugas tepat waktu.","pekerja menyelesaikan tugas sebelum tenggat.","D"],["NJ087","OJO LALI ISTIRAHAT","M","Kerja perlu diimbangi istirahat.","pekerja berhenti sejenak setelah pekerjaan berat.","D"],["NJ088","OJO NGAPUSI BOS","M","Jangan memanipulasi laporan atau pekerjaan.","karyawan memilih jujur tentang kesalahan kerja.","D"],["NJ089","OJO NGREMEHKE KANCA KERJA","M","Hargai kontribusi setiap rekan kerja.","tim mengakui peran petugas kebersihan.","D"],["NJ090","OJO TEKAN TELAT","M","Hargai waktu dan kesepakatan.","pekerja datang lebih awal untuk menyiapkan tugas.","D"],["NJ091","KERJA KANGGO URIP, DUDU URIP KANGGO KERJA","N/M","Pekerjaan penting, tetapi bukan seluruh kehidupan.","tokoh menutup laptop dan menghabiskan waktu bersama keluarga.","D"],["NJ092","NRIMA ING PANDUM","N","Menerima bagian atau keadaan dengan lapang hati, bukan berhenti berusaha.","petani menerima hasil panen sederhana sambil merencanakan musim berikutnya.","D"],["NJ093","JER BASUKI MAWA BEYA","P","Keberhasilan memerlukan biaya, usaha, atau pengorbanan yang sepadan.","pemuda berlatih tekun untuk mencapai keahlian.","D"],["NJ094","SEPI ING PAMRIH, RAME ING GAWE","N","Bekerja sungguh-sungguh tanpa menjadikan pujian sebagai tujuan utama.","warga menyelesaikan pekerjaan sosial tanpa mencari sorotan.","D"],["NJ095","OJO NGGAMPANGKE DUIT","M","Hargai uang hasil kerja dan gunakan dengan bijak.","seseorang menghitung pengeluaran sebelum membeli.","D"],["NJ096","OJO NGUTANG KANGGO GAYA","M","Jangan berutang demi mempertahankan penampilan.","tokoh menolak membeli barang mewah dengan pinjaman.","D"],["NJ097","OJO NGAPUSI TIMBANGAN","M","Jangan mengurangi hak pembeli dalam transaksi.","pedagang mengoreksi timbangan yang tidak tepat.","D"],["NJ098","OJO NGGAMPANGKE PEKERJAAN WONG","M","Jangan meremehkan pekerjaan orang lain.","seseorang menghargai pekerja kasar yang menyelesaikan tugas penting.","D"],["NJ099","OJO NYALAHGUNAKKE WEWENANG","M","Jangan memakai jabatan atau kuasa untuk menekan orang lain atau mengambil keuntungan pribadi.","Seorang atasan menolak permintaan curang dan menggunakan kewenangannya untuk melindungi anggota tim.","D"],["NJ100","OJO LALI TANGGUNG JAWAB","M","Jangan meninggalkan kewajiban saat keadaan tidak nyaman.","pekerja menyelesaikan tugas yang sudah diterima.","D"],["NJ101","OJO LALI NGAJENI GURU","M","Hormati orang yang mengajarkan ilmu.","murid dewasa kembali mengucapkan terima kasih kepada gurunya.","E"],["NJ102","OJO LALI SINAU","M","Jangan berhenti belajar meskipun sudah dewasa.","seorang ayah belajar keterampilan baru bersama anaknya.","E"],["NJ103","OJO NYONTEK","M","Jangan mengambil hasil kerja orang lain sebagai milik sendiri.","siswa memilih mengerjakan ujian dengan jujur.","E"],["NJ104","OJO LALI TATA KRAMA","N","Jaga kesopanan dalam sikap dan perilaku sesuai situasi serta lawan bicara.","Pemuda bersikap sopan saat bertamu dan menghormati tuan rumah.","E"],["NJ105","OJO NGOMONG KASAR","M","Ucapan kasar dapat melukai orang meskipun tidak ada kekerasan fisik.","seseorang memperbaiki ucapannya setelah melihat temannya tersinggung.","E"],["NJ106","OJO LALI PAMIT","M","Beri tahu orang rumah ketika hendak pergi.","anak berpamitan kepada orang tua sebelum berangkat.","E"],["NJ107","OJO NYELA WONG NGOMONG","M","Dengarkan orang sampai selesai sebelum menanggapi.","tokoh menahan diri untuk tidak memotong pembicaraan.","E"],["NJ108","OJO TAKON SING NGLARANI","M","Jangan bertanya dengan cara mempermalukan atau melukai perasaan.","seseorang mengganti pertanyaan sensitif dengan ucapan empatik.","E"],["NJ109","OJO LALI NGAJENI TAMU","N","Sambut tamu dengan ramah dan hormat.","keluarga menyambut tamu yang datang ke rumah.","E"],["NJ110","OJO LALI MATUR NUWUN","M","Biasakan berterima kasih atas bantuan sekecil apa pun.","anak berterima kasih kepada petugas kebersihan.","E"],["NJ111","AJINING DIRI SAKA LATHI","P","Kehormatan seseorang tercermin dari tutur katanya.","Tokoh memilih kata yang santun ketika berbeda pendapat.","E"],["NJ112","AJINING RAGA SAKA BUSANA","P","Penampilan yang pantas menunjukkan penghormatan terhadap diri dan situasi.","pemuda berpakaian rapi saat menghadiri acara adat.","E"],["NJ113","EMPAN PAPAN","N","Tahu menempatkan diri sesuai keadaan dan tempat.","tokoh menyesuaikan perilaku ketika berada di rumah duka dan pesta.","E"],["NJ114","TANGGAP ING SASMITA","N","Peka terhadap isyarat dan perasaan orang lain.","seseorang menyadari temannya sedang tidak nyaman lalu mengubah topik.","E"],["NJ115","AJA WATON OMONG","P/N","Jangan berbicara sembarangan tanpa memikirkan kebenaran dan akibatnya.","tokoh menghentikan rumor sebelum menyebarkannya.","E"],["NJ116","MENENG KUWI EMAS","P/N","Dalam keadaan tertentu, diam lebih bijaksana daripada membalas provokasi atau memperpanjang pertengkaran.","Tokoh memilih tidak membalas hinaan, menenangkan diri, lalu mengajak bicara saat suasana membaik.","E"],["NJ117","NGONO YO NGONO, NING OJO NGONO","P/N","Sesuatu yang boleh dilakukan tetap memiliki batas kepantasan.","bercanda yang berlebihan membuat teman terluka, lalu tokoh meminta maaf.","E"],["NJ118","KEBO NUSU GUDEL","P","Orang yang lebih tua pun dapat belajar dari generasi muda.","Kakek belajar menggunakan teknologi dari cucunya.","E"],["NJ119","NGELMU KUWI KALAKONE KANTHI LAKU","P/N","Ilmu harus diwujudkan dalam perilaku, bukan hanya diucapkan.","orang yang mengajarkan kejujuran terlihat jujur dalam transaksi.","E"],["NJ120","AJA MUNG NGERTI, NING KUDU NGERTENI","M","Jangan hanya mengetahui informasi; pahami keadaan dan akibatnya.","tokoh mencari tahu latar belakang sebelum menghakimi.","E"],["NJ121","WANI NGAKU SALAH","M","Berani mengakui kesalahan merupakan awal perbaikan.","pemimpin meminta maaf kepada timnya.","E"],["NJ122","OJO KAGETAN, OJO GUMUNAN","N","Jangan mudah silau oleh hal baru, kemewahan, atau pujian.","tokoh tetap sederhana ketika melihat tetangga membeli barang mahal.","E"],["NJ123","OJO NGASORKE WONG SING LAGI SINAU","M","Jangan merendahkan orang yang belum menguasai sesuatu; beri ruang untuk belajar dan berkembang.","Seorang pemula melakukan kesalahan, lalu rekan yang lebih berpengalaman membimbingnya tanpa mengejek.","E"],["NJ124","OJO NGOMONG JANJI PALSU","M","Jangan mengucapkan janji yang tidak sungguh-sungguh ingin ditepati.","tokoh memilih berkata jujur daripada menjanjikan sesuatu.","E"],["NJ125","OJO NYEBARKE KABAR DURUNG CETHA","M","Jangan menyebarkan kabar yang belum jelas kebenarannya karena dapat merugikan orang lain.","Tokoh menghentikan pesan berantai yang belum terverifikasi dan memilih memeriksa sumbernya.","E"],["NJ126","SABAR NING KANGELAN","N/M","Hadapi kesulitan dengan tenang sambil tetap berikhtiar.","petani menghadapi gagal panen lalu menyiapkan penanaman berikutnya.","F"],["NJ127","OJO NYALAHKE GUSTI","M","Jangan menjadikan kesulitan sebagai alasan berhenti berusaha dan memperbaiki diri.","seseorang berdoa lalu mengambil langkah nyata menyelesaikan masalah.","F"],["NJ128","OJO PUTUS ASA NING SAKIT","M","Saat sakit, tetap berusaha menjalani perawatan dan menjaga harapan.","pasien menjalani pemulihan dengan dukungan keluarga.","F"],["NJ129","OJO LALI NDONGA","N","Berdoa dan berharap sembari melakukan usaha yang dapat dikerjakan.","tokoh berdoa sebelum kembali bekerja.","F"],["NJ130","OJO NGELUH TERUS","M","Jangan terjebak dalam keluhan; cari langkah kecil yang bisa dilakukan.","tokoh berhenti mengeluh lalu mulai membereskan masalah.","F"],["NJ131","OJO NGUNGKIT MUSIBAH","M","Jangan memakai musibah masa lalu untuk menyakiti orang lain.","seseorang menahan diri agar tidak mengungkit kejadian lama.","F"],["NJ132","OJO NGREMEHKE UJIAN WONG","M","Jangan meremehkan beban yang sedang ditanggung orang lain.","warga mendengarkan masalah tetangganya tanpa menghakimi.","F"],["NJ133","OJO NYALAHKE WONG NING MUSIBAH","M","Jangan terburu-buru mencari kambing hitam ketika musibah terjadi.","warga lebih dulu menolong korban sebelum mencari penyebab.","F"],["NJ134","OJO LALI BANGKIT MANEH","M","Setelah jatuh, evaluasi dan mulai kembali.","pedagang membuka warung kembali setelah mengalami kerugian.","F"],["NJ135","OJO MERASA PALING SUSAH","M","Jangan menganggap hanya diri sendiri yang memiliki penderitaan.","dua orang saling mendengarkan dan menyadari beban masing-masing.","F"],["NJ136","OJO NGILANGKE PANGAREP-AREP WONG LIYO","M","Jangan mematahkan harapan orang lain dengan ucapan sembrono ketika mereka sedang berjuang.","Seseorang hampir menyerah setelah diremehkan, lalu mendapat dukungan tulus untuk mencoba lagi.","F"],["NJ137","OJO NGELUH SAKIT TANPA USAHA","M","Keluhan perlu diikuti tindakan yang tepat, termasuk mencari bantuan saat dibutuhkan.","orang sakit memeriksakan diri dan mengikuti saran perawatan.","F"],["NJ138","OJO KEKEHAN MIKIR NASIB","M","Jangan menghabiskan tenaga untuk meratapi nasib tanpa bertindak.","pemuda mulai mencari pekerjaan setelah lama merasa putus asa.","F"],["NJ139","OJO KAPOK NGGAWE APIK","M","Jangan berhenti berbuat baik hanya karena pernah dikecewakan.","tokoh tetap menolong orang lain dengan batas yang sehat.","F"],["NJ140","IKHLAS TANPA NYERAH","N/M","Menerima hal yang tak bisa diubah sambil tetap memperjuangkan yang masih bisa diperbaiki.","tokoh menerima kegagalan dan menyusun rencana baru.","F"],["NJ141","OJO LALI SYUKUR NING SUSAH","M","Tetap mengenali hal baik di tengah kesulitan tanpa menyangkal rasa sedih.","keluarga sederhana saling menguatkan saat menghadapi masalah.","F"],["NJ142","OJO LALI SYUKUR NING SEHAT","M","Hargai kesehatan dengan menjaga tubuh dan kebiasaan sehari-hari.","seseorang mulai merawat tubuh setelah pulih dari sakit.","F"],["NJ143","SING SABAR BAKAL SUBUR","P/N","Kesabaran yang disertai usaha dapat menghasilkan sesuatu yang baik.","benih yang dirawat tumbuh menjadi tanaman.","F"],["NJ144","OJO NGREMEHKE PROSES","M","Hasil yang baik sering membutuhkan waktu dan tahapan.","tukang kayu mengerjakan perabot secara bertahap.","F"],["NJ145","OJO MUNG NYALAHKE NASIB","M","Jangan hanya menyalahkan keadaan; kenali pilihan yang masih tersedia.","tokoh mengubah strategi setelah gagal.","F"],["NJ146","ELING LAN WASPADA","P/N","Ingat tujuan dan jati diri, sekaligus waspada terhadap bahaya dari luar maupun dorongan diri sendiri.","tokoh menolak ajakan melakukan kecurangan.","F"],["NJ147","OJO KEPEPET NGANTI LALI AKAL","M","Dalam keadaan terdesak, tetap berpikir jernih.","tokoh mencari jalan aman ketika menghadapi masalah mendadak.","F"],["NJ148","OJO GAMPANG PANIK","M","Jangan membuat keadaan semakin buruk karena panik.","warga mengatur langkah saat menghadapi keadaan darurat.","F"],["NJ149","OJO NINGGALKE KANCA NING KANGELAN","M","Jangan meninggalkan teman yang sedang membutuhkan dukungan.","teman menemani sahabat melewati masa sulit.","F"],["NJ150","OJO LALI NYUWUN TULUNG","M","Meminta bantuan saat diperlukan bukan tanda kelemahan.","tokoh akhirnya meminta pertolongan kepada tetangga.","F"],["NJ151","URIP IKU URUP","N","Hidup hendaknya memberi manfaat dan menerangi kehidupan orang lain.","orang sederhana membantu banyak warga.","G"],["NJ152","MEMAYU HAYUNING BAWANA","N","Menjaga keharmonisan, keselamatan, dan kebaikan hubungan manusia dengan alam.","warga merawat sumber air dan lingkungan.","G"],["NJ153","SAPA NANDUR BAKAL NGUNDHUH","P","Setiap tindakan membawa akibat yang pada waktunya akan dirasakan.","seseorang yang menanam kebaikan menerima pertolongan saat membutuhkan.","G"],["NJ154","BECIK KETITIK, ALA KETARA","P","Kebaikan dan keburukan pada akhirnya akan tampak.","kebohongan terbongkar, sementara kejujuran terbukti.","G"],["NJ155","OJO KETUNGKUL MARANG KALUNGGUHAN","N","Jangan terobsesi pada jabatan hingga melupakan nilai kemanusiaan.","pejabat memilih mendengar keluhan warga daripada mengejar pujian.","G"],["NJ156","OJO KETUNGKUL MARANG KADONYAN","N","Jangan diperbudak harta dan kesenangan duniawi.","tokoh menyadari harta tidak menggantikan hubungan keluarga.","G"],["NJ157","URIP MUNG MAMPIR NGOMBE","P/N","Hidup di dunia bersifat sementara; gunakan waktu dengan bijak.","orang tua merenungkan perjalanan hidup bersama cucu.","G"],["NJ158","OJO LALI SANGKAN PARANING DUMADI","N","Ingat asal-usul dan tujuan kehidupan; jangan hidup tanpa arah.","tokoh merenungkan perjalanan hidup dan tanggung jawabnya.","G"],["NJ159","OJO NGENTEKKE WAKTU KANGGO DENDAM","M","Jangan menghabiskan hidup untuk memelihara dendam.","tokoh memilih menyelesaikan perselisihan dan melanjutkan hidup.","G"],["NJ160","OJO NGUKUR WONG SAKA BANDHA","M","Jangan menilai martabat seseorang hanya dari kekayaan.","orang sederhana menunjukkan ketulusan saat orang kaya membutuhkan bantuan.","G"],["NJ161","OJO NGUKUR WONG SAKA PAKAIAN","M","Jangan menilai karakter seseorang dari penampilan luar.","orang berpakaian sederhana ternyata memiliki keahlian dan kebaikan.","G"],["NJ162","OJO LALI WAKTU","M","Waktu yang berlalu tidak dapat dikembalikan.","seseorang menyadari kesempatan yang disia-siakan.","G"],["NJ163","OJO NUNDA KEBAIKAN","M","Lakukan kebaikan ketika kesempatan masih ada.","tokoh segera mengunjungi orang tua yang sedang menunggu.","G"],["NJ164","OJO NGENTEKKE URIP KANGGO PAMER","M","Jangan menjadikan hidup sebagai perlombaan pengakuan sosial.","tokoh berhenti membuat konten pamer dan mulai membantu sekitar.","G"],["NJ165","OJO LALI NGURI-URI KESENIAN JAWA","N","Rawat seni pertunjukan dan keterampilan tradisional agar tetap dikenal generasi berikutnya.","Anak muda belajar memainkan alat musik tradisional bersama seniman sepuh.","G"],["NJ166","OJO NGREMEHKE WONG CILIK","M","Hormati setiap orang tanpa melihat status sosial.","tokoh berkuasa meminta maaf kepada pekerja kecil.","G"],["NJ167","OJO NGANTI KALAH KARO KAREP","M","Kendalikan keinginan agar tidak menguasai keputusan.","tokoh menolak pembelian impulsif.","G"],["NJ168","URIP KUDU TANGGUNG JAWAB","M","Jalani hidup dengan bertanggung jawab atas pilihan, kewajiban, dan dampaknya terhadap orang lain.","Tokoh menepati kewajiban yang sempat diabaikan dan memperbaiki dampak tindakannya.","G"],["NJ169","OJO MUNG NGGOLEK PANGURIPAN, NING GOLEKNA PANGURIPAN SING APIK","M","Jangan sekadar mencari nafkah; bangun hidup yang bermakna dan bertanggung jawab.","pekerja memilih pekerjaan jujur meski hasilnya lebih sederhana.","G"],["NJ170","OJO LALI NGAPRESIASI WONG LIYO","M","Hargai kontribusi orang lain.","pemimpin menyebut nama semua anggota tim.","G"],["NJ171","OJO NGUNGKIT KEBAIKAN DEWE","M","Jangan terus mengungkit bantuan yang pernah diberikan.","tokoh menolong tanpa menagih pujian.","G"],["NJ172","OJO NGGOLEK MENANG DEWE","M","Hubungan baik lebih penting daripada selalu memenangkan perdebatan.","dua saudara mencari kesepakatan.","G"],["NJ173","OJO NGANTI KEKAYAAN NGILANGKE KELUARGA","M","Jangan sampai mengejar harta merusak hubungan keluarga.","tokoh menolak lembur yang tidak perlu demi hadir pada momen keluarga.","G"],["NJ174","OJO LALI NYAWANG DIRI","M","Luangkan waktu mengevaluasi perilaku dan tujuan hidup.","tokoh bercermin setelah menerima teguran.","G"],["NJ175","OJO LALI URIP KUWI ANA WATESÉ","M","Sadari keterbatasan manusia dan gunakan waktu dengan bijaksana.","orang tua mewariskan nasihat kepada cucunya.","G"],["NJ176","AJA LALI BASA LAN BUDAYA","N/M","Gunakan dan wariskan bahasa serta kebiasaan budaya yang baik dalam kehidupan sehari-hari.","Kakek mengajari cucu ungkapan Jawa dan menjelaskan kapan ungkapan itu digunakan.","H"],["NJ177","OJO NGREMEHKE BASA JAWA","M","Jangan malu mempelajari dan menggunakan bahasa Jawa.","anak muda berbicara Jawa dengan bangga kepada kakeknya.","H"],["NJ178","OJO LALI UNGGAH-UNGGUH BASA","N","Gunakan tingkat tutur bahasa Jawa secara tepat sebagai bentuk penghormatan kepada lawan bicara.","Pemuda memilih tutur krama ketika berbicara dengan orang yang lebih tua.","H"],["NJ179","OJO LALI TEMBUNG SING APIK","M","Pilih kata yang membangun dan tidak mempermalukan orang lain.","Tokoh mengganti kalimat kasar dengan ungkapan yang tegas tetapi tetap santun.","H"],["NJ180","OJO NGANTI ILANG TRADISI TULUNG-TINULUNG","N","Pertahankan kebiasaan saling membantu dalam masyarakat.","warga melakukan sambatan.","H"],["NJ181","OJO LALI REMBUG DESA","N","Keputusan masyarakat sebaiknya dibicarakan bersama.","warga duduk bermusyawarah di balai desa.","H"],["NJ182","OJO LALI NGURI-URI TEMBANG JAWA","N","Kenalkan tembang dan sastra lisan kepada generasi muda.","orang tua mengajarkan tembang dolanan.","H"],["NJ183","OJO LALI WAYANG LAN PIWULANGE","N","Kenali nilai moral dalam kisah pewayangan tanpa menyederhanakan tokohnya.","dalang memperlihatkan adegan wayang dan menjelaskan satu pelajaran.","H"],["NJ184","OJO NGREMEHKE GAMELAN","N","Hargai seni musik tradisional sebagai bagian warisan budaya.","anak muda belajar memainkan gamelan.","H"],["NJ185","OJO LALI ADAT SING APIK","N","Pertahankan adat yang membawa kebaikan dan hormati perbedaan praktik daerah.","keluarga menjalankan tradisi dengan penjelasan maknanya.","H"],["NJ186","OJO NGANTI RUSAK ALAM","N/M","Jangan merusak alam yang menopang kehidupan.","warga mencegah pencemaran sungai.","H"],["NJ187","NGREKSA BUMI, NGREKSA URIP","N/M","Menjaga bumi berarti menjaga kehidupan manusia.","warga menanam pohon dan menjaga mata air.","H"],["NJ188","OJO NGOTORI BANYU","M","Jangan mencemari sumber air bersama.","warga membersihkan sungai dari sampah.","H"],["NJ189","OJO NEBANG WIT SEMBARANGAN","M","Jangan merusak pohon tanpa pertimbangan dan pengelolaan.","warga menanam kembali pohon setelah penebangan terencana.","H"],["NJ190","OJO LALI NGURI-URI DESA","N/M","Rawat lingkungan desa dan fasilitas bersama.","pemuda memperbaiki jalan kampung.","H"],["NJ191","OJO NGANTI ILANG RASA HANDARBENI","N","Jangan kehilangan rasa memiliki terhadap lingkungan dan budaya.","warga merawat balai desa yang terbengkalai.","H"],["NJ192","OJO LALI NGHORMATI PANGURIPAN LIYO","N/M","Hormati kehidupan makhluk lain dan jangan bertindak semena-mena.","warga menjaga hewan ternak dan habitat sekitar.","H"],["NJ193","OJO NGREMEHKE PETANI","M","Hargai kerja petani yang menyediakan pangan.","keluarga menyadari perjalanan beras dari sawah ke meja makan.","H"],["NJ194","OJO LALI ASAL PANGAN","M","Jangan menyia-nyiakan makanan dan hargai proses produksinya.","anak mengambil makanan secukupnya.","H"],["NJ195","OJO MUNG GELEM DITULUNGI","M","Jangan hanya mau menerima bantuan; belajarlah ikut membantu ketika orang lain membutuhkan dan kita mampu.","Warga yang dulu sering dibantu kini datang membantu tetangga yang sedang kesusahan.","H"],["NJ196","OJO LALI NGAJENI SESEPUH","N/M","Hormati orang berpengalaman tanpa harus menerima semua pendapat tanpa berpikir kritis.","pemuda mendengarkan nasihat sesepuh lalu berdiskusi santun.","H"],["NJ197","OJO LALI SINAMBUNG GENERASI","N/M","Wariskan pengetahuan dan budaya kepada generasi selanjutnya.","kakek mengajari cucu membuat kerajinan tradisional.","H"],["NJ198","OJO LALI KENANGAN APIK","M","Tinggalkan kenangan baik melalui perilaku dan manfaat nyata.","warga mengenang seseorang yang dahulu suka membantu.","H"],["NJ199","OJO NINGGALKE UTANG LAN MASALAH","M","Selesaikan tanggung jawab agar tidak membebani keluarga yang ditinggalkan.","orang tua merapikan catatan kewajiban keluarga.","H"],["NJ200","NGERTI WATES, NGERTI PRIORITAS","M","Kenali batas kemampuan dan dahulukan hal yang paling penting agar hidup tetap seimbang.","Mbah Wiryo membantu Dimas menyusun prioritas antara pekerjaan, kesehatan, dan keluarga saat senja di pendopo.","H"]];
 
       const CHANGELOG = [
-        { version: "v2.49.0", date: "Beta Terbaru", summary: "TKS Studio Beta v2.49.0 — Serial Multi-Tema & Sistem Booking Episode (Ceramah, Podcast, Stand-Up, Edukasi, UMKM, Dakwah, Jawa, Nature & Drama): (1) 9 Blueprint Serial adaptif otomatis (CERAMAH, PODCAST, STANDUP, EDUKASI, UMKM, DAKWAH, JAWA, NATURE, DRAMA) + dropdown override 'Tipe Serial'. Ceramah & Kajian berseri kini mengunci profil Penceramah orang pertama & poin bahasan/dalil/aksi nyata (bukan cliffhanger sinetron atau aturan penghuni rumah!). Podcast/Talkshow mengunci Host + topik diskusi, pertanyaan inti & quote/teaser. Edukasi menyusun kurikulum bertahap; UMKM menyusun kalender kampanye; Nature/Ambient menyusun koleksi suasana Zero-VO tanpa karakter manusia. (2) Sistem Booking Episode lengkap di Series Bible: status 4 tahap (○ Rencana / 📅 Di-booking / ⏳ Produksi / ✓ Tayang), jadwal tanggal tayang target (Auto-Booking Harian/2-Hari/3-Hari/Mingguan saat generate), tag tema per episode, catatan produksi/dalil/pertanyaan, ringkasan jumlah booking, filter cepat (Semua/Booking/Belum/Tersimpan/Tayang), tombol '+ Tambah Episode' manual, dan hapus episode aman dengan konfirmasi. (3) Label antarmuka, tombol Saran AI, dan konteks generate Storyboard kini otomatis menyesuaikan blueprint serial aktif." },
+        { version: "v2.50.0", date: "Beta Terbaru", summary: "TKS Studio Beta v2.50.0 — Layout Preset-Pertama (Custom di Bawah), Detektor Bentrok Otomatis & Riset Gap Viral: (1) Susun ulang layar Visual & Video menjadi 2 zona jelas: ATAS = Preset & Produksi Cepat (Rumah Produksi, Mode, Ringkasan Preset vs Custom, Panel Kontekstual Preset, Judul/Premis, DNA & Tombol Generate); BAWAH = Pengaturan Custom / Lanjutan yang bisa dilipat (Format Video, 52 Genre, Sutradara, Dalil Card, Kontrol Durasi, Target Durasi, 16 Gaya Visual, Rasio & Engine Gambar) dengan penghitung berapa setting yang di-override. (2) Fix bug serius lintas Rumah Produksi dari hasil analisa 7 screenshot: switchProductionHouse() kini otomatis mereset Format 'Orasi / Ceramah Langsung' (LIVE_STAGE_SPEECH) dan 'Tipe Serial' manual agar tidak nyangkut saat pindah dari Ceramah ke Dakwah/Jawa/Drama/Edukasi/UMKM. (3) Tambah Detektor Bentrok Otomatis di Ringkasan Preset dengan tombol 1-klik 'Sesuaikan ke Serial' / 'Ganti ke Berdialog' / 'Reset Tipe Otomatis' + perjelas pesan DNA saat serial aktif sudah punya daftar tokoh sendiri. (4) Tambah fitur baru '📊 Riset Gap & Rencana Aksi' di Viral Short (10–30 dtk): input topik/tren, target penonton, tujuan (Komentar/Share/Follow/Jualan), & catatan kompetitor → hasilkan Skor Kesiapan Viral, 3 Gap Analysis + Solusi, Rencana Aksi per Detik, dan tombol 1-klik 'Terapkan ke Produksi'." },
+        { version: "v2.49.0", date: "Beta Sebelumnya", summary: "TKS Studio Beta v2.49.0 — Serial Multi-Tema & Sistem Booking Episode (Ceramah, Podcast, Stand-Up, Edukasi, UMKM, Dakwah, Jawa, Nature & Drama): (1) 9 Blueprint Serial adaptif otomatis (CERAMAH, PODCAST, STANDUP, EDUKASI, UMKM, DAKWAH, JAWA, NATURE, DRAMA) + dropdown override 'Tipe Serial'. Ceramah & Kajian berseri kini mengunci profil Penceramah orang pertama & poin bahasan/dalil/aksi nyata (bukan cliffhanger sinetron atau aturan penghuni rumah!). Podcast/Talkshow mengunci Host + topik diskusi, pertanyaan inti & quote/teaser. Edukasi menyusun kurikulum bertahap; UMKM menyusun kalender kampanye; Nature/Ambient menyusun koleksi suasana Zero-VO tanpa karakter manusia. (2) Sistem Booking Episode lengkap di Series Bible: status 4 tahap (○ Rencana / 📅 Di-booking / ⏳ Produksi / ✓ Tayang), jadwal tanggal tayang target (Auto-Booking Harian/2-Hari/3-Hari/Mingguan saat generate), tag tema per episode, catatan produksi/dalil/pertanyaan, ringkasan jumlah booking, filter cepat (Semua/Booking/Belum/Tersimpan/Tayang), tombol '+ Tambah Episode' manual, dan hapus episode aman dengan konfirmasi. (3) Label antarmuka, tombol Saran AI, dan konteks generate Storyboard kini otomatis menyesuaikan blueprint serial aktif." },
         { version: "v2.48.0", date: "Beta Sebelumnya", summary: "TKS Studio Beta v2.48.0 — Paket Audio Pro (SFX Synthesizer + Ambience Lokasi + Auto-Cue Dialog): (1) 14 SFX bawaan Web Audio API 100% gratis & bebas copyright (Ba-Dum-Tss, Slide Whistle Naik/Turun, Boing, Dun-Dun-Dun, Sad Trombone, Krik-Krik, Whoosh, Ding!, Record Scratch, Bubble Pop, Bonk, Shock Chord, Tepuk Tangan Halus) yang berbunyi identik di Live Preview Player maupun Export MP4 (OfflineAudioContext) & WebM. (2) 7 Ambience / Suara Lokasi prosedural seamless loop (Ruang Tamu/Kipas, Pagi Kampung/Burung, Hujan Rintik, Malam Jangkrik, Warung/Pasar Halus, Dapur Memasak, Kelas/Studio Tenang) lengkap dengan slider volume & Auto-Ducking saat dialog berjalan. (3) Kontrol '+ SFX' & tombol dengar cepat '▶' di setiap baris Dialog Turn-Taking serta level Scene, tombol 1-klik '✨ Auto-Pasang SFX' (menganalisis emosi, teks punchline, & sfxCue), sinkronisasi timing akurat dari stitcher dialog multi-suara, limiter anti-distorsi, serta tersimpan otomatis di workspace & backup Google Drive." },
         { version: "v2.47.0", date: "Beta Sebelumnya", summary: "TKS Studio Beta v2.47.0 — Kunci Hapus Admin, Edit Judul Episode, Filter Cast Poster & Anti-Duplikat Dialog: (1) Pengaman hapus kredensial ala menu Admin: tambah toggle '🔒 Kunci Hapus Kredensial' (default ON) di modal API Key, modal konfirmasi kustom dengan fokus aman di Batal, verifikasi ketik kata 'HAPUS' untuk aksi massal (Hapus Semua Key, Hapus Tema DNA, Kosongkan Antrean), Undo Toast 10 detik ('↩ Urungkan'), dan Sampah Pemulihan Lokal (10 item terakhir untuk Gemini Key, Cloudflare Worker URL/Token, & DNA). Melindungi 7 tombol hapus yang sebelumnya 1-klik tanpa konfirmasi. (2) Tambah tombol '✎ Edit Judul / Premis' langsung di setiap kartu episode Series Bible 100 Episode (ubah judul, sinopsis & cliffhanger sebelum generate storyboard). (3) Fix Poster Film Hollywood & Master Prompt Google Flow yang kemasukan karakter tidak relevan (mis. Pak Slamet/Kurir/Sinta): filter otomatis cast relevan episode/scene + chip centang tokoh manual di atas Poster + pembersih catatan editor/Jawa & teks 'from ... Ep X' lama. (4) Cegah dialog berulang antar-batch (mis. Scene 2 → Scene 3 beda tokoh): kirim riwayat dialog terpakai ke batch berikutnya + detektor kemiripan dialog otomatis & banner lompat cepat. (5) Sinkron jeda dinamis komedi di Prompt Arahan Suara (tidak lagi mengunci 350ms), judul pendek rapi di Thumbnail High-CTR, dan header Antrean Multi-Seri netral saat di mode Bebas/Drama." },
         { version: "v2.46.0", date: "Beta Sebelumnya", summary: "TKS Studio Beta v2.46.0 — Fix Intonasi Komedi POV, Restore Kategori Google Drive & Isolasi Hero Bersih: (1) Perbaiki intonasi/prosodi TTS Dialog Komedi POV: setiap baris kini membawa konteks giliran sebelumnya (tanpa dibacakan), panduan nada tanda baca (?/!/.../—), pembeda kata kembar/berulang, dan disambiguasi homograf Indonesia (tahu, bisa, apel, masa, kali, mental, serang, teras, kecap, seri) agar kata pendek tidak datar atau berubah makna; trim hening mati PCM + jeda dinamis 115–260 ms. (2) Fix bug load Google Drive yang memunculkan kategori 'Kisah Islami & Hikmah' pada proyek POV Komedi: captureProjectSettings() & buildFullProjectPayload() kini menyimpan activeHouse, activeBrandId, selectedVoiceStyle, selectedVoiceId, dan dnaSeriesFilter; applyFullProjectPayload() & restoreActiveWorkspaceFromDb() memulihkan seluruh riwayat terakhir plus resolusi alias genre otomatis untuk file Drive lama. (3) Perketat isolasi & sanitasi Hero POV: tambah cleanSpeakerName(), isValidHeroSpeakerName(), dan sanitizeHeroRole() agar dialog/nomor adegan tidak pernah terbawa ke peran/nama Hero; getActiveDnaList() & merge DNA saat load Drive mencegah Hero proyek/serial lain ikut masuk ke POV aktif." },
@@ -6619,11 +6698,14 @@ function corsHeaders() {
         const isOn = state.useDnaInGenerate && activeList.length > 0;
         banner.classList.toggle("is-off", !isOn);
         const names = activeList.slice(0, 5).map(d => d.name).join(", ") + (activeList.length > 5 ? ` +${activeList.length - 5}` : "");
+        const openSeriesChars = (state.workflowMode === "SERIES" && Array.isArray(state.seriesBible?.characters)) ? state.seriesBible.characters.length : 0;
         const msg = isOn
           ? `🧬 Ikut ke naskah (${activeList.length}/${total}): ${names}`
           : (!state.useDnaInGenerate
               ? `🧬 Tanpa DNA — AI akan membuat tokoh baru (data ${total} DNA tetap tersimpan aman).`
-              : `🧬 Semua DNA nonaktif — AI akan membuat tokoh baru.`);
+              : (openSeriesChars > 0
+                  ? `🧬 DNA global nonaktif — serial terbuka sudah menyimpan ${openSeriesChars} tokoh sendiri (aman).`
+                  : `🧬 Semua DNA nonaktif — AI akan membuat tokoh baru.`));
         banner.replaceChildren(
           el("span", { style: "flex:1;min-width:170px;line-height:1.35", text: msg }),
           el("button", {
@@ -9545,6 +9627,11 @@ function corsHeaders() {
         state.activeHouse = h.id;
         localStorage.setItem(STORAGE_KEYS.ACTIVE_HOUSE, h.id);
         if (applyDefaults) {
+          // v2.50.0: Reset manual series blueprint override & stale LIVE_STAGE_SPEECH when switching houses
+          state.seriesBlueprintOverride = "AUTO";
+          if (h.id !== "SIARAN" && state.videoFormat === "LIVE_STAGE_SPEECH") {
+            state.videoFormat = (h.id === "NATURE") ? "PURE_AMBIENT" : "DIALOGUE";
+          }
           if (h.id !== "NATURE" && (prevHouse === "NATURE" || state.videoFormat === "PURE_AMBIENT" || state.dnaSeriesFilter === "NONE")) {
             state.useDnaInGenerate = true;
             localStorage.setItem(STORAGE_KEYS.USE_DNA, "true");
@@ -9729,7 +9816,143 @@ function corsHeaders() {
         if (typeof renderDalilVerifyPanel === "function") renderDalilVerifyPanel();
         if (typeof renderNjQueuePanel === "function") renderNjQueuePanel();
         if (typeof window.__syncWorkflowUI === "function") window.__syncWorkflowUI();
+        if (typeof renderPresetSummaryBox === "function") renderPresetSummaryBox();
         showToast(`${h.icon} Rumah Produksi aktif: ${h.label}`);
+      }
+      // v2.50.0: Live Preset vs Custom Summary & Conflict Detector (fixes cross-house/series mismatch)
+      function detectStudioConflicts() {
+        const conflicts = [];
+        const h = getHouseObj();
+        const sb = (state.workflowMode === "SERIES") ? state.seriesBible : null;
+        const bpNow = resolveSeriesBlueprint();
+        if (sb) {
+          const sbType = String(sb.seriesType || "").toUpperCase();
+          const sbHouse = String(sb.houseId || "").toUpperCase();
+          const targetHouseMap = { JAWA: "JAWA", EDUKASI: "EDUKASI", UMKM: "UMKM", NATURE: "NATURE", DAKWAH: "DAKWAH", CERAMAH: "SIARAN", PODCAST: "SIARAN", STANDUP: "SIARAN", DRAMA: "DRAMA" };
+          const expectedHouse = sbHouse || targetHouseMap[sbType] || "";
+          if (expectedHouse && expectedHouse !== h.id) {
+            const expHouseObj = getHouseObj(expectedHouse);
+            conflicts.push({
+              id: "HOUSE_VS_SERIES",
+              msg: `Serial terbuka "${(sb.seriesTitle || "Serial").slice(0, 38)}" bertipe ${expHouseObj.icon} ${expHouseObj.label}, tetapi Preset aktif masih ${h.icon} ${h.label}.`,
+              btnLabel: `↻ Sesuaikan ke ${expHouseObj.label}`,
+              fix: () => syncStudioToOpenSeries()
+            });
+          }
+          if (sbType && state.seriesBlueprintOverride && state.seriesBlueprintOverride !== "AUTO" && state.seriesBlueprintOverride !== sbType) {
+            conflicts.push({
+              id: "OVERRIDE_VS_SERIES",
+              msg: `Dropdown Tipe Serial terkunci manual (${bpNow.shortLabel}), berbeda dari serial terbuka (${(SERIES_BLUEPRINTS[sbType]?.shortLabel) || sbType}).`,
+              btnLabel: "↻ Reset ke Otomatis",
+              fix: () => { state.seriesBlueprintOverride = "AUTO"; if (typeof window.__syncWorkflowUI === "function") window.__syncWorkflowUI(); renderPresetSummaryBox(); }
+            });
+          }
+        }
+        const multiCharBp = ["DRAMA", "JAWA", "PODCAST", "EDUKASI", "UMKM"].includes(bpNow.id);
+        const multiCharSeries = sb && Array.isArray(sb.characters) && sb.characters.length >= 2;
+        if (state.videoFormat === "LIVE_STAGE_SPEECH" && (multiCharSeries || (state.workflowMode === "SERIES" && multiCharBp))) {
+          conflicts.push({
+            id: "ORASI_ON_MULTICHAR",
+            msg: `Format Video masih "Orasi / Ceramah Langsung" (1 suara terkunci) padahal serial ini multi-karakter / dialog.`,
+            btnLabel: "→ Ganti ke Berdialog",
+            fix: () => {
+              state.videoFormat = "DIALOGUE";
+              if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+              if (typeof window.__syncWorkflowUI === "function") window.__syncWorkflowUI();
+              renderPresetSummaryBox();
+              showToast("Format Video diubah ke Video Berdialog.");
+            }
+          });
+        }
+        return conflicts;
+      }
+      function syncStudioToOpenSeries() {
+        const sb = state.seriesBible;
+        if (!sb) return;
+        const sbType = String(sb.seriesType || "").toUpperCase();
+        const targetHouseMap = { JAWA: "JAWA", EDUKASI: "EDUKASI", UMKM: "UMKM", NATURE: "NATURE", DAKWAH: "DAKWAH", CERAMAH: "SIARAN", PODCAST: "SIARAN", STANDUP: "SIARAN", DRAMA: "DRAMA" };
+        const targetHouse = (sb.houseId && PRODUCTION_HOUSES.some(x => x.id === sb.houseId))
+          ? sb.houseId
+          : (targetHouseMap[sbType] || "DRAMA");
+        if (targetHouse === "SIARAN") {
+          const bs = getBroadcastStudio();
+          if (sbType === "PODCAST") bs.modeId = "PODCAST_ISLAMI";
+          else if (sbType === "STANDUP") bs.modeId = "STANDUP_COMEDY";
+          else bs.modeId = "CERAMAH_ISLAMI";
+          saveBroadcastStudio();
+        }
+        switchProductionHouse(targetHouse, true);
+        if (sbType === "DRAMA" || sbType === "JAWA" || sbType === "PODCAST") {
+          state.videoFormat = "DIALOGUE";
+        }
+        state.seriesBlueprintOverride = "AUTO";
+        if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+        if (typeof window.__syncWorkflowUI === "function") window.__syncWorkflowUI();
+        renderPresetSummaryBox();
+        showToast(`Preset disinkronkan ke serial "${(sb.seriesTitle || "").slice(0, 32)}".`);
+      }
+      function countCustomOverrides() {
+        const h = getHouseObj();
+        let n = 0;
+        if (state.videoGenre?.id && h.genreId && state.videoGenre.id !== h.genreId && h.id !== "SIARAN" && h.id !== "NATURE") n++;
+        if (state.seriesBlueprintOverride && state.seriesBlueprintOverride !== "AUTO") n++;
+        if (state.directorProfile && state.directorProfile !== "AUTO" && !(h.id === "JAWA" && state.directorProfile === "JAWA_POETIC") && !(h.id === "NATURE" && state.directorProfile === "NATURE_SLOW") && !(h.id === "EDUKASI" && state.directorProfile === "DOCU") && !((h.id === "UMKM" || h.id === "VIRAL") && state.directorProfile === "VIRAL")) n++;
+        if (state.customEpisodeDurationSec && state.customEpisodeDurationSec >= 10) n++;
+        if (state.videoVisualStyle?.id && state.videoVisualStyle.id !== "cinematic") n++;
+        return n;
+      }
+      function renderPresetSummaryBox() {
+        const box = document.getElementById("presetSummaryBox");
+        const cntBadge = document.getElementById("customSettingsCountBadge");
+        const customCnt = countCustomOverrides();
+        if (cntBadge) {
+          cntBadge.textContent = customCnt > 0 ? `${customCnt} Custom Aktif` : "Ikut Preset";
+          cntBadge.className = customCnt > 0 ? "status-pill-accent" : "badge";
+        }
+        if (!box) return;
+        const h = getHouseObj();
+        const fmtObj = VIDEO_FORMATS.find(f => f.id === state.videoFormat);
+        const bp = resolveSeriesBlueprint();
+        const durLbl = state.customEpisodeDurationSec
+          ? `${state.customEpisodeDurationSec} dtk`
+          : (state.videoDuration?.label || "1 Menit");
+        const conflicts = detectStudioConflicts();
+        const isFmtCustom = (state.videoFormat === "LIVE_STAGE_SPEECH" && h.id !== "SIARAN");
+        const isGenreCustom = (h.id !== "SIARAN" && h.id !== "NATURE" && state.videoGenre?.id !== h.genreId);
+        const isBpCustom = (state.seriesBlueprintOverride && state.seriesBlueprintOverride !== "AUTO");
+        const chips = el("div", { className: "preset-summary-chips" },
+          el("span", { className: "preset-chip is-preset", text: `PRESET: ${h.icon} ${h.label}` }),
+          el("span", { className: `preset-chip ${isGenreCustom ? "is-custom" : "is-preset"}`, text: `${isGenreCustom ? "CUSTOM" : "✓"} ${state.videoGenre?.name || "-"}` }),
+          el("span", { className: `preset-chip ${isFmtCustom ? "is-custom" : ""}`, text: `${fmtObj?.label || state.videoFormat}` }),
+          ...(state.workflowMode === "SERIES" ? [el("span", { className: `preset-chip ${isBpCustom ? "is-custom" : ""}`, text: `${bp.icon} ${bp.shortLabel}` })] : []),
+          el("span", { className: "preset-chip", text: `⏱ ${durLbl} (${state.defaultSceneDurationSec || 10}s/sc)` }),
+          el("span", { className: "preset-chip", text: `📐 ${state.videoRatio}` }),
+          el("span", { className: "preset-chip", text: `🎨 ${state.videoVisualStyle?.name || "Sinematik"}` })
+        );
+        const head = el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap" },
+          el("span", { style: "font-size:12px;font-weight:700;color:var(--primary)", text: conflicts.length ? `⚠️ Terdeteksi ${conflicts.length} Setelan Bentrok` : "✓ Ringkasan Preset Aktif (Hijau = Preset • Kuning = Custom)" }),
+          el("button", {
+            className: "chip", type: "button", style: "min-height:28px;padding:2px 10px;font-size:11px;font-weight:700",
+            text: customCnt > 0 ? `⚙️ Ubah Custom (${customCnt}) ↓` : "⚙️ Ubah Custom ↓",
+            onClick: () => {
+              const body = document.getElementById("customSettingsBody");
+              const arrow = document.getElementById("customSettingsArrow");
+              if (body) { body.style.display = "flex"; }
+              if (arrow) { arrow.textContent = "▲"; }
+              document.getElementById("customSettingsBox")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          })
+        );
+        const nodes = [head, chips];
+        if (conflicts.length) {
+          nodes.push(el("div", { className: "conflict-alert-box" },
+            ...conflicts.map(cf => el("div", { className: "conflict-row" },
+              el("span", { style: "flex:1;min-width:190px", text: `⚠️ ${cf.msg}` }),
+              el("button", { className: "conflict-fix-btn", type: "button", text: cf.btnLabel, onClick: cf.fix })
+            ))
+          ));
+        }
+        box.replaceChildren(...nodes);
       }
       function renderProductionHouseBar() {
         const bar = document.getElementById("productionHouseBar");
@@ -10241,6 +10464,10 @@ function corsHeaders() {
           durationSec: Number(state.viralCreator?.durationSec) || 15,
           platform: state.viralCreator?.platform || "ALL",
           nicheStyle: state.viralCreator?.nicheStyle || "STORY_HOOK",
+          gapGoal: state.viralCreator?.gapGoal || "KOMENTAR",
+          gapAudience: String(state.viralCreator?.gapAudience || "").slice(0, 180),
+          gapCompetitor: String(state.viralCreator?.gapCompetitor || "").slice(0, 260),
+          lastGapPlan: state.viralCreator?.lastGapPlan || null,
           lastIdeas: Array.isArray(state.viralCreator?.lastIdeas) ? state.viralCreator.lastIdeas.slice(0, 6) : [],
           lastMultiPack: state.viralCreator?.lastMultiPack || null,
           lastHooksAb: Array.isArray(state.viralCreator?.lastHooksAb) ? state.viralCreator.lastHooksAb.slice(0, 5) : []
@@ -10414,16 +10641,76 @@ function corsHeaders() {
         );
         const actRow = el("div", { className: "row", style: "gap:8px;flex-wrap:wrap" },
           el("button", {
-            className: "btn-primary", type: "button", style: "flex:1;min-width:190px;min-height:36px;font-size:12px",
+            className: "btn-primary", type: "button", style: "flex:1;min-width:180px;min-height:36px;font-size:12px",
             text: `⚡ Aktifkan Viral Short ${vc.durationSec} dtk (9:16)`,
             onClick: () => applyViralShortPreset(vc.durationSec)
           }),
           el("button", {
-            className: "btn-outline", type: "button", style: "flex:1;min-width:170px;min-height:36px;font-size:12px",
+            className: "btn-outline", type: "button", style: "flex:1;min-width:155px;min-height:36px;font-size:12px",
             text: "💡 Racik 3 Ide Viral AI",
             onClick: () => generateViralIdeasAi()
+          }),
+          el("button", {
+            className: "btn-outline", type: "button", style: "flex:1;min-width:170px;min-height:36px;font-size:12px;border-color:var(--secondary);color:var(--secondary)",
+            text: "📊 Riset Gap & Rencana Aksi",
+            onClick: () => generateViralGapPlanAi()
           })
         );
+        const gapInputs = el("div", { style: "background:var(--surface);border:1px solid var(--outline-var);border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:6px" },
+          el("div", { className: "section-sub", style: "font-size:11px;font-weight:700;color:var(--primary)", text: "📊 Brief Riset Gap Pra-Produksi (Opsional — mempertajam skor hook & rencana detik per detik)" }),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            el("input", {
+              type: "text", value: vc.gapAudience || "", placeholder: "Target penonton (mis: Ibu rumah tangga / pekerja muda)",
+              style: "flex:1;min-width:180px;min-height:34px;font-size:11.5px",
+              onInput: (e) => { vc.gapAudience = e.target.value; saveViralCreator(); }
+            }),
+            (() => {
+              const sel = el("select", {
+                style: "width:auto;min-height:34px;font-size:11.5px;border-radius:10px",
+                onChange: (e) => { vc.gapGoal = e.target.value; saveViralCreator(); }
+              },
+                ...[["KOMENTAR", "Tujuan: Komentar"], ["SHARE", "Tujuan: Share / Simpan"], ["FOLLOW", "Tujuan: Follow Baru"], ["JUALAN", "Tujuan: Klik / Jualan"]].map(([v, lbl]) => {
+                  const o = el("option", { value: v, text: lbl });
+                  if ((vc.gapGoal || "KOMENTAR") === v) o.selected = true;
+                  return o;
+                })
+              );
+              return sel;
+            })()
+          ),
+          el("input", {
+            type: "text", value: vc.gapCompetitor || "", placeholder: "Catatan kompetitor / masalah audiens (mis: video lain terlalu lambat di awal)",
+            style: "width:100%;min-height:34px;font-size:11.5px",
+            onInput: (e) => { vc.gapCompetitor = e.target.value; saveViralCreator(); }
+          })
+        );
+        const gapOut = el("div", { id: "viralGapOut", style: "display:flex;flex-direction:column;gap:6px" });
+        if (vc.lastGapPlan && typeof vc.lastGapPlan === "object") {
+          const gp = vc.lastGapPlan;
+          gapOut.appendChild(el("div", { className: "gap-plan-card" },
+            el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap" },
+              el("strong", { style: "color:var(--primary);font-size:12.5px", text: `📊 Hasil Riset Gap — Kesiapan Viral: ${gp.readinessScore || 80}/100` }),
+              el("button", {
+                className: "btn-primary", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11px",
+                text: "✓ Terapkan ke Produksi",
+                onClick: () => {
+                  applyViralShortPreset(vc.durationSec);
+                  const vt = document.getElementById("videoTitle");
+                  if (vt) vt.value = `${gp.recommendedTitle || ""} — Hook 0-2 dtk: ${gp.hookLine || ""}`.trim();
+                  const genBtn = document.getElementById("btnGenStoryboard");
+                  if (genBtn) genBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+                  showToast("Rencana Aksi Viral diterapkan! Langsung tekan Generate.");
+                }
+              })
+            ),
+            el("div", { style: "font-size:11.5px", text: `🪝 Hook 0–2 dtk: "${gp.hookLine || "-"}"` }),
+            el("div", { style: "font-size:11px;font-weight:700;color:#8C5A12;margin-top:2px", text: "3 Celah (Gap Analysis) & Solusi:" }),
+            ...(Array.isArray(gp.gaps) ? gp.gaps.map((g, i) => el("div", { className: "gap-row-item", text: `${i + 1}. Masalah: ${g.issue} → Solusi: ${g.fix}` })) : []),
+            el("div", { style: "font-size:11px;font-weight:700;color:var(--primary);margin-top:2px", text: `Rencana Aksi ${vc.durationSec} Detik:` }),
+            ...(Array.isArray(gp.actionSteps) ? gp.actionSteps.map(s => el("div", { style: "font-size:11.5px", text: `• [${s.time}] ${s.action}` })) : []),
+            gp.ctaTip ? el("div", { style: "font-size:11px;color:var(--muted)", text: `🎯 CTA Penutup: ${gp.ctaTip}` }) : el("span")
+          ));
+        }
         const ideasOut = el("div", { id: "viralIdeasOut", style: "display:flex;flex-direction:column;gap:7px" });
         if (Array.isArray(vc.lastIdeas) && vc.lastIdeas.length) {
           vc.lastIdeas.forEach((idObj, idx) => {
@@ -10449,7 +10736,42 @@ function corsHeaders() {
             ));
           });
         }
-        box.replaceChildren(header, durRow, platRow, actRow, ideasOut, el("div", { className: "helper", style: "font-size:11px", text: "Tips: Setelah storyboard jadi, gunakan tombol 'Cek Tata Krama & Hook', '3 Hook A/B', dan 'Paket 3 Sosmed' di bagian atas hasil storyboard." }));
+        box.replaceChildren(header, durRow, platRow, gapInputs, actRow, gapOut, ideasOut, el("div", { className: "helper", style: "font-size:11px", text: "Catatan jujur: Riset Gap ini memakai kerangka strategi konten short-form & input brief Anda (bukan scraping live TikTok). Setelah storyboard jadi, pakai 'Cek Tata Krama & Hook', '3 Hook A/B', dan 'Paket 3 Sosmed'." }));
+      }
+      async function generateViralGapPlanAi() {
+        const vc = state.viralCreator || DEFAULT_VIRAL_CREATOR;
+        const topic = (document.getElementById("videoTitle")?.value || "").trim() || "masalah sehari-hari yang dekat dengan penonton Indonesia";
+        const aud = String(vc.gapAudience || "").trim() || "Penonton umum Indonesia (18–45 tahun)";
+        const comp = String(vc.gapCompetitor || "").trim() || "Banyak video sejenis terasa lambat di awal dan kurang twist/CTA";
+        const goalMap = { KOMENTAR: "Memancing komentar aktif", SHARE: "Memicu share & save", FOLLOW: "Menambah follower baru", JUALAN: "Mendorong klik / minat beli" };
+        const goalLbl = goalMap[vc.gapGoal] || goalMap.KOMENTAR;
+        const platLabel = vc.platform === "ALL" ? "IG Reels, YT Shorts & FB Reels" : vc.platform;
+        const box = document.getElementById("viralGapOut");
+        if (box) renderLoading(box, `Menyusun Riset Gap & Rencana Aksi ${vc.durationSec} dtk untuk ${platLabel}...`);
+        try {
+          const json = await callGeminiJson(
+            `Anda adalah Senior Short-Form Strategist Indonesia. Susun Riset Gap Analysis & Rencana Aksi Pra-Produksi untuk video pendek ${vc.durationSec} detik (rasio 9:16).\nTopik / Tren: ${topic}\nPlatform: ${platLabel}\nTarget Penonton: ${aud}\nTujuan Utama: ${goalLbl}\nCatatan Masalah / Kompetitor: ${comp}\n\nWajib berikan:\n- readinessScore (integer 50–98)\n- recommendedTitle (singkat, tajam)\n- hookLine (1 kalimat pembuka 0–2 detik tanpa basa-basi 'Halo guys')\n- gaps: tepat 3 celah konkret (issue + fix)\n- actionSteps: 3–4 langkah berurutan sesuai durasi total ${vc.durationSec} dtk (mis. '0-2 dtk', '2-6 dtk', '6-${vc.durationSec} dtk')\n- ctaTip (pemicu ${goalLbl} yang natural).`,
+            {
+              type: "OBJECT",
+              properties: {
+                readinessScore: { type: "INTEGER" },
+                recommendedTitle: { type: "STRING" },
+                hookLine: { type: "STRING" },
+                gaps: { type: "ARRAY", items: { type: "OBJECT", properties: { issue: { type: "STRING" }, fix: { type: "STRING" } }, required: ["issue", "fix"] } },
+                actionSteps: { type: "ARRAY", items: { type: "OBJECT", properties: { time: { type: "STRING" }, action: { type: "STRING" } }, required: ["time", "action"] } },
+                ctaTip: { type: "STRING" }
+              },
+              required: ["readinessScore", "recommendedTitle", "hookLine", "gaps", "actionSteps", "ctaTip"]
+            },
+            { validate: (d) => !!(d?.hookLine && Array.isArray(d?.gaps) && Array.isArray(d?.actionSteps)) }
+          );
+          vc.lastGapPlan = json;
+          saveViralCreator();
+          renderViralCreatorPanel();
+          showToast("📊 Riset Gap & Rencana Aksi siap! Klik 'Terapkan ke Produksi'.");
+        } catch (err) {
+          if (box) renderError(box, err.message || String(err), generateViralGapPlanAi);
+        }
       }
 
       // v2.25.0: Nature & Village Healing Studio (Ide 1 + 2 + 3)
@@ -17350,6 +17672,7 @@ function corsHeaders() {
                   })());
           if (typeof updateDnaActiveBanner === "function") updateDnaActiveBanner();
           if (typeof updateActiveWorkspaceBanner === "function") updateActiveWorkspaceBanner();
+          if (typeof renderPresetSummaryBox === "function") renderPresetSummaryBox();
         };
         window.__syncWorkflowUI = syncWorkflowUI;
         document.getElementById("seriesBlueprintOverride")?.addEventListener("change", (e) => {
@@ -17536,8 +17859,21 @@ function corsHeaders() {
           document.getElementById("guideArrow").textContent = open ? "▼" : "▲";
         });
 
+        // Collapsible Custom / Advanced Settings Drawer (v2.50.0)
+        document.getElementById("btnToggleCustomSettings")?.addEventListener("click", () => {
+          const body = document.getElementById("customSettingsBody");
+          const arrow = document.getElementById("customSettingsArrow");
+          if (!body) return;
+          const open = body.style.display === "flex";
+          body.style.display = open ? "none" : "flex";
+          if (arrow) arrow.textContent = open ? "▼" : "▲";
+        });
+        document.getElementById("btnJumpBackToGenerate")?.addEventListener("click", () => {
+          document.getElementById("btnGenStoryboard")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+
         const refFormats = () => document.getElementById("videoFormatGrid").replaceChildren(...VIDEO_FORMATS.map(f =>
-          el("button", { className: `mode-card ${f.id === state.videoFormat ? "active" : ""}`, style: "flex:1;min-width:190px", type: "button", onClick: () => { state.videoFormat = f.id; refFormats(); if (typeof renderNatureStudioPanel === "function") renderNatureStudioPanel(); } },
+          el("button", { className: `mode-card ${f.id === state.videoFormat ? "active" : ""}`, style: "flex:1;min-width:190px", type: "button", onClick: () => { state.videoFormat = f.id; refFormats(); if (typeof renderNatureStudioPanel === "function") renderNatureStudioPanel(); if (typeof window.__syncWorkflowUI === "function") window.__syncWorkflowUI(); } },
             el("div", { className: "fmt-card-inner" },
               el("span", { className: "menu-thumb", style: `background:${f.bg || "linear-gradient(135deg,#0B4232,#1F6E54)"}`, text: f.icon || "🎬" }),
               el("div", { style: "min-width:0" },
@@ -17573,7 +17909,7 @@ function corsHeaders() {
           if (agEl) agEl.textContent = `✓ ${state.videoGenre.icon || "🎬"} ${state.videoGenre.name}`;
           document.getElementById("videoGenreGrid").replaceChildren(...list.map(g => {
             const active = g.id === state.videoGenre.id;
-            return el("button", { className: `fw-card ${active ? "active" : ""}`, type: "button", onClick: () => { state.videoGenre = g; refGenres(); renderDirectorProfiles(); renderJawaProPanel(); } },
+            return el("button", { className: `fw-card ${active ? "active" : ""}`, type: "button", onClick: () => { state.videoGenre = g; refGenres(); renderDirectorProfiles(); renderJawaProPanel(); syncWorkflowUI(); } },
               el("div", { className: "genre-card-head" },
                 el("span", { className: "menu-thumb", style: `background:${g.bg || "linear-gradient(135deg,#0B4232,#1F6E54)"}`, text: g.icon || "🎬" }),
                 el("div", { style: "min-width:0;text-align:left;flex:1" },
@@ -17660,7 +17996,7 @@ function corsHeaders() {
             const active = s.id === state.videoVisualStyle.id;
             return el("button", {
               className: `fw-card ${active ? "active" : ""}`, type: "button",
-              onClick: () => { state.videoVisualStyle = s; refVStyles16(); }
+              onClick: () => { state.videoVisualStyle = s; refVStyles16(); syncWorkflowUI(); }
             },
               el("div", { className: "genre-card-head" },
                 el("span", { className: "menu-thumb", style: `background:${s.bg || "linear-gradient(135deg,#0B4232,#1F6E54)"}`, text: s.icon || "🎨" }),
@@ -17675,7 +18011,7 @@ function corsHeaders() {
         };
         refVStyles16();
 
-        const refVRatio = () => renderChips("videoRatioChips", ASPECT_RATIOS, x => `${x.id === state.videoRatio ? "✓ " : "📐 "}${x.id}`, x => x.id === state.videoRatio, x => { state.videoRatio = x.id; refVRatio(); }, "chip accent");
+        const refVRatio = () => renderChips("videoRatioChips", ASPECT_RATIOS, x => `${x.id === state.videoRatio ? "✓ " : "📐 "}${x.id}`, x => x.id === state.videoRatio, x => { state.videoRatio = x.id; refVRatio(); syncWorkflowUI(); }, "chip accent");
         refVRatio();
 
         const ENGINE_ICON = { CLOUDFLARE_WORKER: "⚡", GEMINI_API: "✨", GOOGLE_FLOW: "↗" };
