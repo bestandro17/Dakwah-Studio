@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
   <link rel="manifest" href="manifest.json" />
-  <title>TKS Studio Beta v2.48.0 — SFX Komedi, Ambience Lokasi &amp; Auto-Cue Dialog</title>
+  <title>TKS Studio Beta v2.49.0 — Serial Multi-Tema &amp; Booking Episode (Ceramah, Podcast, Edukasi &amp; Drama)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -649,6 +649,33 @@
       font-size: 11px; font-weight: 800; color: var(--primary); letter-spacing: 0.02em;
       display: flex; align-items: center; gap: 6px; margin-top: 4px;
     }
+    .booking-summary-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      padding: 8px 10px; border-radius: 10px; background: var(--surface-low); border: 1px solid var(--outline-var);
+      font-size: 11.5px;
+    }
+    .booking-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+      border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+    }
+    .booking-pill.planned { background: var(--surface-low); color: var(--muted); border: 1px solid var(--outline-var); }
+    .booking-pill.booked { background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
+    .booking-pill.progress { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+    .booking-pill.published { background: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7; }
+    .booking-status-btn {
+      min-height: 30px; padding: 3px 9px; font-size: 11px; font-weight: 700;
+      border-radius: 999px; border: 1px solid var(--outline-var); background: var(--surface);
+      color: var(--on-surface); cursor: pointer;
+    }
+    .booking-status-btn.active.planned { background: var(--surface-container-high); border-color: var(--muted); }
+    .booking-status-btn.active.booked { background: #DBEAFE; color: #1E40AF; border-color: #3B82F6; }
+    .booking-status-btn.active.progress { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+    .booking-status-btn.active.published { background: #D1FAE5; color: #065F46; border-color: #10B981; }
+    .series-bp-banner {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%;
+      padding: 7px 10px; border-radius: 10px; background: var(--surface-low);
+      border: 1px solid var(--outline-var); font-size: 11.5px; color: var(--on-surface);
+    }
     /* v2.5.0 Auto-Dracin & v2.6.0 Production UX */
     .dracin-box {
       display: none; flex-direction: column; gap: 10px;
@@ -877,7 +904,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.48.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.49.0</button>
           <button class="icon-btn" id="btnOpenTutorial" type="button" title="Tutorial 6 Tab &amp; Tips Kuota Gratis Gemini">❓</button>
           <button class="icon-btn" id="btnOpenAdminDash" type="button" title="Dashboard Admin &amp; Sakelar License Gate (Default: OPEN ALL)">🛡️</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
@@ -1004,7 +1031,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.48.0 • Multi-Tema • CF FLUX.1</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.49.0 • Multi-Tema • CF FLUX.1</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Sutradara Multi-Genre ala Hollywood, Login Google Persisten (tanpa pop-up berulang), Storyboard 4-Shot, Master Prompt Google Flow All-in-One, serta kunci durasi 5 / 8 / 10 dtk + bebas.</p>
           </div>
@@ -1051,9 +1078,40 @@
             </div>
 
             <div id="seriesOptWrap" style="display:none;align-items:center;gap:8px;flex-wrap:wrap">
-              <span class="section-title" style="font-size:13.5px">Jumlah Episode Serial (bertahap per 10 ep, maks 100):</span>
-              <div class="row" id="seriesEpisodeChips"></div>
-              <input type="number" id="seriesEpisodeCustom" min="1" max="100" value="10" placeholder="Bebas" style="width:86px;padding:6px 10px;border-radius:10px" />
+              <div class="series-bp-banner" id="seriesBlueprintBanner"></div>
+              <div class="row" style="gap:8px;flex-wrap:wrap;width:100%;align-items:center">
+                <span class="section-title" style="font-size:13px">Jumlah Episode (per 10, maks 100):</span>
+                <div class="row" id="seriesEpisodeChips"></div>
+                <input type="number" id="seriesEpisodeCustom" min="1" max="100" value="10" placeholder="Bebas" style="width:82px;padding:6px 10px;border-radius:10px" />
+              </div>
+              <div class="row" style="gap:8px;flex-wrap:wrap;width:100%;align-items:center">
+                <label style="font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px">
+                  Tipe Serial:
+                  <select id="seriesBlueprintOverride" style="width:auto;min-height:34px;padding:4px 8px;font-size:12px;border-radius:10px">
+                    <option value="AUTO">Otomatis sesuai Tema</option>
+                    <option value="CERAMAH">🕌 Ceramah / Kajian</option>
+                    <option value="PODCAST">🎙️ Podcast / Talkshow</option>
+                    <option value="STANDUP">🎤 Stand-Up Comedy</option>
+                    <option value="EDUKASI">🎓 Edukasi / Kurikulum</option>
+                    <option value="UMKM">🛍️ Kampanye UMKM / Affiliate</option>
+                    <option value="DAKWAH">🌙 Dakwah &amp; Hikmah</option>
+                    <option value="JAWA">🌾 Pitutur Jawa (NJ)</option>
+                    <option value="NATURE">🌧️ Nature / Ambient (Zero-VO)</option>
+                    <option value="DRAMA">🎭 Drama / POV Komedi</option>
+                  </select>
+                </label>
+                <label style="font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+                  <input type="checkbox" id="seriesAutoBookChk" checked style="width:auto;min-height:auto;accent-color:var(--primary)" />
+                  📅 Auto-Booking Jadwal
+                </label>
+                <input type="date" id="seriesBookStartDate" style="width:auto;min-height:34px;padding:4px 8px;font-size:12px;border-radius:10px" title="Tanggal mulai tayang episode 1" />
+                <select id="seriesBookCadence" style="width:auto;min-height:34px;padding:4px 8px;font-size:12px;border-radius:10px" title="Jarak jadwal antar episode">
+                  <option value="1">Harian (1 hari)</option>
+                  <option value="2">2 Hari sekali</option>
+                  <option value="3">3 Hari sekali</option>
+                  <option value="7">Mingguan (7 hari)</option>
+                </select>
+              </div>
             </div>
 
             <div id="dracinOptWrap" class="dracin-box">
@@ -1828,7 +1886,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = "v2.48.0";
+      const APP_VERSION = "v2.49.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -2541,7 +2599,8 @@ function corsHeaders() {
       const NJ_V2_SEED_COMPACT = [["NJ001","OJO DUMEH","P","Jangan mentang-mentang punya kelebihan lalu merendahkan orang.","orang kaya memperlakukan tetangga lamanya dengan buruk.","A"],["NJ002","OJO ADIGANG, ADIGUNG, ADIGUNA","P","Jangan menyombongkan kekuatan, kekuasaan, atau kepintaran.","orang berkuasa gagal karena meremehkan orang kecil.","A"],["NJ003","OJO KEMINTER","M","Jangan merasa paling pintar dan menolak pendapat orang lain.","orang sok tahu melakukan kesalahan karena tidak mau mendengar.","A"],["NJ004","DADI WONG KUDU ANDHAP ASOR","M","Rendah hati bukan merendahkan diri; tetap menghormati siapa pun tanpa merasa lebih tinggi.","Orang berilmu membantu warga sederhana dengan sopan dan tidak memamerkan kepintarannya.","A"],["NJ005","OJO KEMENTHUS","M","Jangan congkak atau merasa paling hebat.","seseorang membanggakan diri, lalu menyadari keterbatasannya.","A"],["NJ006","OJO NESU","M","Kendalikan amarah sebelum berbicara atau bertindak.","seseorang menahan emosi saat dipancing pertengkaran.","A"],["NJ007","OJO KESUSU","M","Jangan terburu-buru mengambil keputusan.","orang tergesa memilih jalan lalu menghadapi akibatnya.","A"],["NJ008","ALON-ALON WATON KELAKON","P","Bertindak cermat dan terarah, bukan asal lambat.","pekerjaan yang selesai rapi karena dikerjakan teliti.","A"],["NJ009","OJO NGERSULA","M","Jangan terus menggerutu tanpa mencari jalan keluar.","orang mengeluh tentang pekerjaan, sementara masalahnya tak diselesaikan.","A"],["NJ010","OJO IRI ATI","M","Jangan iri atas rezeki atau keberhasilan orang lain.","seseorang sibuk membandingkan hidup, lalu lupa mengembangkan dirinya.","A"],["NJ011","OJO KERAS KEPALA","M","Terbuka terhadap masukan yang masuk akal.","seseorang menolak saran, kemudian mengakui kesalahannya.","A"],["NJ012","OJO PLIN-PLAN","M","Jangan mudah berubah pendirian karena tekanan sesaat.","seseorang menepati keputusan yang sudah dipertimbangkan.","A"],["NJ013","OJO MALES","M","Jangan membiasakan diri menghindari usaha.","kesempatan datang, tetapi tokoh memilih bermalas-malasan.","A"],["NJ014","OJO KAKEHAN ALASAN","M","Jangan menjadikan alasan sebagai cara lari dari tanggung jawab.","pekerjaan terbengkalai karena selalu ditunda.","A"],["NJ015","OJO GAMPANG NYERAH","M","Jangan berhenti hanya karena mengalami kegagalan.","seseorang memperbaiki hasil kerja setelah percobaan pertama gagal.","A"],["NJ016","OJO NGEMIS PUJIAN","M","Berbuat baik bukan semata-mata untuk dipuji.","seseorang membantu diam-diam tanpa menunggu ucapan terima kasih.","A"],["NJ017","OJO SENENG NGECE","M","Jangan menjadikan kekurangan orang sebagai bahan ejekan.","seseorang diejek karena penampilannya, lalu dibela dengan bijak.","A"],["NJ018","OJO GAMPANG TERSINGGUNG","M","Jangan cepat bereaksi sebelum memahami maksud ucapan.","salah paham yang selesai setelah kedua pihak berbicara.","A"],["NJ019","OJO KAKEHAN MAIDO","M","Jangan hanya mencela; berikan solusi yang membangun.","orang yang mengkritik diminta ikut memperbaiki masalah.","A"],["NJ020","OJO NGAPUSI","M","Jangan berbohong untuk memperoleh keuntungan.","kebohongan dalam transaksi terbongkar.","A"],["NJ021","OJO NYINDIR","M","Sampaikan keberatan dengan jujur dan santun.","sindiran memicu salah paham, lalu tokoh belajar bicara langsung.","A"],["NJ022","OJO NGADU DOMBA","M","Jangan memecah hubungan dengan menyebarkan cerita.","dua sahabat hampir bertengkar akibat kabar yang dipelintir.","A"],["NJ023","OJO NGOMONG SAKAREPE DEWE","M","Pikirkan dampak ucapan sebelum berbicara.","kata-kata kasar melukai orang dekat.","A"],["NJ024","OJO MERASA PALING BENER","M","Jangan menutup diri dari fakta dan pendapat lain.","tokoh akhirnya mengakui bahwa ia salah.","A"],["NJ025","OJO LALI NGACA","M","Periksa kekurangan diri sebelum menghakimi orang lain.","tokoh mencela orang, lalu menyadari kesalahan serupa pada dirinya.","A"],["NJ026","NGAJENI WONG TUO","N","Hormati orang tua dengan ucapan dan tindakan.","anak dewasa merawat dan mendengarkan orang tuanya.","B"],["NJ027","OJO KASAR KARO BOJO","M","Jangan menyakiti pasangan dengan ucapan atau tindakan.","pertengkaran rumah tangga diselesaikan dengan komunikasi.","B"],["NJ028","OJO LALI KELUARGA","M","Jangan mengejar pekerjaan sampai melupakan keluarga.","seseorang pulang dan menyadari anaknya menunggu.","B"],["NJ029","OJO MUNG NUNTUT KARO BOJO","M","Jangan hanya menuntut pasangan; hargai perjuangannya.","suami dan istri saling memahami beban masing-masing.","B"],["NJ030","OJO MBEDAKKE ANAK","M","Berikan kasih sayang dan kesempatan secara adil.","orang tua menyadari perlakuan berbeda terhadap dua anak.","B"],["NJ031","OJO LALI NDIDIK ANAK","M","Pendidikan anak dimulai dari teladan keluarga.","anak meniru perilaku baik orang tuanya.","B"],["NJ032","OJO BENTAK ANAK","M","Tegas tanpa merendahkan atau menakut-nakuti.","orang tua mengganti bentakan dengan penjelasan.","B"],["NJ033","OJO LALI NGAJAK ANAK NGOBROL","M","Dengarkan perasaan dan cerita anak.","orang tua meletakkan ponsel untuk mendengarkan anak.","B"],["NJ034","OJO GENGSI NYUWUN SEPURO","M","Jangan gengsi meminta maaf kepada keluarga.","orang tua mengakui kesalahan kepada anak.","B"],["NJ035","NGAJENI MOROTUO","N","Hormati mertua dan jaga hubungan keluarga pasangan.","menantu menyambut dan membantu mertua.","B"],["NJ036","OJO LALI KIRIM KABAR","M","Perhatian sederhana menjaga kedekatan keluarga.","anak merantau menelepon orang tuanya.","B"],["NJ037","OJO REBUTAN KARO SEDULUR","M","Jangan biarkan persaingan merusak persaudaraan.","saudara berselisih soal harta, lalu berdamai.","B"],["NJ038","TULUNG-TINULUNG KARO SEDULUR","N","Saling membantu tanpa terus menghitung balasan.","saudara membantu ketika keluarga tertimpa kesulitan.","B"],["NJ039","OJO NGOMONG ELEK KARO SEDULUR","M","Jangan menjelekkan keluarga sendiri.","konflik saudara diselesaikan melalui musyawarah.","B"],["NJ040","OJO LALI SILATURAHMI","M","Rawat hubungan meskipun berjauhan.","keluarga lama bertemu kembali.","B"],["NJ041","OMAH KUWI PANGGONAN AYEM","M","Rumah harus menjadi tempat aman dan nyaman.","keluarga saling mendengarkan saat makan bersama.","B"],["NJ042","MIKUL DHUWUR, MENDHEM JERO","P/N","Junjung kebaikan orang tua dan jaga kehormatan keluarga secara bijaksana; bukan menutupi kejahatan.","anak mengenang jasa orang tua sambil menyelesaikan masalah keluarga dengan benar.","B"],["NJ043","OJO NGUNGKIT KESALAHAN LAWAS","M","Jangan terus menggunakan kesalahan lama untuk melukai pasangan atau keluarga.","pertengkaran berhenti ketika tokoh memilih fokus pada solusi.","B"],["NJ044","OJO MUNG NYALAHKE BOJO","M","Jangan menjadikan pasangan kambing hitam setiap masalah.","pasangan membagi tanggung jawab rumah tangga.","B"],["NJ045","OJO LALI NGAJENI ANAK","M","Hormati anak sebagai pribadi yang sedang belajar tumbuh.","orang tua meminta pendapat anak dengan sungguh-sungguh.","B"],["NJ046","OJO NGANCAM ANAK","M","Jangan menggunakan ancaman sebagai pola mendidik.","orang tua menjelaskan konsekuensi dengan tenang.","B"],["NJ047","OJO JANJI SING ORA BISA DITEPATI","M","Jangan memberi harapan palsu kepada anak.","anak menunggu janji yang tidak ditepati, lalu orang tua memperbaikinya.","B"],["NJ048","OJO LALI NGURUS WONG TUO","M","Perhatikan kebutuhan orang tua yang semakin lanjut usia.","anak membantu orang tua beraktivitas.","B"],["NJ049","OJO NGUTAMAKKE GENGSI TINIMBANG KELUARGA","M","Jangan mengorbankan kebutuhan keluarga demi penampilan sosial.","keluarga memilih kebutuhan pokok daripada pamer kemewahan.","B"],["NJ050","OJO LALI MATUR NUWUN KARO KELUARGA","M","Jangan menganggap pengorbanan keluarga sebagai hal biasa.","anggota keluarga saling berterima kasih atas pekerjaan kecil.","B"],["NJ051","TEPA SLIRA","N","Menimbang perasaan orang lain sebelum bertindak.","tokoh mengecilkan suara karena tetangga sedang sakit.","C"],["NJ052","GUYUB RUKUN","N","Menjaga kerukunan dan menyelesaikan perselisihan secara damai.","warga berbeda pendapat akhirnya bermusyawarah.","C"],["NJ053","GOTONG ROYONG","N","Beban bersama menjadi ringan ketika dikerjakan bersama.","warga memperbaiki jalan kampung.","C"],["NJ054","SAMBATAN","N","Saling membantu dalam pekerjaan atau hajatan warga.","tetangga membantu memasang tenda hajatan.","C"],["NJ055","GUGUR GUNUNG","N","Kerja bersama demi kepentingan masyarakat.","warga membersihkan saluran air bersama.","C"],["NJ056","OJO NGRASANI","M","Jangan membicarakan keburukan orang di belakangnya.","obrolan gosip dihentikan dengan ajakan bicara baik-baik.","C"],["NJ057","OJO NGUTANG TANPA ITUNG-ITUNGAN","M","Jangan berutang tanpa menghitung kemampuan membayar.","keluarga menyusun anggaran sebelum meminjam.","C"],["NJ058","OJO LALI BAYAR UTANG","M","Tunaikan kewajiban kepada orang yang telah membantu.","tokoh datang membayar utang sesuai kesepakatan.","C"],["NJ059","OJO PAMER KARO TETANGGA","M","Jangan membuat tetangga merasa rendah dengan pamer kekayaan.","tokoh memilih hidup sederhana.","C"],["NJ060","OJO NGATUR URIP TETANGGA","M","Hormati privasi dan keputusan rumah tangga orang lain.","warga menahan diri dari campur tangan.","C"],["NJ061","OJO NGALAHKE TETANGGA","M","Jangan menjadikan hidup bertetangga sebagai perlombaan.","dua keluarga berhenti saling pamer.","C"],["NJ062","OJO CURIGA TANPA BUKTI","M","Jangan menuduh tetangga tanpa dasar.","salah sangka diselesaikan setelah fakta diketahui.","C"],["NJ063","OJO LALI NYAPA","M","Sapaan menjaga keakraban dan rasa hormat.","tetangga yang lama tak bertegur sapa mulai menyapa.","C"],["NJ064","OJO NGOMONG MBURI","M","Selesaikan masalah secara langsung dan santun.","warga berbicara baik-baik dengan orang yang bersangkutan.","C"],["NJ065","OJO NOLAK REWANG TANPA ALASAN","M","Jangan menutup diri dari kebiasaan saling membantu jika mampu.","warga ikut membantu hajatan.","C"],["NJ066","OJO NGELUH TANPA SOLUSI","M","Sampaikan masalah kampung dengan usulan perbaikan.","warga mengusulkan solusi saat rapat.","C"],["NJ067","JAGA RESIK KAMPUNG","N","Kebersihan lingkungan adalah tanggung jawab bersama.","warga membersihkan selokan dan jalan.","C"],["NJ068","OJO BUANG SAMPAH SEMBARANGAN","M","Jangan merusak lingkungan yang digunakan bersama.","orang membuang sampah pada tempatnya.","C"],["NJ069","OJO NGAPUSI WARGA","M","Jangan menipu atau menyalahgunakan kepercayaan masyarakat.","pengurus mengembalikan uang kas secara transparan.","C"],["NJ070","OJO LALI MUSYAWARAH","N","Cari keputusan bersama dengan mendengarkan berbagai pihak.","rapat kampung yang semula tegang menjadi tertib.","C"],["NJ071","RUMANGSA MELU HANDARBENI","N","Merasa ikut memiliki dan bertanggung jawab atas lingkungan.","warga menjaga fasilitas umum.","C"],["NJ072","RUMANGSA WAJIB HANGRUNGKEBI","N","Merasa wajib menjaga sesuatu yang menjadi tanggung jawab bersama.","warga mencegah kerusakan fasilitas kampung.","C"],["NJ073","AJA MENANG DEWE","P/N","Jangan memaksakan kemenangan sendiri.","tokoh mengalah demi keputusan yang adil.","C"],["NJ074","WANI NGALAH LUHUR WEKASANE","P","Mengalah secara bijak dapat menjaga hubungan dan kehormatan.","dua orang berhenti bertengkar demi perdamaian.","C"],["NJ075","YEN MENANG AJA SAWENANG-WENANG","P","Jangan sewenang-wenang ketika berada di posisi unggul.","pemenang memberi kesempatan pihak yang kalah.","C"],["NJ076","OJO MBURU DUIT TOK","M","Jangan menjadikan uang satu-satunya tujuan hidup.","pekerja menyadari keluarganya membutuhkan waktu bersama.","D"],["NJ077","OJO LALI ASAL-USUL","M","Jangan melupakan asal-usul dan orang yang pernah membantu.","orang sukses kembali menemui guru lamanya.","D"],["NJ078","OJO NGELUH REJEKI","M","Jangan hanya mengeluh; evaluasi usaha dan peluang.","pedagang memperbaiki cara berjualan.","D"],["NJ079","OJO LALI KERJA KERAS","M","Hasil baik memerlukan usaha dan ketekunan.","petani merawat tanaman sampai panen.","D"],["NJ080","OJO NGAPUSI DAGANG","M","Jangan menipu pembeli atau memanipulasi kualitas barang.","pedagang mengembalikan timbangan ke ukuran benar.","D"],["NJ081","OJO LALI NABUNG","M","Sisihkan penghasilan untuk kebutuhan mendatang.","keluarga memasukkan uang ke tabungan.","D"],["NJ082","OJO BOROS","M","Bedakan kebutuhan dan keinginan.","tokoh membatalkan pembelian yang tidak diperlukan.","D"],["NJ083","OJO PAMER REJEKI","M","Jangan memamerkan harta demi pengakuan.","tokoh memilih membantu daripada memamerkan barang baru.","D"],["NJ084","OJO NGIRI REJEKINE WONG","M","Jangan iri pada rezeki orang lain.","pedagang fokus memperbaiki dagangannya sendiri.","D"],["NJ085","OJO NGREMEHKE PEMBELI","M","Hargai pembeli dengan pelayanan yang jujur.","pedagang melayani pelanggan lanjut usia dengan sabar.","D"],["NJ086","OJO NUNDA-NUNDA KERJA","M","Selesaikan tugas tepat waktu.","pekerja menyelesaikan tugas sebelum tenggat.","D"],["NJ087","OJO LALI ISTIRAHAT","M","Kerja perlu diimbangi istirahat.","pekerja berhenti sejenak setelah pekerjaan berat.","D"],["NJ088","OJO NGAPUSI BOS","M","Jangan memanipulasi laporan atau pekerjaan.","karyawan memilih jujur tentang kesalahan kerja.","D"],["NJ089","OJO NGREMEHKE KANCA KERJA","M","Hargai kontribusi setiap rekan kerja.","tim mengakui peran petugas kebersihan.","D"],["NJ090","OJO TEKAN TELAT","M","Hargai waktu dan kesepakatan.","pekerja datang lebih awal untuk menyiapkan tugas.","D"],["NJ091","KERJA KANGGO URIP, DUDU URIP KANGGO KERJA","N/M","Pekerjaan penting, tetapi bukan seluruh kehidupan.","tokoh menutup laptop dan menghabiskan waktu bersama keluarga.","D"],["NJ092","NRIMA ING PANDUM","N","Menerima bagian atau keadaan dengan lapang hati, bukan berhenti berusaha.","petani menerima hasil panen sederhana sambil merencanakan musim berikutnya.","D"],["NJ093","JER BASUKI MAWA BEYA","P","Keberhasilan memerlukan biaya, usaha, atau pengorbanan yang sepadan.","pemuda berlatih tekun untuk mencapai keahlian.","D"],["NJ094","SEPI ING PAMRIH, RAME ING GAWE","N","Bekerja sungguh-sungguh tanpa menjadikan pujian sebagai tujuan utama.","warga menyelesaikan pekerjaan sosial tanpa mencari sorotan.","D"],["NJ095","OJO NGGAMPANGKE DUIT","M","Hargai uang hasil kerja dan gunakan dengan bijak.","seseorang menghitung pengeluaran sebelum membeli.","D"],["NJ096","OJO NGUTANG KANGGO GAYA","M","Jangan berutang demi mempertahankan penampilan.","tokoh menolak membeli barang mewah dengan pinjaman.","D"],["NJ097","OJO NGAPUSI TIMBANGAN","M","Jangan mengurangi hak pembeli dalam transaksi.","pedagang mengoreksi timbangan yang tidak tepat.","D"],["NJ098","OJO NGGAMPANGKE PEKERJAAN WONG","M","Jangan meremehkan pekerjaan orang lain.","seseorang menghargai pekerja kasar yang menyelesaikan tugas penting.","D"],["NJ099","OJO NYALAHGUNAKKE WEWENANG","M","Jangan memakai jabatan atau kuasa untuk menekan orang lain atau mengambil keuntungan pribadi.","Seorang atasan menolak permintaan curang dan menggunakan kewenangannya untuk melindungi anggota tim.","D"],["NJ100","OJO LALI TANGGUNG JAWAB","M","Jangan meninggalkan kewajiban saat keadaan tidak nyaman.","pekerja menyelesaikan tugas yang sudah diterima.","D"],["NJ101","OJO LALI NGAJENI GURU","M","Hormati orang yang mengajarkan ilmu.","murid dewasa kembali mengucapkan terima kasih kepada gurunya.","E"],["NJ102","OJO LALI SINAU","M","Jangan berhenti belajar meskipun sudah dewasa.","seorang ayah belajar keterampilan baru bersama anaknya.","E"],["NJ103","OJO NYONTEK","M","Jangan mengambil hasil kerja orang lain sebagai milik sendiri.","siswa memilih mengerjakan ujian dengan jujur.","E"],["NJ104","OJO LALI TATA KRAMA","N","Jaga kesopanan dalam sikap dan perilaku sesuai situasi serta lawan bicara.","Pemuda bersikap sopan saat bertamu dan menghormati tuan rumah.","E"],["NJ105","OJO NGOMONG KASAR","M","Ucapan kasar dapat melukai orang meskipun tidak ada kekerasan fisik.","seseorang memperbaiki ucapannya setelah melihat temannya tersinggung.","E"],["NJ106","OJO LALI PAMIT","M","Beri tahu orang rumah ketika hendak pergi.","anak berpamitan kepada orang tua sebelum berangkat.","E"],["NJ107","OJO NYELA WONG NGOMONG","M","Dengarkan orang sampai selesai sebelum menanggapi.","tokoh menahan diri untuk tidak memotong pembicaraan.","E"],["NJ108","OJO TAKON SING NGLARANI","M","Jangan bertanya dengan cara mempermalukan atau melukai perasaan.","seseorang mengganti pertanyaan sensitif dengan ucapan empatik.","E"],["NJ109","OJO LALI NGAJENI TAMU","N","Sambut tamu dengan ramah dan hormat.","keluarga menyambut tamu yang datang ke rumah.","E"],["NJ110","OJO LALI MATUR NUWUN","M","Biasakan berterima kasih atas bantuan sekecil apa pun.","anak berterima kasih kepada petugas kebersihan.","E"],["NJ111","AJINING DIRI SAKA LATHI","P","Kehormatan seseorang tercermin dari tutur katanya.","Tokoh memilih kata yang santun ketika berbeda pendapat.","E"],["NJ112","AJINING RAGA SAKA BUSANA","P","Penampilan yang pantas menunjukkan penghormatan terhadap diri dan situasi.","pemuda berpakaian rapi saat menghadiri acara adat.","E"],["NJ113","EMPAN PAPAN","N","Tahu menempatkan diri sesuai keadaan dan tempat.","tokoh menyesuaikan perilaku ketika berada di rumah duka dan pesta.","E"],["NJ114","TANGGAP ING SASMITA","N","Peka terhadap isyarat dan perasaan orang lain.","seseorang menyadari temannya sedang tidak nyaman lalu mengubah topik.","E"],["NJ115","AJA WATON OMONG","P/N","Jangan berbicara sembarangan tanpa memikirkan kebenaran dan akibatnya.","tokoh menghentikan rumor sebelum menyebarkannya.","E"],["NJ116","MENENG KUWI EMAS","P/N","Dalam keadaan tertentu, diam lebih bijaksana daripada membalas provokasi atau memperpanjang pertengkaran.","Tokoh memilih tidak membalas hinaan, menenangkan diri, lalu mengajak bicara saat suasana membaik.","E"],["NJ117","NGONO YO NGONO, NING OJO NGONO","P/N","Sesuatu yang boleh dilakukan tetap memiliki batas kepantasan.","bercanda yang berlebihan membuat teman terluka, lalu tokoh meminta maaf.","E"],["NJ118","KEBO NUSU GUDEL","P","Orang yang lebih tua pun dapat belajar dari generasi muda.","Kakek belajar menggunakan teknologi dari cucunya.","E"],["NJ119","NGELMU KUWI KALAKONE KANTHI LAKU","P/N","Ilmu harus diwujudkan dalam perilaku, bukan hanya diucapkan.","orang yang mengajarkan kejujuran terlihat jujur dalam transaksi.","E"],["NJ120","AJA MUNG NGERTI, NING KUDU NGERTENI","M","Jangan hanya mengetahui informasi; pahami keadaan dan akibatnya.","tokoh mencari tahu latar belakang sebelum menghakimi.","E"],["NJ121","WANI NGAKU SALAH","M","Berani mengakui kesalahan merupakan awal perbaikan.","pemimpin meminta maaf kepada timnya.","E"],["NJ122","OJO KAGETAN, OJO GUMUNAN","N","Jangan mudah silau oleh hal baru, kemewahan, atau pujian.","tokoh tetap sederhana ketika melihat tetangga membeli barang mahal.","E"],["NJ123","OJO NGASORKE WONG SING LAGI SINAU","M","Jangan merendahkan orang yang belum menguasai sesuatu; beri ruang untuk belajar dan berkembang.","Seorang pemula melakukan kesalahan, lalu rekan yang lebih berpengalaman membimbingnya tanpa mengejek.","E"],["NJ124","OJO NGOMONG JANJI PALSU","M","Jangan mengucapkan janji yang tidak sungguh-sungguh ingin ditepati.","tokoh memilih berkata jujur daripada menjanjikan sesuatu.","E"],["NJ125","OJO NYEBARKE KABAR DURUNG CETHA","M","Jangan menyebarkan kabar yang belum jelas kebenarannya karena dapat merugikan orang lain.","Tokoh menghentikan pesan berantai yang belum terverifikasi dan memilih memeriksa sumbernya.","E"],["NJ126","SABAR NING KANGELAN","N/M","Hadapi kesulitan dengan tenang sambil tetap berikhtiar.","petani menghadapi gagal panen lalu menyiapkan penanaman berikutnya.","F"],["NJ127","OJO NYALAHKE GUSTI","M","Jangan menjadikan kesulitan sebagai alasan berhenti berusaha dan memperbaiki diri.","seseorang berdoa lalu mengambil langkah nyata menyelesaikan masalah.","F"],["NJ128","OJO PUTUS ASA NING SAKIT","M","Saat sakit, tetap berusaha menjalani perawatan dan menjaga harapan.","pasien menjalani pemulihan dengan dukungan keluarga.","F"],["NJ129","OJO LALI NDONGA","N","Berdoa dan berharap sembari melakukan usaha yang dapat dikerjakan.","tokoh berdoa sebelum kembali bekerja.","F"],["NJ130","OJO NGELUH TERUS","M","Jangan terjebak dalam keluhan; cari langkah kecil yang bisa dilakukan.","tokoh berhenti mengeluh lalu mulai membereskan masalah.","F"],["NJ131","OJO NGUNGKIT MUSIBAH","M","Jangan memakai musibah masa lalu untuk menyakiti orang lain.","seseorang menahan diri agar tidak mengungkit kejadian lama.","F"],["NJ132","OJO NGREMEHKE UJIAN WONG","M","Jangan meremehkan beban yang sedang ditanggung orang lain.","warga mendengarkan masalah tetangganya tanpa menghakimi.","F"],["NJ133","OJO NYALAHKE WONG NING MUSIBAH","M","Jangan terburu-buru mencari kambing hitam ketika musibah terjadi.","warga lebih dulu menolong korban sebelum mencari penyebab.","F"],["NJ134","OJO LALI BANGKIT MANEH","M","Setelah jatuh, evaluasi dan mulai kembali.","pedagang membuka warung kembali setelah mengalami kerugian.","F"],["NJ135","OJO MERASA PALING SUSAH","M","Jangan menganggap hanya diri sendiri yang memiliki penderitaan.","dua orang saling mendengarkan dan menyadari beban masing-masing.","F"],["NJ136","OJO NGILANGKE PANGAREP-AREP WONG LIYO","M","Jangan mematahkan harapan orang lain dengan ucapan sembrono ketika mereka sedang berjuang.","Seseorang hampir menyerah setelah diremehkan, lalu mendapat dukungan tulus untuk mencoba lagi.","F"],["NJ137","OJO NGELUH SAKIT TANPA USAHA","M","Keluhan perlu diikuti tindakan yang tepat, termasuk mencari bantuan saat dibutuhkan.","orang sakit memeriksakan diri dan mengikuti saran perawatan.","F"],["NJ138","OJO KEKEHAN MIKIR NASIB","M","Jangan menghabiskan tenaga untuk meratapi nasib tanpa bertindak.","pemuda mulai mencari pekerjaan setelah lama merasa putus asa.","F"],["NJ139","OJO KAPOK NGGAWE APIK","M","Jangan berhenti berbuat baik hanya karena pernah dikecewakan.","tokoh tetap menolong orang lain dengan batas yang sehat.","F"],["NJ140","IKHLAS TANPA NYERAH","N/M","Menerima hal yang tak bisa diubah sambil tetap memperjuangkan yang masih bisa diperbaiki.","tokoh menerima kegagalan dan menyusun rencana baru.","F"],["NJ141","OJO LALI SYUKUR NING SUSAH","M","Tetap mengenali hal baik di tengah kesulitan tanpa menyangkal rasa sedih.","keluarga sederhana saling menguatkan saat menghadapi masalah.","F"],["NJ142","OJO LALI SYUKUR NING SEHAT","M","Hargai kesehatan dengan menjaga tubuh dan kebiasaan sehari-hari.","seseorang mulai merawat tubuh setelah pulih dari sakit.","F"],["NJ143","SING SABAR BAKAL SUBUR","P/N","Kesabaran yang disertai usaha dapat menghasilkan sesuatu yang baik.","benih yang dirawat tumbuh menjadi tanaman.","F"],["NJ144","OJO NGREMEHKE PROSES","M","Hasil yang baik sering membutuhkan waktu dan tahapan.","tukang kayu mengerjakan perabot secara bertahap.","F"],["NJ145","OJO MUNG NYALAHKE NASIB","M","Jangan hanya menyalahkan keadaan; kenali pilihan yang masih tersedia.","tokoh mengubah strategi setelah gagal.","F"],["NJ146","ELING LAN WASPADA","P/N","Ingat tujuan dan jati diri, sekaligus waspada terhadap bahaya dari luar maupun dorongan diri sendiri.","tokoh menolak ajakan melakukan kecurangan.","F"],["NJ147","OJO KEPEPET NGANTI LALI AKAL","M","Dalam keadaan terdesak, tetap berpikir jernih.","tokoh mencari jalan aman ketika menghadapi masalah mendadak.","F"],["NJ148","OJO GAMPANG PANIK","M","Jangan membuat keadaan semakin buruk karena panik.","warga mengatur langkah saat menghadapi keadaan darurat.","F"],["NJ149","OJO NINGGALKE KANCA NING KANGELAN","M","Jangan meninggalkan teman yang sedang membutuhkan dukungan.","teman menemani sahabat melewati masa sulit.","F"],["NJ150","OJO LALI NYUWUN TULUNG","M","Meminta bantuan saat diperlukan bukan tanda kelemahan.","tokoh akhirnya meminta pertolongan kepada tetangga.","F"],["NJ151","URIP IKU URUP","N","Hidup hendaknya memberi manfaat dan menerangi kehidupan orang lain.","orang sederhana membantu banyak warga.","G"],["NJ152","MEMAYU HAYUNING BAWANA","N","Menjaga keharmonisan, keselamatan, dan kebaikan hubungan manusia dengan alam.","warga merawat sumber air dan lingkungan.","G"],["NJ153","SAPA NANDUR BAKAL NGUNDHUH","P","Setiap tindakan membawa akibat yang pada waktunya akan dirasakan.","seseorang yang menanam kebaikan menerima pertolongan saat membutuhkan.","G"],["NJ154","BECIK KETITIK, ALA KETARA","P","Kebaikan dan keburukan pada akhirnya akan tampak.","kebohongan terbongkar, sementara kejujuran terbukti.","G"],["NJ155","OJO KETUNGKUL MARANG KALUNGGUHAN","N","Jangan terobsesi pada jabatan hingga melupakan nilai kemanusiaan.","pejabat memilih mendengar keluhan warga daripada mengejar pujian.","G"],["NJ156","OJO KETUNGKUL MARANG KADONYAN","N","Jangan diperbudak harta dan kesenangan duniawi.","tokoh menyadari harta tidak menggantikan hubungan keluarga.","G"],["NJ157","URIP MUNG MAMPIR NGOMBE","P/N","Hidup di dunia bersifat sementara; gunakan waktu dengan bijak.","orang tua merenungkan perjalanan hidup bersama cucu.","G"],["NJ158","OJO LALI SANGKAN PARANING DUMADI","N","Ingat asal-usul dan tujuan kehidupan; jangan hidup tanpa arah.","tokoh merenungkan perjalanan hidup dan tanggung jawabnya.","G"],["NJ159","OJO NGENTEKKE WAKTU KANGGO DENDAM","M","Jangan menghabiskan hidup untuk memelihara dendam.","tokoh memilih menyelesaikan perselisihan dan melanjutkan hidup.","G"],["NJ160","OJO NGUKUR WONG SAKA BANDHA","M","Jangan menilai martabat seseorang hanya dari kekayaan.","orang sederhana menunjukkan ketulusan saat orang kaya membutuhkan bantuan.","G"],["NJ161","OJO NGUKUR WONG SAKA PAKAIAN","M","Jangan menilai karakter seseorang dari penampilan luar.","orang berpakaian sederhana ternyata memiliki keahlian dan kebaikan.","G"],["NJ162","OJO LALI WAKTU","M","Waktu yang berlalu tidak dapat dikembalikan.","seseorang menyadari kesempatan yang disia-siakan.","G"],["NJ163","OJO NUNDA KEBAIKAN","M","Lakukan kebaikan ketika kesempatan masih ada.","tokoh segera mengunjungi orang tua yang sedang menunggu.","G"],["NJ164","OJO NGENTEKKE URIP KANGGO PAMER","M","Jangan menjadikan hidup sebagai perlombaan pengakuan sosial.","tokoh berhenti membuat konten pamer dan mulai membantu sekitar.","G"],["NJ165","OJO LALI NGURI-URI KESENIAN JAWA","N","Rawat seni pertunjukan dan keterampilan tradisional agar tetap dikenal generasi berikutnya.","Anak muda belajar memainkan alat musik tradisional bersama seniman sepuh.","G"],["NJ166","OJO NGREMEHKE WONG CILIK","M","Hormati setiap orang tanpa melihat status sosial.","tokoh berkuasa meminta maaf kepada pekerja kecil.","G"],["NJ167","OJO NGANTI KALAH KARO KAREP","M","Kendalikan keinginan agar tidak menguasai keputusan.","tokoh menolak pembelian impulsif.","G"],["NJ168","URIP KUDU TANGGUNG JAWAB","M","Jalani hidup dengan bertanggung jawab atas pilihan, kewajiban, dan dampaknya terhadap orang lain.","Tokoh menepati kewajiban yang sempat diabaikan dan memperbaiki dampak tindakannya.","G"],["NJ169","OJO MUNG NGGOLEK PANGURIPAN, NING GOLEKNA PANGURIPAN SING APIK","M","Jangan sekadar mencari nafkah; bangun hidup yang bermakna dan bertanggung jawab.","pekerja memilih pekerjaan jujur meski hasilnya lebih sederhana.","G"],["NJ170","OJO LALI NGAPRESIASI WONG LIYO","M","Hargai kontribusi orang lain.","pemimpin menyebut nama semua anggota tim.","G"],["NJ171","OJO NGUNGKIT KEBAIKAN DEWE","M","Jangan terus mengungkit bantuan yang pernah diberikan.","tokoh menolong tanpa menagih pujian.","G"],["NJ172","OJO NGGOLEK MENANG DEWE","M","Hubungan baik lebih penting daripada selalu memenangkan perdebatan.","dua saudara mencari kesepakatan.","G"],["NJ173","OJO NGANTI KEKAYAAN NGILANGKE KELUARGA","M","Jangan sampai mengejar harta merusak hubungan keluarga.","tokoh menolak lembur yang tidak perlu demi hadir pada momen keluarga.","G"],["NJ174","OJO LALI NYAWANG DIRI","M","Luangkan waktu mengevaluasi perilaku dan tujuan hidup.","tokoh bercermin setelah menerima teguran.","G"],["NJ175","OJO LALI URIP KUWI ANA WATESÉ","M","Sadari keterbatasan manusia dan gunakan waktu dengan bijaksana.","orang tua mewariskan nasihat kepada cucunya.","G"],["NJ176","AJA LALI BASA LAN BUDAYA","N/M","Gunakan dan wariskan bahasa serta kebiasaan budaya yang baik dalam kehidupan sehari-hari.","Kakek mengajari cucu ungkapan Jawa dan menjelaskan kapan ungkapan itu digunakan.","H"],["NJ177","OJO NGREMEHKE BASA JAWA","M","Jangan malu mempelajari dan menggunakan bahasa Jawa.","anak muda berbicara Jawa dengan bangga kepada kakeknya.","H"],["NJ178","OJO LALI UNGGAH-UNGGUH BASA","N","Gunakan tingkat tutur bahasa Jawa secara tepat sebagai bentuk penghormatan kepada lawan bicara.","Pemuda memilih tutur krama ketika berbicara dengan orang yang lebih tua.","H"],["NJ179","OJO LALI TEMBUNG SING APIK","M","Pilih kata yang membangun dan tidak mempermalukan orang lain.","Tokoh mengganti kalimat kasar dengan ungkapan yang tegas tetapi tetap santun.","H"],["NJ180","OJO NGANTI ILANG TRADISI TULUNG-TINULUNG","N","Pertahankan kebiasaan saling membantu dalam masyarakat.","warga melakukan sambatan.","H"],["NJ181","OJO LALI REMBUG DESA","N","Keputusan masyarakat sebaiknya dibicarakan bersama.","warga duduk bermusyawarah di balai desa.","H"],["NJ182","OJO LALI NGURI-URI TEMBANG JAWA","N","Kenalkan tembang dan sastra lisan kepada generasi muda.","orang tua mengajarkan tembang dolanan.","H"],["NJ183","OJO LALI WAYANG LAN PIWULANGE","N","Kenali nilai moral dalam kisah pewayangan tanpa menyederhanakan tokohnya.","dalang memperlihatkan adegan wayang dan menjelaskan satu pelajaran.","H"],["NJ184","OJO NGREMEHKE GAMELAN","N","Hargai seni musik tradisional sebagai bagian warisan budaya.","anak muda belajar memainkan gamelan.","H"],["NJ185","OJO LALI ADAT SING APIK","N","Pertahankan adat yang membawa kebaikan dan hormati perbedaan praktik daerah.","keluarga menjalankan tradisi dengan penjelasan maknanya.","H"],["NJ186","OJO NGANTI RUSAK ALAM","N/M","Jangan merusak alam yang menopang kehidupan.","warga mencegah pencemaran sungai.","H"],["NJ187","NGREKSA BUMI, NGREKSA URIP","N/M","Menjaga bumi berarti menjaga kehidupan manusia.","warga menanam pohon dan menjaga mata air.","H"],["NJ188","OJO NGOTORI BANYU","M","Jangan mencemari sumber air bersama.","warga membersihkan sungai dari sampah.","H"],["NJ189","OJO NEBANG WIT SEMBARANGAN","M","Jangan merusak pohon tanpa pertimbangan dan pengelolaan.","warga menanam kembali pohon setelah penebangan terencana.","H"],["NJ190","OJO LALI NGURI-URI DESA","N/M","Rawat lingkungan desa dan fasilitas bersama.","pemuda memperbaiki jalan kampung.","H"],["NJ191","OJO NGANTI ILANG RASA HANDARBENI","N","Jangan kehilangan rasa memiliki terhadap lingkungan dan budaya.","warga merawat balai desa yang terbengkalai.","H"],["NJ192","OJO LALI NGHORMATI PANGURIPAN LIYO","N/M","Hormati kehidupan makhluk lain dan jangan bertindak semena-mena.","warga menjaga hewan ternak dan habitat sekitar.","H"],["NJ193","OJO NGREMEHKE PETANI","M","Hargai kerja petani yang menyediakan pangan.","keluarga menyadari perjalanan beras dari sawah ke meja makan.","H"],["NJ194","OJO LALI ASAL PANGAN","M","Jangan menyia-nyiakan makanan dan hargai proses produksinya.","anak mengambil makanan secukupnya.","H"],["NJ195","OJO MUNG GELEM DITULUNGI","M","Jangan hanya mau menerima bantuan; belajarlah ikut membantu ketika orang lain membutuhkan dan kita mampu.","Warga yang dulu sering dibantu kini datang membantu tetangga yang sedang kesusahan.","H"],["NJ196","OJO LALI NGAJENI SESEPUH","N/M","Hormati orang berpengalaman tanpa harus menerima semua pendapat tanpa berpikir kritis.","pemuda mendengarkan nasihat sesepuh lalu berdiskusi santun.","H"],["NJ197","OJO LALI SINAMBUNG GENERASI","N/M","Wariskan pengetahuan dan budaya kepada generasi selanjutnya.","kakek mengajari cucu membuat kerajinan tradisional.","H"],["NJ198","OJO LALI KENANGAN APIK","M","Tinggalkan kenangan baik melalui perilaku dan manfaat nyata.","warga mengenang seseorang yang dahulu suka membantu.","H"],["NJ199","OJO NINGGALKE UTANG LAN MASALAH","M","Selesaikan tanggung jawab agar tidak membebani keluarga yang ditinggalkan.","orang tua merapikan catatan kewajiban keluarga.","H"],["NJ200","NGERTI WATES, NGERTI PRIORITAS","M","Kenali batas kemampuan dan dahulukan hal yang paling penting agar hidup tetap seimbang.","Mbah Wiryo membantu Dimas menyusun prioritas antara pekerjaan, kesehatan, dan keluarga saat senja di pendopo.","H"]];
 
       const CHANGELOG = [
-        { version: "v2.48.0", date: "Beta Terbaru", summary: "TKS Studio Beta v2.48.0 — Paket Audio Pro (SFX Synthesizer + Ambience Lokasi + Auto-Cue Dialog): (1) 14 SFX bawaan Web Audio API 100% gratis & bebas copyright (Ba-Dum-Tss, Slide Whistle Naik/Turun, Boing, Dun-Dun-Dun, Sad Trombone, Krik-Krik, Whoosh, Ding!, Record Scratch, Bubble Pop, Bonk, Shock Chord, Tepuk Tangan Halus) yang berbunyi identik di Live Preview Player maupun Export MP4 (OfflineAudioContext) & WebM. (2) 7 Ambience / Suara Lokasi prosedural seamless loop (Ruang Tamu/Kipas, Pagi Kampung/Burung, Hujan Rintik, Malam Jangkrik, Warung/Pasar Halus, Dapur Memasak, Kelas/Studio Tenang) lengkap dengan slider volume & Auto-Ducking saat dialog berjalan. (3) Kontrol '+ SFX' & tombol dengar cepat '▶' di setiap baris Dialog Turn-Taking serta level Scene, tombol 1-klik '✨ Auto-Pasang SFX' (menganalisis emosi, teks punchline, & sfxCue), sinkronisasi timing akurat dari stitcher dialog multi-suara, limiter anti-distorsi, serta tersimpan otomatis di workspace & backup Google Drive." },
+        { version: "v2.49.0", date: "Beta Terbaru", summary: "TKS Studio Beta v2.49.0 — Serial Multi-Tema & Sistem Booking Episode (Ceramah, Podcast, Stand-Up, Edukasi, UMKM, Dakwah, Jawa, Nature & Drama): (1) 9 Blueprint Serial adaptif otomatis (CERAMAH, PODCAST, STANDUP, EDUKASI, UMKM, DAKWAH, JAWA, NATURE, DRAMA) + dropdown override 'Tipe Serial'. Ceramah & Kajian berseri kini mengunci profil Penceramah orang pertama & poin bahasan/dalil/aksi nyata (bukan cliffhanger sinetron atau aturan penghuni rumah!). Podcast/Talkshow mengunci Host + topik diskusi, pertanyaan inti & quote/teaser. Edukasi menyusun kurikulum bertahap; UMKM menyusun kalender kampanye; Nature/Ambient menyusun koleksi suasana Zero-VO tanpa karakter manusia. (2) Sistem Booking Episode lengkap di Series Bible: status 4 tahap (○ Rencana / 📅 Di-booking / ⏳ Produksi / ✓ Tayang), jadwal tanggal tayang target (Auto-Booking Harian/2-Hari/3-Hari/Mingguan saat generate), tag tema per episode, catatan produksi/dalil/pertanyaan, ringkasan jumlah booking, filter cepat (Semua/Booking/Belum/Tersimpan/Tayang), tombol '+ Tambah Episode' manual, dan hapus episode aman dengan konfirmasi. (3) Label antarmuka, tombol Saran AI, dan konteks generate Storyboard kini otomatis menyesuaikan blueprint serial aktif." },
+        { version: "v2.48.0", date: "Beta Sebelumnya", summary: "TKS Studio Beta v2.48.0 — Paket Audio Pro (SFX Synthesizer + Ambience Lokasi + Auto-Cue Dialog): (1) 14 SFX bawaan Web Audio API 100% gratis & bebas copyright (Ba-Dum-Tss, Slide Whistle Naik/Turun, Boing, Dun-Dun-Dun, Sad Trombone, Krik-Krik, Whoosh, Ding!, Record Scratch, Bubble Pop, Bonk, Shock Chord, Tepuk Tangan Halus) yang berbunyi identik di Live Preview Player maupun Export MP4 (OfflineAudioContext) & WebM. (2) 7 Ambience / Suara Lokasi prosedural seamless loop (Ruang Tamu/Kipas, Pagi Kampung/Burung, Hujan Rintik, Malam Jangkrik, Warung/Pasar Halus, Dapur Memasak, Kelas/Studio Tenang) lengkap dengan slider volume & Auto-Ducking saat dialog berjalan. (3) Kontrol '+ SFX' & tombol dengar cepat '▶' di setiap baris Dialog Turn-Taking serta level Scene, tombol 1-klik '✨ Auto-Pasang SFX' (menganalisis emosi, teks punchline, & sfxCue), sinkronisasi timing akurat dari stitcher dialog multi-suara, limiter anti-distorsi, serta tersimpan otomatis di workspace & backup Google Drive." },
         { version: "v2.47.0", date: "Beta Sebelumnya", summary: "TKS Studio Beta v2.47.0 — Kunci Hapus Admin, Edit Judul Episode, Filter Cast Poster & Anti-Duplikat Dialog: (1) Pengaman hapus kredensial ala menu Admin: tambah toggle '🔒 Kunci Hapus Kredensial' (default ON) di modal API Key, modal konfirmasi kustom dengan fokus aman di Batal, verifikasi ketik kata 'HAPUS' untuk aksi massal (Hapus Semua Key, Hapus Tema DNA, Kosongkan Antrean), Undo Toast 10 detik ('↩ Urungkan'), dan Sampah Pemulihan Lokal (10 item terakhir untuk Gemini Key, Cloudflare Worker URL/Token, & DNA). Melindungi 7 tombol hapus yang sebelumnya 1-klik tanpa konfirmasi. (2) Tambah tombol '✎ Edit Judul / Premis' langsung di setiap kartu episode Series Bible 100 Episode (ubah judul, sinopsis & cliffhanger sebelum generate storyboard). (3) Fix Poster Film Hollywood & Master Prompt Google Flow yang kemasukan karakter tidak relevan (mis. Pak Slamet/Kurir/Sinta): filter otomatis cast relevan episode/scene + chip centang tokoh manual di atas Poster + pembersih catatan editor/Jawa & teks 'from ... Ep X' lama. (4) Cegah dialog berulang antar-batch (mis. Scene 2 → Scene 3 beda tokoh): kirim riwayat dialog terpakai ke batch berikutnya + detektor kemiripan dialog otomatis & banner lompat cepat. (5) Sinkron jeda dinamis komedi di Prompt Arahan Suara (tidak lagi mengunci 350ms), judul pendek rapi di Thumbnail High-CTR, dan header Antrean Multi-Seri netral saat di mode Bebas/Drama." },
         { version: "v2.46.0", date: "Beta Sebelumnya", summary: "TKS Studio Beta v2.46.0 — Fix Intonasi Komedi POV, Restore Kategori Google Drive & Isolasi Hero Bersih: (1) Perbaiki intonasi/prosodi TTS Dialog Komedi POV: setiap baris kini membawa konteks giliran sebelumnya (tanpa dibacakan), panduan nada tanda baca (?/!/.../—), pembeda kata kembar/berulang, dan disambiguasi homograf Indonesia (tahu, bisa, apel, masa, kali, mental, serang, teras, kecap, seri) agar kata pendek tidak datar atau berubah makna; trim hening mati PCM + jeda dinamis 115–260 ms. (2) Fix bug load Google Drive yang memunculkan kategori 'Kisah Islami & Hikmah' pada proyek POV Komedi: captureProjectSettings() & buildFullProjectPayload() kini menyimpan activeHouse, activeBrandId, selectedVoiceStyle, selectedVoiceId, dan dnaSeriesFilter; applyFullProjectPayload() & restoreActiveWorkspaceFromDb() memulihkan seluruh riwayat terakhir plus resolusi alias genre otomatis untuk file Drive lama. (3) Perketat isolasi & sanitasi Hero POV: tambah cleanSpeakerName(), isValidHeroSpeakerName(), dan sanitizeHeroRole() agar dialog/nomor adegan tidak pernah terbawa ke peran/nama Hero; getActiveDnaList() & merge DNA saat load Drive mencegah Hero proyek/serial lain ikut masuk ke POV aktif." },
         { version: "v2.45.0", date: "Beta Sebelumnya", summary: "TKS Studio Beta v2.45.0 — Live Preview Player Pra-Render MP4 + Fix Kebocoran Brand TKS Kids & Poster Hollywood: (1) Tambah Live Preview Player real-time tepat di bawah canvas sebelum Render MP4 (tombol ▶ Putar Preview / ⏸ Jeda / ↺ Ulang, slider timeline scrubber, timecode & badge scene aktif, memutar visual + gerak kamera + subtitle + End-Card + audio VO & BGM auto-ducking langsung tanpa perlu render file dulu!). (2) Fix bug switchProductionHouse('VIRAL') yang sebelumnya memaksa activeBrandId='TKS_KIDS' sehingga Hero baru (mis. Budi/Siti di cerita dewasa 'Seduh Cerita di Trotoar') & Caption Medsos (#TKSKids) ikut terstempel TKS Kids. (3) Bersihkan kalimat instruksi editor '(update peran & deskripsi visual...)' agar tidak lagi bocor ke prompt Poster Film Hollywood bahasa Inggris, sekaligus perbaiki titik ganda ('..') setelah sinopsis. (4) Label 'ALTERNATIF JUDUL VIRAL' di Paket SEO kini dinamis mengikuti jumlah judul sebenarnya (3/5)." },
@@ -2971,6 +3030,12 @@ function corsHeaders() {
         videoVisualStyle: VISUAL_STYLES_16[0],
         videoRatio: "9:16",
         seriesEpisodeCount: 10,
+        seriesBlueprintOverride: "AUTO",
+        seriesBookingFilter: "ALL",
+        seriesAutoBook: true,
+        seriesBookStartDate: "",
+        seriesBookCadence: 1,
+        addingSeriesEp: false,
         seriesBible: null,
         episodeStoryboards: {},
         characterDna: loadJson(STORAGE_KEYS.DNA_LIST, []),
@@ -4282,6 +4347,7 @@ function corsHeaders() {
       }
       function saveBroadcastStudio() {
         saveJson(STORAGE_KEYS.BROADCAST_STUDIO, getBroadcastStudio());
+        if (typeof window.__syncWorkflowUI === "function") window.__syncWorkflowUI();
       }
       function getBroadcastModeObj(id = null) {
         const bs = getBroadcastStudio();
@@ -6919,6 +6985,233 @@ function corsHeaders() {
         } catch (err) { renderError(box, err.message, handleGenerateAngles); } finally { btn.disabled = false; }
       }
 
+      // v2.49.0: Multi-Theme Series Blueprints (Ceramah, Podcast, Stand-Up, Edukasi, UMKM, Dakwah, Jawa, Nature & Drama) + Episode Booking System
+      const BOOKING_STATUSES = [
+        { id: "PLANNED", label: "Rencana", icon: "○", cls: "planned" },
+        { id: "BOOKED", label: "Di-booking", icon: "📅", cls: "booked" },
+        { id: "IN_PROGRESS", label: "Produksi", icon: "⏳", cls: "progress" },
+        { id: "PUBLISHED", label: "Tayang", icon: "✓", cls: "published" }
+      ];
+
+      const SERIES_BLUEPRINTS = {
+        CERAMAH: {
+          id: "CERAMAH", icon: "🕌", shortLabel: "Ceramah / Kajian",
+          badgeLabel: "🕌 SERI KAJIAN & CERAMAH",
+          titleLabel: "Tema Induk Seri Ceramah / Kajian",
+          placeholder: "Contoh: 30 Hari Memperbaiki Hati & Shalat, atau Seri Tafsir Akhlak Keluarga...",
+          genBtnPrefix: "🕌 Buat Jadwal Seri Ceramah",
+          suggestPrompt: (g, st) => `Sarankan 1 tema induk seri ceramah/kajian Islami berseri yang menyentuh & praktis untuk genre ${g} gaya ${st}.`,
+          synopsisLabel: "Poin Bahasan / Dalil",
+          closingLabel: "Muhasabah & Teaser Berikutnya",
+          castLabel: "Penceramah Tetap",
+          notePlaceholder: "Catatan dalil, ayat, hadits, atau contoh kisah jamaah...",
+          skipCastDna: false,
+          bannerHint: "Kunci 1 penceramah (orang pertama), alur poin bahasan/dalil/aksi nyata & teaser — bebas aturan sinetron.",
+          promptHeader: "Buatkan Rencana Seri Ceramah / Kajian Islami Bahasa Indonesia.",
+          castRule: (locked) => locked
+            ? `Kunci TEPAT 1 penceramah tetap: "${locked.speaker}" dengan voiceId "${locked.voiceId}". DILARANG membuat banyak karakter drama atau aturan penghuni rumah!`
+            : `Tentukan 1 profil penceramah tetap (Ustadz/Ustadzah/Da'i/Pembicara) dengan voiceId resmi.`,
+          epRule: "Setiap episode adalah 1 tema ceramah utuh berurutan (pondasi → pendalaman → studi kasus → amalan harian). Field 'synopsis' berisi poin bahasan & rujukan dalil/hikmah praktis. Field 'cliffhanger' berisi pesan muhasabah/aksi nyata penutup + teaser singkat tema kajian episode berikutnya (BUKAN cliffhanger sinetron!)."
+        },
+        PODCAST: {
+          id: "PODCAST", icon: "🎙️", shortLabel: "Podcast / Talkshow",
+          badgeLabel: "🎙️ SERI PODCAST & TALKSHOW",
+          titleLabel: "Tema Season Podcast / Talkshow",
+          placeholder: "Contoh: Obrolan Malam Karier & Keluarga, atau Season 1 Psikologi Keuangan...",
+          genBtnPrefix: "🎙️ Buat Jadwal Seri Podcast",
+          suggestPrompt: (g, st) => `Sarankan 1 tema season podcast/talkshow berseri yang hangat, memicu diskusi, dan mudah dicari penonton untuk genre ${g} gaya ${st}.`,
+          synopsisLabel: "Topik & Pertanyaan Inti",
+          closingLabel: "Quote & Teaser Ep Berikutnya",
+          castLabel: "Host & Narasumber",
+          notePlaceholder: "Catatan bintang tamu, 3 pertanyaan pemantik, atau sudut pandang...",
+          skipCastDna: false,
+          bannerHint: "Kunci Host + format diskusi/narasumber, daftar pertanyaan pemantik & teaser episode berikut.",
+          promptHeader: "Buatkan Rencana Season Podcast / Talkshow / Wawancara Berseri Bahasa Indonesia.",
+          castRule: () => `Tentukan 2 karakter studio tetap: 1 Host/Moderator dan 1 Narasumber/Co-Host tetap (atau tulis "Tamu Berganti" sebagai peran tamu) dengan voiceId berbeda dari daftar resmi. DILARANG memakai aturan penghuni rumah/tetangga drama!`,
+          epRule: "Setiap episode mengangkat 1 sub-topik diskusi bernilai tinggi. Field 'synopsis' berisi inti obrolan & 2 pertanyaan pemantik utama. Field 'cliffhanger' berisi 1 insight/quote kunci penutup + teaser topik/pertanyaan episode berikutnya."
+        },
+        STANDUP: {
+          id: "STANDUP", icon: "🎤", shortLabel: "Stand-Up Comedy",
+          badgeLabel: "🎤 SERI STAND-UP COMEDY",
+          titleLabel: "Premis Season / Special Stand-Up Comedy",
+          placeholder: "Contoh: Derita Jadi Bapak Muda di Komplek, atau Pengamatan Kocak Dunia Kerja...",
+          genBtnPrefix: "🎤 Buat Jadwal Stand-Up",
+          suggestPrompt: (g, st) => `Sarankan 1 premis serial stand-up comedy bersih & santun yang dekat keseharian Indonesia untuk genre ${g} gaya ${st}.`,
+          synopsisLabel: "Premis & Setup Observasi",
+          closingLabel: "Punchline / Callback Ep Berikut",
+          castLabel: "Komika Tetap",
+          notePlaceholder: "Catatan bit lucu, callback, atau jeda tawa penonton...",
+          skipCastDna: false,
+          bannerHint: "Kunci 1 komika panggung, premis observasi bersih, twist & callback antar episode.",
+          promptHeader: "Buatkan Rencana Serial Stand-Up Comedy Santun & Bersih (Clean Comedy) Bahasa Indonesia.",
+          castRule: (locked) => locked
+            ? `Kunci TEPAT 1 komika tetap: "${locked.speaker}" dengan voiceId "${locked.voiceId}".`
+            : `Tentukan 1 komika tetap dengan voiceId lincah (Puck/Zubenelgenubi/Orus/Sadachbia).`,
+          epRule: "Setiap episode adalah 1 bit/monolog panggung mandiri yang tetap terhubung tema besar season. Field 'synopsis' berisi setup observasi lucu & eskalasi. Field 'cliffhanger' berisi punchline/twist penutup atau callback ke episode selanjutnya. Wajib santun, bebas SARA/kasar."
+        },
+        EDUKASI: {
+          id: "EDUKASI", icon: "🎓", shortLabel: "Edukasi / Kurikulum",
+          badgeLabel: "🎓 KURIKULUM & SERI EDUKASI",
+          titleLabel: "Judul Kurikulum / Seri Edukasi",
+          placeholder: "Contoh: 20 Pertemuan Pintar Matematika Dasar, atau Seri Literasi Keuangan Pemula...",
+          genBtnPrefix: "🎓 Buat Kurikulum Serial",
+          suggestPrompt: (g, st) => `Sarankan 1 topik kurikulum/seri edukasi berjenjang yang jelas & dicari pelajar/orang tua untuk genre ${g} gaya ${st}.`,
+          synopsisLabel: "Tujuan Belajar & Materi Inti",
+          closingLabel: "Latihan / Jembatan Pertemuan",
+          castLabel: "Guru / Mentor Tetap",
+          notePlaceholder: "Catatan level kelas, soal mini-kuis, atau contoh alat peraga...",
+          skipCastDna: false,
+          bannerHint: "Silabus bertahap dari dasar → mahir, tujuan belajar jelas & latihan/kuis penutup.",
+          promptHeader: "Buatkan Kurikulum / Rencana Seri Edukasi Berjenjang Bahasa Indonesia.",
+          castRule: () => `Tentukan 1–2 pengajar/mentor (atau mentor + murid penanya) dengan voiceId ramah & jernih dari daftar resmi. DILARANG memakai aturan sinetron/penghuni rumah!`,
+          epRule: "Susun episode secara progresif dari konsep dasar menuju aplikasi & latihan. Field 'synopsis' berisi tujuan belajar + inti materi. Field 'cliffhanger' berisi tantangan/mini-kuis singkat & pengantar ke materi pertemuan berikutnya."
+        },
+        UMKM: {
+          id: "UMKM", icon: "🛍️", shortLabel: "Kampanye UMKM",
+          badgeLabel: "🛍️ KAMPANYE UMKM & AFFILIATE",
+          titleLabel: "Tema Kampanye Konten Produk / UMKM",
+          placeholder: "Contoh: 30 Hari Konten Jualan Kopi Lokal, atau Seri Affiliate Perlengkapan Dapur...",
+          genBtnPrefix: "🛍️ Buat Kalender Konten",
+          suggestPrompt: (g, st) => `Sarankan 1 tema kampanye konten berseri UMKM/affiliate yang jujur, relevan & konversi tinggi untuk genre ${g} gaya ${st}.`,
+          synopsisLabel: "Masalah Konsumen & Angle Demo",
+          closingLabel: "CTA & Teaser Konten Besok",
+          castLabel: "Host / Kreator Tetap",
+          notePlaceholder: "Catatan harga, keunggulan produk, link etalase, atau testimoni...",
+          skipCastDna: false,
+          bannerHint: "Kalender konten bervariasi (edukasi → demo → FAQ → testimoni) lengkap dengan CTA soft-sell.",
+          promptHeader: "Buatkan Kalender Kampanye Konten Berseri UMKM / Affiliate Bahasa Indonesia.",
+          castRule: () => `Tentukan 1–2 host/kreator konten tetap dengan voiceId energik & akrab dari daftar resmi.`,
+          epRule: "Variasikan angle tiap episode (masalah konsumen, edukasi, perbandingan, demo pemakaian, FAQ, testimoni, promo). Field 'synopsis' berisi hook masalah + solusi produk secara jujur. Field 'cliffhanger' berisi CTA soft-sell + teaser konten episode selanjutnya."
+        },
+        DAKWAH: {
+          id: "DAKWAH", icon: "🌙", shortLabel: "Dakwah & Hikmah",
+          badgeLabel: "🌙 SERI DAKWAH & HIKMAH",
+          titleLabel: "Tema Seri Dakwah / Refleksi Hikmah",
+          placeholder: "Contoh: 30 Renungan Penyejuk Hati Sebelum Tidur, atau Seri Sirah Sahabat...",
+          genBtnPrefix: "🌙 Buat Seri Dakwah",
+          suggestPrompt: (g, st) => `Sarankan 1 tema seri dakwah/muhasabah harian yang hangat, mendalam & relevan untuk genre ${g} gaya ${st}.`,
+          synopsisLabel: "Tema & Hikmah Inti",
+          closingLabel: "Ajakan Amal & Teaser Besok",
+          castLabel: "Narator / Tokoh Tetap",
+          notePlaceholder: "Catatan ayat, hadits shahih, atau doa penutup...",
+          skipCastDna: false,
+          bannerHint: "Seri renungan/sirah/fiqih praktis berurutan, ditutup hikmah & ajakan amal nyata.",
+          promptHeader: "Buatkan Rencana Seri Konten Dakwah & Hikmah Bahasa Indonesia.",
+          castRule: () => `Tentukan 1 narator (atau maks 2 tokoh kisah) dengan voiceId teduh & berwibawa dari daftar resmi.`,
+          epRule: "Setiap episode membahas 1 pesan hikmah/kisah yang runtut. Field 'synopsis' berisi inti kisah/refleksi. Field 'cliffhanger' berisi ajakan amal/muhasabah lembut & teaser episode berikutnya."
+        },
+        JAWA: {
+          id: "JAWA", icon: "🌾", shortLabel: "Pitutur Jawa",
+          badgeLabel: "🌾 SERI PITUTUR & BUDAYA JAWA",
+          titleLabel: "Premis Serial Pitutur / Budaya Jawa",
+          placeholder: "Contoh: Nasihat Mbah Wiryo untuk Keluarga Muda di Desa...",
+          genBtnPrefix: "🌾 Buat Series Bible Jawa",
+          suggestPrompt: (g, st) => `Sarankan 1 premis serial budaya/pitutur Jawa yang hangat & dekat keluarga Indonesia untuk genre ${g} gaya ${st}.`,
+          synopsisLabel: "Sinopsis / Pitutur",
+          closingLabel: "Cliffhanger / Refleksi",
+          castLabel: "Pemeran & Kunci DNA",
+          notePlaceholder: "Catatan unggah-ungguh basa, peribahasa Jawa, atau adegan...",
+          skipCastDna: false,
+          bannerHint: "Tetap mengikuti aturan Jawa Pro, unggah-ungguh basa, & batas penghuni rumah vs tamu.",
+          promptHeader: "Buatkan Series Bible Serial Budaya / Pitutur Jawa Bahasa Indonesia (bernuansa unggah-ungguh basa Jawa).",
+          castRule: () => `Tentukan 2–4 pemeran tetap dengan voiceId resmi. Tulis field "role" secara eksplisit beserta status rumah tinggalnya (penghuni rumah utama vs tetangga/tamu).`,
+          epRule: "Tiap episode membawa 1 pitutur luhur Jawa dalam kisah hangat dan punya refleksi/cliffhanger lembut ke episode berikutnya. Karakter tetangga/tamu DILARANG diperlakukan sebagai penghuni rumah utama."
+        },
+        NATURE: {
+          id: "NATURE", icon: "🌧️", shortLabel: "Nature / Ambient",
+          badgeLabel: "🌧️ KOLEKSI AMBIENT & ALAM",
+          titleLabel: "Tema Koleksi Suasana Alam / Loop Berseri",
+          placeholder: "Contoh: 30 Suasana Hujan Pedesaan Nusantara (Zero-VO)...",
+          genBtnPrefix: "🌧️ Buat Jadwal Koleksi Alam",
+          suggestPrompt: (g, st) => `Sarankan 1 tema koleksi video ambient alam/hujan/pedesaan tanpa bicara (Zero-VO) untuk genre ${g} gaya ${st}.`,
+          synopsisLabel: "Suasana & Elemen Visual",
+          closingLabel: "Layer Audio & Transisi Loop",
+          castLabel: "Tanpa Pemeran (Zero-VO)",
+          notePlaceholder: "Catatan suara hujan/burung/sungai, jam cahaya, atau durasi loop...",
+          skipCastDna: true,
+          bannerHint: "Khusus Pure Ambient / Zero-VO: merencanakan lokasi alam, cuaca, waktu & soundscape tanpa karakter manusia.",
+          promptHeader: "Buatkan Rencana Koleksi Video Ambient Alam / Desa (PURE AMBIENT, ZERO-VO, TANPA MANUSIA/DIALOG) Bahasa Indonesia.",
+          castRule: () => `WAJIB kembalikan array characters KOSONG ([]). DILARANG membuat tokoh manusia atau suara VO!`,
+          epRule: "Setiap episode adalah 1 variasi lokasi, cuaca, waktu cahaya & ambience alam yang berbeda dan tenang (seamless loop). Field 'synopsis' berisi deskripsi visual lanskap & cuaca. Field 'cliffhanger' berisi detail layer suara ambience (hujan, sungai, burung, jangkrik) & nuansa ketenangan."
+        },
+        DRAMA: {
+          id: "DRAMA", icon: "🎭", shortLabel: "Drama / POV Komedi",
+          badgeLabel: "📺 SERIES BIBLE DRAMA / POV",
+          titleLabel: "Premis Film / Drama Berseri",
+          placeholder: "Contoh: Drama Komedi Keluarga Pak Budi — 100 Masalah Receh Sehari-hari...",
+          genBtnPrefix: "📺 Buat Series Bible",
+          suggestPrompt: (g, st) => `Sarankan 1 premis film/drama berseri yang menarik & dekat keseharian untuk genre ${g} gaya ${st}.`,
+          synopsisLabel: "Sinopsis / Premis",
+          closingLabel: "Cliffhanger",
+          castLabel: "Pemeran & Kunci DNA",
+          notePlaceholder: "Catatan alur, punchline, atau properti penting episode...",
+          skipCastDna: false,
+          bannerHint: "Mode penuh cerita berseri dengan kunci DNA karakter, batas penghuni rumah vs tamu & cliffhanger kuat.",
+          promptHeader: "Buatkan Series Bible Film / Drama Berseri Bahasa Indonesia.",
+          castRule: () => `Tentukan 2-4 pemeran/elemen tetap dengan voiceId dari daftar resmi. Tulis field "role" secara eksplisit beserta status rumah tinggalnya (contoh: "Suami / Kepala Keluarga (penghuni rumah utama)", "Tetangga sebelah (bukan penghuni rumah utama)").`,
+          epRule: "Tiap episode wajib punya cliffhanger kuat. ATURAN TEMPAT TINGGAL: Karakter tetangga, tamu, kurir, RT, atau teman DILARANG diperlakukan sebagai penghuni rumah utama — jika hadir di rumah utama, wajib sebagai pengunjung/di teras/pintu."
+        }
+      };
+
+      function resolveSeriesBlueprint(sbOverride = null, forceId = null) {
+        const pickedId = String(forceId || sbOverride?.seriesType || state.seriesBlueprintOverride || "AUTO").toUpperCase();
+        if (pickedId !== "AUTO" && SERIES_BLUEPRINTS[pickedId]) return SERIES_BLUEPRINTS[pickedId];
+        if (state.activeHouse === "NATURE" || state.videoFormat === "PURE_AMBIENT" || state.directorProfile === "NATURE_SLOW") return SERIES_BLUEPRINTS.NATURE;
+        if (state.activeHouse === "EDUKASI") return SERIES_BLUEPRINTS.EDUKASI;
+        if (state.activeHouse === "UMKM") return SERIES_BLUEPRINTS.UMKM;
+        if (state.activeHouse === "JAWA") return SERIES_BLUEPRINTS.JAWA;
+        if (state.activeHouse === "SIARAN") {
+          const bmId = getBroadcastModeObj().id;
+          if (bmId === "STANDUP_COMEDY") return SERIES_BLUEPRINTS.STANDUP;
+          if (["PODCAST_ISLAMI", "TV_NEWS", "TALKSHOW_PANEL"].includes(bmId)) return SERIES_BLUEPRINTS.PODCAST;
+          return SERIES_BLUEPRINTS.CERAMAH;
+        }
+        if (state.videoFormat === "LIVE_STAGE_SPEECH") {
+          const gLow = String(state.videoGenre?.name || "").toLowerCase();
+          return /stand-up|comedy|komedi/.test(gLow) ? SERIES_BLUEPRINTS.STANDUP : SERIES_BLUEPRINTS.CERAMAH;
+        }
+        const gId = String(state.videoGenre?.id || "").toLowerCase();
+        if (gId.includes("podcast") || gId.includes("tv_news")) return SERIES_BLUEPRINTS.PODCAST;
+        if (gId.includes("ceramah")) return SERIES_BLUEPRINTS.CERAMAH;
+        if (gId.includes("standup")) return SERIES_BLUEPRINTS.STANDUP;
+        if (gId.includes("education") || gId === "kids") return SERIES_BLUEPRINTS.EDUKASI;
+        if (state.activeHouse === "DAKWAH") return SERIES_BLUEPRINTS.DAKWAH;
+        return SERIES_BLUEPRINTS.DRAMA;
+      }
+
+      function computeEpisodeTargetDate(startIso, epIndexZeroBased, cadenceDays = 1) {
+        if (!startIso || !/^\d{4}-\d{2}-\d{2}$/.test(startIso)) return "";
+        const [y, m, d] = startIso.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        if (Number.isNaN(dt.getTime())) return "";
+        dt.setDate(dt.getDate() + Math.max(0, epIndexZeroBased) * Math.max(1, Number(cadenceDays) || 1));
+        const yy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, "0");
+        const dd = String(dt.getDate()).padStart(2, "0");
+        return `${yy}-${mm}-${dd}`;
+      }
+
+      function formatBookingDateId(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+        const [y, m, d] = iso.split("-").map(Number);
+        const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+        return `${d} ${months[(m - 1) % 12] || m} ${y}`;
+      }
+
+      function getBookingStatusMeta(statusId) {
+        return BOOKING_STATUSES.find(s => s.id === statusId) || BOOKING_STATUSES[0];
+      }
+
+      function buildEpisodeHookContext(sb, ep) {
+        const bp = resolveSeriesBlueprint(sb, sb?.seriesType || null);
+        const parts = [];
+        if (ep?.episodeTheme) parts.push(`Tema Episode: ${ep.episodeTheme}`);
+        if (ep?.synopsis) parts.push(`${bp.synopsisLabel}: ${ep.synopsis}`);
+        if (ep?.cliffhanger) parts.push(`${bp.closingLabel}: ${ep.cliffhanger}`);
+        if (ep?.bookingNote) parts.push(`Catatan Produksi/Booking: ${ep.bookingNote}`);
+        return parts.join(" | ");
+      }
+
       async function handleGenerateSeriesBible() {
         const titleEl = document.getElementById("videoTitle");
         const errEl = document.getElementById("videoError");
@@ -6931,29 +7224,38 @@ function corsHeaders() {
         const btn = document.getElementById("btnGenStoryboard");
         const safeCount = Math.max(1, Math.min(100, Number(state.seriesEpisodeCount) || 10));
         state.seriesEpisodeCount = safeCount;
+        const bp = resolveSeriesBlueprint();
+        const autoBook = !!state.seriesAutoBook;
+        const startIso = state.seriesBookStartDate || new Date().toISOString().slice(0, 10);
+        const cadenceDays = Math.max(1, Number(state.seriesBookCadence) || 1);
         const CHUNK_SIZE = 10;
         const totalChunks = Math.ceil(safeCount / CHUNK_SIZE);
         btn.disabled = true;
         try {
-          const mod = getModestyObj();
           const voiceListStr = VOICE_PERSONAS.map(v => `${v.id} (${v.genderLabel})`).join(", ");
+          const lockedSpeaker = isLiveStageSpeechActive() ? getLockedLiveSpeakerSpec() : null;
           let meta = { seriesTitle: premise.slice(0, 60), logline: premise, worldSetting: state.videoGenre.name, characters: [] };
           const allEpisodes = [];
           for (let c = 0; c < totalChunks; c++) {
             const startEp = c * CHUNK_SIZE + 1;
             const endEp = Math.min(safeCount, startEp + CHUNK_SIZE - 1);
-            renderLoading(box, `Menyusun Series Bible batch ${c + 1}/${totalChunks} (Episode ${startEp}–${endEp} dari ${safeCount})...`);
+            renderLoading(box, `Menyusun ${bp.shortLabel} batch ${c + 1}/${totalChunks} (Episode ${startEp}–${endEp} dari ${safeCount})...`);
             const continuity = allEpisodes.length
-              ? `Lanjutkan alur cerita secara konsisten dari Episode ${allEpisodes[allEpisodes.length - 1].episodeNumber}: "${allEpisodes[allEpisodes.length - 1].title}" (Cliffhanger: ${allEpisodes[allEpisodes.length - 1].cliffhanger}).`
-              : "Ini adalah batch pembuka serial: bangun pengenalan tokoh, konflik awal, dan hook kuat.";
-            const charBlock = meta.characters.length
-              ? `Gunakan pemeran/DNA yang sama (patuhi status penghuni rumah vs tetangga/tamu!):\n${meta.characters.map(ch => `- ${ch.name} (${ch.role}, suara:${ch.voiceId}): ${ch.dnaDescription}`).join("\n")}`
-              : `Tentukan 2-4 pemeran/elemen tetap dengan voiceId dari daftar resmi: ${voiceListStr}. Tulis field "role" secara eksplisit beserta status rumah tinggalnya (contoh: "Suami / Kepala Keluarga (penghuni rumah utama)", "Tetangga sebelah (bukan penghuni rumah utama)").`;
-            const reuseOldDna = !!getJawaPro().reuseDnaInNewSeries;
-            const initialDnaRule = reuseOldDna ? buildDnaBlockText() : "PENTING — CAST SEGAR: Buat daftar pemeran BARU yang sesuai khusus dengan premis serial ini. JANGAN memakai tokoh dari proyek/serial lain sebelumnya.";
-            const jawaSeriesRule = buildJawaProDirectiveBlock();
+              ? `Lanjutkan alur/topik secara berurutan dan JANGAN mengulang judul/tema dari Episode ${allEpisodes[allEpisodes.length - 1].episodeNumber}: "${allEpisodes[allEpisodes.length - 1].title}" (${bp.closingLabel}: ${allEpisodes[allEpisodes.length - 1].cliffhanger}).`
+              : "Ini adalah batch pembuka serial: bangun pengenalan kuat, topik fondasi, dan hook menarik.";
+            const reuseOldDna = !bp.skipCastDna && !!getJawaPro().reuseDnaInNewSeries;
+            const charBlock = bp.skipCastDna
+              ? bp.castRule(null)
+              : (meta.characters.length
+                  ? `Gunakan ${bp.castLabel} yang sama:\n${meta.characters.map(ch => `- ${ch.name} (${ch.role}, suara:${ch.voiceId}): ${ch.dnaDescription}`).join("\n")}`
+                  : `${bp.castRule(lockedSpeaker)} Daftar voiceId resmi: ${voiceListStr}.`);
+            const initialDnaRule = bp.skipCastDna
+              ? "Mode Zero-VO / Pure Ambient: tidak ada tokoh manusia."
+              : (reuseOldDna ? buildDnaBlockText() : "PENTING — CAST SEGAR: Buat daftar pemeran/host BARU yang sesuai khusus dengan tema serial ini. JANGAN memakai tokoh dari proyek/serial lain sebelumnya.");
+            const jawaSeriesRule = (bp.id === "JAWA") ? buildJawaProDirectiveBlock() : "";
+            const modestyRule = (!bp.skipCastDna && getEffectiveModestyDirective()) ? `Aturan visual wajib: ${getEffectiveModestyDirective()}\n` : "";
             const json = await callGeminiJson(
-              `Buatkan Series Bible Film / Drama Berseri Bahasa Indonesia.\nPremis Serial: ${premise}\nGenre: ${state.videoGenre.name}\nTotal Rencana Serial: ${safeCount} episode.\nGaya Visual: ${state.videoVisualStyle.name}\n${getEffectiveModestyDirective() ? `Aturan visual wajib: ${getEffectiveModestyDirective()}\n` : ""}${jawaSeriesRule}\n${initialDnaRule}\n${charBlock}\nATURAN TEMPAT TINGGAL: Karakter tetangga, tamu, kurir, RT, atau teman DILARANG diperlakukan sebagai penghuni rumah utama — jika hadir di rumah utama, wajib sebagai pengunjung/di teras/pintu.\n${continuity}\nBuatkan HANYA episodeNumber ${startEp} sampai ${endEp}. Tiap episode wajib punya cliffhanger kuat.`,
+              `${bp.promptHeader}\nTema/Premis Serial: ${premise}\nGenre: ${state.videoGenre.name}\nTotal Rencana Serial: ${safeCount} episode.\nGaya Visual: ${state.videoVisualStyle.name}\n${modestyRule}${jawaSeriesRule}\n${initialDnaRule}\n${charBlock}\n${bp.epRule}\n${continuity}\nBuatkan HANYA episodeNumber ${startEp} sampai ${endEp}. Sertakan episodeTheme singkat (2–4 kata) untuk memudahkan booking jadwal produksi.`,
               {
                 type: "OBJECT",
                 properties: {
@@ -6972,7 +7274,13 @@ function corsHeaders() {
                     type: "ARRAY",
                     items: {
                       type: "OBJECT",
-                      properties: { episodeNumber: { type: "INTEGER" }, title: { type: "STRING" }, synopsis: { type: "STRING" }, cliffhanger: { type: "STRING" } },
+                      properties: {
+                        episodeNumber: { type: "INTEGER" },
+                        title: { type: "STRING" },
+                        episodeTheme: { type: "STRING" },
+                        synopsis: { type: "STRING" },
+                        cliffhanger: { type: "STRING" }
+                      },
                       required: ["episodeNumber", "title", "synopsis", "cliffhanger"]
                     }
                   }
@@ -6985,22 +7293,38 @@ function corsHeaders() {
                 seriesTitle: json.seriesTitle || meta.seriesTitle,
                 logline: json.logline || meta.logline,
                 worldSetting: json.worldSetting || meta.worldSetting,
-                characters: Array.isArray(json.characters) ? json.characters : []
+                characters: bp.skipCastDna ? [] : (Array.isArray(json.characters) ? json.characters : [])
               };
             }
-            (json.episodes || []).forEach(ep => allEpisodes.push(ep));
+            (json.episodes || []).forEach(ep => {
+              const epIdx = (Number(ep.episodeNumber) || (allEpisodes.length + 1)) - 1;
+              allEpisodes.push({
+                ...ep,
+                episodeTheme: String(ep.episodeTheme || "").trim(),
+                bookingStatus: autoBook ? "BOOKED" : "PLANNED",
+                targetDate: autoBook ? computeEpisodeTargetDate(startIso, epIdx, cadenceDays) : "",
+                bookingNote: ""
+              });
+            });
           }
-          state.seriesBible = { ...meta, episodes: allEpisodes, genre: state.videoGenre.name };
+          state.seriesBible = {
+            ...meta,
+            episodes: allEpisodes,
+            genre: state.videoGenre.name,
+            seriesType: bp.id,
+            houseId: state.activeHouse
+          };
+          state.seriesBookingFilter = "ALL";
           saveActiveWorkspaceDebounced();
-          if (meta.characters.length) {
+          if (!bp.skipCastDna && meta.characters.length) {
             const targetTag = getActiveDnaScopeTag();
-            const safeTag = (targetTag && targetTag !== "NONE") ? targetTag : "SERIES";
+            const safeTag = (targetTag && targetTag !== "NONE") ? targetTag : (bp.id || "SERIES");
             const existing = Array.isArray(state.characterDna) ? [...state.characterDna] : [];
             meta.characters.slice(0, 6).forEach((c, i) => {
               const nm = cleanSpeakerName(c.name || "");
               if (!nm || !isValidHeroSpeakerName(nm)) return;
               const entry = {
-                id: `series_${Date.now()}_${i}`, name: nm, role: sanitizeHeroRole(c.role, "Pemeran Serial"),
+                id: `series_${Date.now()}_${i}`, name: nm, role: sanitizeHeroRole(c.role, bp.castLabel),
                 voiceId: VOICE_PERSONAS.some(v => v.id === c.voiceId) ? c.voiceId : VOICE_PERSONAS[0].id,
                 desc: c.dnaDescription || "", seriesTag: safeTag,
                 active: true, seriesTitle: meta.seriesTitle || ""
@@ -7014,17 +7338,17 @@ function corsHeaders() {
             saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
             renderDnaList();
           }
-          recordActivity("SERIES BIBLE", meta.seriesTitle, `${allEpisodes.length} episode • ${meta.characters.length} karakter`);
+          recordActivity("SERIES BIBLE", meta.seriesTitle, `${bp.shortLabel} • ${allEpisodes.length} ep • ${autoBook ? "Auto-Booked" : "Rencana"}`);
           registerOrUpdateProject({
             title: meta.seriesTitle,
             genre: state.videoGenre.name,
-            genreIcon: state.videoGenre.icon || "🎬",
-            formatLabel: (VIDEO_FORMATS.find(f => f.id === state.videoFormat)?.label) || state.videoFormat,
+            genreIcon: bp.icon || state.videoGenre.icon || "🎬",
+            formatLabel: `${bp.shortLabel} (${(VIDEO_FORMATS.find(f => f.id === state.videoFormat)?.label) || state.videoFormat})`,
             totalEpisodes: Math.max(1, allEpisodes.length),
             notes: (meta.logline || "").slice(0, 120)
           });
           renderSeriesBibleUI();
-          showToast(`Series Bible "${meta.seriesTitle}" (${allEpisodes.length} Ep) siap! DNA karakter dikunci otomatis.`);
+          showToast(`${bp.icon} ${bp.shortLabel} "${meta.seriesTitle}" (${allEpisodes.length} Ep) siap${autoBook ? " & sudah di-booking!" : "!"}`);
         } catch (err) { renderError(box, err.message, handleGenerateSeriesBible); } finally { btn.disabled = false; }
       }
 
@@ -7038,16 +7362,50 @@ function corsHeaders() {
         }
         // Only show Series Bible panel when in SERIES mode so Video Tunggal stays clean
         box.style.display = (state.workflowMode === "SERIES") ? "flex" : "none";
+        const bp = resolveSeriesBlueprint(sb, sb.seriesType || null);
         const eps = Array.isArray(sb.episodes) ? sb.episodes : [];
         if (eps.length && !eps.some(e => e.episodeNumber === state.activeSeriesEpNum)) {
           state.activeSeriesEpNum = eps[0].episodeNumber;
         }
+
+        // Compute booking summary counts
+        const savedCache = new Map();
+        let cntBooked = 0, cntSaved = 0, cntPublished = 0, cntPlanned = 0;
+        eps.forEach(ep => {
+          const savedInfo = findSavedEpisodeEntry(sb, ep.episodeNumber);
+          savedCache.set(ep.episodeNumber, savedInfo);
+          const hasAnySaved = !!(savedInfo.local || savedInfo.drive);
+          if (hasAnySaved) cntSaved++;
+          const st = ep.bookingStatus || "PLANNED";
+          if (st === "PUBLISHED") cntPublished++;
+          else if (st === "BOOKED" || st === "IN_PROGRESS") cntBooked++;
+          else cntPlanned++;
+        });
+
+        const curFilter = state.seriesBookingFilter || "ALL";
+        const filteredEps = eps.filter(ep => {
+          const si = savedCache.get(ep.episodeNumber);
+          const hasSaved = !!(si?.local || si?.drive);
+          const st = ep.bookingStatus || "PLANNED";
+          if (curFilter === "BOOKED") return st === "BOOKED" || st === "IN_PROGRESS";
+          if (curFilter === "MISSING") return !hasSaved && st !== "PUBLISHED";
+          if (curFilter === "SAVED") return hasSaved;
+          if (curFilter === "PUBLISHED") return st === "PUBLISHED";
+          return true;
+        });
+
         const formatBible = [
-          `SERIES BIBLE: ${sb.seriesTitle} (${sb.genre})`, sb.logline, `Latar Dunia: ${sb.worldSetting}`, "",
-          "PEMERAN & KUNCI DNA:",
-          ...(sb.characters || []).map(c => `- ${c.name} (${c.role}, suara:${c.voiceId}): ${c.dnaDescription}`), "",
-          "DAFTAR EPISODE:",
-          ...eps.map(ep => `Ep ${ep.episodeNumber}: ${ep.title}\n  Sinopsis: ${ep.synopsis}\n  Cliffhanger: ${ep.cliffhanger}`)
+          `${bp.badgeLabel}: ${sb.seriesTitle} (${sb.genre || state.videoGenre.name})`,
+          sb.logline,
+          `Latar / Format: ${sb.worldSetting || "-"}`, "",
+          ...(sb.characters?.length ? [`${bp.castLabel.toUpperCase()}:`, ...sb.characters.map(c => `- ${c.name} (${c.role}, suara:${c.voiceId}): ${c.dnaDescription}`), ""] : []),
+          "JADWAL & BOOKING EPISODE:",
+          ...eps.map(ep => {
+            const stMeta = getBookingStatusMeta(ep.bookingStatus);
+            const dtTxt = ep.targetDate ? ` [${ep.targetDate}]` : "";
+            const thTxt = ep.episodeTheme ? ` {${ep.episodeTheme}}` : "";
+            return `Ep ${ep.episodeNumber}${dtTxt} (${stMeta.label})${thTxt}: ${ep.title}\n  ${bp.synopsisLabel}: ${ep.synopsis}\n  ${bp.closingLabel}: ${ep.cliffhanger}${ep.bookingNote ? `\n  Catatan: ${ep.bookingNote}` : ""}`;
+          })
         ].join("\n");
 
         const jumpSel = el("select", {
@@ -7059,12 +7417,28 @@ function corsHeaders() {
           }
         }, ...eps.map(ep => el("option", {
           value: String(ep.episodeNumber),
-          text: `Ep ${ep.episodeNumber}: ${ep.title}`,
+          text: `Ep ${ep.episodeNumber}${ep.targetDate ? ` (${ep.targetDate})` : ""}: ${ep.title}`,
           ...(ep.episodeNumber === state.activeSeriesEpNum ? { selected: "" } : {})
         })));
 
+        const filterDefs = [
+          { id: "ALL", label: `Semua (${eps.length})` },
+          { id: "BOOKED", label: `📅 Booking (${cntBooked})` },
+          { id: "MISSING", label: `○ Belum (${Math.max(0, eps.length - cntSaved)})` },
+          { id: "SAVED", label: `✓ Tersimpan (${cntSaved})` },
+          { id: "PUBLISHED", label: `✓ Tayang (${cntPublished})` }
+        ];
+
         const shortcutBar = eps.length ? el("div", { className: "shortcut-bar" },
-          el("div", { className: "shortcut-title", text: `Pintasan Episode (${eps.length} Total) • Aktif: Ep ${state.activeSeriesEpNum}` }),
+          el("div", { className: "shortcut-title", text: `Pintasan & Filter (${filteredEps.length}/${eps.length}) • Aktif: Ep ${state.activeSeriesEpNum}` }),
+          el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
+            ...filterDefs.map(fd => el("button", {
+              className: `chip ${curFilter === fd.id ? "active" : ""}`, type: "button",
+              style: "min-height:28px;padding:2px 9px;font-size:11px",
+              text: fd.label,
+              onClick: () => { state.seriesBookingFilter = fd.id; renderSeriesBibleUI(); }
+            }))
+          ),
           el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
             jumpSel,
             el("button", { className: "btn-outline", type: "button", style: "min-height:34px;padding:4px 10px;font-size:11.5px", text: "Lipat Semua", onClick: () => { state.expandAllSeriesEps = false; renderSeriesBibleUI(); } }),
@@ -7072,137 +7446,277 @@ function corsHeaders() {
           )
         ) : null;
 
+        // Inline manual "+ Tambah Episode" booking form
+        let addEpForm = null;
+        if (state.addingSeriesEp) {
+          const nextNum = eps.reduce((mx, e) => Math.max(mx, Number(e.episodeNumber) || 0), 0) + 1;
+          const lastDated = [...eps].reverse().find(e => e.targetDate);
+          const defaultNextDate = lastDated
+            ? computeEpisodeTargetDate(lastDated.targetDate, 1, Number(state.seriesBookCadence) || 1)
+            : new Date().toISOString().slice(0, 10);
+          const nTitle = el("input", { type: "text", placeholder: `Judul Episode ${nextNum}...` });
+          const nTheme = el("input", { type: "text", placeholder: "Tema / Tag singkat (mis. Sabar di Kerja, Tamu Ust. X)" });
+          const nDate = el("input", { type: "date", value: defaultNextDate });
+          const nStatus = el("select", {}, ...BOOKING_STATUSES.map(st => el("option", { value: st.id, text: `${st.icon} ${st.label}`, ...(st.id === "BOOKED" ? { selected: "" } : {}) })));
+          const nSyn = el("textarea", { rows: "2", placeholder: `${bp.synopsisLabel}...` });
+          const nCliff = el("input", { type: "text", placeholder: `${bp.closingLabel}...` });
+          const nNote = el("input", { type: "text", placeholder: bp.notePlaceholder });
+          addEpForm = el("div", { style: "display:flex;flex-direction:column;gap:7px;background:var(--surface-low);border:1.5px solid var(--primary);border-radius:12px;padding:11px" },
+            el("div", { style: "font-size:12px;font-weight:800;color:var(--primary)", text: `📅 Booking Episode Baru (#${nextNum})` }),
+            el("div", {}, el("label", { className: "label", text: "Judul Episode" }), nTitle),
+            el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+              el("div", { style: "flex:1;min-width:160px" }, el("label", { className: "label", text: "Tema / Tag" }), nTheme),
+              el("div", { style: "width:155px" }, el("label", { className: "label", text: "Tanggal Target" }), nDate),
+              el("div", { style: "width:140px" }, el("label", { className: "label", text: "Status Booking" }), nStatus)
+            ),
+            el("div", {}, el("label", { className: "label", text: bp.synopsisLabel }), nSyn),
+            el("div", {}, el("label", { className: "label", text: bp.closingLabel }), nCliff),
+            el("div", {}, el("label", { className: "label", text: "Catatan Produksi" }), nNote),
+            el("div", { className: "row", style: "gap:6px;justify-content:flex-end" },
+              el("button", { className: "btn-outline", type: "button", style: "min-height:36px;padding:4px 12px;font-size:12px", text: "Batal", onClick: () => { state.addingSeriesEp = false; renderSeriesBibleUI(); } }),
+              el("button", {
+                className: "btn-primary", type: "button", style: "min-height:36px;padding:4px 14px;font-size:12px",
+                text: `💾 Booking Ep ${nextNum}`,
+                onClick: () => {
+                  const t = nTitle.value.trim();
+                  if (!t) { showToast("Judul episode baru wajib diisi!"); nTitle.focus(); return; }
+                  sb.episodes.push({
+                    episodeNumber: nextNum,
+                    title: t,
+                    episodeTheme: nTheme.value.trim(),
+                    targetDate: nDate.value || "",
+                    bookingStatus: nStatus.value || "BOOKED",
+                    synopsis: nSyn.value.trim() || t,
+                    cliffhanger: nCliff.value.trim(),
+                    bookingNote: nNote.value.trim()
+                  });
+                  state.addingSeriesEp = false;
+                  state.activeSeriesEpNum = nextNum;
+                  if (typeof saveActiveWorkspaceNow === "function") saveActiveWorkspaceNow();
+                  renderSeriesBibleUI();
+                  showToast(`📅 Episode ${nextNum} "${t}" berhasil di-booking!`);
+                }
+              })
+            )
+          );
+        }
+
         box.replaceChildren(
           el("div", { className: "card", style: "border-color:var(--primary)" },
             el("div", { className: "idea-head", style: "flex-wrap:wrap;gap:6px" },
-              el("span", { className: "badge", text: `📺 SERIES BIBLE • ${eps.length} EPISODE` }),
-              el("div", { className: "row", style: "gap:6px" },
-                el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:12px", text: "Salin Series Bible", onClick: () => copyText(formatBible) }),
-                el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:12px", text: "✕ Tutup Serial", title: "Sembunyikan/tutup serial aktif dari layar kerja (data tersimpan tetap aman)", onClick: () => { state.seriesBible = null; box.replaceChildren(); box.style.display = "none"; updateActiveWorkspaceBanner(); saveActiveWorkspaceNow(); showToast("Panel serial ditutup (episode tersimpan tetap aman di Pustaka/Drive)."); } })
+              el("span", { className: "badge", text: `${bp.badgeLabel} • ${eps.length} EP` }),
+              el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+                el("button", {
+                  className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px",
+                  id: "btnAddSeriesEpManual",
+                  text: "➕ Tambah Ep",
+                  title: "Booking / tambahkan episode baru secara manual ke serial ini",
+                  onClick: () => { state.addingSeriesEp = !state.addingSeriesEp; renderSeriesBibleUI(); }
+                }),
+                el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px", text: "Salin Jadwal / Bible", onClick: () => copyText(formatBible) }),
+                el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px", text: "✕ Tutup Serial", title: "Sembunyikan/tutup serial aktif dari layar kerja (data tersimpan tetap aman)", onClick: () => { state.seriesBible = null; box.replaceChildren(); box.style.display = "none"; updateActiveWorkspaceBanner(); saveActiveWorkspaceNow(); showToast("Panel serial ditutup (episode tersimpan tetap aman di Pustaka/Drive)."); } })
               )
             ),
             el("h3", { style: "font-size:20px", text: sb.seriesTitle }),
             el("div", { style: "font-size:13.5px;line-height:1.5", text: sb.logline }),
-            el("div", { className: "section-sub", text: `Latar: ${sb.worldSetting}` }),
-            el("div", { className: "row" }, ...(sb.characters || []).map(c =>
-              el("span", { className: "badge accent", text: `🎭 ${c.name} (${c.voiceId})` })
-            )),
+            el("div", { className: "section-sub", text: `Latar / Format: ${sb.worldSetting || "-"}` }),
+            (sb.characters?.length)
+              ? el("div", { className: "row" }, ...(sb.characters || []).map(c =>
+                  el("span", { className: "badge accent", text: `${bp.icon} ${c.name} (${c.voiceId})` })
+                ))
+              : el("div", { className: "section-sub", style: "font-size:11.5px", text: bp.skipCastDna ? "🌿 Mode Zero-VO: Tanpa pemeran manusia." : "" }),
+            el("div", { className: "booking-summary-bar" },
+              el("strong", { style: "color:var(--primary)", text: "Ringkasan Booking:" }),
+              el("span", { className: "booking-pill booked", text: `📅 ${cntBooked} Booking/Proses` }),
+              el("span", { className: "booking-pill published", text: `✓ ${cntPublished} Tayang` }),
+              el("span", { className: "booking-pill planned", text: `○ ${cntPlanned} Rencana` }),
+              el("span", { className: "section-sub", style: "margin-left:auto;font-size:11px;font-weight:700", text: `Tersimpan: ${cntSaved}/${eps.length}` })
+            ),
+            addEpForm,
             shortcutBar,
-            el("div", { style: "display:flex;flex-direction:column;gap:8px;margin-top:4px" }, ...eps.map((ep, idx) => {
-              const isOpen = state.expandAllSeriesEps || state.activeSeriesEpNum === ep.episodeNumber;
-              const prevEp = eps[idx - 1];
-              const nextEp = eps[idx + 1];
-              const savedInfo = findSavedEpisodeEntry(sb, ep.episodeNumber);
-              const hasLocal = !!savedInfo.local;
-              const hasDrive = !!savedInfo.drive;
-              const statusBadge = hasLocal
-                ? el("span", { className: "badge", style: "font-size:10px;padding:1px 7px;background:var(--primary-container);color:var(--on-primary-container)", text: savedInfo.local.hasMedia ? `✓ Tersimpan (${savedInfo.local.mediaCount || 1} media)` : "✓ Tersimpan" })
-                : (hasDrive
-                  ? el("span", { className: "badge accent", style: "font-size:10px;padding:1px 7px", text: "☁ Di Drive" })
-                  : el("span", { className: "badge", style: "font-size:10px;padding:1px 7px;background:var(--surface-low);color:var(--muted)", text: "○ Belum" }));
-              const openSavedEpisode = () => {
-                if (savedInfo.local?.storyboard) {
-                  const payload = {
-                    kind: "dakwah_studio_full_project",
-                    storyboard: savedInfo.local.storyboard,
-                    seriesBible: state.seriesBible,
-                    projectSettings: savedInfo.local.projectSettings || null,
-                    characterDna: state.characterDna
+            filteredEps.length
+              ? el("div", { style: "display:flex;flex-direction:column;gap:8px;margin-top:4px" }, ...filteredEps.map((ep) => {
+                  const realIdx = eps.indexOf(ep);
+                  const isOpen = state.expandAllSeriesEps || state.activeSeriesEpNum === ep.episodeNumber;
+                  const prevEp = realIdx > 0 ? eps[realIdx - 1] : null;
+                  const nextEp = realIdx >= 0 && realIdx < eps.length - 1 ? eps[realIdx + 1] : null;
+                  const savedInfo = savedCache.get(ep.episodeNumber) || { local: null, drive: null };
+                  const hasLocal = !!savedInfo.local;
+                  const hasDrive = !!savedInfo.drive;
+                  const stMeta = getBookingStatusMeta(ep.bookingStatus);
+                  const bookingPill = el("span", { className: `booking-pill ${stMeta.cls}`, text: `${stMeta.icon} ${stMeta.label}` });
+                  const datePill = ep.targetDate ? el("span", { className: "booking-pill planned", text: `🗓 ${formatBookingDateId(ep.targetDate)}` }) : null;
+                  const themePill = ep.episodeTheme ? el("span", { className: "badge", style: "font-size:10px;padding:1px 7px", text: `#${ep.episodeTheme}` }) : null;
+                  const statusBadge = hasLocal
+                    ? el("span", { className: "badge", style: "font-size:10px;padding:1px 7px;background:var(--primary-container);color:var(--on-primary-container)", text: savedInfo.local.hasMedia ? `✓ Tersimpan (${savedInfo.local.mediaCount || 1} media)` : "✓ Tersimpan" })
+                    : (hasDrive
+                      ? el("span", { className: "badge accent", style: "font-size:10px;padding:1px 7px", text: "☁ Di Drive" })
+                      : null);
+                  const openSavedEpisode = () => {
+                    if (savedInfo.local?.storyboard) {
+                      const payload = {
+                        kind: "dakwah_studio_full_project",
+                        storyboard: savedInfo.local.storyboard,
+                        seriesBible: state.seriesBible,
+                        projectSettings: savedInfo.local.projectSettings || null,
+                        characterDna: state.characterDna
+                      };
+                      const msg = applyFullProjectPayload(payload, savedInfo.local.title || `Ep ${ep.episodeNumber}`);
+                      showToast(`${msg} (0 token API!)`);
+                      return;
+                    }
+                    if (savedInfo.local?.fromDraft) {
+                      try {
+                        const parsed = JSON.parse(savedInfo.local.fromDraft.content);
+                        const msg = applyFullProjectPayload(parsed, savedInfo.local.fromDraft.title);
+                        showToast(`${msg} (0 token API!)`);
+                        return;
+                      } catch {}
+                    }
+                    if (savedInfo.drive) {
+                      gdriveLoadProjectById(savedInfo.drive.id, savedInfo.drive.name, "PROJECT");
+                    }
                   };
-                  const msg = applyFullProjectPayload(payload, savedInfo.local.title || `Ep ${ep.episodeNumber}`);
-                  showToast(`${msg} (0 token API!)`);
-                  return;
-                }
-                if (savedInfo.local?.fromDraft) {
-                  try {
-                    const parsed = JSON.parse(savedInfo.local.fromDraft.content);
-                    const msg = applyFullProjectPayload(parsed, savedInfo.local.fromDraft.title);
-                    showToast(`${msg} (0 token API!)`);
-                    return;
-                  } catch {}
-                }
-                if (savedInfo.drive) {
-                  gdriveLoadProjectById(savedInfo.drive.id, savedInfo.drive.name, "PROJECT");
-                }
-              };
-              const isEditingEp = state.editingSeriesEpNum === ep.episodeNumber;
-              const genBtnLabel = (hasLocal || hasDrive) ? `↻ Buat Ulang` : `🎬 Buat Storyboard Ep ${ep.episodeNumber}`;
-              const triggerGenerate = () => {
-                if ((hasLocal || hasDrive) && !confirm(`Episode ${ep.episodeNumber} sudah tersimpan. Buat ulang akan memanggil AI (memakai kuota token API). Lanjutkan?`)) return;
-                handleGenerateStoryboard(`${sb.seriesTitle} — Ep ${ep.episodeNumber}: ${ep.title}`, ep.episodeNumber, ep.synopsis);
-              };
-              const epTitleIn = isEditingEp ? el("input", { type: "text", value: ep.title || "", placeholder: "Judul episode baru (mis. mengikuti trend sosmed)..." }) : null;
-              const epSynIn = isEditingEp ? el("textarea", { rows: "2", placeholder: "Sinopsis / premis singkat episode..." }, ep.synopsis || "") : null;
-              const epCliffIn = isEditingEp ? el("input", { type: "text", value: ep.cliffhanger || "", placeholder: "Cliffhanger / hook akhir episode..." }) : null;
-              if (epSynIn) epSynIn.value = ep.synopsis || "";
-              const saveEpEdit = () => {
-                const nt = (epTitleIn?.value || "").trim();
-                if (!nt) { showToast("Judul episode tidak boleh kosong!"); return; }
-                ep.title = nt;
-                if (epSynIn) ep.synopsis = epSynIn.value.trim();
-                if (epCliffIn) ep.cliffhanger = epCliffIn.value.trim();
-                state.editingSeriesEpNum = null;
-                if (typeof saveActiveWorkspaceNow === "function") saveActiveWorkspaceNow();
-                renderSeriesBibleUI();
-                showToast(`✓ Judul Ep ${ep.episodeNumber} diperbarui! Siap dipakai saat Buat Storyboard.`);
-              };
-              return el("div", { className: "key-row", style: `flex-direction:column;align-items:stretch;gap:7px;${isOpen ? "border-color:var(--primary);border-width:1.5px" : ""}` },
-                el("div", {
-                  className: "collapse-head",
-                  onClick: () => {
-                    state.expandAllSeriesEps = false;
+                  const isEditingEp = state.editingSeriesEpNum === ep.episodeNumber;
+                  const genBtnLabel = (hasLocal || hasDrive) ? `↻ Buat Ulang` : `🎬 Buat Storyboard Ep ${ep.episodeNumber}`;
+                  const triggerGenerate = () => {
+                    if ((hasLocal || hasDrive) && !confirm(`Episode ${ep.episodeNumber} sudah tersimpan. Buat ulang akan memanggil AI (memakai kuota token API). Lanjutkan?`)) return;
+                    if (!ep.bookingStatus || ep.bookingStatus === "PLANNED" || ep.bookingStatus === "BOOKED") {
+                      ep.bookingStatus = "IN_PROGRESS";
+                      if (typeof saveActiveWorkspaceDebounced === "function") saveActiveWorkspaceDebounced();
+                    }
+                    handleGenerateStoryboard(`${sb.seriesTitle} — Ep ${ep.episodeNumber}: ${ep.title}`, ep.episodeNumber, buildEpisodeHookContext(sb, ep));
+                  };
+                  const epTitleIn = isEditingEp ? el("input", { type: "text", value: ep.title || "", placeholder: "Judul episode baru..." }) : null;
+                  const epThemeIn = isEditingEp ? el("input", { type: "text", value: ep.episodeTheme || "", placeholder: "Tema / Tag (mis. Sabar, Tamu Ust. X)..." }) : null;
+                  const epDateIn = isEditingEp ? el("input", { type: "date", value: ep.targetDate || "" }) : null;
+                  const epStatusIn = isEditingEp ? el("select", {}, ...BOOKING_STATUSES.map(st => el("option", { value: st.id, text: `${st.icon} ${st.label}`, ...(st.id === (ep.bookingStatus || "PLANNED") ? { selected: "" } : {}) }))) : null;
+                  const epSynIn = isEditingEp ? el("textarea", { rows: "2", placeholder: `${bp.synopsisLabel}...` }) : null;
+                  const epCliffIn = isEditingEp ? el("input", { type: "text", value: ep.cliffhanger || "", placeholder: `${bp.closingLabel}...` }) : null;
+                  const epNoteIn = isEditingEp ? el("textarea", { rows: "2", placeholder: bp.notePlaceholder }) : null;
+                  if (epSynIn) epSynIn.value = ep.synopsis || "";
+                  if (epNoteIn) epNoteIn.value = ep.bookingNote || "";
+                  const saveEpEdit = () => {
+                    const nt = (epTitleIn?.value || "").trim();
+                    if (!nt) { showToast("Judul episode tidak boleh kosong!"); return; }
+                    ep.title = nt;
+                    if (epThemeIn) ep.episodeTheme = epThemeIn.value.trim();
+                    if (epDateIn) ep.targetDate = epDateIn.value || "";
+                    if (epStatusIn) ep.bookingStatus = epStatusIn.value || "PLANNED";
+                    if (epSynIn) ep.synopsis = epSynIn.value.trim();
+                    if (epCliffIn) ep.cliffhanger = epCliffIn.value.trim();
+                    if (epNoteIn) ep.bookingNote = epNoteIn.value.trim();
                     state.editingSeriesEpNum = null;
-                    state.activeSeriesEpNum = (state.activeSeriesEpNum === ep.episodeNumber) ? -1 : ep.episodeNumber;
+                    if (typeof saveActiveWorkspaceNow === "function") saveActiveWorkspaceNow();
                     renderSeriesBibleUI();
-                  }
-                },
-                  el("div", { style: "display:flex;align-items:center;gap:6px;flex:1;min-width:0;flex-wrap:wrap" },
-                    el("strong", { style: "font-size:13.5px", text: `Ep ${ep.episodeNumber}: ${ep.title}` }),
-                    statusBadge
-                  ),
-                  el("span", { className: `collapse-pill ${isOpen ? "open" : ""}`, text: isOpen ? "▲ Tutup" : "▼ Buka" })
-                ),
-                isOpen ? (
-                  isEditingEp
-                    ? el("div", { style: "display:flex;flex-direction:column;gap:7px;background:var(--surface-low);border:1px solid var(--primary);border-radius:10px;padding:10px" },
-                        el("div", { style: "font-size:11.5px;font-weight:700;color:var(--primary)", text: `✎ Edit Episode ${ep.episodeNumber} Sebelum Generate Storyboard` }),
-                        el("div", {}, el("label", { className: "label", text: "Judul Episode" }), epTitleIn),
-                        el("div", {}, el("label", { className: "label", text: "Sinopsis / Premis Episode" }), epSynIn),
-                        el("div", {}, el("label", { className: "label", text: "Cliffhanger / Hook Akhir" }), epCliffIn),
-                        el("div", { className: "row", style: "gap:6px;justify-content:flex-end" },
-                          el("button", { className: "btn-outline", type: "button", style: "min-height:36px;padding:4px 12px;font-size:12px", text: "Batal", onClick: () => { state.editingSeriesEpNum = null; renderSeriesBibleUI(); } }),
-                          el("button", { className: "btn-primary", type: "button", style: "min-height:36px;padding:4px 14px;font-size:12px", text: "💾 Simpan Judul & Premis", onClick: saveEpEdit })
-                        )
-                      )
-                    : el("div", { style: "display:flex;flex-direction:column;gap:6px" },
-                        el("div", { style: "font-size:12.5px;color:var(--muted)", text: ep.synopsis }),
-                        el("div", { style: "font-size:12px;color:var(--tertiary);font-weight:600", text: `Cliffhanger: ${ep.cliffhanger}` }),
-                        el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
-                          (hasLocal || hasDrive) ? el("button", {
-                            className: "btn-primary", type: "button", style: "flex:1;min-height:36px;padding:6px 10px;font-size:12px",
-                            text: hasLocal ? `📂 Buka Ep ${ep.episodeNumber} (0 Token)` : `☁ Muat Ep ${ep.episodeNumber} dari Drive`,
-                            onClick: openSavedEpisode
-                          }) : null,
-                          el("button", {
-                            className: (hasLocal || hasDrive) ? "btn-outline" : "btn-primary", type: "button",
-                            style: `${(hasLocal || hasDrive) ? "" : "flex:1;"}min-height:36px;padding:6px 10px;font-size:12px`,
-                            text: genBtnLabel,
-                            onClick: triggerGenerate
-                          }),
-                          el("button", {
-                            className: "btn-outline", type: "button",
-                            style: "min-height:36px;padding:4px 10px;font-size:12px",
-                            title: "Ubah judul, sinopsis, atau cliffhanger episode sebelum generate paket prompt",
-                            text: "✎ Edit Judul",
-                            onClick: () => { state.editingSeriesEpNum = ep.episodeNumber; renderSeriesBibleUI(); }
-                          }),
-                          prevEp ? el("button", { className: "btn-outline", type: "button", style: "min-height:36px;padding:4px 10px;font-size:11.5px", text: `⏮ Ep ${prevEp.episodeNumber}`, onClick: () => { state.expandAllSeriesEps = false; state.editingSeriesEpNum = null; state.activeSeriesEpNum = prevEp.episodeNumber; renderSeriesBibleUI(); } }) : null,
-                          nextEp ? el("button", { className: "btn-outline", type: "button", style: "min-height:36px;padding:4px 10px;font-size:11.5px", text: `Ep ${nextEp.episodeNumber} ⏭`, onClick: () => { state.expandAllSeriesEps = false; state.editingSeriesEpNum = null; state.activeSeriesEpNum = nextEp.episodeNumber; renderSeriesBibleUI(); } }) : null
-                        )
-                      )
-                ) : null
-              );
-            }))
+                    showToast(`✓ Booking & judul Ep ${ep.episodeNumber} diperbarui!`);
+                  };
+                  const deleteEpSafe = () => {
+                    const runDel = () => {
+                      const idxDel = sb.episodes.indexOf(ep);
+                      if (idxDel >= 0) sb.episodes.splice(idxDel, 1);
+                      state.editingSeriesEpNum = null;
+                      if (typeof saveActiveWorkspaceNow === "function") saveActiveWorkspaceNow();
+                      renderSeriesBibleUI();
+                      showToast(`Episode ${ep.episodeNumber} dihapus dari daftar booking.`);
+                    };
+                    if (typeof openSafeConfirmModal === "function") {
+                      openSafeConfirmModal({
+                        title: `Hapus Episode ${ep.episodeNumber}?`,
+                        message: `Episode "${ep.title}" akan dihapus dari daftar Series Bible.`,
+                        detail: "Storyboard yang sudah tersimpan di Pustaka / Google Drive tidak ikut terhapus.",
+                        confirmText: "Hapus Episode",
+                        onConfirm: runDel
+                      });
+                    } else if (confirm(`Hapus Episode ${ep.episodeNumber}: "${ep.title}" dari Series Bible?`)) {
+                      runDel();
+                    }
+                  };
+                  return el("div", { className: "key-row", style: `flex-direction:column;align-items:stretch;gap:7px;${isOpen ? "border-color:var(--primary);border-width:1.5px" : ""}` },
+                    el("div", {
+                      className: "collapse-head",
+                      onClick: () => {
+                        state.expandAllSeriesEps = false;
+                        state.editingSeriesEpNum = null;
+                        state.activeSeriesEpNum = (state.activeSeriesEpNum === ep.episodeNumber) ? -1 : ep.episodeNumber;
+                        renderSeriesBibleUI();
+                      }
+                    },
+                      el("div", { style: "display:flex;align-items:center;gap:5px;flex:1;min-width:0;flex-wrap:wrap" },
+                        el("strong", { style: "font-size:13.5px", text: `Ep ${ep.episodeNumber}: ${ep.title}` }),
+                        bookingPill,
+                        datePill,
+                        themePill,
+                        statusBadge
+                      ),
+                      el("span", { className: `collapse-pill ${isOpen ? "open" : ""}`, text: isOpen ? "▲ Tutup" : "▼ Buka" })
+                    ),
+                    isOpen ? (
+                      isEditingEp
+                        ? el("div", { style: "display:flex;flex-direction:column;gap:7px;background:var(--surface-low);border:1px solid var(--primary);border-radius:10px;padding:10px" },
+                            el("div", { style: "font-size:11.5px;font-weight:700;color:var(--primary)", text: `✎ Edit & Booking Episode ${ep.episodeNumber}` }),
+                            el("div", {}, el("label", { className: "label", text: "Judul Episode" }), epTitleIn),
+                            el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+                              el("div", { style: "flex:1;min-width:160px" }, el("label", { className: "label", text: "Tema / Tag Episode" }), epThemeIn),
+                              el("div", { style: "width:155px" }, el("label", { className: "label", text: "Tanggal Target" }), epDateIn),
+                              el("div", { style: "width:140px" }, el("label", { className: "label", text: "Status Booking" }), epStatusIn)
+                            ),
+                            el("div", {}, el("label", { className: "label", text: bp.synopsisLabel }), epSynIn),
+                            el("div", {}, el("label", { className: "label", text: bp.closingLabel }), epCliffIn),
+                            el("div", {}, el("label", { className: "label", text: "Catatan Produksi / Dalil / Pertanyaan" }), epNoteIn),
+                            el("div", { className: "row", style: "gap:6px;justify-content:space-between;flex-wrap:wrap" },
+                              el("button", { className: "btn-ghost", type: "button", style: "color:var(--error);min-height:36px;font-size:12px", text: "🗑 Hapus Ep", onClick: deleteEpSafe }),
+                              el("div", { className: "row", style: "gap:6px" },
+                                el("button", { className: "btn-outline", type: "button", style: "min-height:36px;padding:4px 12px;font-size:12px", text: "Batal", onClick: () => { state.editingSeriesEpNum = null; renderSeriesBibleUI(); } }),
+                                el("button", { className: "btn-primary", type: "button", style: "min-height:36px;padding:4px 14px;font-size:12px", text: "💾 Simpan Booking", onClick: saveEpEdit })
+                              )
+                            )
+                          )
+                        : el("div", { style: "display:flex;flex-direction:column;gap:6px" },
+                            el("div", { className: "row", style: "gap:5px;flex-wrap:wrap;align-items:center" },
+                              el("span", { style: "font-size:11px;font-weight:700;color:var(--muted)", text: "Status:" }),
+                              ...BOOKING_STATUSES.map(st => el("button", {
+                                type: "button",
+                                className: `booking-status-btn ${st.cls} ${(ep.bookingStatus || "PLANNED") === st.id ? "active" : ""}`,
+                                text: `${st.icon} ${st.label}`,
+                                onClick: () => {
+                                  ep.bookingStatus = st.id;
+                                  if (typeof saveActiveWorkspaceNow === "function") saveActiveWorkspaceNow();
+                                  renderSeriesBibleUI();
+                                  showToast(`Status Ep ${ep.episodeNumber} → ${st.icon} ${st.label}`);
+                                }
+                              }))
+                            ),
+                            el("div", { style: "font-size:12.5px;color:var(--muted)", text: `${bp.synopsisLabel}: ${ep.synopsis}` }),
+                            ep.cliffhanger ? el("div", { style: "font-size:12px;color:var(--tertiary);font-weight:600", text: `${bp.closingLabel}: ${ep.cliffhanger}` }) : null,
+                            ep.bookingNote ? el("div", { style: "font-size:11.5px;color:var(--primary);background:var(--surface-low);padding:5px 8px;border-radius:8px", text: `📝 Catatan: ${ep.bookingNote}` }) : null,
+                            el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+                              (hasLocal || hasDrive) ? el("button", {
+                                className: "btn-primary", type: "button", style: "flex:1;min-height:36px;padding:6px 10px;font-size:12px",
+                                text: hasLocal ? `📂 Buka Ep ${ep.episodeNumber} (0 Token)` : `☁ Muat Ep ${ep.episodeNumber} dari Drive`,
+                                onClick: openSavedEpisode
+                              }) : null,
+                              el("button", {
+                                className: (hasLocal || hasDrive) ? "btn-outline" : "btn-primary", type: "button",
+                                style: `${(hasLocal || hasDrive) ? "" : "flex:1;"}min-height:36px;padding:6px 10px;font-size:12px`,
+                                text: genBtnLabel,
+                                onClick: triggerGenerate
+                              }),
+                              el("button", {
+                                className: "btn-outline", type: "button",
+                                style: "min-height:36px;padding:4px 10px;font-size:12px",
+                                title: "Ubah judul, tema, tanggal tayang, status booking, atau catatan episode",
+                                text: "✎ Edit / Booking",
+                                onClick: () => { state.editingSeriesEpNum = ep.episodeNumber; renderSeriesBibleUI(); }
+                              }),
+                              prevEp ? el("button", { className: "btn-outline", type: "button", style: "min-height:36px;padding:4px 10px;font-size:11.5px", text: `⏮ Ep ${prevEp.episodeNumber}`, onClick: () => { state.expandAllSeriesEps = false; state.editingSeriesEpNum = null; state.activeSeriesEpNum = prevEp.episodeNumber; renderSeriesBibleUI(); } }) : null,
+                              nextEp ? el("button", { className: "btn-outline", type: "button", style: "min-height:36px;padding:4px 10px;font-size:11.5px", text: `Ep ${nextEp.episodeNumber} ⏭`, onClick: () => { state.expandAllSeriesEps = false; state.editingSeriesEpNum = null; state.activeSeriesEpNum = nextEp.episodeNumber; renderSeriesBibleUI(); } }) : null
+                            )
+                          )
+                    ) : null
+                  );
+                }))
+              : el("div", { className: "helper", style: "text-align:center;padding:10px", text: "Tidak ada episode pada filter booking ini." })
           )
         );
       }
@@ -9214,6 +9728,7 @@ function corsHeaders() {
         if (typeof renderDnaList === "function") renderDnaList();
         if (typeof renderDalilVerifyPanel === "function") renderDalilVerifyPanel();
         if (typeof renderNjQueuePanel === "function") renderNjQueuePanel();
+        if (typeof window.__syncWorkflowUI === "function") window.__syncWorkflowUI();
         showToast(`${h.icon} Rumah Produksi aktif: ${h.label}`);
       }
       function renderProductionHouseBar() {
@@ -16793,6 +17308,7 @@ function corsHeaders() {
         const syncWorkflowUI = () => {
           const isSeries = state.workflowMode === "SERIES";
           const isDracin = state.workflowMode === "AUTO_DRACIN";
+          const bp = resolveSeriesBlueprint();
           document.getElementById("wfSingleBtn").classList.toggle("active", state.workflowMode === "SINGLE");
           document.getElementById("wfSeriesBtn").classList.toggle("active", isSeries);
           document.getElementById("wfDracinBtn").classList.toggle("active", isDracin);
@@ -16801,13 +17317,30 @@ function corsHeaders() {
           document.getElementById("dracinOptWrap").classList.toggle("open", isDracin);
           const bibleBox = document.getElementById("seriesBibleBox");
           if (bibleBox) bibleBox.style.display = (isSeries && state.seriesBible) ? "flex" : "none";
+          const bpBanner = document.getElementById("seriesBlueprintBanner");
+          if (bpBanner) {
+            bpBanner.replaceChildren(
+              el("strong", { style: "color:var(--primary)", text: `${bp.icon} Mode Serial Aktif: ${bp.shortLabel}` }),
+              el("span", { style: "color:var(--muted)", text: `— ${bp.bannerHint}` })
+            );
+          }
+          const bpSel = document.getElementById("seriesBlueprintOverride");
+          if (bpSel && bpSel.value !== (state.seriesBlueprintOverride || "AUTO")) bpSel.value = state.seriesBlueprintOverride || "AUTO";
+          const dtIn = document.getElementById("seriesBookStartDate");
+          if (dtIn && !dtIn.value) {
+            if (!state.seriesBookStartDate) state.seriesBookStartDate = new Date().toISOString().slice(0, 10);
+            dtIn.value = state.seriesBookStartDate;
+          }
+          const titleEl = document.getElementById("videoTitle");
+          if (titleEl && isSeries) titleEl.placeholder = bp.placeholder;
+          else if (titleEl && !isDracin) titleEl.placeholder = "Tulis judul/premis atau tekan 'Saran AI' sesuai genre pilihan...";
           document.getElementById("videoTitleLabel").textContent = isDracin
             ? "1-Box Ide Auto-Dracin (Otomatis Penuh)"
-            : (isSeries ? "Premis Film / Drama Berseri" : "Judul / Topik Video");
+            : (isSeries ? bp.titleLabel : "Judul / Topik Video");
           document.getElementById("btnGenStoryboard").textContent = isDracin
             ? `⚡ Full Auto-Dracin (${state.dracinBlockCount} Blok × ${state.dracinPanelsPerBlock} Panel)`
             : (isSeries
-                ? `📺 Buat Series Bible (${state.seriesEpisodeCount} Episode)`
+                ? `${bp.genBtnPrefix} (${state.seriesEpisodeCount} Episode)`
                 : (() => {
                     const ld = Math.min(120, Math.max(1, parseInt(state.defaultSceneDurationSec, 10) || 10));
                     const cSec = state.customEpisodeDurationSec && state.customEpisodeDurationSec >= 10 ? state.customEpisodeDurationSec : null;
@@ -16819,6 +17352,19 @@ function corsHeaders() {
           if (typeof updateActiveWorkspaceBanner === "function") updateActiveWorkspaceBanner();
         };
         window.__syncWorkflowUI = syncWorkflowUI;
+        document.getElementById("seriesBlueprintOverride")?.addEventListener("change", (e) => {
+          state.seriesBlueprintOverride = e.target.value || "AUTO";
+          syncWorkflowUI();
+        });
+        document.getElementById("seriesAutoBookChk")?.addEventListener("change", (e) => {
+          state.seriesAutoBook = !!e.target.checked;
+        });
+        document.getElementById("seriesBookStartDate")?.addEventListener("change", (e) => {
+          state.seriesBookStartDate = e.target.value || "";
+        });
+        document.getElementById("seriesBookCadence")?.addEventListener("change", (e) => {
+          state.seriesBookCadence = Math.max(1, Number(e.target.value) || 1);
+        });
         document.getElementById("btnNewCleanProject")?.addEventListener("click", () => startNewCleanProject());
         document.getElementById("wfSingleBtn").addEventListener("click", () => { state.workflowMode = "SINGLE"; syncWorkflowUI(); saveActiveWorkspaceDebounced(); });
         document.getElementById("wfSeriesBtn").addEventListener("click", () => { state.workflowMode = "SERIES"; if (state.seriesBible) renderSeriesBibleUI(); syncWorkflowUI(); saveActiveWorkspaceDebounced(); });
@@ -17355,7 +17901,12 @@ function corsHeaders() {
         // Saran AI buttons
         document.getElementById("btnSuggestIdea").addEventListener("click", (e) => callGeminiSuggest(`Sarankan 1 topik konten dakwah segar untuk sudut pandang ${state.ideaAngle}.`, document.getElementById("ideaTopic"), e.currentTarget));
         document.getElementById("btnSuggestScript").addEventListener("click", (e) => callGeminiSuggest(`Sarankan 1 judul carousel dakwah menarik untuk gaya ${state.scriptTone.label}.`, document.getElementById("scriptTopic"), e.currentTarget));
-        document.getElementById("btnSuggestVideo").addEventListener("click", (e) => callGeminiSuggest(`Sarankan 1 ${state.workflowMode === "SERIES" ? "premis film/drama berseri" : "judul video pendek"} yang menarik untuk genre ${state.videoGenre.name} (${state.videoGenre.desc}) gaya ${state.videoVisualStyle.name}.`, document.getElementById("videoTitle"), e.currentTarget));
+        document.getElementById("btnSuggestVideo").addEventListener("click", (e) => {
+          const promptTxt = state.workflowMode === "SERIES"
+            ? resolveSeriesBlueprint().suggestPrompt(`${state.videoGenre.name} (${state.videoGenre.desc})`, state.videoVisualStyle.name)
+            : `Sarankan 1 judul video pendek yang menarik untuk genre ${state.videoGenre.name} (${state.videoGenre.desc}) gaya ${state.videoVisualStyle.name}.`;
+          callGeminiSuggest(promptTxt, document.getElementById("videoTitle"), e.currentTarget);
+        });
         document.getElementById("btnSuggestVisual").addEventListener("click", (e) => callGeminiSuggest(`Sarankan 1 adegan visual pendek Bahasa Indonesia bergaya ${state.visualStyle}, pencahayaan ${state.visualLighting}, aturan: ${getModestyObj().desc}.`, document.getElementById("visualConcept"), e.currentTarget));
         document.getElementById("btnSuggestVoice").addEventListener("click", (e) => callGeminiSuggest(`Tuliskan 1 naskah voice over singkat (2 kalimat) bahasa ${state.selectedLanguage.label} gaya ${state.selectedVoiceStyle}.`, document.getElementById("voiceText"), e.currentTarget));
 

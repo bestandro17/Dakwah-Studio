@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.48.0",
+      "version": "v2.49.0",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.48.0 — Paket Audio Pro (SFX Synthesizer + Ambience Lokasi + Auto-Cue Dialog): 14 SFX bawaan Web Audio API 100% gratis & bebas copyright (Ba-Dum-Tss, Slide Whistle, Boing, Bonk, Sad Trombone, Krik-Krik, Record Scratch, Dun-Dun-Dun, Shock Chord, Whoosh, Pop, Ding, Tepuk Tangan Halus), 7 ambience lokasi prosedural seamless loop (Ruang Tamu/Kipas, Pagi Kampung, Hujan Rintik, Malam Jangkrik, Warung/Pasar Halus, Dapur Memasak, Kelas/Studio Tenang) dengan volume & Auto-Ducking, kontrol '+ SFX' & dengar cepat per baris Dialog Turn-Taking serta per scene, 1-klik '✨ Auto-Pasang SFX', limiter anti-distorsi, sinkron identik di Live Preview & Export MP4/WebM, serta tersimpan otomatis di workspace & backup Google Drive."
+      "note": "TKS Studio Beta v2.49.0 — Serial Multi-Tema & Sistem Booking Episode (Ceramah, Podcast, Stand-Up, Edukasi, UMKM, Dakwah, Jawa, Nature & Drama): (1) 9 Blueprint Serial adaptif otomatis (CERAMAH, PODCAST, STANDUP, EDUKASI, UMKM, DAKWAH, JAWA, NATURE, DRAMA) + dropdown override 'Tipe Serial'. Ceramah & Kajian berseri mengunci profil Penceramah orang pertama & poin bahasan/dalil/aksi nyata; Podcast/Talkshow mengunci Host + topik diskusi, pertanyaan inti & quote/teaser; Edukasi menyusun kurikulum bertahap; UMKM menyusun kalender kampanye; Nature/Ambient menyusun koleksi suasana Zero-VO tanpa karakter manusia. (2) Sistem Booking Episode lengkap di Series Bible: status 4 tahap (Rencana / Di-booking / Produksi / Tayang), jadwal tanggal tayang target (Auto-Booking Harian/2-Hari/3-Hari/Mingguan saat generate), tag tema per episode, catatan produksi/dalil/pertanyaan, ringkasan jumlah booking, filter cepat (Semua/Booking/Belum/Tersimpan/Tayang), tombol '+ Tambah Episode' manual, dan hapus episode aman dengan konfirmasi. (3) Label antarmuka, tombol Saran AI, dan konteks generate Storyboard otomatis menyesuaikan blueprint serial aktif."
     }
   ]
 }
