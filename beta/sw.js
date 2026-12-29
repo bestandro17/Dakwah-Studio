@@ -1,9 +1,20 @@
-const CACHE_NAME = "tks-studio-beta-v2-51-1";
-const APP_SHELL = ["./", "./index.html", "./manifest.json", "./versions.json"];
+const CACHE_NAME = "tks-studio-beta-v2-52-0";
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "./css/app.css",
+  "./js/storage-safe.js",
+  "./js/constants.js",
+  "./js/app.js",
+  "./manifest.json",
+  "./versions.json"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_SHELL))
+      .catch((err) => { console.warn("[TKS SW] Cache preload gagal:", err); })
   );
   self.skipWaiting();
 });
@@ -27,7 +38,9 @@ self.addEventListener("fetch", (event) => {
       .then((resp) => {
         if (resp && resp.ok && resp.type === "basic") {
           const clone = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+          caches.open(CACHE_NAME)
+            .then((cache) => cache.put(req, clone))
+            .catch((err) => { console.warn("[TKS SW] Cache update gagal:", err); });
         }
         return resp;
       })

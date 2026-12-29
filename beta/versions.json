@@ -11,9 +11,9 @@
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.51.1",
+      "version": "v2.52.0",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.51.1 — Stand-Up Comedy Solo Komika & Sinkron Mode Siaran: (1) Fix bug preset Panggung & Siaran saat memilih Stand-Up Comedy yang sebelumnya masih nyangkut 'Host + Narasumber' (2 orang), gaya 'Warm Acoustic Podcast', dan teks Videotron/Lower-Third 'Kajian Akbar / Ustadz'. (2) Stand-Up Comedy, Ceramah Islami & Keynote/MC kini ditandai mode soloOnly (1 pembicara di panggung), menyembunyikan 'Host + Narasumber' pada mode monolog + menampilkan catatan jelas bahwa Stand-Up adalah monolog 1 komika. (3) Label talent adaptif sesuai mode (mis. Komika Pria / Komika Wanita / Komika Muda di Stand-Up), tambah gaya PH baru 'Spotlight Stand-Up', serta prompt AI Stand-Up kini mengunci 1 komika tunggal berbusana panggung kasual rapi (bukan 2 orang / bukan format ustadz). (4) Detektor Bentrok otomatis menangkap kombinasi Stand-Up + Host Duo, Stand-Up + Format Berdialog, atau Stand-Up + Warm Acoustic Podcast lengkap dengan tombol perbaikan 1-klik."
+      "note": "TKS Studio Beta v2.52.0 — Hardening Keamanan BYOK, Modularisasi & Aksesibilitas (Master Prompt V2.0): CSS dipisah ke ./css/app.css, wrapper storage aman di ./js/storage-safe.js, katalog statis di ./js/constants.js, dan logika inti di ./js/app.js. Meta CSP ketat (script-src tanpa unsafe-inline), pin versi mediabunny@1.66.8, hapus ID proyek GCP di tombol klien, validasi HTTPS Worker/Proxy Custom, safeSetStorage(), logging error IndexedDB & SW, perbaikan aksesibilitas (:focus-visible, prefers-reduced-motion, default type='button', alt, role=dialog, aria-live), selaraskan theme-color #9E7427, serta hapus 4 fungsi tak terpakai."
     }
   ]
 }
