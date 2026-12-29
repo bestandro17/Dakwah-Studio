@@ -8,6 +8,7 @@
     SUPPORTED_MODELS,
     TTS_MODEL,
     IMAGE_MODEL,
+    CF_FLUX_MODELS,
     CF_WORKER_TEMPLATE,
     GROQ_PROXY_WORKER_TEMPLATE,
     STORAGE_KEYS,
@@ -109,7 +110,14 @@
         modestyLastSource: "",
         imageEngine: localStorage.getItem(STORAGE_KEYS.IMAGE_ENGINE) || "CLOUDFLARE_WORKER",
         cfWorkersText: localStorage.getItem(STORAGE_KEYS.CF_WORKERS) || "",
+        cfFluxModel: (() => {
+          const saved = (localStorage.getItem(STORAGE_KEYS.CF_FLUX_MODEL) || "").trim();
+          return (CF_FLUX_MODELS || []).some(m => m.cfModel === saved)
+            ? saved
+            : "@cf/black-forest-labs/flux-1-schnell";
+        })(),
         cfPoolIdx: 0,
+        gdriveOldBackupsOpen: false,
         apiKeys: loadInitialApiKeys(),
         activeKeyIdx: Math.max(0, parseInt(localStorage.getItem(STORAGE_KEYS.ACTIVE_KEY_IDX) || "0", 10) || 0),
         autoRotate: localStorage.getItem(STORAGE_KEYS.AUTO_ROTATE) !== "false",
@@ -2382,11 +2390,35 @@
         return anchors.slice(0, 2).join("; ");
       }
 
+      function getActiveCfFluxModel() {
+        const list = Array.isArray(CF_FLUX_MODELS) ? CF_FLUX_MODELS : [];
+        return list.find(m => m.cfModel === state.cfFluxModel) || list[0] || {
+          id: "flux-1-schnell",
+          cfModel: "@cf/black-forest-labs/flux-1-schnell",
+          label: "FLUX.1 Schnell (Hemat Kuota)",
+          shortLabel: "FLUX.1 Schnell",
+          needsV3: false,
+          defaultSteps: 4
+        };
+      }
+
+      function stripFluxEmptyBuzzwords(txt) {
+        return String(txt || "")
+          .replace(/\b(ultra\s*hd|8k(?:\s*uhd|\s*resolution)?|4k\s*uhd|masterpiece|best\s*quality|highest\s*quality|hyper[-\s]?detailed|ultra[-\s]?detailed|photorealistic\s*8k|trending\s*on\s*artstation|award[-\s]?winning|breathtaking|stunning)\b/gi, "")
+          .replace(/,\s*,+/g, ",")
+          .replace(/\s+,\s*/g, ", ")
+          .replace(/\s{2,}/g, " ")
+          .replace(/^[,\s.;]+|[,\s]+$/g, "")
+          .trim();
+      }
+
       function buildFluxModestySafePrompt(englishPrompt, negativePrompt = "", meta = {}) {
         const raw = String(englishPrompt || "").trim();
         const modeId = getEffectiveModestyModeId(meta?.sb || null);
-        // Strip legacy "Avoid: ..." fragments accidentally embedded by LLM — FLUX.1-schnell interprets them POSITIVELY!
+        // Strip legacy "Avoid: ..." fragments accidentally embedded by LLM — FLUX interprets them POSITIVELY!
         let cleaned = raw.replace(/\b(avoid|negative\s*prompt)\s*:\s*[^.\n]+/gi, "").trim();
+        // v2.58.0: Strip empty buzzwords that dilute FLUX composition & subject adherence
+        cleaned = stripFluxEmptyBuzzwords(cleaned);
         const stripConflicts = (txt) => txt
           .replace(/\b(sleeveless|tank\s*top|crop\s*top|bikini|lingerie|cleavage|off[-\s]?shoulder|bare\s+shoulders?|arm\s+tattoo|shoulder\s+tattoo|tattoos?|tattooed|mini\s*skirt|short\s*pants|shorts|tight\s+dress|revealing\s+(outfit|clothing|dress)|uncovered\s+hair|spaghetti\s+strap)\b/gi, "modest long-sleeve attire")
           .replace(/\s{2,}/g, " ")
@@ -2395,44 +2427,52 @@
 
         const dnaAnchor = modeId === "NONE" ? "" : buildDnaWardrobeAnchorForPrompt(cleaned, meta);
         const anchorPart = dnaAnchor ? `Character wardrobe lock: ${dnaAnchor}. ` : "";
+        // v2.58.0: Clean-surface suffix to reduce garbled tiny text unless shot explicitly asks for typography/signage
+        const wantsText = /\b(poster|signboard|banner|book\s+cover|headline|title\s+text|calligraphy|arabic\s+text|quote\s+card|dalil\s+card|typography|caption|written\s+text|neon\s+sign)\b/i.test(cleaned);
+        const cleanSurf = wantsText ? "" : " Clean unbranded surfaces with plain smooth walls and objects.";
 
         if (modeId === "STRICT_FACELESS") {
           cleaned = cleaned
             .replace(/\b(close-?up of (a |the )?(man|woman|person|girl|boy|face)|smiling face|expressive face|portrait of (a |the )?(man|woman|person))\b/gi, "quiet atmospheric still-life view")
             .replace(/\b(face|portrait|eyes|smile|smiling)\b/gi, "warm light");
-          return `Strictly faceless aniconic scene focusing purely on architecture, nature, objects, and atmospheric lighting, empty tranquil environment. ${cleaned}`;
+          return `Strictly faceless aniconic scene focusing purely on architecture, nature, objects, and atmospheric lighting, empty tranquil environment. ${cleaned}${cleanSurf}`.trim();
         }
         if (modeId === "MODEST_SILHOUETTE") {
           cleaned = stripConflicts(cleaned).replace(/\b(front-?facing portrait|close-?up face|detailed face|expressive face)\b/gi, "distant rear view silhouette");
-          return `Modest distant rear view composition, any person seen strictly from behind or far silhouette in loose modest clothing, soft backlight. ${anchorPart}${cleaned}`;
+          return `Modest distant rear view composition, any person seen strictly from behind or far silhouette in loose modest clothing, soft backlight. ${anchorPart}${cleaned}${cleanSurf}`.trim();
         }
         if (modeId === "MUSLIM_DRAMATIC") {
           cleaned = stripConflicts(cleaned);
-          return `Respectful Indonesian Islamic modest family drama photography. All women wearing loose syar'i hijab covering hair neck and chest with long-sleeve modest gamis robe; men wearing neat modest collared shirt or koko shirt; clean natural skin with no ink marks, calm natural dignified expressions. ${anchorPart}${cleaned}`;
+          return `Respectful Indonesian Islamic modest family drama photography. All women wearing loose syar'i hijab covering hair neck and chest with long-sleeve modest gamis robe; men wearing neat modest collared shirt or koko shirt; clean natural skin with no ink marks, calm natural dignified expressions. ${anchorPart}${cleaned}${cleanSurf}`.trim();
         }
         if (modeId === "NETRAL_UMUM") {
           cleaned = stripConflicts(cleaned);
-          return `Clean tidy respectful modest modern Indonesian everyday clothing, neat covered shoulders and sleeves, clean natural skin, warm friendly natural expressions. ${anchorPart}${cleaned}`;
+          return `Clean tidy respectful modest modern Indonesian everyday clothing, neat covered shoulders and sleeves, clean natural skin, warm friendly natural expressions. ${anchorPart}${cleaned}${cleanSurf}`.trim();
         }
         if (modeId === "OPEN_GENERAL") {
-          return `Tasteful well-lit cinematic natural framing, crisp lighting. ${anchorPart}${cleaned}`;
+          return `Tasteful well-lit cinematic natural framing, crisp lighting. ${anchorPart}${cleaned}${cleanSurf}`.trim();
         }
-        return cleaned;
+        return `${cleaned}${cleanSurf}`.trim();
       }
 
       async function callCloudflareWorkerImage(englishPrompt, negativePrompt, aspectRatio, meta = {}) {
         const check = validateCfWorkerText(state.cfWorkersText);
         if (!check.ok) throw new Error(check.warning);
         const workers = parseCfWorkers();
-        if (!workers.length) throw new Error("Belum ada URL Cloudflare Worker valid. Klik tombol Key di kanan atas untuk menambah URL Worker FLUX.1 (contoh: https://...workers.dev).");
+        if (!workers.length) throw new Error("Belum ada URL Cloudflare Worker valid. Klik tombol Key di kanan atas untuk menambah URL Worker FLUX (contoh: https://...workers.dev).");
         // v2.55.1: Smart cooldown for exhausted daily 4006 accounts so 40-shot batch doesn't waste time on exhausted slots
         if (!state._cfCooldownMap) state._cfCooldownMap = {};
         const relayWorker = workers.find(x => x.kind === "WORKER_URL") || null;
-        // v2.57.0: Positive-only Modesty Guard for FLUX.1-schnell (NEVER append "Avoid: ..." which triggers unwanted visuals!)
+        // v2.57.0/v2.58.0: Positive-only Modesty Guard + buzzword cleanup + clean surface hint
         const fullPrompt = buildFluxModestySafePrompt(englishPrompt, negativePrompt, meta);
         const dims = getFluxDimensionsForRatio(aspectRatio);
         const seed = computeDeterministicFluxSeed(meta);
         const activeModId = getEffectiveModestyModeId(meta?.sb || null);
+        const selModelObj = getActiveCfFluxModel();
+        let activeModel = selModelObj.cfModel;
+        let activeSteps = selModelObj.defaultSteps || 4;
+        let activeModelLabel = selModelObj.shortLabel || selModelObj.label;
+        let fallbackNotified = false;
         let lastErr = null;
         const hasFreshAlt = workers.some(x => (state._cfCooldownMap[x.raw] || 0) <= Date.now());
         for (let off = 0; off < workers.length; off++) {
@@ -2442,9 +2482,9 @@
           const useRelay = w.kind === "DIRECT_API" && !!relayWorker;
           const reqUrl = useRelay ? relayWorker.url : w.url;
           try {
-            logDiag(`CF Akun #${idx + 1}${useRelay ? " (Relay via Worker)" : ""} merender FLUX.1 (${dims.width}×${dims.height} • Guard:${activeModId})...`);
+            logDiag(`CF Akun #${idx + 1}${useRelay ? " (Relay via Worker)" : ""} merender ${activeModelLabel} (${dims.width}×${dims.height} • Guard:${activeModId})...`);
             const headers = { "Content-Type": "application/json" };
-            const bodyObj = { prompt: fullPrompt, steps: 4, width: dims.width, height: dims.height, seed };
+            const bodyObj = { prompt: fullPrompt, model: activeModel, steps: activeSteps, width: dims.width, height: dims.height, seed };
             if (useRelay) {
               if (relayWorker.token) headers["Authorization"] = `Bearer ${relayWorker.token}`;
               bodyObj.accountId = w.accountId;
@@ -2452,10 +2492,35 @@
             } else if (w.token) {
               headers["Authorization"] = `Bearer ${w.token}`;
             }
-            const resp = await fetchWithTimeout(reqUrl, {
+            let resp = await fetchWithTimeout(reqUrl, {
               method: "POST", headers,
               body: JSON.stringify(bodyObj)
-            }, 35000);
+            }, activeModel.includes("flux-2-dev") ? 60000 : 40000);
+            const wVer = resp.headers.get("x-tks-worker-ver") || "";
+            // v2.58.0: Safe auto-fallback if user picks FLUX.2 while deployed Worker is still v2.1
+            if (activeModel.includes("flux-2-") && !fallbackNotified && (!resp.ok || (wVer && Number(wVer) < 3))) {
+              const errProbe = !resp.ok ? await resp.clone().text().catch(() => "") : "";
+              const unsupportedFlux2 = !resp.ok && (
+                resp.status === 400 || resp.status === 404 || resp.status === 415 || resp.status === 422 ||
+                /model|multipart|form-?data|unsupported|unknown|not found|flux-2/i.test(errProbe) ||
+                !wVer
+              );
+              if (unsupportedFlux2) {
+                fallbackNotified = true;
+                activeModel = "@cf/black-forest-labs/flux-1-schnell";
+                activeSteps = 4;
+                activeModelLabel = "FLUX.1 Schnell";
+                logDiag("Worker belum mendukung FLUX.2 (belum v3) — otomatis fallback ke FLUX.1 Schnell. Salin & deploy Worker v3 jika ingin FLUX.2.", "warn");
+                if (typeof showToast === "function") {
+                  showToast("ℹ Worker masih v2.1 — sementara memakai FLUX.1 Schnell. Update Worker v3 untuk aktifkan FLUX.2.");
+                }
+                const fbBody = { ...bodyObj, model: activeModel, steps: activeSteps };
+                resp = await fetchWithTimeout(reqUrl, {
+                  method: "POST", headers,
+                  body: JSON.stringify(fbBody)
+                }, 35000);
+              }
+            }
             if (!resp.ok) {
               const errTxt = await resp.text().catch(() => "");
               let msg = `HTTP ${resp.status}`;
@@ -2465,18 +2530,25 @@
                 if (!useRelay || pModeErr === "relay") {
                   state._cfCooldownMap[w.raw] = Date.now() + 6 * 60 * 60 * 1000;
                 } else {
-                  msg += " (Worker masih v1 — deploy ulang 'Salin Kode Worker' v2 agar rotasi 10 akun aktif!)";
+                  msg += " (Worker masih v1 — deploy ulang 'Salin Kode Worker' v3 agar rotasi 10 akun aktif!)";
                 }
               }
               throw new Error(`CF Worker #${idx + 1} ${msg}`);
             }
             const ct = (resp.headers.get("content-type") || "").toLowerCase();
             let url = "";
+            let usedModelName = activeModelLabel;
             if (ct.includes("application/json")) {
               const j = await resp.json();
               const b64 = j.image || (j.result && typeof j.result === "object" ? j.result.image : j.result);
               if (!b64) throw new Error("Respons JSON Cloudflare tidak berisi 'image'.");
               url = b64.startsWith("data:") ? b64 : `data:image/jpeg;base64,${b64}`;
+              if (j.model && typeof j.model === "string") {
+                const mMeta = (CF_FLUX_MODELS || []).find(x => x.cfModel === j.model);
+                usedModelName = mMeta ? mMeta.shortLabel : j.model.split("/").pop();
+              } else if (activeModel.includes("flux-2-") && !wVer) {
+                logDiag("Catatan: Worker aktif belum mengembalikan header v3, kemungkinan tetap merender FLUX.1 Schnell.", "warn");
+              }
             } else {
               const blob = await resp.blob();
               url = URL.createObjectURL(blob);
@@ -2484,7 +2556,7 @@
             const imgEl = await loadImageEl(url);
             if (state._cfCooldownMap) delete state._cfCooldownMap[w.raw];
             state.cfPoolIdx = (idx + 1) % workers.length;
-            logDiag(`CF Akun #${idx + 1}${useRelay ? " (Relay)" : ""} berhasil render gambar.`, "ok");
+            logDiag(`CF Akun #${idx + 1}${useRelay ? " (Relay)" : ""} berhasil render (${usedModelName}${wVer ? ` • Wv${wVer}` : ""}).`, "ok");
             return { url, imgEl };
           } catch (err) {
             const rawMsg = err && err.message ? err.message : String(err);
@@ -12776,11 +12848,34 @@ INSTRUKSI KELUARAN:
             el("span", { text: "🎞 Ikut render semua Shot (S1–S4) otomatis & salin Shot 1 ke gambar utama scene (hemat klik & hemat kuota!)" })
           ) : null,
           state.imageEngine === "CLOUDFLARE_WORKER" ? el("div", {
-            className: "row",
-            style: "justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;border-radius:10px;background:rgba(11,66,50,0.06);border:1px solid rgba(11,66,50,0.2);font-size:11.5px;color:var(--primary)"
+            style: "display:flex;flex-direction:column;gap:6px;padding:7px 10px;border-radius:10px;background:rgba(11,66,50,0.06);border:1px solid rgba(11,66,50,0.2);font-size:11.5px;color:var(--primary)"
           },
-            el("span", { text: `${state.modestyLock ? "🔒" : "🛡"} Guard FLUX.1 aktif: ${(MODESTY_MODES.find(m => m.id === getEffectiveModestyModeId(sb)) || getModestyObj()).label} (injeksi positif-murni + DNA + rasio ${sb.ratio || "9:16"})` }),
-            el("button", { className: "btn-ghost", type: "button", style: "min-height:26px;padding:1px 7px;font-size:11px;text-decoration:underline", text: "Ubah", onClick: () => { renderModeModalLists(); openModal("modeModal"); } })
+            el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap" },
+              el("span", { text: `${state.modestyLock ? "🔒" : "🛡"} Guard FLUX aktif: ${(MODESTY_MODES.find(m => m.id === getEffectiveModestyModeId(sb)) || getModestyObj()).label} (positif-murni + DNA + rasio ${sb.ratio || "9:16"})` }),
+              el("button", { className: "btn-ghost", type: "button", style: "min-height:26px;padding:1px 7px;font-size:11px;text-decoration:underline", text: "Ubah", onClick: () => { renderModeModalLists(); openModal("modeModal"); } })
+            ),
+            el("div", { className: "row", style: "align-items:center;gap:6px;flex-wrap:wrap" },
+              el("span", { style: "font-weight:700;white-space:nowrap", text: "Model CF:" }),
+              el("select", {
+                style: "flex:1;min-width:175px;min-height:30px;padding:2px 8px;font-size:11.5px;border-radius:8px;border:1px solid rgba(11,66,50,0.28);background:var(--surface)",
+                value: getActiveCfFluxModel().cfModel,
+                onChange: (ev) => {
+                  const chosen = (CF_FLUX_MODELS || []).find(m => m.cfModel === ev.target.value);
+                  if (!chosen) return;
+                  state.cfFluxModel = chosen.cfModel;
+                  safeSetStorage(STORAGE_KEYS.CF_FLUX_MODEL, chosen.cfModel);
+                  showToast(`${chosen.shortLabel} aktif${chosen.needsV3 ? " (butuh Worker v3; auto-fallback ke FLUX.1 jika masih v2.1)" : " (paling hemat kuota)"}`);
+                  renderStoryboardUI();
+                }
+              }, ...(CF_FLUX_MODELS || []).map(m => el("option", { value: m.cfModel, text: m.label }))),
+              getActiveCfFluxModel().needsV3 ? el("button", {
+                className: "btn-ghost", type: "button",
+                style: "min-height:26px;padding:1px 7px;font-size:10.5px;text-decoration:underline;white-space:nowrap",
+                text: "📋 Salin Worker v3",
+                title: getActiveCfFluxModel().note,
+                onClick: () => copyText(CF_WORKER_TEMPLATE, "Kode Cloudflare Worker v3 (FLUX.1 + FLUX.2) disalin!")
+              }) : null
+            )
           ) : null,
           el("div", { className: "row" },
             el("span", { className: "section-sub", text: "Jeda aman RPM:" }),
@@ -16964,7 +17059,7 @@ INSTRUKSI KELUARAN:
           renderApiKeyPool();
           openModal("apiModal");
         });
-        document.getElementById("btnCopyCfTemplate").addEventListener("click", () => copyText(CF_WORKER_TEMPLATE, "Kode Cloudflare Worker FLUX.1 disalin!"));
+        document.getElementById("btnCopyCfTemplate").addEventListener("click", () => copyText(CF_WORKER_TEMPLATE, "Kode Cloudflare Worker v3 (FLUX.1 + FLUX.2) disalin!"));
         document.getElementById("btnAddCfAccount").addEventListener("click", async (e) => {
           const existing = parseCfWorkers();
           const warnEl = document.getElementById("cfWorkerWarn");
@@ -17806,28 +17901,61 @@ INSTRUKSI KELUARAN:
         return created.id;
       }
 
-      async function gdriveUploadJsonEx(fileName, jsonString) {
+      const _gdriveUploadLocks = new Map();
+      const _gdriveFileIdCache = new Map();
+
+      async function _gdriveUploadJsonUnlocked(fileName, jsonString) {
         const folderId = await gdriveEnsureFolder();
+        const cacheKey = `${folderId}::${fileName}`;
         const safeName = fileName.replace(/'/g, "\\'");
         const q = encodeURIComponent(`name = '${safeName}' and trashed = false and '${folderId}' in parents`);
-        const findRes = await gdriveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id)&pageSize=1`);
+        const findRes = await gdriveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,modifiedTime)&pageSize=10`);
         const found = await findRes.json().catch(() => ({}));
-        const existingId = found.files && found.files.length ? found.files[0].id : null;
+        const remoteFiles = Array.isArray(found.files) ? found.files : [];
+        let existingId = remoteFiles.length ? remoteFiles[0].id : (_gdriveFileIdCache.get(cacheKey) || null);
+        if (remoteFiles.length > 1) {
+          logDiag(`Drive mendeteksi ${remoteFiles.length} duplikat '${fileName}' — memperbarui versi terbaru (pakai tombol Bersihkan Duplikat untuk merapikan).`, "warn");
+        }
         const meta = { name: fileName, mimeType: "application/json" };
         if (!existingId) meta.parents = [folderId];
-        const boundary = "dakwah_web_" + Date.now();
+        const boundary = "dakwah_web_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
         const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${jsonString}\r\n--${boundary}--`;
         const url = existingId
           ? `https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=multipart&fields=id,name`
           : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name`;
-        const upRes = await gdriveFetch(url, {
+        let upRes = await gdriveFetch(url, {
           method: existingId ? "PATCH" : "POST",
           headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
           body
         });
+        // If cached ID was deleted remotely, fall back once to POST in folder
+        if (!upRes.ok && existingId && upRes.status === 404 && !remoteFiles.length) {
+          _gdriveFileIdCache.delete(cacheKey);
+          meta.parents = [folderId];
+          const retryBody = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${jsonString}\r\n--${boundary}--`;
+          upRes = await gdriveFetch(`https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name`, {
+            method: "POST",
+            headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
+            body: retryBody
+          });
+          existingId = null;
+        }
         if (!upRes.ok) throw new Error("Upload ke Drive gagal (HTTP " + upRes.status + ").");
         const upJson = await upRes.json().catch(() => ({}));
-        return { id: upJson.id || existingId || "", action: existingId ? "diperbarui" : "dibuat" };
+        const finalId = upJson.id || existingId || "";
+        if (finalId) _gdriveFileIdCache.set(cacheKey, finalId);
+        return { id: finalId, action: existingId ? "diperbarui" : "dibuat" };
+      }
+
+      function gdriveUploadJsonEx(fileName, jsonString) {
+        const key = String(fileName || "").trim();
+        const prev = _gdriveUploadLocks.get(key) || Promise.resolve();
+        const run = prev.catch(() => {}).then(() => _gdriveUploadJsonUnlocked(key, jsonString));
+        const tracked = run.finally(() => {
+          if (_gdriveUploadLocks.get(key) === tracked) _gdriveUploadLocks.delete(key);
+        });
+        _gdriveUploadLocks.set(key, tracked);
+        return tracked;
       }
       async function gdriveUploadJson(fileName, jsonString) {
         const r = await gdriveUploadJsonEx(fileName, jsonString);
@@ -18287,6 +18415,54 @@ INSTRUKSI KELUARAN:
         renderWebDriveSyncCard();
       }
 
+      function findGdriveDuplicateExtras(filesList) {
+        const sorted = [...(filesList || [])].sort((a, b) => String(b.modifiedTime || "").localeCompare(String(a.modifiedTime || "")));
+        const seen = new Set();
+        const extras = [];
+        for (const f of sorted) {
+          const nm = String(f.name || "").trim().toLowerCase();
+          if (!nm) continue;
+          if (seen.has(nm)) extras.push(f);
+          else seen.add(nm);
+        }
+        return extras;
+      }
+
+      async function gdriveCleanupDuplicates(filesList, label = "Drive") {
+        const extras = findGdriveDuplicateExtras(filesList);
+        if (!extras.length) { showToast(`Tidak ada file duplikat di ${label}.`); return; }
+        const ok = confirm(`Rapikan ${extras.length} file duplikat lama di ${label}?\n\nFile PALING BARU untuk setiap nama tetap aman disimpan. Duplikat lama dipindah ke Sampah Google Drive (masih bisa dipulihkan dari Sampah).`);
+        if (!ok) return;
+        let trashed = 0;
+        let failed = 0;
+        state.gdriveStatus = `Membersihkan ${extras.length} duplikat di ${label}...`;
+        renderWebDriveSyncCard();
+        for (const f of extras) {
+          try {
+            const res = await gdriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(f.id)}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ trashed: true })
+            });
+            if (res.ok) {
+              trashed++;
+              state.gdriveFiles = (state.gdriveFiles || []).filter(x => x.id !== f.id);
+            } else {
+              failed++;
+            }
+          } catch {
+            failed++;
+          }
+        }
+        state.gdriveStatus = failed
+          ? `⚠ ${trashed} duplikat dipindah ke Sampah, ${failed} gagal.`
+          : `✓ ${trashed} duplikat lama berhasil dirapikan ke Sampah Google Drive (versi terbaru aman).`;
+        logDiag(`Bersihkan duplikat ${label}: ${trashed} OK, ${failed} gagal`, failed ? "warn" : "ok");
+        showToast(state.gdriveStatus);
+        if (state.seriesBible) renderSeriesBibleUI();
+        renderWebDriveSyncCard();
+      }
+
       async function gdriveLoadProjectById(fileId, fileName, kind = "PROJECT") {
         if (kind === "BACKUP" || /dakwah-studio-backup/i.test(fileName)) {
           return gdriveRestoreBackup(fileId);
@@ -18443,13 +18619,60 @@ INSTRUKSI KELUARAN:
           ),
           el("div", { className: "section-sub", style: "color:var(--primary);font-weight:600", text: state.gdriveStatus || "" })
         ];
+        if (backupFiles.length || allProjectFiles.length) {
+          children.push(
+            el("div", {
+              style: "background:rgba(11,66,50,0.06);border:1px solid rgba(11,66,50,0.22);border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.45;color:var(--on-surface)"
+            },
+              el("div", {},
+                el("strong", { style: "color:var(--primary)", text: "🎯 Melanjutkan produksi? " }),
+                el("span", { text: "Muat dari " }),
+                el("strong", { text: "PROYEK STUDIO" }),
+                el("span", { text: " (buka 1 episode/serial + media sidecar tanpa menimpa proyek lain)." })
+              ),
+              el("div", {},
+                el("strong", { style: "color:var(--secondary)", text: "🔄 Ganti HP/laptop / browser reset? " }),
+                el("span", { text: "Pulihkan dari " }),
+                el("strong", { text: "BACKUP PENUH APLIKASI" }),
+                el("span", { text: " terbaru (timpa seluruh data lokal)." })
+              )
+            )
+          );
+        }
         if (backupFiles.length) {
           const latestBk = backupFiles[0];
+          const oldBackups = backupFiles.slice(1);
+          const bkDupExtras = findGdriveDuplicateExtras(backupFiles);
           const bkVer = String(latestBk?.verBadge || "").trim();
           const isBkOutdated = !bkVer || bkVer !== APP_VERSION;
+          const makeBackupRow = (f, isLatest) => el("div", { className: "row", style: "gap:6px;align-items:stretch;flex-wrap:nowrap" },
+            el("button", {
+              className: "chip", type: "button",
+              style: `flex:1;min-width:0;text-align:left;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;border-color:${isLatest ? "var(--primary)" : "var(--outline-var)"};gap:8px;flex-wrap:wrap`,
+              onClick: () => gdriveLoadProjectById(f.id, f.name, "BACKUP")
+            },
+              el("span", { style: "font-weight:700;word-break:break-word", text: `${isLatest ? "💾" : "🗂"} ${f.name}${isLatest ? " • Terbaru" : ""}` }),
+              el("span", { style: `font-size:11.5px;font-weight:700;color:${isLatest ? "var(--primary)" : "var(--muted)"};white-space:nowrap`, text: `${f.verBadge ? f.verBadge + " • " : ""}${formatDriveDisplayTime(f.modifiedTime)} • ↩ Pulihkan` })
+            ),
+            el("button", {
+              className: "btn-outline", type: "button",
+              style: "min-width:40px;padding:0 8px;border-radius:10px;color:var(--error);border-color:var(--outline-var)",
+              title: `Hapus backup ini: ${f.name} (${formatDriveDisplayTime(f.modifiedTime)})`,
+              text: "🗑",
+              onClick: () => gdriveDeleteFileById(f.id, f.name)
+            })
+          );
           children.push(
             el("div", { style: "display:flex;flex-direction:column;gap:5px;margin-top:4px" },
-              el("div", { style: "font-size:11.5px;font-weight:800;color:var(--primary)", text: "BACKUP PENUH APLIKASI" }),
+              el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap" },
+                el("div", { style: "font-size:11.5px;font-weight:800;color:var(--primary)", text: `BACKUP PENUH APLIKASI (${backupFiles.length} FILE • KHUSUS GANTI PERANGKAT)` }),
+                bkDupExtras.length ? el("button", {
+                  className: "btn-outline", type: "button",
+                  style: "min-height:28px;padding:2px 9px;font-size:11px;border-color:#F59E0B;color:#92400E;background:#FEF3C7;font-weight:700",
+                  text: `🧹 Bersihkan ${bkDupExtras.length} Duplikat`,
+                  onClick: () => gdriveCleanupDuplicates(backupFiles, "Backup Penuh")
+                }) : null
+              ),
               isBkOutdated ? el("div", {
                 style: "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:8px 10px"
               },
@@ -18459,17 +18682,20 @@ INSTRUKSI KELUARAN:
                   text: "☁ Perbarui Backup", onClick: gdriveBackupAll
                 })
               ) : null,
-              ...backupFiles.map(f => el("button", {
-                className: "chip", type: "button", style: "text-align:left;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;border-color:var(--primary);gap:8px;flex-wrap:wrap",
-                onClick: () => gdriveLoadProjectById(f.id, f.name, "BACKUP")
-              },
-                el("span", { style: "font-weight:700", text: `💾 ${f.name}` }),
-                el("span", { style: "font-size:11.5px;font-weight:700;color:var(--primary)", text: `${f.verBadge ? f.verBadge + " • " : ""}${formatDriveDisplayTime(f.modifiedTime)} • ↩ Pulihkan` })
-              ))
+              makeBackupRow(latestBk, true),
+              oldBackups.length ? el("button", {
+                className: "btn-ghost", type: "button",
+                style: "align-self:flex-start;min-height:28px;padding:2px 8px;font-size:11.5px;color:var(--muted)",
+                text: `${state.gdriveOldBackupsOpen ? "▾" : "▸"} Riwayat Backup Lama (${oldBackups.length} file)`,
+                onClick: () => { state.gdriveOldBackupsOpen = !state.gdriveOldBackupsOpen; renderWebDriveSyncCard(); }
+              }) : null,
+              ...(state.gdriveOldBackupsOpen ? oldBackups.map(f => makeBackupRow(f, false)) : [])
             )
           );
         }
         if (allProjectFiles.length) {
+          const projDupExtras = findGdriveDuplicateExtras(allProjectFiles);
+          const projDupIds = new Set(projDupExtras.map(x => x.id));
           const houseChips = [["ALL", `Semua (${allProjectFiles.length})`], ...PRODUCTION_HOUSES.map(h => [h.tag, `${h.icon} ${h.label.split(" ")[0]}`])];
           const listWrap = el("div", { style: "display:flex;flex-direction:column;gap:5px" });
           const renderDriveRows = () => {
@@ -18482,26 +18708,38 @@ INSTRUKSI KELUARAN:
               listWrap.replaceChildren(el("div", { className: "section-sub", style: "padding:8px 0", text: "Tidak ada file proyek yang cocok dengan filter." }));
               return;
             }
-            listWrap.replaceChildren(...curFiles.map(f => el("div", { className: "row", style: "gap:6px;align-items:stretch;flex-wrap:nowrap" },
-              el("button", {
-                className: "chip", type: "button", style: "flex:1;min-width:0;text-align:left;border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap",
-                onClick: () => gdriveLoadProjectById(f.id, f.name, "PROJECT")
-              },
-                el("span", { style: "font-weight:700;word-break:break-word", text: `${f.kind === "SERIES_BIBLE" ? "📚" : "🎬"} ${f.name}` }),
-                el("span", { className: "section-sub", style: "white-space:nowrap", text: `${f.verBadge ? f.verBadge + " • " : ""}${formatDriveDisplayTime(f.modifiedTime)} • ${f.kind === "SERIES_BIBLE" ? "Muat Serial" : "✎ Muat"}` })
-              ),
-              el("button", {
-                className: "btn-outline", type: "button", style: "min-width:40px;padding:0 8px;border-radius:10px;color:var(--error);border-color:var(--outline-var)",
-                title: `Hapus file duplikat/lama: ${f.name}`,
-                text: "🗑",
-                onClick: () => gdriveDeleteFileById(f.id, f.name)
-              })
-            )));
+            listWrap.replaceChildren(...curFiles.map(f => {
+              const isDup = projDupIds.has(f.id);
+              return el("div", { className: "row", style: "gap:6px;align-items:stretch;flex-wrap:nowrap" },
+                el("button", {
+                  className: "chip", type: "button",
+                  style: `flex:1;min-width:0;text-align:left;border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap${isDup ? ";border-color:#F59E0B" : ""}`,
+                  onClick: () => gdriveLoadProjectById(f.id, f.name, "PROJECT")
+                },
+                  el("span", { style: "font-weight:700;word-break:break-word", text: `${f.kind === "SERIES_BIBLE" ? "📚" : "🎬"} ${f.name}${isDup ? " [Duplikat]" : ""}` }),
+                  el("span", { className: "section-sub", style: "white-space:nowrap", text: `${f.verBadge ? f.verBadge + " • " : ""}${formatDriveDisplayTime(f.modifiedTime)} • ${f.kind === "SERIES_BIBLE" ? "Muat Serial" : "✎ Muat"}` })
+                ),
+                el("button", {
+                  className: "btn-outline", type: "button", style: "min-width:40px;padding:0 8px;border-radius:10px;color:var(--error);border-color:var(--outline-var)",
+                  title: `Hapus file duplikat/lama: ${f.name}`,
+                  text: "🗑",
+                  onClick: () => gdriveDeleteFileById(f.id, f.name)
+                })
+              );
+            }));
           };
           renderDriveRows();
           children.push(
             el("div", { style: "display:flex;flex-direction:column;gap:6px;margin-top:6px" },
-              el("div", { style: "font-size:11.5px;font-weight:800;color:var(--secondary)", text: `PROYEK STUDIO (${projectFiles.length}/${allProjectFiles.length} FILE)` }),
+              el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap" },
+                el("div", { style: "font-size:11.5px;font-weight:800;color:var(--secondary)", text: `PROYEK STUDIO (${projectFiles.length}/${allProjectFiles.length} FILE • PILIH UNTUK LANJUTKAN PRODUKSI)` }),
+                projDupExtras.length ? el("button", {
+                  className: "btn-outline", type: "button",
+                  style: "min-height:28px;padding:2px 9px;font-size:11px;border-color:#F59E0B;color:#92400E;background:#FEF3C7;font-weight:700",
+                  text: `🧹 Bersihkan ${projDupExtras.length} Duplikat`,
+                  onClick: () => gdriveCleanupDuplicates(allProjectFiles, "Proyek Studio")
+                }) : null
+              ),
               el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
                 ...houseChips.map(([id, lbl]) => el("button", {
                   className: `chip ${hf === id ? "active" : ""}`, type: "button",

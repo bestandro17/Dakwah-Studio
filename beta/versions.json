@@ -4,16 +4,16 @@
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.57.0",
+      "version": "v2.58.0",
       "path": "../web/",
-      "note": "TKS Studio v2.57.0 — Kunci Permanen Preferensi Visual Muslim/Wajah (anti berubah sendiri saat pindah Rumah Produksi/Brand/Proyek) + FLUX.1 Positive-Only Modesty Guard, Aspect Ratio & Seed Konsisten."
+      "note": "TKS Studio v2.58.0 — Anti-Duplikat Google Drive (mutex upload + bersihkan duplikat 1-klik), panduan Muat Proyek vs Backup Penuh, optimizer prompt FLUX (hapus buzzword + permukaan bersih), dan dukungan opsional FLUX.2 via Worker v3."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.57.0",
+      "version": "v2.58.0",
       "path": "../beta/",
-      "note": "TKS Studio v2.57.0 — Kunci Permanen Preferensi Visual Muslim/Wajah (anti berubah sendiri saat pindah Rumah Produksi/Brand/Proyek) + FLUX.1 Positive-Only Modesty Guard, Aspect Ratio & Seed Konsisten."
+      "note": "TKS Studio v2.58.0 — Anti-Duplikat Google Drive (mutex upload + bersihkan duplikat 1-klik), panduan Muat Proyek vs Backup Penuh, optimizer prompt FLUX (hapus buzzword + permukaan bersih), dan dukungan opsional FLUX.2 via Worker v3."
     }
   ]
 }

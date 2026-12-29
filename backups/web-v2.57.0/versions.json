@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-29",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.57.0",
+      "path": "../web/",
+      "note": "TKS Studio v2.57.0 — Kunci Permanen Preferensi Visual Muslim/Wajah (anti berubah sendiri saat pindah Rumah Produksi/Brand/Proyek) + FLUX.1 Positive-Only Modesty Guard, Aspect Ratio & Seed Konsisten."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.57.0",
+      "path": "../beta/",
+      "note": "TKS Studio v2.57.0 — Kunci Permanen Preferensi Visual Muslim/Wajah (anti berubah sendiri saat pindah Rumah Produksi/Brand/Proyek) + FLUX.1 Positive-Only Modesty Guard, Aspect Ratio & Seed Konsisten."
+    }
+  ]
+}
