@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-29",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.54.0",
+      "path": "../web/",
+      "note": "TKS Studio v2.54.0 — Always-Connected Feel Google Drive (silent refresh prompt:'none' ±55 mnt, boot & focus tab), Antrean Auto-Sync persisten saat token habis, Auto-Backup Penuh debounced setiap generate, dan Vault Series Bible permanen (30+ episode tidak hilang saat buka proyek tunggal)."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.54.0",
+      "path": "../beta/",
+      "note": "TKS Studio v2.54.0 — Always-Connected Feel Google Drive (silent refresh prompt:'none' ±55 mnt, boot & focus tab), Antrean Auto-Sync persisten saat token habis, Auto-Backup Penuh debounced setiap generate, dan Vault Series Bible permanen (30+ episode tidak hilang saat buka proyek tunggal)."
+    }
+  ]
+}

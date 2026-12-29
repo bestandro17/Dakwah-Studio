@@ -4,16 +4,16 @@
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.54.0",
+      "version": "v2.54.1",
       "path": "../web/",
-      "note": "TKS Studio v2.54.0 — Always-Connected Feel Google Drive (silent refresh prompt:'none' ±55 mnt, boot & focus tab), Antrean Auto-Sync persisten saat token habis, Auto-Backup Penuh debounced setiap generate, dan Vault Series Bible permanen (30+ episode tidak hilang saat buka proyek tunggal)."
+      "note": "TKS Studio v2.54.1 — Audit CSP multi-provider (Worker FLUX.1, Groq Proxy, OpenRouter, Cerebras, SambaNova, Gemini & Drive diizinkan), fix prioritas Worker/Proxy URL di Web agar tidak kena CORS Direct API Cloudflare, dan badge/pesan jelas saat tes form belum disimpan."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.54.0",
+      "version": "v2.54.1",
       "path": "../beta/",
-      "note": "TKS Studio v2.54.0 — Always-Connected Feel Google Drive (silent refresh prompt:'none' ±55 mnt, boot & focus tab), Antrean Auto-Sync persisten saat token habis, Auto-Backup Penuh debounced setiap generate, dan Vault Series Bible permanen (30+ episode tidak hilang saat buka proyek tunggal)."
+      "note": "TKS Studio v2.54.1 — Audit CSP multi-provider (Worker FLUX.1, Groq Proxy, OpenRouter, Cerebras, SambaNova, Gemini & Drive diizinkan), fix prioritas Worker/Proxy URL di Web agar tidak kena CORS Direct API Cloudflare, dan badge/pesan jelas saat tes form belum disimpan."
     }
   ]
 }

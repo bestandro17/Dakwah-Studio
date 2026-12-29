@@ -660,7 +660,8 @@
           if (!isHttps && !isLocalHttp) {
             return { ok: false, error: "URL Worker/Proxy Custom wajib memakai https:// (http:// hanya diizinkan untuk localhost / 127.0.0.1)." };
           }
-          return { ok: true, line: t ? `${u}|${t}` : u };
+          const cleanUrl = (!parsedUrl.search && !parsedUrl.hash) ? u.replace(/\/+$/, "") : u;
+          return { ok: true, line: t ? `${cleanUrl}|${t}` : cleanUrl };
         }
         if (a) {
           if (!isHex32(a)) return { ok: false, error: "Cloudflare Account ID harus 32 karakter hex (0-9, a-f)." };
@@ -677,15 +678,25 @@
           box.replaceChildren(el("div", { className: "helper", text: "Belum ada akun Cloudflare tersimpan. Isi form di atas lalu klik '+ Verifikasi & Simpan Akun'." }));
           return;
         }
-        box.replaceChildren(...list.map((w, idx) => {
+        const hasWebWorker = list.some(x => x.kind === "WORKER_URL");
+        const hasDirectOnly = list.some(x => x.kind === "DIRECT_API");
+        const priorityNote = (hasWebWorker && hasDirectOnly)
+          ? el("div", { style: "font-size:11px;font-weight:700;color:#166534;background:#DCFCE7;border:1px solid #86EFAC;border-radius:8px;padding:6px 9px;margin-bottom:4px", text: "✓ Mode Web aktif: FLUX.1 otomatis memprioritaskan Worker/Proxy URL (mengabaikan Direct REST API agar bebas CORS)." })
+          : (!hasWebWorker && hasDirectOnly)
+            ? el("div", { style: "font-size:11px;font-weight:700;color:#92400E;background:#FEF3C7;border:1px solid #F59E0B;border-radius:8px;padding:6px 9px;margin-bottom:4px", text: "ℹ Akun Direct REST API hanya jalan di APK Android (diblokir CORS browser oleh api.cloudflare.com). Di Web, isi URL Worker (https://...workers.dev) lalu klik '+ Verifikasi & Simpan Akun'." })
+            : null;
+        box.replaceChildren(...[priorityNote, ...list.map((w, idx) => {
           const titleText = w.kind === "DIRECT_API"
             ? `${w.accountId.slice(0, 6)}…${w.accountId.slice(-4)} (API & Token)`
-            : w.url.replace(/^https?:\/\//i, "").slice(0, 36);
+            : w.url.replace(/^https?:\/\//i, "").replace(/\/+$/, "").slice(0, 40);
           const tokText = w.token ? (w.token.length >= 10 ? `${w.token.slice(0, 5)}…${w.token.slice(-4)}` : "••••") : "tanpa token";
+          const modeBadge = w.kind === "WORKER_URL"
+            ? el("span", { style: "display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#DCFCE7;color:#166534", text: "✓ Siap Web" })
+            : el("span", { style: "display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#FEF3C7;color:#92400E", text: "📱 APK Only" });
           return el("div", { className: "key-row", style: "flex-wrap:wrap;align-items:center" },
             el("div", { className: "key-row-info" },
-              el("strong", { text: `Akun #${idx + 1} • ${titleText}` }),
-              el("span", { text: `Token: ${tokText}${w.kind === "DIRECT_API" ? " • Direct REST API (APK Android)" : " • Worker/Proxy URL"}` })
+              el("strong", {}, document.createTextNode(`Akun #${idx + 1} • ${titleText}`), modeBadge),
+              el("span", { text: `Token: ${tokText}${w.kind === "DIRECT_API" ? " • Direct REST API (diblokir CORS di browser; valid di APK)" : " • Worker/Proxy URL (bebas CORS di Web)"}` })
             ),
             el("div", { className: "row", style: "gap:5px" },
               el("button", {
@@ -735,7 +746,7 @@
               })
             )
           );
-        }));
+        })].filter(Boolean));
       }
 
       function switchTab(tabId) {
@@ -2275,11 +2286,17 @@
         if (!check.ok) throw new Error(check.warning);
         const workers = parseCfWorkers();
         if (!workers.length) throw new Error("Belum ada URL Cloudflare Worker valid. Klik tombol Key di kanan atas untuk menambah URL Worker FLUX.1 (contoh: https://...workers.dev).");
+        // v2.54.1: Always prioritize WORKER_URL entries over DIRECT_API on Web browser (api.cloudflare.com blocks browser CORS)
+        const indexedWorkers = workers.map((w, origIdx) => ({ w, origIdx }));
+        const webWorkerEntries = indexedWorkers.filter(x => x.w.kind === "WORKER_URL");
+        const directEntries = indexedWorkers.filter(x => x.w.kind !== "WORKER_URL");
+        const orderedWorkers = webWorkerEntries.length ? [...webWorkerEntries, ...directEntries] : indexedWorkers;
         const fullPrompt = negativePrompt ? `${englishPrompt}. Avoid: ${negativePrompt}` : englishPrompt;
         let lastErr = null;
-        for (let off = 0; off < workers.length; off++) {
-          const idx = (state.cfPoolIdx + off) % workers.length;
-          const w = workers[idx];
+        for (let off = 0; off < orderedWorkers.length; off++) {
+          const pick = orderedWorkers[(state.cfPoolIdx + off) % orderedWorkers.length];
+          const idx = pick.origIdx;
+          const w = pick.w;
           try {
             logDiag(`CF Worker #${idx + 1} merender FLUX.1...`);
             const headers = { "Content-Type": "application/json" };
@@ -2324,8 +2341,9 @@
       }
 
       async function testSingleCfEntry(w, idx) {
+        const entryLabel = idx >= 0 ? `Akun #${idx + 1}` : "URL Form (belum disimpan)";
         try {
-          logDiag(`Uji CF Akun #${idx + 1}: ${w.kind === "DIRECT_API" ? `Account ${w.accountId.slice(0, 6)}…` : w.url}`);
+          logDiag(`Uji CF ${entryLabel}: ${w.kind === "DIRECT_API" ? `Account ${w.accountId.slice(0, 6)}…` : w.url}`);
           const headers = { "Content-Type": "application/json" };
           if (w.token) headers["Authorization"] = `Bearer ${w.token}`;
           const resp = await fetchWithTimeout(w.url, {
@@ -2350,8 +2368,13 @@
           } else if (!ct.includes("image/")) {
             throw new Error(`Content-Type tak terduga: ${ct || "kosong"}`);
           }
-          logDiag(`Uji CF Akun #${idx + 1} SUKSES!`, "ok");
-          return { ok: true, message: `✓ VALID — Akun #${idx + 1} aktif & siap generate FLUX.1!` };
+          logDiag(`Uji CF ${entryLabel} SUKSES!`, "ok");
+          return {
+            ok: true,
+            message: idx >= 0
+              ? `✓ VALID — ${entryLabel} aktif & siap generate FLUX.1!`
+              : `✓ VALID — Worker di form siap di Web! Klik "+ Verifikasi & Simpan Akun" agar tersimpan & langsung dipakai FLUX.1.`
+          };
         } catch (err) {
           const rawMsg = err && err.message ? err.message : String(err);
           const hint = w.kind === "DIRECT_API" && rawMsg.includes("Failed to fetch")
@@ -2359,8 +2382,8 @@
             : rawMsg.includes("Failed to fetch")
               ? "Failed to fetch — koneksi ke Worker diblokir ISP/jaringan (coba DNS 1.1.1.1 / WARP)."
               : rawMsg;
-          logDiag(`Uji CF Akun #${idx + 1} GAGAL: ${hint}`, "error");
-          return { ok: false, message: `#${idx + 1} Gagal (${hint})` };
+          logDiag(`Uji CF ${entryLabel} GAGAL: ${hint}`, "error");
+          return { ok: false, message: `${idx >= 0 ? "#" + (idx + 1) : "Form"} Gagal (${hint})` };
         }
       }
 
@@ -16090,7 +16113,7 @@
             if (!fmt.ok) out = { ok: false, message: fmt.error };
             else {
               const target = parseCfWorkers(fmt.line)[0];
-              out = target ? await testSingleCfEntry(target, 0) : { ok: false, message: "Format tidak valid." };
+              out = target ? await testSingleCfEntry(target, -1) : { ok: false, message: "Format tidak valid." };
             }
           } else {
             out = await testCfWorkerPool(state.cfWorkersText);
@@ -16444,7 +16467,7 @@
           }
         });
         if (IS_BETA_CHANNEL) { const vp = document.getElementById("btnVersionInfo"); if (vp) vp.textContent = `BETA ${APP_VERSION}`; }
-        logDiag(`TKS Studio ${IS_BETA_CHANNEL ? "BETA " : ""}${APP_VERSION} siap.`);
+        logDiag(`TKS Studio ${IS_BETA_CHANNEL ? "BETA " : ""}${APP_VERSION} siap. CSP connect-src: https: (Worker FLUX.1, Groq Proxy, OpenRouter, Cerebras, SambaNova & Gemini diizinkan).`);
       }
 
       const GDRIVE_FOLDER_NAME = "Dakwah Studio AI";
