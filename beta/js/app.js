@@ -253,6 +253,10 @@
         gdriveAutoSave: localStorage.getItem(STORAGE_KEYS.GDRIVE_AUTO_SAVE) !== "false",
         gdriveIncludeMedia: localStorage.getItem(STORAGE_KEYS.GDRIVE_INCLUDE_MEDIA) === "true",
         gdriveMediaFileName: "",
+        gdriveNeedsReconnect: false,
+        gdriveAutoRenewing: false,
+        pendingDriveSync: [],
+        seriesBibles: {},
         directorProfile: localStorage.getItem(STORAGE_KEYS.DIRECTOR_PROFILE) || "AUTO",
         hollywoodMode: ["AUTO", "ON", "OFF"].includes(localStorage.getItem(STORAGE_KEYS.HOLLYWOOD_MODE)) ? localStorage.getItem(STORAGE_KEYS.HOLLYWOOD_MODE) : "AUTO",
         jawaPro: { ...DEFAULT_JAWA_PRO, ...(loadJson(STORAGE_KEYS.JAWA_PRO, {}) || {}) },
@@ -3309,6 +3313,22 @@
           };
           await tksKvSet("active_workspace", payload);
           await tksKvSet("episode_storyboards", state.episodeStoryboards || {});
+          if (state.seriesBible && Array.isArray(state.seriesBible.episodes) && state.seriesBible.episodes.length && typeof upsertSeriesBibleVault === "function") {
+            const k = getSeriesBibleStableKey(state.seriesBible);
+            if (!state.seriesBibles || typeof state.seriesBibles !== "object") state.seriesBibles = {};
+            const prev = state.seriesBibles[k] || {};
+            state.seriesBibles[k] = {
+              ...prev,
+              key: k,
+              seriesTitle: String(state.seriesBible.seriesTitle || prev.seriesTitle || "Serial").trim(),
+              houseId: state.seriesBible.houseId || prev.houseId || state.activeHouse || "DAKWAH",
+              genre: state.seriesBible.genre || prev.genre || "",
+              episodeCount: state.seriesBible.episodes.length,
+              updatedAt: Date.now(),
+              data: serializeStoryboardLight(state.seriesBible)
+            };
+          }
+          await tksKvSet("series_bibles", state.seriesBibles || {});
         } catch (err) {
           try { if (typeof logDiag === "function") logDiag(`Simpan workspace IndexedDB gagal: ${err?.message || err}`, "warn"); } catch (_) {}
         }
@@ -3580,6 +3600,10 @@
           if (epMap && typeof epMap === "object") {
             state.episodeStoryboards = { ...(state.episodeStoryboards || {}), ...epMap };
           }
+          const sbVault = await tksKvGet("series_bibles");
+          if (sbVault && typeof sbVault === "object") {
+            state.seriesBibles = { ...(state.seriesBibles || {}), ...sbVault };
+          }
           const ws = await tksKvGet("active_workspace");
           if (!ws || typeof ws !== "object") return;
           if (ws.workflowMode && ["SINGLE", "SERIES", "AUTO_DRACIN"].includes(ws.workflowMode)) {
@@ -3599,6 +3623,7 @@
           if (!state.seriesBible && ws.seriesBible) {
             state.seriesBible = ws.seriesBible;
             if (ws.activeSeriesEpNum) state.activeSeriesEpNum = Number(ws.activeSeriesEpNum) || 1;
+            if (typeof upsertSeriesBibleVault === "function") upsertSeriesBibleVault(ws.seriesBible, { skipDrive: true });
             renderSeriesBibleUI();
           }
           if (!state.currentStoryboard && ws.currentStoryboard && Array.isArray(ws.currentStoryboard.scenes) && ws.currentStoryboard.scenes.length) {
@@ -4476,10 +4501,13 @@
             episodes: allEpisodes,
             genre: state.videoGenre.name,
             seriesType: bp.id,
-            houseId: state.activeHouse
+            houseId: state.activeHouse,
+            updatedAt: Date.now()
           };
           state.seriesBookingFilter = "ALL";
+          upsertSeriesBibleVault(state.seriesBible);
           saveActiveWorkspaceDebounced();
+          maybeAutoSaveSeriesBibleToDrive(state.seriesBible);
           if (!bp.skipCastDna && meta.characters.length) {
             const targetTag = getActiveDnaScopeTag();
             const safeTag = (targetTag && targetTag !== "NONE") ? targetTag : (bp.id || "SERIES");
@@ -4678,7 +4706,7 @@
                   onClick: () => { state.addingSeriesEp = !state.addingSeriesEp; renderSeriesBibleUI(); }
                 }),
                 el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px", text: "Salin Jadwal / Bible", onClick: () => copyText(formatBible) }),
-                el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px", text: "✕ Tutup Serial", title: "Sembunyikan/tutup serial aktif dari layar kerja (data tersimpan tetap aman)", onClick: () => { state.seriesBible = null; box.replaceChildren(); box.style.display = "none"; updateActiveWorkspaceBanner(); saveActiveWorkspaceNow(); showToast("Panel serial ditutup (episode tersimpan tetap aman di Pustaka/Drive)."); } })
+                el("button", { className: "btn-outline", type: "button", style: "min-height:32px;padding:4px 10px;font-size:11.5px", text: "✕ Tutup Serial", title: "Sembunyikan/tutup serial aktif dari layar kerja (data tersimpan tetap aman)", onClick: () => { if (state.seriesBible) upsertSeriesBibleVault(state.seriesBible, { skipDrive: true }); state.seriesBible = null; box.replaceChildren(); box.style.display = "none"; updateActiveWorkspaceBanner(); saveActiveWorkspaceNow(); renderProductionDashboard(); showToast("Panel serial ditutup (paket episode tetap aman di Vault Serial Tersimpan & Drive — 0 token untuk buka lagi)."); } })
               )
             ),
             el("h3", { style: "font-size:20px", text: sb.seriesTitle }),
@@ -6001,7 +6029,11 @@
           }
           return false;
         }) || null;
-        return { ep, draft, drive, hasLocal: !!(ep || draft), hasDrive: !!drive, targetEp, isSingle };
+        const seriesVaultHit = Object.values(state.seriesBibles || {}).find(v => {
+          const vt = normProjTitle(v?.seriesTitle || v?.data?.seriesTitle);
+          return !!targetTitle && (vt === targetTitle || (vt && (vt.includes(targetTitle) || targetTitle.includes(vt))));
+        }) || null;
+        return { ep, draft, drive, seriesVaultHit, hasLocal: !!(ep || draft || seriesVaultHit), hasDrive: !!(drive || seriesVaultHit?.driveFileId), targetEp, isSingle };
       }
       async function peekSiblingChannelStoryboard(targetTitle, targetEp, isSingleProj) {
         if (typeof indexedDB === "undefined") return null;
@@ -6083,6 +6115,9 @@
         const actCount = Array.isArray(state.activityLog) ? state.activityLog.length : 0;
         const f = state.projectFilter || "ALL";
         const mainProjects = all.filter(p => !p.parentProjectId && (f === "ALL" || p.status === f));
+        const vaultSeriesList = Object.values(state.seriesBibles || {})
+          .filter(v => v && v.data && Array.isArray(v.data.episodes) && v.data.episodes.length)
+          .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
         const subsMap = {};
         all.filter(p => !!p.parentProjectId).forEach(sub => {
           (subsMap[sub.parentProjectId] = subsMap[sub.parentProjectId] || []).push(sub);
@@ -6138,6 +6173,33 @@
             }
           })
         );
+
+        const vaultBar = vaultSeriesList.length ? el("div", {
+          style: "background:var(--surface-low);border:1px solid var(--primary);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:6px"
+        },
+          el("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap" },
+            el("span", { style: "font-size:11.5px;font-weight:800;color:var(--primary)", text: `📚 Vault Serial Tersimpan (${vaultSeriesList.length} • 0 Token)` }),
+            el("span", { className: "section-sub", style: "font-size:10.5px", text: "Paket episode tidak hilang saat buka proyek tunggal" })
+          ),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            ...vaultSeriesList.map(v => el("button", {
+              className: "chip", type: "button",
+              style: "font-size:11.5px;padding:5px 10px;border-color:var(--primary)",
+              text: `${v.driveFileId ? "☁" : "💾"} ${v.seriesTitle} (${v.episodeCount || v.data.episodes.length} Ep)`,
+              onClick: () => {
+                state.seriesBible = JSON.parse(JSON.stringify(v.data));
+                state.workflowMode = "SERIES";
+                if (v.houseId) switchProductionHouse(v.houseId, false);
+                renderSeriesBibleUI();
+                if (typeof window.__syncWorkflowUI === "function") window.__syncWorkflowUI();
+                if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+                saveActiveWorkspaceDebounced();
+                switchTab("visual");
+                showToast(`📚 Serial "${v.seriesTitle}" (${v.episodeCount || v.data.episodes.length} Ep) dibuka dari Vault (0 token)!`);
+              }
+            }))
+          )
+        ) : null;
 
         const renderProjItem = (p, isSub) => {
           const { doneCount, total, chkDone, chkPct, actualPct } = calcProjActual(p);
@@ -6247,10 +6309,25 @@
                     showToast(`✓ Dipulihkan dari channel ${sib.sourceLabel}! ${msg || p.title} — klik "☁ Simpan ke Drive" agar aman.`);
                     return;
                   }
+                  // 3.5) Series Bible Vault recovery (0 token — exact saved 30-episode package!)
+                  if (!isSingleProj && match.seriesVaultHit && match.seriesVaultHit.data) {
+                    state.seriesBible = JSON.parse(JSON.stringify(match.seriesVaultHit.data));
+                    state.workflowMode = "SERIES";
+                    state.activeSeriesEpNum = targetEp;
+                    const ih = match.seriesVaultHit.houseId || inferHouseIdFromGenreName(p.genre, p.title);
+                    if (ih) switchProductionHouse(ih, false);
+                    renderSeriesBibleUI();
+                    if (typeof window.__syncWorkflowUI === "function") window.__syncWorkflowUI();
+                    if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+                    saveActiveWorkspaceDebounced();
+                    switchTab("visual");
+                    showToast(`📚 Paket serial "${state.seriesBible.seriesTitle}" (${(state.seriesBible.episodes || []).length} Ep) dipulihkan dari Vault (0 token)!`);
+                    return;
+                  }
                   // 4) Google Drive fallback (if matching file exists and session is fresh)
                   if (match.drive && isGdriveTokenFresh()) {
                     showToast(`☁ Memuat "${p.title}" dari Google Drive...`);
-                    await gdriveLoadProjectById(match.drive.id, match.drive.name, "PROJECT");
+                    await gdriveLoadProjectById(match.drive.id, match.drive.name, match.drive.kind || "PROJECT");
                     return;
                   }
                   // 5) Clean House-Synced New Studio (cegah kebocoran Jawa / DNA lama ke Stand-Up/proyek lain!)
@@ -6438,6 +6515,7 @@
             )
           ),
           addForm,
+          vaultBar,
           el("div", { className: "kpi-grid" },
             el("div", { className: "kpi-box" }, el("div", { className: "kpi-val", text: String(all.length) }), el("div", { className: "kpi-lbl", text: "Proyek" })),
             el("div", { className: "kpi-box" }, el("div", { className: "kpi-val", text: `${avgActual}%` }), el("div", { className: "kpi-lbl", text: "Aktual" })),
@@ -16350,6 +16428,21 @@
         renderTopGoogleAccountBar();
         renderWebDriveSyncCard();
         renderProductionDashboard();
+        if (state.gdriveUser?.email && !isGdriveTokenFresh()) {
+          setTimeout(() => { trySilentGdriveRefresh("boot").then(ok => { if (ok) flushPendingDriveSyncQueue(); }); }, 900);
+        }
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden") {
+            saveActiveWorkspaceNow();
+          } else if (document.visibilityState === "visible" && state.gdriveUser?.email) {
+            const nearExpiry = !state.gdriveTokenExpiresAt || Date.now() > (state.gdriveTokenExpiresAt - 5 * 60 * 1000);
+            if (nearExpiry) {
+              trySilentGdriveRefresh("tab_focus").then(ok => { if (ok) flushPendingDriveSyncQueue(); });
+            } else {
+              flushPendingDriveSyncQueue();
+            }
+          }
+        });
         if (IS_BETA_CHANNEL) { const vp = document.getElementById("btnVersionInfo"); if (vp) vp.textContent = `BETA ${APP_VERSION}`; }
         logDiag(`TKS Studio ${IS_BETA_CHANNEL ? "BETA " : ""}${APP_VERSION} siap.`);
       }
@@ -16391,11 +16484,164 @@
         return !!(state.gdriveAccessToken && state.gdriveTokenExpiresAt && Date.now() < (state.gdriveTokenExpiresAt - 60000));
       }
 
+      // --- v2.54.0: Always-Connected Feel (Silent Token Renewal + Persistent Sync Queue + Series Bible Vault) ---
+      let _gdriveSilentRenewTimer = null;
+      let _gdriveSilentRefreshPromise = null;
+      let _gdriveAutoBackupTimer = null;
+      let _isFlushingDriveQueue = false;
+
+      function loadPendingDriveSyncQueue() {
+        try {
+          const arr = loadJson(STORAGE_KEYS.PENDING_DRIVE_SYNC, []);
+          state.pendingDriveSync = Array.isArray(arr) ? arr.slice(-60) : [];
+        } catch {
+          state.pendingDriveSync = [];
+        }
+      }
+      function savePendingDriveSyncQueue() {
+        try {
+          const trimmed = Array.isArray(state.pendingDriveSync) ? state.pendingDriveSync.slice(-60) : [];
+          state.pendingDriveSync = trimmed;
+          saveJson(STORAGE_KEYS.PENDING_DRIVE_SYNC, trimmed);
+        } catch {}
+      }
+      function enqueuePendingDriveSync(item) {
+        if (!item || !item.kind) return;
+        if (!Array.isArray(state.pendingDriveSync)) state.pendingDriveSync = [];
+        const key = String(item.key || "latest");
+        const id = `${item.kind}:${key}`;
+        const idx = state.pendingDriveSync.findIndex(x => `${x.kind}:${x.key || "latest"}` === id);
+        const rec = { kind: item.kind, key, title: String(item.title || key).slice(0, 90), queuedAt: Date.now() };
+        if (idx >= 0) state.pendingDriveSync[idx] = rec;
+        else state.pendingDriveSync.push(rec);
+        savePendingDriveSyncQueue();
+        renderTopGoogleAccountBar();
+        renderWebDriveSyncCard();
+      }
+      function clearPendingDriveSyncItem(kind, key) {
+        if (!Array.isArray(state.pendingDriveSync)) return;
+        const target = `${kind}:${String(key || "latest")}`;
+        const next = state.pendingDriveSync.filter(x => `${x.kind}:${x.key || "latest"}` !== target);
+        if (next.length !== state.pendingDriveSync.length) {
+          state.pendingDriveSync = next;
+          savePendingDriveSyncQueue();
+          renderTopGoogleAccountBar();
+          renderWebDriveSyncCard();
+        }
+      }
+      function getSeriesBibleStableKey(sb) {
+        const raw = String(sb?.seriesTitle || "serial").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        return raw.slice(0, 48) || "serial";
+      }
+      function buildSmartSeriesBibleFileName(sb) {
+        const house = String(sb?.houseId || state.activeHouse || "series").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const slug = getSeriesBibleStableKey(sb).slice(0, 32);
+        const epCnt = Array.isArray(sb?.episodes) ? sb.episodes.length : 0;
+        return `series_${house}_${slug}_${epCnt}ep.json`;
+      }
+      function upsertSeriesBibleVault(sb, extra = {}) {
+        if (!sb || !Array.isArray(sb.episodes) || !sb.episodes.length) return "";
+        const key = getSeriesBibleStableKey(sb);
+        if (!state.seriesBibles || typeof state.seriesBibles !== "object") state.seriesBibles = {};
+        const prev = state.seriesBibles[key] || {};
+        let cloned = sb;
+        try { cloned = JSON.parse(JSON.stringify(sb)); } catch {}
+        state.seriesBibles[key] = {
+          key,
+          seriesTitle: String(sb.seriesTitle || prev.seriesTitle || "Serial").trim(),
+          houseId: sb.houseId || prev.houseId || state.activeHouse || "DAKWAH",
+          genre: sb.genre || prev.genre || "",
+          episodeCount: sb.episodes.length,
+          driveFileId: extra.driveFileId || prev.driveFileId || "",
+          driveFileName: extra.driveFileName || prev.driveFileName || "",
+          updatedAt: Date.now(),
+          data: cloned
+        };
+        try { tksKvSet("series_bibles", state.seriesBibles); } catch {}
+        if (!extra.skipDrive && state.gdriveAutoSave) {
+          scheduleAutoFullBackupToDrive(`Serial ${state.seriesBibles[key].seriesTitle}`);
+        }
+        return key;
+      }
+
+      function scheduleGdriveSilentRenew() {
+        if (_gdriveSilentRenewTimer) { clearTimeout(_gdriveSilentRenewTimer); _gdriveSilentRenewTimer = null; }
+        if (!state.gdriveTokenExpiresAt || !state.gdriveUser?.email) return;
+        const msUntilRenew = state.gdriveTokenExpiresAt - Date.now() - 5 * 60 * 1000; // renew 5 min early
+        const delay = Math.max(15000, msUntilRenew);
+        _gdriveSilentRenewTimer = setTimeout(() => {
+          trySilentGdriveRefresh("timer_55m").then((ok) => {
+            if (ok) flushPendingDriveSyncQueue();
+          });
+        }, delay);
+      }
+
+      async function trySilentGdriveRefresh(reason = "auto") {
+        if (isGdriveTokenFresh()) return true;
+        if (!state.gdriveUser?.email) return false;
+        const cid = String(state.gdriveClientId || "").trim();
+        if (!cid || !cid.includes(".apps.googleusercontent.com")) return false;
+        if (_gdriveSilentRefreshPromise) return _gdriveSilentRefreshPromise;
+        state.gdriveAutoRenewing = true;
+        _gdriveSilentRefreshPromise = (async () => {
+          try {
+            await loadGisScript();
+            return await new Promise((resolve) => {
+              let settled = false;
+              const done = (ok) => { if (!settled) { settled = true; clearTimeout(tm); resolve(ok); } };
+              const tm = setTimeout(() => done(false), 10000);
+              try {
+                const client = window.google.accounts.oauth2.initTokenClient({
+                  client_id: cid,
+                  scope: GDRIVE_SCOPES,
+                  hint: state.gdriveUser.email,
+                  callback: async (resp) => {
+                    if (resp && resp.access_token) {
+                      const expSec = Number(resp.expires_in) || 3600;
+                      let user = state.gdriveUser;
+                      const fetched = await fetchGdriveUserProfile(resp.access_token);
+                      if (fetched) user = fetched;
+                      saveGdriveSession(resp.access_token, expSec, user);
+                      state.gdriveNeedsReconnect = false;
+                      logDiag(`Token Google Drive diperpanjang otomatis tanpa pop-up (${reason}).`, "ok");
+                      renderTopGoogleAccountBar();
+                      renderWebDriveSyncCard();
+                      done(true);
+                    } else {
+                      state.gdriveNeedsReconnect = true;
+                      done(false);
+                    }
+                  },
+                  error_callback: () => {
+                    state.gdriveNeedsReconnect = true;
+                    done(false);
+                  }
+                });
+                client.requestAccessToken({ prompt: "none" });
+              } catch {
+                state.gdriveNeedsReconnect = true;
+                done(false);
+              }
+            });
+          } catch {
+            state.gdriveNeedsReconnect = true;
+            return false;
+          } finally {
+            state.gdriveAutoRenewing = false;
+            _gdriveSilentRefreshPromise = null;
+            renderTopGoogleAccountBar();
+            renderWebDriveSyncCard();
+          }
+        })();
+        return _gdriveSilentRefreshPromise;
+      }
+
       function saveGdriveSession(token, expiresInSec = 3600, user = state.gdriveUser) {
         const expMs = Date.now() + Math.max(60, Number(expiresInSec) || 3600) * 1000;
         state.gdriveAccessToken = token || "";
         state.gdriveTokenExpiresAt = token ? expMs : 0;
         state.gdriveUser = user || null;
+        if (token) state.gdriveNeedsReconnect = false;
         try {
           safeSetStorage(STORAGE_KEYS.GDRIVE_SESSION, JSON.stringify({
             token: state.gdriveAccessToken,
@@ -16403,9 +16649,15 @@
             user: state.gdriveUser
           }));
         } catch {}
+        if (token) {
+          scheduleGdriveSilentRenew();
+          // Flush any pending items queued while token was expired!
+          setTimeout(() => { flushPendingDriveSyncQueue(); }, 600);
+        }
       }
 
       function loadGdriveSession() {
+        loadPendingDriveSyncQueue();
         try {
           const raw = localStorage.getItem(STORAGE_KEYS.GDRIVE_SESSION);
           if (!raw) return;
@@ -16415,23 +16667,28 @@
           if (s.token && Number(s.expiresAt) > Date.now() + 30000) {
             state.gdriveAccessToken = s.token;
             state.gdriveTokenExpiresAt = Number(s.expiresAt);
+            state.gdriveNeedsReconnect = false;
             const who = state.gdriveUser?.email || "Akun Google";
-            state.gdriveStatus = `✓ Sesi aktif sebagai ${who} (tersimpan — backup tanpa pop-up).`;
+            state.gdriveStatus = `✓ Sesi aktif sebagai ${who} (perpanjangan otomatis aktif).`;
+            scheduleGdriveSilentRenew();
           } else {
             state.gdriveAccessToken = "";
             state.gdriveTokenExpiresAt = 0;
             if (state.gdriveUser?.email) {
-              state.gdriveStatus = `Sesi token 1 jam berakhir untuk ${state.gdriveUser.email}. Klik Backup/Masuk untuk perbarui otomatis.`;
+              state.gdriveNeedsReconnect = true;
+              state.gdriveStatus = `Mencoba memperpanjang sesi otomatis untuk ${state.gdriveUser.email}...`;
             }
           }
         } catch {}
       }
 
       function clearGdriveSession() {
+        if (_gdriveSilentRenewTimer) { clearTimeout(_gdriveSilentRenewTimer); _gdriveSilentRenewTimer = null; }
         state.gdriveAccessToken = "";
         state.gdriveTokenExpiresAt = 0;
         state.gdriveUser = null;
         state.gdriveFiles = [];
+        state.gdriveNeedsReconnect = false;
         try { localStorage.removeItem(STORAGE_KEYS.GDRIVE_SESSION); } catch {}
       }
 
@@ -16578,10 +16835,17 @@
             makeGdriveAvatarNode(user),
             el("span", { className: "g-acct-email", text: label })
           ),
+          (Array.isArray(state.pendingDriveSync) && state.pendingDriveSync.length) ? el("button", {
+            className: "btn-outline", type: "button",
+            style: "min-height:32px;padding:4px 9px;font-size:11px;border-color:#F59E0B;background:#FEF3C7;color:#92400E;font-weight:700",
+            text: fresh ? `⏳ Sinkron (${state.pendingDriveSync.length})` : `⏳ ${state.pendingDriveSync.length} Antre • Sambung`,
+            title: "Unggah otomatis semua proyek, Series Bible, dan backup yang tertunda ke Google Drive",
+            onClick: async () => { if (!fresh) await gdriveLogin(false); await flushPendingDriveSyncQueue(); }
+          }) : null,
           !fresh ? el("button", {
             className: "btn-outline", type: "button",
             style: "min-height:32px;padding:4px 9px;font-size:11.5px",
-            text: "↻ Perbarui",
+            text: state.gdriveAutoRenewing ? "⏳ Menyambung..." : "↻ Perbarui",
             onClick: () => gdriveLogin(false)
           }) : null,
           el("button", {
@@ -16679,6 +16943,7 @@
           natureStudio: state.natureStudio,
           broadcastStudio: state.broadcastStudio,
           seriesBible: state.seriesBible || null,
+          seriesBibles: state.seriesBibles || {},
           activeSeriesEpNum: state.activeSeriesEpNum || 1,
           currentStoryboard: serializeStoryboardLight(state.currentStoryboard),
           projectSettings: state.currentStoryboard ? captureProjectSettings() : null,
@@ -16688,23 +16953,41 @@
         };
       }
 
-      async function gdriveBackupAll() {
+      async function gdriveBackupAll(options = {}) {
+        const silent = !!options.silent;
         try {
-          state.gdriveStatus = "Mengunggah backup penuh (+ storyboard & Series Bible) ke My Drive / " + GDRIVE_FOLDER_NAME + "...";
+          if (silent && !isGdriveTokenFresh()) {
+            const ok = await trySilentGdriveRefresh("auto_backup");
+            if (!ok) {
+              enqueuePendingDriveSync({ kind: "FULL_BACKUP", key: "latest", title: "Backup Penuh Aplikasi" });
+              return false;
+            }
+          }
+          state.gdriveStatus = (silent ? "Auto-backup penuh" : "Mengunggah backup penuh") + " (+ storyboard & Vault Serial) ke My Drive / " + GDRIVE_FOLDER_NAME + "...";
           renderWebDriveSyncCard();
           const backupObj = buildFullAppBackupObject();
           const payload = JSON.stringify(backupObj, null, 2);
           const act = await gdriveUploadJson(GDRIVE_BACKUP_FILE, payload);
           const epCnt = Object.keys(backupObj.episodeStoryboards || {}).length;
-          state.gdriveStatus = `✓ Backup penuh '${GDRIVE_BACKUP_FILE}' berhasil ${act} (${epCnt} storyboard${backupObj.seriesBible ? " + Series Bible" : ""}).`;
-          recordActivity("BACKUP DRIVE", GDRIVE_BACKUP_FILE, `${epCnt} storyboard • ${state.drafts.length} draf • ${state.productionProjects.length} proyek`);
-          showToast(`Backup penuh terkirim ke Google Drive (${epCnt} storyboard tersimpan)!`);
+          const sbCnt = Object.keys(backupObj.seriesBibles || {}).length;
+          clearPendingDriveSyncItem("FULL_BACKUP", "latest");
+          state.gdriveStatus = `✓ Backup penuh '${GDRIVE_BACKUP_FILE}' berhasil ${act} (${epCnt} storyboard • ${sbCnt} serial).`;
+          recordActivity(silent ? "AUTO-BACKUP DRIVE" : "BACKUP DRIVE", GDRIVE_BACKUP_FILE, `${epCnt} storyboard • ${sbCnt} serial • ${state.drafts.length} draf`);
+          logDiag(`${silent ? "Auto-Backup" : "Backup"} penuh OK: ${GDRIVE_BACKUP_FILE} (${epCnt} sb, ${sbCnt} serial)`, "ok");
+          if (!silent) showToast(`Backup penuh terkirim ke Google Drive (${epCnt} storyboard, ${sbCnt} serial tersimpan)!`);
+          else showToast(`☁ Auto-backup penuh OK (${epCnt} storyboard • ${sbCnt} serial)`);
+          renderTopGoogleAccountBar();
+          renderWebDriveSyncCard();
+          return true;
         } catch (err) {
           state.gdriveStatus = "⚠ " + (err.message || String(err));
-          showToast(err.message || "Gagal backup ke Drive.");
+          logDiag(`Backup penuh Drive gagal: ${err.message || err}`, "warn");
+          if (!silent) showToast(err.message || "Gagal backup ke Drive.");
+          else enqueuePendingDriveSync({ kind: "FULL_BACKUP", key: "latest", title: "Backup Penuh Aplikasi" });
+          renderTopGoogleAccountBar();
+          renderWebDriveSyncCard();
+          return false;
         }
-        renderTopGoogleAccountBar();
-        renderWebDriveSyncCard();
       }
 
       async function gdriveSaveFullProject(sb, options = {}) {
@@ -16756,19 +17039,133 @@
         renderWebDriveSyncCard();
       }
 
-      let _lastDriveAutoWarnTs = 0;
-      function maybeAutoSaveStoryboardToDrive(sb) {
-        if (!sb || !state.gdriveAutoSave) return;
-        if (!isGdriveTokenFresh()) {
-          const nowTs = Date.now();
-          if (nowTs - _lastDriveAutoWarnTs > 30000) {
-            _lastDriveAutoWarnTs = nowTs;
-            logDiag("Auto-Save Drive dilewati: sesi Google belum login/kedaluwarsa.", "warn");
-            showToast("⚠ Auto-Save Drive dilewati: sesi Google habis. Buka Pustaka → Masuk Google lalu klik '☁ Simpan ke Drive'.");
+      function scheduleAutoFullBackupToDrive(reason = "Perubahan Studio") {
+        if (!state.gdriveAutoSave) return;
+        if (_gdriveAutoBackupTimer) clearTimeout(_gdriveAutoBackupTimer);
+        _gdriveAutoBackupTimer = setTimeout(() => {
+          _gdriveAutoBackupTimer = null;
+          gdriveBackupAll({ silent: true, reason });
+        }, 4000);
+      }
+
+      async function gdriveSaveSeriesBible(sb, options = {}) {
+        if (!sb || !Array.isArray(sb.episodes) || !sb.episodes.length) return false;
+        const key = upsertSeriesBibleVault(sb, { skipDrive: true });
+        try {
+          if (options.silent && !isGdriveTokenFresh()) {
+            const ok = await trySilentGdriveRefresh("auto_series");
+            if (!ok) {
+              enqueuePendingDriveSync({ kind: "SERIES_BIBLE", key, title: sb.seriesTitle || key });
+              return false;
+            }
           }
-          return;
+          const fileName = buildSmartSeriesBibleFileName(sb);
+          const payload = JSON.stringify({
+            kind: "tks_studio_series_bible",
+            version: APP_VERSION,
+            exportedAt: new Date().toISOString(),
+            seriesBible: sb
+          }, null, 2);
+          const upRes = await gdriveUploadJsonEx(fileName, payload);
+          upsertSeriesBibleVault(sb, { driveFileId: upRes.id, driveFileName: fileName, skipDrive: true });
+          clearPendingDriveSyncItem("SERIES_BIBLE", key);
+          state.gdriveStatus = `✓ Serial '${fileName}' (${sb.episodes.length} Ep) berhasil ${upRes.action} di Drive.`;
+          recordActivity(options.silent ? "AUTO-SAVE SERIAL" : "SIMPAN SERIAL", sb.seriesTitle || fileName, `${sb.episodes.length} Ep`);
+          logDiag(`Simpan Series Bible Drive OK: ${fileName} (${sb.episodes.length} Ep)`, "ok");
+          showToast(`☁ Paket serial tersimpan di Drive: ${sb.seriesTitle} (${sb.episodes.length} Ep)`);
+          renderTopGoogleAccountBar();
+          renderWebDriveSyncCard();
+          return true;
+        } catch (err) {
+          logDiag(`Simpan Series Bible Drive gagal: ${err?.message || err}`, "warn");
+          enqueuePendingDriveSync({ kind: "SERIES_BIBLE", key, title: sb.seriesTitle || key });
+          if (!options.silent) showToast(err.message || "Gagal simpan serial ke Drive.");
+          return false;
         }
-        gdriveSaveFullProject(sb, { silent: true });
+      }
+
+      async function maybeAutoSaveSeriesBibleToDrive(sb) {
+        if (!sb || !state.gdriveAutoSave) return;
+        const key = upsertSeriesBibleVault(sb, { skipDrive: true });
+        if (!isGdriveTokenFresh()) {
+          const ok = await trySilentGdriveRefresh("generate_series");
+          if (!ok) {
+            enqueuePendingDriveSync({ kind: "SERIES_BIBLE", key, title: sb.seriesTitle || key });
+            enqueuePendingDriveSync({ kind: "FULL_BACKUP", key: "latest", title: "Backup Penuh Aplikasi" });
+            showToast(`💾 Serial "${sb.seriesTitle}" aman di Vault lokal & masuk antrean Drive (klik ↻ Sambung di atas saat sempat).`);
+            return;
+          }
+        }
+        await gdriveSaveSeriesBible(sb, { silent: true });
+        scheduleAutoFullBackupToDrive(`Serial ${sb.seriesTitle}`);
+      }
+
+      async function flushPendingDriveSyncQueue() {
+        if (_isFlushingDriveQueue) return;
+        if (!Array.isArray(state.pendingDriveSync) || !state.pendingDriveSync.length) return;
+        if (!isGdriveTokenFresh()) return;
+        _isFlushingDriveQueue = true;
+        let synced = 0;
+        try {
+          const items = [...state.pendingDriveSync];
+          for (const it of items) {
+            if (!isGdriveTokenFresh()) break;
+            if (it.kind === "STORYBOARD") {
+              const epEntry = state.episodeStoryboards?.[it.key];
+              const sb = epEntry?.storyboard || (state.currentStoryboard && getProjectStableKey(state.currentStoryboard) === it.key ? state.currentStoryboard : null);
+              if (sb) {
+                await gdriveSaveFullProject(sb, { silent: true });
+                clearPendingDriveSyncItem("STORYBOARD", it.key);
+                synced++;
+              } else {
+                clearPendingDriveSyncItem("STORYBOARD", it.key);
+              }
+            } else if (it.kind === "SERIES_BIBLE") {
+              const v = state.seriesBibles?.[it.key];
+              const sb = v?.data || (state.seriesBible && getSeriesBibleStableKey(state.seriesBible) === it.key ? state.seriesBible : null);
+              if (sb) {
+                const ok = await gdriveSaveSeriesBible(sb, { silent: true });
+                if (ok) synced++;
+              } else {
+                clearPendingDriveSyncItem("SERIES_BIBLE", it.key);
+              }
+            } else if (it.kind === "FULL_BACKUP") {
+              const ok = await gdriveBackupAll({ silent: true, reason: "Flush antrean" });
+              if (ok) synced++;
+            }
+          }
+          if (synced > 0) {
+            showToast(`✓ ${synced} item antrean berhasil disinkronkan ke Google Drive!`);
+            logDiag(`Flush antrean Drive selesai: ${synced} item tersinkron.`, "ok");
+          }
+        } finally {
+          _isFlushingDriveQueue = false;
+          renderTopGoogleAccountBar();
+          renderWebDriveSyncCard();
+        }
+      }
+
+      let _lastDriveAutoWarnTs = 0;
+      async function maybeAutoSaveStoryboardToDrive(sb) {
+        if (!sb || !state.gdriveAutoSave) return;
+        const projKey = (typeof getProjectStableKey === "function" ? getProjectStableKey(sb) : "") || normProjTitle(sb.title);
+        if (!isGdriveTokenFresh()) {
+          const ok = await trySilentGdriveRefresh("generate_storyboard");
+          if (!ok) {
+            enqueuePendingDriveSync({ kind: "STORYBOARD", key: projKey, title: sb.title || projKey });
+            enqueuePendingDriveSync({ kind: "FULL_BACKUP", key: "latest", title: "Backup Penuh Aplikasi" });
+            const nowTs = Date.now();
+            if (nowTs - _lastDriveAutoWarnTs > 20000) {
+              _lastDriveAutoWarnTs = nowTs;
+              logDiag(`Auto-Save Drive masuk antrean (sesi Google perlu 1-klik sambung ulang): ${sb.title}`, "warn");
+              showToast(`💾 "${sb.title}" aman di lokal & masuk antrean Drive. Klik "↻ Sambung" di atas untuk sinkron otomatis!`);
+            }
+            return;
+          }
+        }
+        await gdriveSaveFullProject(sb, { silent: true });
+        clearPendingDriveSyncItem("STORYBOARD", projKey);
+        scheduleAutoFullBackupToDrive(sb.title || "Storyboard");
       }
 
       function applyBackupPayload(p) {
@@ -16817,9 +17214,22 @@
           });
           count++;
         }
+        if (p.seriesBibles && typeof p.seriesBibles === "object") {
+          if (!state.seriesBibles || typeof state.seriesBibles !== "object") state.seriesBibles = {};
+          Object.entries(p.seriesBibles).forEach(([k, incoming]) => {
+            if (!incoming || !incoming.data || !Array.isArray(incoming.data.episodes)) return;
+            const ex = state.seriesBibles[k];
+            if (!ex || (incoming.updatedAt || 0) >= (ex.updatedAt || 0)) {
+              state.seriesBibles[k] = incoming;
+            }
+          });
+          try { tksKvSet("series_bibles", state.seriesBibles); } catch {}
+          count++;
+        }
         if (p.seriesBible && typeof p.seriesBible === "object") {
           state.seriesBible = p.seriesBible;
           if (p.activeSeriesEpNum) state.activeSeriesEpNum = Number(p.activeSeriesEpNum) || 1;
+          upsertSeriesBibleVault(p.seriesBible, { skipDrive: true });
           renderSeriesBibleUI();
           count++;
         }
@@ -16890,7 +17300,7 @@
         try {
           state.gdriveStatus = "Membaca seluruh file di My Drive / " + GDRIVE_FOLDER_NAME + "...";
           renderWebDriveSyncCard();
-          const q = encodeURIComponent(`mimeType = 'application/json' and trashed = false and (name contains 'dakwah-studio-backup' or name contains 'projek_')`);
+          const q = encodeURIComponent(`mimeType = 'application/json' and trashed = false and (name contains 'dakwah-studio-backup' or name contains 'projek_' or name contains 'series_')`);
           let allRaw = [];
           let pageToken = "";
           for (let page = 0; page < 5; page++) {
@@ -16906,7 +17316,7 @@
             ...f,
             verBadge: extractVersionBadge(f.name),
             houseTag: inferHouseFromFileName(f.name),
-            kind: /dakwah-studio-backup/i.test(f.name) ? "BACKUP" : "PROJECT"
+            kind: /dakwah-studio-backup/i.test(f.name) ? "BACKUP" : (/^series_/i.test(f.name) ? "SERIES_BIBLE" : "PROJECT")
           }));
           state.gdriveFiles = files;
           const bCount = files.filter(x => x.kind === "BACKUP").length;
@@ -16951,6 +17361,20 @@
           const res = await gdriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`);
           if (!res.ok) throw new Error("Unduh gagal (HTTP " + res.status + ").");
           const p = await res.json();
+          if (p.kind === "tks_studio_series_bible" && p.seriesBible && Array.isArray(p.seriesBible.episodes)) {
+            state.seriesBible = p.seriesBible;
+            state.workflowMode = "SERIES";
+            upsertSeriesBibleVault(p.seriesBible, { driveFileId: fileId, driveFileName: fileName, skipDrive: true });
+            if (p.seriesBible.houseId) switchProductionHouse(p.seriesBible.houseId, false);
+            renderSeriesBibleUI();
+            if (typeof window.__syncWorkflowUI === "function") window.__syncWorkflowUI();
+            if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+            renderProductionDashboard();
+            saveActiveWorkspaceDebounced();
+            switchTab("visual");
+            showToast(`📚 Serial "${p.seriesBible.seriesTitle}" (${p.seriesBible.episodes.length} Ep) dipulihkan dari Drive (0 token)!`);
+            return;
+          }
           if (p.drafts && !p.storyboard && !Array.isArray(p.scenes)) {
             applyBackupPayload(p);
             showToast(`Backup "${fileName}" berhasil dipulihkan!`);
@@ -17027,7 +17451,7 @@
                 showToast(state.gdriveAutoSave ? "Auto-Save ke Google Drive aktif!" : "Auto-Save Google Drive dimatikan.");
               }
             }),
-            el("span", { text: `Auto-Save proyek ke Drive setiap selesai produksi (${APP_VERSION})` })
+            el("span", { text: `Auto-Save proyek, Serial & Backup Penuh ke Drive setiap selesai generate (${APP_VERSION})` })
           ),
           el("label", { className: "row", style: "cursor:pointer;font-size:12px;background:var(--surface-low);border:1px solid var(--outline-var);border-radius:10px;padding:6px 10px;align-items:center;gap:8px" },
             el("input", {
@@ -17129,8 +17553,8 @@
                 className: "chip", type: "button", style: "flex:1;min-width:0;text-align:left;border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap",
                 onClick: () => gdriveLoadProjectById(f.id, f.name, "PROJECT")
               },
-                el("span", { style: "font-weight:700;word-break:break-word", text: `🎬 ${f.name}` }),
-                el("span", { className: "section-sub", style: "white-space:nowrap", text: `${f.verBadge ? f.verBadge + " • " : ""}${formatDriveDisplayTime(f.modifiedTime)} • ✎ Muat` })
+                el("span", { style: "font-weight:700;word-break:break-word", text: `${f.kind === "SERIES_BIBLE" ? "📚" : "🎬"} ${f.name}` }),
+                el("span", { className: "section-sub", style: "white-space:nowrap", text: `${f.verBadge ? f.verBadge + " • " : ""}${formatDriveDisplayTime(f.modifiedTime)} • ${f.kind === "SERIES_BIBLE" ? "Muat Serial" : "✎ Muat"}` })
               ),
               el("button", {
                 className: "btn-outline", type: "button", style: "min-width:40px;padding:0 8px;border-radius:10px;color:var(--error);border-color:var(--outline-var)",
