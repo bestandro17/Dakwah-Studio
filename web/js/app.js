@@ -692,7 +692,10 @@
             : w.url.replace(/^https?:\/\//i, "").replace(/\/+$/, "").slice(0, 40);
           const tokText = w.token ? (w.token.length >= 10 ? `${w.token.slice(0, 5)}…${w.token.slice(-4)}` : "••••") : "tanpa token";
           const isRelayReady = w.kind === "DIRECT_API" && hasWebWorker;
-          const modeBadge = w.kind === "WORKER_URL"
+          const isCooling = !!(state._cfCooldownMap && state._cfCooldownMap[w.raw] > Date.now());
+          const modeBadge = isCooling
+            ? el("span", { style: "display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#FEE2E2;color:#991B1B", text: "⏳ Kuota Habis (Skip)" })
+            : w.kind === "WORKER_URL"
             ? el("span", { style: "display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#DCFCE7;color:#166534", text: "✓ Worker Web" })
             : (isRelayReady
                 ? el("span", { style: "display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#DBEAFE;color:#1E40AF", text: "🔄 Relay via Worker" })
@@ -2290,13 +2293,16 @@
         if (!check.ok) throw new Error(check.warning);
         const workers = parseCfWorkers();
         if (!workers.length) throw new Error("Belum ada URL Cloudflare Worker valid. Klik tombol Key di kanan atas untuk menambah URL Worker FLUX.1 (contoh: https://...workers.dev).");
-        // v2.55.0: True 10-account rotation on Web — DIRECT_API accounts auto-relay through the first WORKER_URL!
+        // v2.55.1: Smart cooldown for exhausted daily 4006 accounts so 40-shot batch doesn't waste time on exhausted slots
+        if (!state._cfCooldownMap) state._cfCooldownMap = {};
         const relayWorker = workers.find(x => x.kind === "WORKER_URL") || null;
         const fullPrompt = negativePrompt ? `${englishPrompt}. Avoid: ${negativePrompt}` : englishPrompt;
         let lastErr = null;
+        const hasFreshAlt = workers.some(x => (state._cfCooldownMap[x.raw] || 0) <= Date.now());
         for (let off = 0; off < workers.length; off++) {
           const idx = (state.cfPoolIdx + off) % workers.length;
           const w = workers[idx];
+          if (hasFreshAlt && (state._cfCooldownMap[w.raw] || 0) > Date.now()) continue;
           const useRelay = w.kind === "DIRECT_API" && !!relayWorker;
           const reqUrl = useRelay ? relayWorker.url : w.url;
           try {
@@ -2318,6 +2324,14 @@
               const errTxt = await resp.text().catch(() => "");
               let msg = `HTTP ${resp.status}`;
               try { const ej = JSON.parse(errTxt); if (ej.error) msg += `: ${ej.error}`; } catch { if (errTxt) msg += `: ${errTxt.slice(0, 120)}`; }
+              const pModeErr = resp.headers.get("x-tks-proxy-mode") || "";
+              if (/4006|10,000 neurons|daily free allocation/i.test(msg)) {
+                if (!useRelay || pModeErr === "relay") {
+                  state._cfCooldownMap[w.raw] = Date.now() + 6 * 60 * 60 * 1000;
+                } else {
+                  msg += " (Worker masih v1 — deploy ulang 'Salin Kode Worker' v2 agar rotasi 10 akun aktif!)";
+                }
+              }
               throw new Error(`CF Worker #${idx + 1} ${msg}`);
             }
             const ct = (resp.headers.get("content-type") || "").toLowerCase();
@@ -2332,8 +2346,9 @@
               url = URL.createObjectURL(blob);
             }
             const imgEl = await loadImageEl(url);
+            if (state._cfCooldownMap) delete state._cfCooldownMap[w.raw];
             state.cfPoolIdx = (idx + 1) % workers.length;
-            logDiag(`CF Akun #${idx + 1} berhasil render gambar.`, "ok");
+            logDiag(`CF Akun #${idx + 1}${useRelay ? " (Relay)" : ""} berhasil render gambar.`, "ok");
             return { url, imgEl };
           } catch (err) {
             const rawMsg = err && err.message ? err.message : String(err);
@@ -2378,8 +2393,19 @@
               const em = (ej.errors && ej.errors[0] && ej.errors[0].message) || ej.error;
               if (em) msg += `: ${em}`;
             } catch { if (errTxt) msg += `: ${errTxt.slice(0, 120)}`; }
+            const pModeErr = resp.headers.get("x-tks-proxy-mode") || "";
+            if (/4006|10,000 neurons|daily free allocation/i.test(msg)) {
+              if (useRelay && pModeErr !== "relay") {
+                msg += " → Worker Anda masih versi v1! Klik 'Salin Kode Worker' → tempel & Deploy ulang di 1 Worker Anda agar Akun #2–#10 memakai kuota masing-masing.";
+              } else {
+                if (!state._cfCooldownMap) state._cfCooldownMap = {};
+                state._cfCooldownMap[w.raw] = Date.now() + 6 * 60 * 60 * 1000;
+                msg += " → Kuota harian akun ini habis (reset besok UTC); saat produksi, aplikasi otomatis loncat ke akun berikutnya.";
+              }
+            }
             throw new Error(msg);
           }
+          if (state._cfCooldownMap) delete state._cfCooldownMap[w.raw];
           const ct = (resp.headers.get("content-type") || "").toLowerCase();
           if (ct.includes("application/json")) {
             const j = await resp.json();

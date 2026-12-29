@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-29",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.55.0",
+      "path": "../web/",
+      "note": "TKS Studio v2.55.0 — Auto-render semua Shot S1–S4 di Batch Auto-Generator (filter Shot S1–S4, toggle otomatis & tombol 1-klik per scene, hemat kuota dengan salin Shot 1 ke Scene utama) + Cloudflare Worker v2 Relay Mode (rotasi 10 Akun ID+Token lewat 1 Worker URL bebas CORS)."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.55.0",
+      "path": "../beta/",
+      "note": "TKS Studio v2.55.0 — Auto-render semua Shot S1–S4 di Batch Auto-Generator (filter Shot S1–S4, toggle otomatis & tombol 1-klik per scene, hemat kuota dengan salin Shot 1 ke Scene utama) + Cloudflare Worker v2 Relay Mode (rotasi 10 Akun ID+Token lewat 1 Worker URL bebas CORS)."
+    }
+  ]
+}
