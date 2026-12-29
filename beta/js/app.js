@@ -5916,6 +5916,162 @@
         return { doneCount, total, epPct, chkDone, chkPct, actualPct };
       }
 
+      // --- v2.53.0: Dashboard Storage Matching, Sibling Recovery & House/Broadcast Inference ---
+      function normProjTitle(s) {
+        return String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+      }
+      function slugTokensForMatch(s) {
+        return normProjTitle(s)
+          .replace(/[^a-z0-9\s]/g, " ")
+          .split(" ")
+          .filter(t => t.length >= 3);
+      }
+      function inferHouseIdFromGenreName(genreName, fallbackTitle = "") {
+        const gRaw = String(genreName || "").trim();
+        const gLow = gRaw.toLowerCase();
+        const tLow = String(fallbackTitle || "").toLowerCase();
+        if (typeof VIDEO_GENRES !== "undefined" && Array.isArray(VIDEO_GENRES)) {
+          const exact = VIDEO_GENRES.find(x => String(x.name || "").toLowerCase() === gLow || String(x.id || "").toLowerCase() === gLow);
+          if (exact) {
+            if (exact.group === "SIARAN" || String(exact.id || "").startsWith("siaran_")) return "SIARAN";
+            if (exact.group === "JAWA" || String(exact.id || "").startsWith("jawa_")) return "JAWA";
+            if (exact.group === "DRAMA" || String(exact.id || "").startsWith("drama_")) return "DRAMA";
+            if (exact.id === "islamic") return "DAKWAH";
+            if (exact.id === "relaxation_meditation" || exact.id === "asmr_sleep_stories" || exact.id === "natural_exploration") return "NATURE";
+            if (exact.id === "education") return "EDUKASI";
+            if (exact.id === "business") return "UMKM";
+          }
+        }
+        const hay = gLow + " " + tLow;
+        if (/stand[-\s]?up|komika|ceramah|pengajian|kajian\s+akbar|podcast|talkshow|newsroom|wawancara\s+tv|keynote|\bmc\b|siaran/.test(hay)) return "SIARAN";
+        if (/jawa|pitutur|paribasan|guyon\s+maton|nj\d{3}|mbah\s+suro|pendopo|kerajaan\s+nusantara/.test(hay)) return "JAWA";
+        if (/asmr|ambient|nature|hujan\s+tenang|zero[-\s]?vo|meditasi|relaxation/.test(hay)) return "NATURE";
+        if (/edukasi|sekolah|paud|kurikulum|sains|matematika|guru/.test(hay)) return "EDUKASI";
+        if (/umkm|affiliate|ugc|shopee|tiktok\s+shop|keranjang|jualan|bisnis\s*&\s*keuangan/.test(hay)) return "UMKM";
+        if (/viral|short|10[-–]30\s*dtk|pov/.test(hay)) return "VIRAL";
+        if (/islami|hikmah|dakwah|sahabat|rasul|muhasabah|madinah|umar|subuh|tobat/.test(hay)) return "DAKWAH";
+        if (/drama|dracin|romance|cinderella|billionaire|ceo|mafia|revenge|detektif|komedi/.test(hay)) return "DRAMA";
+        return state.activeHouse || "DAKWAH";
+      }
+      function inferBroadcastModeFromGenre(genreName, fallbackTitle = "") {
+        const hay = (String(genreName || "") + " " + String(fallbackTitle || "")).toLowerCase();
+        if (/stand[-\s]?up|komika/.test(hay)) return "STANDUP_COMEDY";
+        if (/ceramah|pengajian|kajian|ustadz|tabligh/.test(hay)) return "CERAMAH_ISLAMI";
+        if (/tv\s*news|newsroom|wawancara\s+tv|berita/.test(hay)) return "TV_NEWS";
+        if (/talkshow|panel/.test(hay)) return "TALKSHOW_PANEL";
+        if (/keynote|\bmc\b|event|seminar/.test(hay)) return "KEYNOTE_MC";
+        return "PODCAST_ISLAMI";
+      }
+      function findProjectStorageMatches(proj) {
+        const targetTitle = normProjTitle(proj?.title);
+        const total = Math.max(1, Number(proj?.totalEpisodes) || 1);
+        const isSingle = total <= 1;
+        const doneArr = Array.isArray(proj?.completedEpisodes) ? proj.completedEpisodes : [];
+        const targetEp = (() => {
+          const ds = new Set(doneArr.map(Number));
+          for (let i = 1; i <= total; i++) if (!ds.has(i)) return i;
+          return 1;
+        })();
+        const epEntries = Object.values(state.episodeStoryboards || {});
+        const ep = epEntries.find(e => {
+          const et = normProjTitle(e?.title || e?.storyboard?.title);
+          const es = normProjTitle(e?.seriesTitle);
+          if (isSingle) return !!targetTitle && (et === targetTitle || (et && (et.includes(targetTitle) || targetTitle.includes(et))));
+          return (es === targetTitle || (et && targetTitle && et.startsWith(targetTitle))) && Number(e?.episodeNumber || 0) === targetEp;
+        }) || (isSingle ? null : epEntries.find(e => {
+          const et = normProjTitle(e?.title || e?.storyboard?.title);
+          const es = normProjTitle(e?.seriesTitle);
+          return !!targetTitle && (es === targetTitle || (et && et.includes(targetTitle)));
+        }));
+        const draft = (state.drafts || []).find(d => {
+          if (d?.draftType !== "VIDEO_PROJECT") return false;
+          const dt = normProjTitle(d.title);
+          return !!targetTitle && (dt === targetTitle || (dt && (dt.includes(targetTitle) || targetTitle.includes(dt))));
+        }) || null;
+        const tokens = slugTokensForMatch(proj?.title);
+        const drive = (state.gdriveFiles || []).find(f => {
+          if (f.kind === "BACKUP" || /dakwah-studio-backup/i.test(f.name || "")) return false;
+          const fn = String(f.name || "").toLowerCase().replace(/[^a-z0-9]/g, " ");
+          const compactTitle = targetTitle.replace(/[^a-z0-9]/g, "");
+          const compactFn = fn.replace(/\s+/g, "");
+          if (compactTitle.length >= 6 && compactFn.includes(compactTitle.slice(0, 18))) return true;
+          if (tokens.length >= 2) {
+            const hits = tokens.filter(tok => fn.includes(tok)).length;
+            if (hits >= Math.min(2, tokens.length) && hits / tokens.length >= 0.6) return true;
+          }
+          return false;
+        }) || null;
+        return { ep, draft, drive, hasLocal: !!(ep || draft), hasDrive: !!drive, targetEp, isSingle };
+      }
+      async function peekSiblingChannelStoryboard(targetTitle, targetEp, isSingleProj) {
+        if (typeof indexedDB === "undefined") return null;
+        const siblingDbName = IS_BETA_CHANNEL ? "tks_studio_stable_db" : "tks_studio_beta_db";
+        const siblingLabel = IS_BETA_CHANNEL ? "Stabil" : "Beta";
+        const tNorm = normProjTitle(targetTitle);
+        if (!tNorm) return null;
+        return new Promise((resolve) => {
+          let settled = false;
+          const finish = (val) => { if (!settled) { settled = true; resolve(val); } };
+          let upgraded = false;
+          try {
+            const req = indexedDB.open(siblingDbName, 1);
+            req.onupgradeneeded = (ev) => {
+              // Strictly read-only: NEVER create an empty sibling database!
+              upgraded = true;
+              try { ev.target.transaction.abort(); } catch {}
+              finish(null);
+            };
+            req.onerror = () => finish(null);
+            req.onsuccess = () => {
+              if (upgraded) { try { req.result.close(); } catch {} return finish(null); }
+              const db = req.result;
+              try {
+                if (!db.objectStoreNames.contains("kv")) { db.close(); return finish(null); }
+                const tx = db.transaction("kv", "readonly");
+                const store = tx.objectStore("kv");
+                const rEp = store.get("episode_storyboards");
+                const rWs = store.get("active_workspace");
+                let epMap = null;
+                let ws = null;
+                let done = 0;
+                const check = () => {
+                  if (++done < 2) return;
+                  try { db.close(); } catch {}
+                  const entries = Object.values(epMap || {});
+                  const hitEp = entries.find(e => {
+                    const et = normProjTitle(e?.title || e?.storyboard?.title);
+                    const es = normProjTitle(e?.seriesTitle);
+                    if (isSingleProj) return et === tNorm || (et && (et.includes(tNorm) || tNorm.includes(et)));
+                    return (es === tNorm || (et && et.startsWith(tNorm))) && Number(e?.episodeNumber || 0) === targetEp;
+                  });
+                  if (hitEp && hitEp.storyboard && Array.isArray(hitEp.storyboard.scenes)) {
+                    return finish({
+                      sourceLabel: siblingLabel,
+                      payload: { storyboard: hitEp.storyboard, projectSettings: hitEp.projectSettings || {}, seriesBible: isSingleProj ? null : (ws?.seriesBible && normProjTitle(ws.seriesBible.seriesTitle) === tNorm ? ws.seriesBible : null) }
+                    });
+                  }
+                  const wsTitle = normProjTitle(ws?.currentStoryboard?.title);
+                  if (ws?.currentStoryboard && Array.isArray(ws.currentStoryboard.scenes) && wsTitle && (wsTitle === tNorm || wsTitle.includes(tNorm) || tNorm.includes(wsTitle))) {
+                    return finish({
+                      sourceLabel: siblingLabel,
+                      payload: { storyboard: ws.currentStoryboard, projectSettings: ws.projectSettings || {}, seriesBible: isSingleProj ? null : (ws.seriesBible || null) }
+                    });
+                  }
+                  finish(null);
+                };
+                rEp.onsuccess = () => { epMap = rEp.result; check(); };
+                rEp.onerror = () => check();
+                rWs.onsuccess = () => { ws = rWs.result; check(); };
+                rWs.onerror = () => check();
+              } catch {
+                try { db.close(); } catch {}
+                finish(null);
+              }
+            };
+          } catch { finish(null); }
+        });
+      }
+
       function renderProductionDashboard() {
         const box = document.getElementById("productionDashboardCard");
         if (!box) return;
@@ -5990,6 +6146,12 @@
           const subs = subsMap[p.id] || [];
           const chkOpenKey = `_chkOpen_${p.id}`;
           const chkOpen = !!state[chkOpenKey];
+          const stor = findProjectStorageMatches(p);
+          const storBadge = stor.hasDrive
+            ? el("span", { style: "font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#DCFCE7;color:#166534;white-space:nowrap", text: "☁ Di Drive" })
+            : (stor.hasLocal
+                ? el("span", { style: "font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#DBEAFE;color:#1E40AF;white-space:nowrap", text: "💾 Lokal" })
+                : el("span", { style: "font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#FEF3C7;color:#92400E;white-space:nowrap", text: "○ Belum di Drive" }));
           return el("div", { style: `background:${isSub ? "var(--surface)" : "var(--surface-low)"};border:1px solid var(--outline-var);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:8px` },
             el("div", { className: "section-head" },
               el("div", { style: "display:flex;gap:8px;align-items:center;min-width:0;flex:1" },
@@ -6012,9 +6174,12 @@
               })
             ),
             el("div", { style: "display:flex;flex-direction:column;gap:4px" },
-              el("div", { style: "display:flex;justify-content:space-between;font-size:11.5px;font-weight:700" },
+              el("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:700" },
                 el("span", { style: "color:var(--muted)", text: `Ep ${doneCount}/${total} • Checklist ${chkDone}/${p.checklist.length}` }),
-                el("span", { style: "color:var(--primary)", text: `Aktual ${actualPct}%` })
+                el("div", { style: "display:flex;align-items:center;gap:6px" },
+                  storBadge,
+                  el("span", { style: "color:var(--primary)", text: `Aktual ${actualPct}%` })
+                )
               ),
               el("div", { className: "prog-track" }, el("div", { className: "prog-fill", style: `width:${actualPct}%` }))
             ),
@@ -6040,66 +6205,94 @@
               el("button", {
                 className: "btn-primary", type: "button", style: "flex:1;min-height:36px;font-size:12px",
                 text: nextEp ? `▶ Lanjut Ep ${nextEp}` : "Buka di Studio",
-                onClick: () => {
-                  const targetTitle = String(p.title || "").trim().toLowerCase();
+                onClick: async () => {
+                  const targetTitle = normProjTitle(p.title);
                   const isSingleProj = total <= 1;
                   const targetEp = nextEp || 1;
-                  const normTitle = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
-                  // 1) Cari di episodeStoryboards tersimpan (cocok judul persis atau serial + episode)
-                  const epEntries = Object.values(state.episodeStoryboards || {});
-                  const matchedEp = epEntries.find(e => {
-                    const et = normTitle(e?.title || e?.storyboard?.title);
-                    const es = normTitle(e?.seriesTitle);
-                    if (isSingleProj) return et === targetTitle || (et && targetTitle && (et.includes(targetTitle) || targetTitle.includes(et)));
-                    return (es === targetTitle || et.startsWith(targetTitle)) && Number(e?.episodeNumber || 0) === targetEp;
-                  });
-                  // 2) Fallback: cari di Pustaka draf VIDEO_PROJECT
-                  const matchedDraft = !matchedEp ? (state.drafts || []).find(d => {
-                    if (d?.draftType !== "VIDEO_PROJECT") return false;
-                    const dt = normTitle(d.title);
-                    return dt === targetTitle || (dt && targetTitle && (dt.includes(targetTitle) || targetTitle.includes(dt)));
-                  }) : null;
-                  if (matchedEp && matchedEp.storyboard && Array.isArray(matchedEp.storyboard.scenes)) {
+                  const match = findProjectStorageMatches(p);
+                  // 1) Local IndexedDB episodeStoryboards (0 token)
+                  if (match.ep && match.ep.storyboard && Array.isArray(match.ep.storyboard.scenes)) {
                     resetStoryboardMediaState();
                     if (isSingleProj) { state.seriesBible = null; if (typeof renderSeriesBibleUI === "function") renderSeriesBibleUI(); }
                     const msg = applyFullProjectPayload({
-                      storyboard: matchedEp.storyboard,
-                      projectSettings: matchedEp.projectSettings || {},
-                      seriesBible: isSingleProj ? null : (state.seriesBible && normTitle(state.seriesBible.seriesTitle) === targetTitle ? state.seriesBible : null)
+                      storyboard: match.ep.storyboard,
+                      projectSettings: match.ep.projectSettings || {},
+                      seriesBible: isSingleProj ? null : (state.seriesBible && normProjTitle(state.seriesBible.seriesTitle) === targetTitle ? state.seriesBible : null)
                     }, p.title);
                     showToast(msg || `Membuka "${p.title}" di Studio!`);
                     return;
                   }
-                  if (matchedDraft && matchedDraft.content) {
+                  // 2) Local Pustaka drafts VIDEO_PROJECT
+                  if (match.draft && match.draft.content) {
                     try {
-                      const parsed = JSON.parse(matchedDraft.content);
+                      const parsed = JSON.parse(match.draft.content);
                       resetStoryboardMediaState();
                       if (isSingleProj && !parsed.seriesBible) { state.seriesBible = null; if (typeof renderSeriesBibleUI === "function") renderSeriesBibleUI(); }
-                      const msg = applyFullProjectPayload(parsed, matchedDraft.title || p.title);
+                      const msg = applyFullProjectPayload(parsed, match.draft.title || p.title);
                       showToast(msg || `Membuka "${p.title}" dari Pustaka!`);
                       return;
-                    } catch (_) {}
+                    } catch (err) {
+                      logDiag(`Parse draf proyek gagal: ${err?.message || err}`, "warn");
+                    }
                   }
-                  // 3) Belum ada storyboard tersimpan: bersihkan tampilan proyek lama agar tidak tertukar
+                  // 3) Read-only recovery from sibling channel DB (tks_studio_beta_db <-> tks_studio_stable_db)
+                  const sib = await peekSiblingChannelStoryboard(p.title, targetEp, isSingleProj);
+                  if (sib && sib.payload && sib.payload.storyboard) {
+                    resetStoryboardMediaState();
+                    if (isSingleProj && !sib.payload.seriesBible) { state.seriesBible = null; if (typeof renderSeriesBibleUI === "function") renderSeriesBibleUI(); }
+                    const msg = applyFullProjectPayload(sib.payload, p.title);
+                    if (typeof saveEpisodeStoryboard === "function") { try { saveEpisodeStoryboard(sib.payload.storyboard, { source: "sibling_recovery" }); } catch {} }
+                    if (typeof scheduleWorkspaceSave === "function") scheduleWorkspaceSave();
+                    renderProductionDashboard();
+                    showToast(`✓ Dipulihkan dari channel ${sib.sourceLabel}! ${msg || p.title} — klik "☁ Simpan ke Drive" agar aman.`);
+                    return;
+                  }
+                  // 4) Google Drive fallback (if matching file exists and session is fresh)
+                  if (match.drive && isGdriveTokenFresh()) {
+                    showToast(`☁ Memuat "${p.title}" dari Google Drive...`);
+                    await gdriveLoadProjectById(match.drive.id, match.drive.name, "PROJECT");
+                    return;
+                  }
+                  // 5) Clean House-Synced New Studio (cegah kebocoran Jawa / DNA lama ke Stand-Up/proyek lain!)
+                  const prevHouse = state.activeHouse;
+                  const inferredHouse = inferHouseIdFromGenreName(p.genre, p.title);
                   if (isSingleProj && state.seriesBible) {
                     state.seriesBible = null;
                     if (typeof renderSeriesBibleUI === "function") renderSeriesBibleUI();
                   }
-                  if (state.currentStoryboard && normTitle(state.currentStoryboard.title) !== targetTitle) {
+                  if (state.currentStoryboard && normProjTitle(state.currentStoryboard.title) !== targetTitle) {
                     resetStoryboardMediaState();
                     state.currentStoryboard = null;
                     if (typeof renderStoryboardUI === "function") renderStoryboardUI();
                   }
+                  switchProductionHouse(inferredHouse, true);
+                  if (inferredHouse === "SIARAN") {
+                    const bModeId = inferBroadcastModeFromGenre(p.genre, p.title);
+                    applyBroadcastModeDefaults(bModeId);
+                    const bModeObj = BROADCAST_MODES.find(x => x.id === bModeId);
+                    if (bModeObj && bModeObj.soloOnly) {
+                      state.useDnaInGenerate = false;
+                      safeSetStorage(STORAGE_KEYS.USE_DNA, "false");
+                    }
+                  } else if (inferredHouse === "NATURE" || prevHouse !== inferredHouse) {
+                    const activeDna = (typeof getActiveDnaList === "function") ? getActiveDnaList() : [];
+                    if (inferredHouse === "NATURE" || !activeDna.length) {
+                      state.useDnaInGenerate = false;
+                      safeSetStorage(STORAGE_KEYS.USE_DNA, "false");
+                    }
+                  }
                   const vt = document.getElementById("videoTitle");
                   if (vt) vt.value = total > 1 ? `${p.title} - Episode ${targetEp}` : p.title;
-                  const matchedG = VIDEO_GENRES.find(g => g.name.toLowerCase() === String(p.genre).toLowerCase());
+                  const matchedG = VIDEO_GENRES.find(g => g.name.toLowerCase() === String(p.genre || "").toLowerCase());
                   if (matchedG) state.videoGenre = matchedG;
                   state.workflowMode = total > 1 ? "SERIES" : "SINGLE";
                   state.seriesEpisodeCount = Math.min(100, Math.max(1, total));
+                  if (typeof renderDnaList === "function") renderDnaList();
                   if (typeof window.__syncWorkflowUI === "function") window.__syncWorkflowUI();
                   if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
                   switchTab("visual");
-                  showToast(`Siap melanjutkan "${p.title}" (Ep ${targetEp}) — klik Generate bila naskah belum tersimpan.`);
+                  const hLabel = (typeof getHouseObj === "function" ? getHouseObj(inferredHouse)?.label : inferredHouse) || inferredHouse;
+                  showToast(`Studio disetel ke ${hLabel} untuk "${p.title}" (Ep ${targetEp}). Naskah belum ada di lokal/Drive — silakan klik Generate.`);
                 }
               }),
               nextEp ? el("button", {
@@ -16563,8 +16756,18 @@
         renderWebDriveSyncCard();
       }
 
+      let _lastDriveAutoWarnTs = 0;
       function maybeAutoSaveStoryboardToDrive(sb) {
-        if (!sb || !state.gdriveAutoSave || !isGdriveTokenFresh()) return;
+        if (!sb || !state.gdriveAutoSave) return;
+        if (!isGdriveTokenFresh()) {
+          const nowTs = Date.now();
+          if (nowTs - _lastDriveAutoWarnTs > 30000) {
+            _lastDriveAutoWarnTs = nowTs;
+            logDiag("Auto-Save Drive dilewati: sesi Google belum login/kedaluwarsa.", "warn");
+            showToast("⚠ Auto-Save Drive dilewati: sesi Google habis. Buka Pustaka → Masuk Google lalu klik '☁ Simpan ke Drive'.");
+          }
+          return;
+        }
         gdriveSaveFullProject(sb, { silent: true });
       }
 
@@ -16883,9 +17086,21 @@
           el("div", { className: "section-sub", style: "color:var(--primary);font-weight:600", text: state.gdriveStatus || "" })
         ];
         if (backupFiles.length) {
+          const latestBk = backupFiles[0];
+          const bkVer = String(latestBk?.verBadge || "").trim();
+          const isBkOutdated = !bkVer || bkVer !== APP_VERSION;
           children.push(
             el("div", { style: "display:flex;flex-direction:column;gap:5px;margin-top:4px" },
               el("div", { style: "font-size:11.5px;font-weight:800;color:var(--primary)", text: "BACKUP PENUH APLIKASI" }),
+              isBkOutdated ? el("div", {
+                style: "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:8px 10px"
+              },
+                el("span", { style: "font-size:11.5px;font-weight:700;color:#92400E", text: `⚠ Backup penuh terbaru masih ${bkVer || "versi lama"} (aplikasi kini ${APP_VERSION}). Perbarui agar proyek terbaru aman di Drive.` }),
+                el("button", {
+                  className: "btn-primary", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px;white-space:nowrap",
+                  text: "☁ Perbarui Backup", onClick: gdriveBackupAll
+                })
+              ) : null,
               ...backupFiles.map(f => el("button", {
                 className: "chip", type: "button", style: "text-align:left;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;border-color:var(--primary);gap:8px;flex-wrap:wrap",
                 onClick: () => gdriveLoadProjectById(f.id, f.name, "BACKUP")

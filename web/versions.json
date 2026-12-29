@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "channels": [
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.52.2",
+      "version": "v2.53.0",
       "path": "../web/",
-      "note": "TKS Studio Stabil v2.52.2 — Hotfix CSP Google Drive (accounts.google.com/gsi/client diizinkan kembali), timeout loadGisScript() 12 dtk, dan perbaikan tombol 'Buka di Studio' Dashboard Produksi agar memuat proyek yang benar (tidak tertukar dengan proyek lama)."
+      "note": "TKS Studio v2.53.0 — Badge status Drive di Dashboard Produksi, pemulihan 5 tahap 'Buka di Studio' (termasuk read-only lintas DB Beta/Stabil & fallback Drive), sinkron otomatis Rumah Produksi/Stand-Up/DNA tanpa kebocoran Jawa, peringatan Auto-Save Drive saat sesi habis, dan pengingat perbarui Backup Penuh Drive."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.52.2",
+      "version": "v2.53.0",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.52.2 — Hotfix CSP Google Drive (accounts.google.com/gsi/client diizinkan kembali), timeout loadGisScript() 12 dtk, dan perbaikan tombol 'Buka di Studio' Dashboard Produksi agar memuat proyek yang benar."
+      "note": "TKS Studio v2.53.0 — Badge status Drive di Dashboard Produksi, pemulihan 5 tahap 'Buka di Studio' (termasuk read-only lintas DB Beta/Stabil & fallback Drive), sinkron otomatis Rumah Produksi/Stand-Up/DNA tanpa kebocoran Jawa, peringatan Auto-Save Drive saat sesi habis, dan pengingat perbarui Backup Penuh Drive."
     }
   ]
 }

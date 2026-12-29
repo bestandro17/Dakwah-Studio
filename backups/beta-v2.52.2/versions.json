@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-28",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.52.2",
+      "path": "../web/",
+      "note": "TKS Studio Stabil v2.52.2 — Hotfix CSP Google Drive (accounts.google.com/gsi/client diizinkan kembali), timeout loadGisScript() 12 dtk, dan perbaikan tombol 'Buka di Studio' Dashboard Produksi agar memuat proyek yang benar (tidak tertukar dengan proyek lama)."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.52.2",
+      "path": "../beta/",
+      "note": "TKS Studio Beta v2.52.2 — Hotfix CSP Google Drive (accounts.google.com/gsi/client diizinkan kembali), timeout loadGisScript() 12 dtk, dan perbaikan tombol 'Buka di Studio' Dashboard Produksi agar memuat proyek yang benar."
+    }
+  ]
+}
