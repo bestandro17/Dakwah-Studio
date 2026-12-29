@@ -1,13 +1,13 @@
 (() => {
   "use strict";
-      const APP_VERSION = "v2.56.0";
+      const APP_VERSION = "v2.57.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
       const SUPPORTED_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
       const TTS_MODEL = "gemini-3.1-flash-tts-preview";
       const IMAGE_MODEL = "gemini-nano-banana-2.1";
-      const CF_WORKER_TEMPLATE = `// TKS Studio Cloudflare Worker v2 — Gratis & dukung ROTASI 10 Akun lewat 1 URL Worker!
+      const CF_WORKER_TEMPLATE = `// TKS Studio Cloudflare Worker v2.1 — Gratis, ROTASI 10 Akun, plus dukungan width/height/seed!
 // Mode 1 (Default): pakai binding Workers AI bernama 'AI' (Settings > Bindings).
 // Mode 2 (Relay Multi-Akun): jika app mengirim { accountId, apiToken }, Worker meneruskan ke akun Cloudflare tsb (bebas CORS).
 export default {
@@ -27,6 +27,11 @@ export default {
       if (!prompt) return jsonResp({ error: "Field 'prompt' kosong." }, 400);
       const rawSteps = Number(body.steps ?? body.num_steps ?? 4);
       const steps = Math.min(8, Math.max(1, Number.isFinite(rawSteps) ? Math.round(rawSteps) : 4));
+      const snapDim = (v) => Math.min(1024, Math.max(512, Math.round(Number(v) / 64) * 64));
+      const aiInput = { prompt, steps };
+      if (Number.isFinite(Number(body.width)) && Number(body.width) >= 256) aiInput.width = snapDim(body.width);
+      if (Number.isFinite(Number(body.height)) && Number(body.height) >= 256) aiInput.height = snapDim(body.height);
+      if (Number.isFinite(Number(body.seed)) && Number(body.seed) >= 0) aiInput.seed = Math.round(Number(body.seed)) % 2147483647;
 
       // Mode 2: Relay multi-akun Cloudflare (Account ID 32 hex + API Token)
       const relayAcc = String(body.accountId || request.headers.get("X-CF-Account-Id") || "").trim();
@@ -43,7 +48,7 @@ export default {
               "Authorization": "Bearer " + relayTok,
               "Content-Type": "application/json"
             },
-            body: JSON.stringify({ prompt, steps })
+            body: JSON.stringify(aiInput)
           }
         );
         const upJson = await upstream.json().catch(() => null);
@@ -60,7 +65,7 @@ export default {
       if (!env.AI || typeof env.AI.run !== "function") {
         return jsonResp({ error: "Binding Workers AI bernama 'AI' belum terpasang di Settings > Bindings." }, 500);
       }
-      const res = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps });
+      const res = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", aiInput);
       if (!res || !res.image) return jsonResp({ error: "Workers AI tidak mengembalikan field image." }, 502);
       return jsonResp({ image: res.image, proxyMode: "binding" }, 200, { "X-TKS-Proxy-Mode": "binding" });
     } catch (err) {
@@ -143,6 +148,7 @@ function corsHeaders() {
         THEME: "dakwah_studio_theme",
         MODE: "dakwah_studio_mode",
         MODESTY: "dakwah_studio_modesty",
+        MODESTY_LOCK: "dakwah_studio_modesty_lock",
         IMAGE_ENGINE: "dakwah_studio_image_engine",
         CF_WORKERS: "dakwah_studio_cf_workers",
         DNA_LIST: "dakwah_studio_dna_list",

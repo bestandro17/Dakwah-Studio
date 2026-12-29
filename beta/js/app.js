@@ -102,6 +102,11 @@
         visualSub: "video",
         studioMode: localStorage.getItem(STORAGE_KEYS.MODE) || "MODE_B",
         modestyMode: localStorage.getItem(STORAGE_KEYS.MODESTY) || "MUSLIM_DRAMATIC",
+        modestyLock: (() => {
+          const raw = localStorage.getItem(STORAGE_KEYS.MODESTY_LOCK);
+          return raw === null ? true : raw !== "false";
+        })(),
+        modestyLastSource: "",
         imageEngine: localStorage.getItem(STORAGE_KEYS.IMAGE_ENGINE) || "CLOUDFLARE_WORKER",
         cfWorkersText: localStorage.getItem(STORAGE_KEYS.CF_WORKERS) || "",
         cfPoolIdx: 0,
@@ -838,11 +843,17 @@
         const mod = getModestyObj();
         const eng = getEngineObj();
         document.getElementById("activeModeBadge").textContent = `${mode.code} • ${mode.label.split(" (")[0]}`;
-        document.getElementById("activeModestyBadge").textContent = `🛡 ${mod.label.split(" (")[0]}`;
+        const modBadgeEl = document.getElementById("activeModestyBadge");
+        if (modBadgeEl) {
+          modBadgeEl.textContent = `${state.modestyLock ? "🔒" : "🛡"} ${mod.label.split(" (")[0]}`;
+          modBadgeEl.title = state.modestyLock
+            ? `Terkunci Permanen (${mod.label}) — pindah Rumah Produksi, Brand, atau Proyek tidak akan mengubah pilihan ini.`
+            : `Tidak terkunci (${mod.label}) — preset Rumah Produksi/Brand dapat mengubah mode ini otomatis.`;
+        }
         const engEl = document.getElementById("activeEngineBadge");
         if (engEl) engEl.textContent = `⚡ ${eng.label}`;
         document.getElementById("videoHeroBadge").textContent = `🎬 ${APP_VERSION} • ${mod.shortLabel} • ${eng.label}`;
-        document.getElementById("visualHeroBadge").textContent = `🛡 ${mod.label}`;
+        document.getElementById("visualHeroBadge").textContent = `${state.modestyLock ? "🔒" : "🛡"} ${mod.label}`;
         const gEl = document.getElementById("dnaGuidanceText");
         if (gEl) gEl.textContent = getDnaGuidanceText();
         const cfLbl = document.getElementById("cfPoolCountLbl");
@@ -1585,12 +1596,45 @@
         }
         return state.dalilSettings;
       }
-      function getEffectiveModestyDirective(ctx = null) {
+      function setModestyModeSafe(nextId, opts = {}) {
+        const { source = "preset", force = false } = opts;
+        if (!nextId || !MODESTY_MODES.some(m => m.id === nextId)) return false;
+        const prev = state.modestyMode;
+        if (!force && state.modestyLock) {
+          if (prev !== nextId) {
+            logDiag(`Preferensi Wajah terkunci (${prev}) — perubahan otomatis ke "${nextId}" dari ${source} dilewati.`, "ok");
+          }
+          return false;
+        }
+        if (prev === nextId && !force) return false;
+        state.modestyMode = nextId;
+        state.modestyLastSource = force ? `Manual (${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })})` : `Preset: ${source}`;
+        safeSetStorage(STORAGE_KEYS.MODESTY, nextId);
+        const modLabel = (MODESTY_MODES.find(m => m.id === nextId)?.label || nextId).split(" (")[0];
+        if (!force && prev !== nextId) {
+          logDiag(`Preferensi Wajah berubah: ${prev} → ${nextId} (${source}).`, "warn");
+          showToast(`Preferensi Wajah → ${modLabel} (${source})`);
+        } else if (force) {
+          logDiag(`Preferensi Wajah dipilih manual: ${modLabel}${state.modestyLock ? " (Terkunci)" : ""}.`, "ok");
+        }
+        return true;
+      }
+
+      function getEffectiveModestyModeId(ctx = null) {
         const fmt = ctx?.format || state.videoFormat;
         const dir = ctx?.directorProfile || state.directorProfile;
-        const isAmbient = fmt === "PURE_AMBIENT" || dir === "NATURE_SLOW" || !!ctx?.ambientMeta?.isAmbient || state.activeBrandId === "ASMR_ALAM";
-        const mod = getModestyObj();
-        if (isAmbient || mod.id === "NONE" || !String(mod.directive || "").trim()) return "";
+        const isAmbient = fmt === "PURE_AMBIENT" || dir === "NATURE_SLOW" || !!ctx?.ambientMeta?.isAmbient || (ctx ? false : state.activeBrandId === "ASMR_ALAM");
+        if (isAmbient) return "NONE";
+        if (state.modestyLock) return state.modestyMode;
+        const candidate = ctx?.modestyMode || state.modestyMode;
+        return MODESTY_MODES.some(m => m.id === candidate) ? candidate : state.modestyMode;
+      }
+
+      function getEffectiveModestyDirective(ctx = null) {
+        const modeId = getEffectiveModestyModeId(ctx);
+        if (modeId === "NONE") return "";
+        const mod = MODESTY_MODES.find(m => m.id === modeId) || getModestyObj();
+        if (!mod || !String(mod.directive || "").trim()) return "";
         return String(mod.directive || "").trim();
       }
       function getActiveDnaScopeTag() {
@@ -2291,7 +2335,92 @@
         return out;
       }
 
-      async function callCloudflareWorkerImage(englishPrompt, negativePrompt, aspectRatio) {
+      // v2.57.0 — FLUX.1-schnell Dimensions, Seed & Positive-Only Modesty Guard (NO "Avoid:" anti-pattern!)
+      function getFluxDimensionsForRatio(aspectRatio = "9:16") {
+        const r = String(aspectRatio || "9:16").trim();
+        if (r === "16:9") return { width: 1024, height: 576 };
+        if (r === "1:1") return { width: 1024, height: 1024 };
+        if (r === "4:5") return { width: 768, height: 960 };
+        if (r === "2:3") return { width: 640, height: 960 };
+        return { width: 576, height: 1024 }; // Default 9:16 portrait
+      }
+
+      function computeDeterministicFluxSeed(meta = {}) {
+        const seedStr = [
+          meta?.sb?.title || "",
+          meta?.speaker || meta?.scene?.speaker || "",
+          getEffectiveModestyModeId(meta?.sb || null)
+        ].join("|");
+        if (seedStr === "||") return Math.floor(Math.random() * 999999) + 1;
+        let h = 2166136261;
+        for (let i = 0; i < seedStr.length; i++) {
+          h ^= seedStr.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (Math.abs(h) % 2147483000) + 1;
+      }
+
+      function buildDnaWardrobeAnchorForPrompt(englishPrompt = "", meta = {}) {
+        const list = (typeof getActiveDnaList === "function") ? getActiveDnaList() : [];
+        if (!Array.isArray(list) || !list.length) return "";
+        const hay = `${englishPrompt} ${meta?.speaker || ""} ${meta?.scene?.speaker || ""}`.toLowerCase();
+        const anchors = [];
+        list.forEach(d => {
+          const nm = String(d?.name || "").trim();
+          if (!nm) return;
+          const shortNm = nm.toLowerCase();
+          const tokens = shortNm.split(/\s+/).filter(w => w.length >= 3);
+          const hit = hay.includes(shortNm) || tokens.some(t => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(hay));
+          if (!hit) return;
+          const descClean = String(d.desc || "").trim().replace(/\s+/g, " ").slice(0, 120);
+          if (d.hijrahArc === "SYARI_ALWAYS") {
+            anchors.push(`${nm} wearing loose syar'i hijab covering hair neck and chest with long-sleeve modest gamis${descClean ? `, ${descClean}` : ""}`);
+          } else if (descClean) {
+            anchors.push(`${nm} (${descClean})`);
+          }
+        });
+        return anchors.slice(0, 2).join("; ");
+      }
+
+      function buildFluxModestySafePrompt(englishPrompt, negativePrompt = "", meta = {}) {
+        const raw = String(englishPrompt || "").trim();
+        const modeId = getEffectiveModestyModeId(meta?.sb || null);
+        // Strip legacy "Avoid: ..." fragments accidentally embedded by LLM — FLUX.1-schnell interprets them POSITIVELY!
+        let cleaned = raw.replace(/\b(avoid|negative\s*prompt)\s*:\s*[^.\n]+/gi, "").trim();
+        const stripConflicts = (txt) => txt
+          .replace(/\b(sleeveless|tank\s*top|crop\s*top|bikini|lingerie|cleavage|off[-\s]?shoulder|bare\s+shoulders?|arm\s+tattoo|shoulder\s+tattoo|tattoos?|tattooed|mini\s*skirt|short\s*pants|shorts|tight\s+dress|revealing\s+(outfit|clothing|dress)|uncovered\s+hair|spaghetti\s+strap)\b/gi, "modest long-sleeve attire")
+          .replace(/\s{2,}/g, " ")
+          .replace(/,\s*,+/g, ",")
+          .trim();
+
+        const dnaAnchor = modeId === "NONE" ? "" : buildDnaWardrobeAnchorForPrompt(cleaned, meta);
+        const anchorPart = dnaAnchor ? `Character wardrobe lock: ${dnaAnchor}. ` : "";
+
+        if (modeId === "STRICT_FACELESS") {
+          cleaned = cleaned
+            .replace(/\b(close-?up of (a |the )?(man|woman|person|girl|boy|face)|smiling face|expressive face|portrait of (a |the )?(man|woman|person))\b/gi, "quiet atmospheric still-life view")
+            .replace(/\b(face|portrait|eyes|smile|smiling)\b/gi, "warm light");
+          return `Strictly faceless aniconic scene focusing purely on architecture, nature, objects, and atmospheric lighting, empty tranquil environment. ${cleaned}`;
+        }
+        if (modeId === "MODEST_SILHOUETTE") {
+          cleaned = stripConflicts(cleaned).replace(/\b(front-?facing portrait|close-?up face|detailed face|expressive face)\b/gi, "distant rear view silhouette");
+          return `Modest distant rear view composition, any person seen strictly from behind or far silhouette in loose modest clothing, soft backlight. ${anchorPart}${cleaned}`;
+        }
+        if (modeId === "MUSLIM_DRAMATIC") {
+          cleaned = stripConflicts(cleaned);
+          return `Respectful Indonesian Islamic modest family drama photography. All women wearing loose syar'i hijab covering hair neck and chest with long-sleeve modest gamis robe; men wearing neat modest collared shirt or koko shirt; clean natural skin with no ink marks, calm natural dignified expressions. ${anchorPart}${cleaned}`;
+        }
+        if (modeId === "NETRAL_UMUM") {
+          cleaned = stripConflicts(cleaned);
+          return `Clean tidy respectful modest modern Indonesian everyday clothing, neat covered shoulders and sleeves, clean natural skin, warm friendly natural expressions. ${anchorPart}${cleaned}`;
+        }
+        if (modeId === "OPEN_GENERAL") {
+          return `Tasteful well-lit cinematic natural framing, crisp lighting. ${anchorPart}${cleaned}`;
+        }
+        return cleaned;
+      }
+
+      async function callCloudflareWorkerImage(englishPrompt, negativePrompt, aspectRatio, meta = {}) {
         const check = validateCfWorkerText(state.cfWorkersText);
         if (!check.ok) throw new Error(check.warning);
         const workers = parseCfWorkers();
@@ -2299,7 +2428,11 @@
         // v2.55.1: Smart cooldown for exhausted daily 4006 accounts so 40-shot batch doesn't waste time on exhausted slots
         if (!state._cfCooldownMap) state._cfCooldownMap = {};
         const relayWorker = workers.find(x => x.kind === "WORKER_URL") || null;
-        const fullPrompt = negativePrompt ? `${englishPrompt}. Avoid: ${negativePrompt}` : englishPrompt;
+        // v2.57.0: Positive-only Modesty Guard for FLUX.1-schnell (NEVER append "Avoid: ..." which triggers unwanted visuals!)
+        const fullPrompt = buildFluxModestySafePrompt(englishPrompt, negativePrompt, meta);
+        const dims = getFluxDimensionsForRatio(aspectRatio);
+        const seed = computeDeterministicFluxSeed(meta);
+        const activeModId = getEffectiveModestyModeId(meta?.sb || null);
         let lastErr = null;
         const hasFreshAlt = workers.some(x => (state._cfCooldownMap[x.raw] || 0) <= Date.now());
         for (let off = 0; off < workers.length; off++) {
@@ -2309,9 +2442,9 @@
           const useRelay = w.kind === "DIRECT_API" && !!relayWorker;
           const reqUrl = useRelay ? relayWorker.url : w.url;
           try {
-            logDiag(`CF Akun #${idx + 1}${useRelay ? " (Relay via Worker)" : ""} merender FLUX.1...`);
+            logDiag(`CF Akun #${idx + 1}${useRelay ? " (Relay via Worker)" : ""} merender FLUX.1 (${dims.width}×${dims.height} • Guard:${activeModId})...`);
             const headers = { "Content-Type": "application/json" };
-            const bodyObj = { prompt: fullPrompt, steps: 4 };
+            const bodyObj = { prompt: fullPrompt, steps: 4, width: dims.width, height: dims.height, seed };
             if (useRelay) {
               if (relayWorker.token) headers["Authorization"] = `Bearer ${relayWorker.token}`;
               bodyObj.accountId = w.accountId;
@@ -2453,8 +2586,8 @@
         return { ok: okAny, message: results.join(" | ") };
       }
 
-      async function generateImageBySelectedEngine(englishPrompt, negativePrompt, aspectRatio) {
-        if (state.imageEngine === "CLOUDFLARE_WORKER") return callCloudflareWorkerImage(englishPrompt, negativePrompt, aspectRatio);
+      async function generateImageBySelectedEngine(englishPrompt, negativePrompt, aspectRatio, meta = {}) {
+        if (state.imageEngine === "CLOUDFLARE_WORKER") return callCloudflareWorkerImage(englishPrompt, negativePrompt, aspectRatio, meta);
         if (state.imageEngine === "GEMINI_API") return callGeminiImage(englishPrompt, negativePrompt, aspectRatio);
         throw new Error("Engine Google Flow menggunakan tombol 'Buka di Flow' untuk salin prompt & buat video bergerak.");
       }
@@ -5599,6 +5732,7 @@
             durationLabel: targetDurLabel,
             visualStyleName: styleSpec.name,
             directorProfile: getDirectorProfileObj().id,
+            modestyMode: state.modestyMode,
             episodeNumber: episodeNum,
             seriesTitle: (episodeNum && state.seriesBible?.seriesTitle) ? state.seriesBible.seriesTitle : "",
             seoPack,
@@ -7634,8 +7768,7 @@ INSTRUKSI KELUARAN:
             safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, "JAWA_POETIC");
             if (state.videoFormat === "PURE_AMBIENT") state.videoFormat = "DIALOGUE";
             if (["NONE", "NETRAL_UMUM"].includes(state.modestyMode)) {
-              state.modestyMode = "MUSLIM_DRAMATIC";
-              safeSetStorage(STORAGE_KEYS.MODESTY, "MUSLIM_DRAMATIC");
+              setModestyModeSafe("MUSLIM_DRAMATIC", { source: "Rumah Jawa" });
             }
             state.videoRatio = "9:16";
             state.defaultSceneOptions.voiceOver = true;
@@ -7660,8 +7793,8 @@ INSTRUKSI KELUARAN:
             state.defaultSceneOptions.voiceOver = false;
             state.defaultSceneOptions.wardrobeLock = false;
             state.defaultSceneOptions.ambienceSfx = true;
-            state.modestyMode = "NONE";
-            safeSetStorage(STORAGE_KEYS.MODESTY, "NONE");
+            // v2.57.0: Pure Ambient already ignores clothing rules dynamically via getEffectiveModestyDirective() — do NOT wipe user's global modestyMode!
+            if (!state.modestyLock) setModestyModeSafe("NONE", { source: "Rumah Alam" });
             state.dnaSeriesFilter = "NONE";
             state.useDnaInGenerate = false;
             safeSetStorage(STORAGE_KEYS.USE_DNA, "false");
@@ -7679,8 +7812,7 @@ INSTRUKSI KELUARAN:
             state.directorProfile = "DOCU";
             safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, "DOCU");
             state.videoRatio = "9:16";
-            state.modestyMode = "NETRAL_UMUM";
-            safeSetStorage(STORAGE_KEYS.MODESTY, "NETRAL_UMUM");
+            setModestyModeSafe("NETRAL_UMUM", { source: "Rumah Edukasi" });
             state.dnaSeriesFilter = "EDUKASI_SEKOLAH";
             state.defaultSceneOptions.voiceOver = true;
             state.defaultSceneOptions.wardrobeLock = true;
@@ -7696,8 +7828,7 @@ INSTRUKSI KELUARAN:
             state.directorProfile = "VIRAL";
             safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, "VIRAL");
             state.videoRatio = "9:16";
-            state.modestyMode = "NETRAL_UMUM";
-            safeSetStorage(STORAGE_KEYS.MODESTY, "NETRAL_UMUM");
+            setModestyModeSafe("NETRAL_UMUM", { source: "Rumah UMKM" });
             state.dnaSeriesFilter = "UMKM_AFFILIATE";
             state.defaultSceneOptions.voiceOver = true;
             state.defaultSceneOptions.wardrobeLock = true;
@@ -7712,8 +7843,7 @@ INSTRUKSI KELUARAN:
             const g = VIDEO_GENRES.find(x => x.id === h.genreId);
             if (g) state.videoGenre = g;
             if (state.modestyMode === "NONE") {
-              state.modestyMode = "OPEN_GENERAL";
-              safeSetStorage(STORAGE_KEYS.MODESTY, "OPEN_GENERAL");
+              setModestyModeSafe("OPEN_GENERAL", { source: "Rumah Viral" });
             }
             // Clear stale brand profiles (e.g. NJ/VIA/EDUKASI/UMKM/ASMR/TKS_KIDS) when entering generic VIRAL house
             state.activeBrandId = "NONE";
@@ -7737,8 +7867,7 @@ INSTRUKSI KELUARAN:
             state.directorProfile = bm.dir || "TABLIGH_LIVE";
             safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, state.directorProfile);
             if (["NONE", "NETRAL_UMUM"].includes(state.modestyMode)) {
-              state.modestyMode = "MUSLIM_DRAMATIC";
-              safeSetStorage(STORAGE_KEYS.MODESTY, "MUSLIM_DRAMATIC");
+              setModestyModeSafe("MUSLIM_DRAMATIC", { source: "Rumah Siaran" });
             }
             state.dnaSeriesFilter = (typeof getActiveDnaScopeTag === "function") ? getActiveDnaScopeTag() : "SIARAN";
             state.defaultSceneOptions.voiceOver = true;
@@ -7756,8 +7885,7 @@ INSTRUKSI KELUARAN:
             const g = VIDEO_GENRES.find(x => x.id === h.genreId);
             if (g) state.videoGenre = g;
             if (state.modestyMode === "NONE") {
-              state.modestyMode = "MUSLIM_DRAMATIC";
-              safeSetStorage(STORAGE_KEYS.MODESTY, "MUSLIM_DRAMATIC");
+              setModestyModeSafe("MUSLIM_DRAMATIC", { source: "Rumah Drama" });
             }
             state.activeBrandId = "NONE";
             safeSetStorage(STORAGE_KEYS.ACTIVE_BRAND_ID, "NONE");
@@ -7784,8 +7912,7 @@ INSTRUKSI KELUARAN:
             const g = VIDEO_GENRES.find(x => x.id === h.genreId);
             if (g) state.videoGenre = g;
             if (["NONE", "NETRAL_UMUM"].includes(state.modestyMode)) {
-              state.modestyMode = "MUSLIM_DRAMATIC";
-              safeSetStorage(STORAGE_KEYS.MODESTY, "MUSLIM_DRAMATIC");
+              setModestyModeSafe("MUSLIM_DRAMATIC", { source: "Rumah Dakwah" });
             }
             state.dnaSeriesFilter = (typeof getActiveDnaScopeTag === "function") ? getActiveDnaScopeTag() : "DAKWAH";
             state.defaultSceneOptions.voiceOver = true;
@@ -10531,8 +10658,7 @@ INSTRUKSI KELUARAN:
             state.videoRatio = bp.ratio;
           }
           if (bp.modestyMode && MODESTY_MODES.some(m => m.id === bp.modestyMode)) {
-            state.modestyMode = bp.modestyMode;
-            safeSetStorage(STORAGE_KEYS.MODESTY, bp.modestyMode);
+            setModestyModeSafe(bp.modestyMode, { source: `Profil Brand ${bp.label || bp.id}` });
           }
           if (bp.genreId) {
             const g = VIDEO_GENRES.find(x => x.id === bp.genreId);
@@ -11488,7 +11614,7 @@ INSTRUKSI KELUARAN:
           useDnaInGenerate: !!state.useDnaInGenerate,
           dnaSeriesFilter: state.dnaSeriesFilter || "AUTO",
           imageEngine: state.imageEngine || "GOOGLE_FLOW",
-          modestyMode: state.modestyMode || "FACELESS",
+          modestyMode: state.modestyMode || "MUSLIM_DRAMATIC",
           directorProfile: state.directorProfile || "AUTO",
           defaultSceneDurationSec: state.defaultSceneDurationSec || 10,
           defaultSceneOptions: { ...defaultSceneOpts(), ...(state.defaultSceneOptions || {}) },
@@ -11610,8 +11736,7 @@ INSTRUKSI KELUARAN:
           safeSetStorage(STORAGE_KEYS.IMAGE_ENGINE, ps.imageEngine);
         }
         if (ps.modestyMode && MODESTY_MODES.some(m => m.id === ps.modestyMode)) {
-          state.modestyMode = ps.modestyMode;
-          safeSetStorage(STORAGE_KEYS.MODESTY, ps.modestyMode);
+          setModestyModeSafe(ps.modestyMode, { source: "Snapshot Proyek" });
         }
         const dirId = ps.directorProfile || sb.directorProfile || "";
         if (dirId && DIRECTOR_PROFILES.some(d => d.id === dirId)) {
@@ -11836,7 +11961,7 @@ INSTRUKSI KELUARAN:
               const shRatio = getShotRatio(sh, sb);
               if (st) st.textContent = `Scene ${s.sceneNumber} • Shot ${sh.shotNumber}/${s.shots.length}: merender (${getEngineObj().label})...`;
               try {
-                const res = await generateImageBySelectedEngine(sh.imagePromptEn, s.negativePrompt, shRatio);
+                const res = await generateImageBySelectedEngine(sh.imagePromptEn, s.negativePrompt, shRatio, { sb, scene: s, speaker: s.speaker });
                 if (state.shotImages[sk]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.shotImages[sk].url);
                 state.shotImages[sk] = { ...res, ratio: shRatio };
                 persistMediaSlot(sb, "shotImg", sk, state.shotImages[sk]);
@@ -11850,7 +11975,7 @@ INSTRUKSI KELUARAN:
                 showToast(`Sc ${s.sceneNumber} Shot ${sh.shotNumber}: ${err.message}`);
               }
               if (j < s.shots.length - 1 && !state.batchAbort) {
-                await new Promise(r => setTimeout(r, state.imageEngine === "CF_FLUX" ? 800 : 1800));
+                await new Promise(r => setTimeout(r, state.imageEngine === "CLOUDFLARE_WORKER" ? 800 : 1800));
               }
             }
           }
@@ -11858,7 +11983,7 @@ INSTRUKSI KELUARAN:
           if (wantImg) {
             if (st) st.textContent = `Scene ${s.sceneNumber}: merender gambar (${getEngineObj().label})...`;
             try {
-              const res = await generateImageBySelectedEngine(s.imagePromptEn, s.negativePrompt, sb.ratio);
+              const res = await generateImageBySelectedEngine(s.imagePromptEn, s.negativePrompt, sb.ratio, { sb, scene: s, speaker: s.speaker });
               state.sceneImages[s.sceneNumber] = res;
               persistMediaSlot(sb, "sceneImg", s.sceneNumber, res);
             } catch (err) { showToast(`Gambar Sc ${s.sceneNumber}: ${err.message}`); }
@@ -12650,6 +12775,13 @@ INSTRUKSI KELUARAN:
             }),
             el("span", { text: "🎞 Ikut render semua Shot (S1–S4) otomatis & salin Shot 1 ke gambar utama scene (hemat klik & hemat kuota!)" })
           ) : null,
+          state.imageEngine === "CLOUDFLARE_WORKER" ? el("div", {
+            className: "row",
+            style: "justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;border-radius:10px;background:rgba(11,66,50,0.06);border:1px solid rgba(11,66,50,0.2);font-size:11.5px;color:var(--primary)"
+          },
+            el("span", { text: `${state.modestyLock ? "🔒" : "🛡"} Guard FLUX.1 aktif: ${(MODESTY_MODES.find(m => m.id === getEffectiveModestyModeId(sb)) || getModestyObj()).label} (injeksi positif-murni + DNA + rasio ${sb.ratio || "9:16"})` }),
+            el("button", { className: "btn-ghost", type: "button", style: "min-height:26px;padding:1px 7px;font-size:11px;text-decoration:underline", text: "Ubah", onClick: () => { renderModeModalLists(); openModal("modeModal"); } })
+          ) : null,
           el("div", { className: "row" },
             el("span", { className: "section-sub", text: "Jeda aman RPM:" }),
             ...cooldowns.map(sec => el("button", {
@@ -12984,7 +13116,7 @@ INSTRUKSI KELUARAN:
             onClick: async (e) => {
               const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Merender...";
               try {
-                const res = await generateImageBySelectedEngine(s.imagePromptEn, s.negativePrompt, sb.ratio);
+                const res = await generateImageBySelectedEngine(s.imagePromptEn, s.negativePrompt, sb.ratio, { sb, scene: s, speaker: s.speaker });
                 state.sceneImages[s.sceneNumber] = res;
                 persistMediaSlot(sb, "sceneImg", s.sceneNumber, res);
                 renderStoryboardUI();
@@ -13201,7 +13333,7 @@ INSTRUKSI KELUARAN:
                           const shRatio = getShotRatio(sh, sb);
                           b.textContent = `⏳ Shot ${sh.shotNumber}/${allShots.length}...`;
                           try {
-                            const res = await generateImageBySelectedEngine(sh.imagePromptEn, s.negativePrompt, shRatio);
+                            const res = await generateImageBySelectedEngine(sh.imagePromptEn, s.negativePrompt, shRatio, { sb, scene: s, speaker: s.speaker });
                             if (state.shotImages[sk]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.shotImages[sk].url);
                             state.shotImages[sk] = { ...res, ratio: shRatio };
                             persistMediaSlot(sb, "shotImg", sk, state.shotImages[sk]);
@@ -13289,7 +13421,7 @@ INSTRUKSI KELUARAN:
                           onClick: async (ev) => {
                             const b = ev.currentTarget; b.disabled = true; b.textContent = "⏳...";
                             try {
-                              const res = await generateImageBySelectedEngine(sh.imagePromptEn, s.negativePrompt, shRatio);
+                              const res = await generateImageBySelectedEngine(sh.imagePromptEn, s.negativePrompt, shRatio, { sb, scene: s, speaker: s.speaker });
                               if (state.shotImages[sk]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.shotImages[sk].url);
                               state.shotImages[sk] = { ...res, ratio: shRatio };
                               persistMediaSlot(sb, "shotImg", sk, state.shotImages[sk]);
@@ -13367,8 +13499,9 @@ INSTRUKSI KELUARAN:
               state.imageEngine !== "GOOGLE_FLOW" ? el("button", { className: "btn-outline", type: "button", text: "↻ Ulang", onClick: async (ev) => {
                 const b = ev.currentTarget; b.disabled = true; b.textContent = "⏳...";
                 try {
-                  const res = await generateImageBySelectedEngine(s.imagePromptEn, s.negativePrompt, sb.ratio);
+                  const res = await generateImageBySelectedEngine(s.imagePromptEn, s.negativePrompt, sb.ratio, { sb, scene: s, speaker: s.speaker });
                   state.sceneImages[s.sceneNumber] = res;
+                  persistMediaSlot(sb, "sceneImg", s.sceneNumber, res);
                   renderStoryboardUI();
                   showToast(`Scene ${s.sceneNumber} dirender ulang!`);
                 } catch (err) { showToast(err.message); b.disabled = false; b.textContent = "↻ Ulang"; }
@@ -15879,9 +16012,48 @@ INSTRUKSI KELUARAN:
             el("div", { className: "fw-desc", text: m.desc })
           )
         ));
+        const lockBox = document.getElementById("modestyLockBox");
+        if (lockBox) {
+          lockBox.replaceChildren(
+            el("label", {
+              className: "row",
+              style: `cursor:pointer;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:10px;border:1.5px solid ${state.modestyLock ? "var(--primary)" : "var(--outline-var)"};background:${state.modestyLock ? "rgba(11,66,50,0.08)" : "var(--surface-low)"};font-size:12px`
+            },
+              el("input", {
+                type: "checkbox",
+                checked: !!state.modestyLock,
+                style: "margin-top:2px",
+                onChange: (ev) => {
+                  state.modestyLock = !!ev.target.checked;
+                  safeSetStorage(STORAGE_KEYS.MODESTY_LOCK, state.modestyLock ? "true" : "false");
+                  updateModeBadgesUI();
+                  renderModeModalLists();
+                  if (state.currentStoryboard) renderStoryboardUI();
+                  showToast(state.modestyLock ? "🔒 Preferensi Wajah dikunci permanen!" : "Kunci dilepas (preset boleh menyesuaikan otomatis).");
+                }
+              }),
+              el("div", { style: "display:flex;flex-direction:column;gap:2px" },
+                el("strong", { style: "color:var(--primary)", text: state.modestyLock ? "🔒 Kunci Permanen AKTIF (Anti Berubah Sendiri)" : "🔓 Kunci Permanen NONAKTIF" }),
+                el("span", { style: "font-size:11px;color:var(--muted)", text: state.modestyLock ? "Pindah Rumah Produksi, Brand, atau buka proyek TIDAK akan mengubah pilihan Anda di bawah." : "Preset Rumah Produksi/Brand bisa mengganti Preferensi Wajah otomatis saat diklik." })
+              )
+            )
+          );
+        }
         document.getElementById("modestyOptionsList").replaceChildren(...MODESTY_MODES.map(m =>
-          el("button", { className: `mode-card accent ${m.id === state.modestyMode ? "active" : ""}`, type: "button", onClick: () => { state.modestyMode = m.id; safeSetStorage(STORAGE_KEYS.MODESTY, m.id); updateModeBadgesUI(); renderModeModalLists(); } },
-            el("strong", { text: m.label }),
+          el("button", {
+            className: `mode-card accent ${m.id === state.modestyMode ? "active" : ""}`,
+            type: "button",
+            onClick: () => {
+              setModestyModeSafe(m.id, { source: "Manual", force: true });
+              updateModeBadgesUI();
+              renderModeModalLists();
+              if (state.currentStoryboard) renderStoryboardUI();
+            }
+          },
+            el("div", { className: "card-top" },
+              el("strong", { text: m.label }),
+              m.id === state.modestyMode ? el("span", { className: "badge", style: "background:var(--primary);color:#fff", text: state.modestyLock ? "✓ AKTIF • 🔒" : "✓ AKTIF" }) : null
+            ),
             el("div", { className: "fw-desc", text: m.desc })
           )
         ));
