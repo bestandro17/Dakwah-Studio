@@ -2455,6 +2455,23 @@
         return `${cleaned}${cleanSurf}`.trim();
       }
 
+      function buildCfModelPayload(model, prompt, steps, dims, seed) {
+        const safePrompt = String(prompt || "").trim().slice(0, 2000);
+        const m = String(model || "@cf/black-forest-labs/flux-1-schnell").trim();
+        const isFlux2 = m.includes("flux-2-");
+        const isKlein = m.includes("flux-2-klein-");
+        if (!isFlux2) {
+          // Official Cloudflare flux-1-schnell schema ONLY allows { prompt, steps } — sending width/height/seed causes HTTP 400!
+          return { prompt: safePrompt, model: m, steps: Math.min(8, Math.max(1, Number(steps) || 4)) };
+        }
+        const out = { prompt: safePrompt, model: m };
+        if (!isKlein) out.steps = Math.min(25, Math.max(1, Number(steps) || 12));
+        if (dims && Number.isFinite(Number(dims.width))) out.width = dims.width;
+        if (dims && Number.isFinite(Number(dims.height))) out.height = dims.height;
+        if (Number.isFinite(Number(seed)) && Number(seed) >= 0) out.seed = Math.round(Number(seed)) % 2147483647;
+        return out;
+      }
+
       async function callCloudflareWorkerImage(englishPrompt, negativePrompt, aspectRatio, meta = {}) {
         const check = validateCfWorkerText(state.cfWorkersText);
         if (!check.ok) throw new Error(check.warning);
@@ -2463,7 +2480,7 @@
         // v2.55.1: Smart cooldown for exhausted daily 4006 accounts so 40-shot batch doesn't waste time on exhausted slots
         if (!state._cfCooldownMap) state._cfCooldownMap = {};
         const relayWorker = workers.find(x => x.kind === "WORKER_URL") || null;
-        // v2.57.0/v2.58.0: Positive-only Modesty Guard + buzzword cleanup + clean surface hint
+        // v2.57.0/v2.58.1: Positive-only Modesty Guard + buzzword cleanup + clean surface hint + <=2000 chars cap
         const fullPrompt = buildFluxModestySafePrompt(englishPrompt, negativePrompt, meta);
         const dims = getFluxDimensionsForRatio(aspectRatio);
         const seed = computeDeterministicFluxSeed(meta);
@@ -2482,9 +2499,10 @@
           const useRelay = w.kind === "DIRECT_API" && !!relayWorker;
           const reqUrl = useRelay ? relayWorker.url : w.url;
           try {
-            logDiag(`CF Akun #${idx + 1}${useRelay ? " (Relay via Worker)" : ""} merender ${activeModelLabel} (${dims.width}×${dims.height} • Guard:${activeModId})...`);
+            const dimLabel = activeModel.includes("flux-2-") ? `${dims.width}×${dims.height}` : "native";
+            logDiag(`CF Akun #${idx + 1}${useRelay ? " (Relay via Worker)" : ""} merender ${activeModelLabel} (${dimLabel} • Guard:${activeModId})...`);
             const headers = { "Content-Type": "application/json" };
-            const bodyObj = { prompt: fullPrompt, model: activeModel, steps: activeSteps, width: dims.width, height: dims.height, seed };
+            const bodyObj = buildCfModelPayload(activeModel, fullPrompt, activeSteps, dims, seed);
             if (useRelay) {
               if (relayWorker.token) headers["Authorization"] = `Bearer ${relayWorker.token}`;
               bodyObj.accountId = w.accountId;
@@ -2497,6 +2515,27 @@
               body: JSON.stringify(bodyObj)
             }, activeModel.includes("flux-2-dev") ? 60000 : 40000);
             const wVer = resp.headers.get("x-tks-worker-ver") || "";
+            // v2.58.1: Auto-strip rejected schema fields (e.g. /width, /height, /seed, /steps) on HTTP 400 Bad input
+            if (!resp.ok && resp.status === 400) {
+              const errProbe400 = await resp.clone().text().catch(() => "");
+              if (/additional or unevaluated properties|bad input/i.test(errProbe400)) {
+                const retryBody = { ...bodyObj };
+                let stripped = [];
+                for (const fld of ["width", "height", "seed", "steps"]) {
+                  if (fld in retryBody && new RegExp(`/${fld}\\b|\\b${fld}\\b`, "i").test(errProbe400)) {
+                    delete retryBody[fld];
+                    stripped.push(fld);
+                  }
+                }
+                if (stripped.length) {
+                  logDiag(`CF menolak field [${stripped.join(", ")}] — otomatis kirim ulang tanpa field tsb...`, "warn");
+                  resp = await fetchWithTimeout(reqUrl, {
+                    method: "POST", headers,
+                    body: JSON.stringify(retryBody)
+                  }, 35000);
+                }
+              }
+            }
             // v2.58.0: Safe auto-fallback if user picks FLUX.2 while deployed Worker is still v2.1
             if (activeModel.includes("flux-2-") && !fallbackNotified && (!resp.ok || (wVer && Number(wVer) < 3))) {
               const errProbe = !resp.ok ? await resp.clone().text().catch(() => "") : "";
@@ -2510,11 +2549,12 @@
                 activeModel = "@cf/black-forest-labs/flux-1-schnell";
                 activeSteps = 4;
                 activeModelLabel = "FLUX.1 Schnell";
-                logDiag("Worker belum mendukung FLUX.2 (belum v3) — otomatis fallback ke FLUX.1 Schnell. Salin & deploy Worker v3 jika ingin FLUX.2.", "warn");
+                logDiag("Worker belum mendukung FLUX.2 (belum v3.1) — otomatis fallback ke FLUX.1 Schnell. Salin & deploy Worker v3.1 jika ingin FLUX.2.", "warn");
                 if (typeof showToast === "function") {
-                  showToast("ℹ Worker masih v2.1 — sementara memakai FLUX.1 Schnell. Update Worker v3 untuk aktifkan FLUX.2.");
+                  showToast("ℹ Worker belum mendukung FLUX.2 — sementara memakai FLUX.1 Schnell. Update Worker v3.1 untuk aktifkan FLUX.2.");
                 }
-                const fbBody = { ...bodyObj, model: activeModel, steps: activeSteps };
+                const fbBody = buildCfModelPayload(activeModel, fullPrompt, activeSteps, null, null);
+                if (useRelay) { fbBody.accountId = w.accountId; fbBody.apiToken = w.token; }
                 resp = await fetchWithTimeout(reqUrl, {
                   method: "POST", headers,
                   body: JSON.stringify(fbBody)
@@ -2530,10 +2570,12 @@
                 if (!useRelay || pModeErr === "relay") {
                   state._cfCooldownMap[w.raw] = Date.now() + 6 * 60 * 60 * 1000;
                 } else {
-                  msg += " (Worker masih v1 — deploy ulang 'Salin Kode Worker' v3 agar rotasi 10 akun aktif!)";
+                  msg += " (Worker masih v1 — deploy ulang 'Salin Kode Worker' v3.1 agar rotasi 10 akun aktif!)";
                 }
               }
-              throw new Error(`CF Worker #${idx + 1} ${msg}`);
+              const errOut = new Error(`CF Worker #${idx + 1} ${msg}`);
+              errOut._isSchemaBadInput = (resp.status === 400 && /bad input|additional or unevaluated/i.test(msg));
+              throw errOut;
             }
             const ct = (resp.headers.get("content-type") || "").toLowerCase();
             let url = "";
@@ -2567,6 +2609,8 @@
                 : rawMsg;
             lastErr = new Error(hint);
             logDiag(`CF Akun #${idx + 1} gagal: ${hint}`, "warn");
+            // Schema Bad Input is identical on every account — stop immediately instead of spamming all 10 accounts
+            if (err && err._isSchemaBadInput) break;
           }
         }
         throw lastErr || new Error("Semua akun Cloudflare gagal merespons.");
@@ -12851,7 +12895,7 @@ INSTRUKSI KELUARAN:
             style: "display:flex;flex-direction:column;gap:6px;padding:7px 10px;border-radius:10px;background:rgba(11,66,50,0.06);border:1px solid rgba(11,66,50,0.2);font-size:11.5px;color:var(--primary)"
           },
             el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap" },
-              el("span", { text: `${state.modestyLock ? "🔒" : "🛡"} Guard FLUX aktif: ${(MODESTY_MODES.find(m => m.id === getEffectiveModestyModeId(sb)) || getModestyObj()).label} (positif-murni + DNA + rasio ${sb.ratio || "9:16"})` }),
+              el("span", { text: `${state.modestyLock ? "🔒" : "🛡"} Guard FLUX aktif: ${(MODESTY_MODES.find(m => m.id === getEffectiveModestyModeId(sb)) || getModestyObj()).label} (${getActiveCfFluxModel().cfModel.includes("flux-2-") ? `rasio ${sb.ratio || "9:16"} + seed` : `crop otomatis ${sb.ratio || "9:16"} di video`})` }),
               el("button", { className: "btn-ghost", type: "button", style: "min-height:26px;padding:1px 7px;font-size:11px;text-decoration:underline", text: "Ubah", onClick: () => { renderModeModalLists(); openModal("modeModal"); } })
             ),
             el("div", { className: "row", style: "align-items:center;gap:6px;flex-wrap:wrap" },
@@ -12864,16 +12908,16 @@ INSTRUKSI KELUARAN:
                   if (!chosen) return;
                   state.cfFluxModel = chosen.cfModel;
                   safeSetStorage(STORAGE_KEYS.CF_FLUX_MODEL, chosen.cfModel);
-                  showToast(`${chosen.shortLabel} aktif${chosen.needsV3 ? " (butuh Worker v3; auto-fallback ke FLUX.1 jika masih v2.1)" : " (paling hemat kuota)"}`);
+                  showToast(`${chosen.shortLabel} aktif${chosen.needsV3 ? " (butuh Worker v3.1; auto-fallback ke FLUX.1 jika belum)" : " (paling hemat kuota)"}`);
                   renderStoryboardUI();
                 }
               }, ...(CF_FLUX_MODELS || []).map(m => el("option", { value: m.cfModel, text: m.label }))),
               getActiveCfFluxModel().needsV3 ? el("button", {
                 className: "btn-ghost", type: "button",
                 style: "min-height:26px;padding:1px 7px;font-size:10.5px;text-decoration:underline;white-space:nowrap",
-                text: "📋 Salin Worker v3",
+                text: "📋 Salin Worker v3.1",
                 title: getActiveCfFluxModel().note,
-                onClick: () => copyText(CF_WORKER_TEMPLATE, "Kode Cloudflare Worker v3 (FLUX.1 + FLUX.2) disalin!")
+                onClick: () => copyText(CF_WORKER_TEMPLATE, "Kode Cloudflare Worker v3.1 (FLUX.1 + FLUX.2) disalin!")
               }) : null
             )
           ) : null,
@@ -17059,7 +17103,7 @@ INSTRUKSI KELUARAN:
           renderApiKeyPool();
           openModal("apiModal");
         });
-        document.getElementById("btnCopyCfTemplate").addEventListener("click", () => copyText(CF_WORKER_TEMPLATE, "Kode Cloudflare Worker v3 (FLUX.1 + FLUX.2) disalin!"));
+        document.getElementById("btnCopyCfTemplate").addEventListener("click", () => copyText(CF_WORKER_TEMPLATE, "Kode Cloudflare Worker v3.1 (FLUX.1 + FLUX.2) disalin!"));
         document.getElementById("btnAddCfAccount").addEventListener("click", async (e) => {
           const existing = parseCfWorkers();
           const warnEl = document.getElementById("cfWorkerWarn");
