@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-      const APP_VERSION = "v2.55.1";
+      const APP_VERSION = "v2.56.0";
       const IS_BETA_CHANNEL = /\/beta(\/|$)/i.test(location.pathname || "");
       const MAX_API_KEYS = 10;
       const GOOGLE_FLOW_URL = "https://labs.google/fx/tools/flow";
@@ -170,7 +170,8 @@ function corsHeaders() {
         ACTIVE_BRAND_ID: "dakwah_studio_active_brand_id",
         DT_SETS: "dakwah_studio_dt_sets",
         CREDENTIAL_LOCK: "dakwah_studio_credential_lock",
-        DELETE_TRASH: "dakwah_studio_delete_trash"
+        DELETE_TRASH: "dakwah_studio_delete_trash",
+        SCRIPT_DOCTOR_AUTO: "dakwah_studio_script_doctor_auto"
       };
 
       const SUBTITLE_PRESETS = [

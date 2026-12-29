@@ -324,6 +324,9 @@
         gdriveSearch: "",
         sbInspectorOpen: false,
         njAuditOpen: false,
+        scriptDoctorOpen: false,
+        scriptDoctorBusy: false,
+        scriptDoctorAuto: localStorage.getItem(STORAGE_KEYS.SCRIPT_DOCTOR_AUTO) === "true",
         _editingDlgKey: "",
         videoRenderOpts: { ...DEFAULT_VIDEO_RENDER_OPTS, ...(loadJson(STORAGE_KEYS.VIDEO_RENDER_OPTS, {}) || {}) },
         renderPanelTab: "SUBTITLE",
@@ -2462,8 +2465,30 @@
         window.open(GOOGLE_FLOW_URL, "_blank", "noopener,noreferrer");
       }
 
+      const COMEDY_AVOID_VOICES = new Set(["Enceladus", "Charon", "Orus", "Algenib", "Achernar"]);
+      const COMEDY_MALE_VOICES = ["Puck", "Achird", "Umbriel", "Zubenelgenubi", "Fenrir"];
+      const COMEDY_FEMALE_VOICES = ["Sadachbia", "Laomedeia", "Zephyr", "Leda", "Callirrhoe"];
+
+      function inferSpeakerGenderHint(name = "", currentVoiceId = "") {
+        const vp = VOICE_PERSONAS.find(v => v.id === currentVoiceId);
+        if (vp && vp.gender) return vp.gender;
+        const n = String(name || "").toLowerCase();
+        if (/\b(mak|emak|ibu|bu|mbak|nenek|tante|bunda|umi|teh|dewi|siti|rina|ani|sari)\b/.test(n)) return "FEMALE";
+        return "MALE";
+      }
+
+      function pickComedyVoiceReplacement(oldVoiceId = "", speakerName = "", usedVoices = new Set()) {
+        const gender = inferSpeakerGenderHint(speakerName, oldVoiceId);
+        const pool = gender === "FEMALE" ? COMEDY_FEMALE_VOICES : COMEDY_MALE_VOICES;
+        const free = pool.find(v => !usedVoices.has(v));
+        return free || pool[0];
+      }
+
       function isComedyDialogueContext(sb = null) {
         const useSeriesCtx = sb ? (Number(sb.episodeNumber) > 0 || !!sb.seriesTitle) : (state.workflowMode === "SERIES");
+        const sceneEmotions = Array.isArray(sb?.scenes)
+          ? sb.scenes.slice(0, 6).flatMap(sc => Array.isArray(sc?.dialogueLines) ? sc.dialogueLines.map(dl => dl?.emotion || "") : []).join(" ")
+          : "";
         const hay = [
           sb?.genre || "",
           sb?.title || "",
@@ -2472,9 +2497,10 @@
           state.videoGenre?.name || "",
           state.videoGenre?.desc || "",
           useSeriesCtx ? (state.seriesBible?.genre || "") : "",
-          useSeriesCtx ? (state.seriesBible?.seriesTitle || "") : ""
+          useSeriesCtx ? (state.seriesBible?.seriesTitle || "") : "",
+          sceneEmotions
         ].join(" ");
-        return /\b(komedi|comedy|slice of life|sitkom|ngakak|receh|lucu|nyeleneh|kocak|parodi|standup|stand-up|pov)\b/i.test(hay);
+        return /\b(komedi|comedy|slice of life|sitkom|sitcom|humor|dagelan|jenaka|banyol|guyon|ngakak|receh|lucu|nyeleneh|kocak|parodi|standup|stand-up|pov|nyengir jahil|nggerutu kocak|panik salah tingkah|nyamber kaget)\b/i.test(hay);
       }
 
       function getDialoguePauseMs(sb = null) {
@@ -3047,6 +3073,56 @@
         return `ATURAN RELASI KELUARGA, SAPAAN & ANTI-SELF-CALL:\n${rules.join("\n")}`;
       }
 
+      function fixComedyVoicesInStoryboard(target, opts = {}) {
+        if (!target) return 0;
+        const isSceneObj = !Array.isArray(target.scenes);
+        const scenes = isSceneObj ? [target] : target.scenes;
+        if (!isSceneObj && (target.format === "PURE_AMBIENT" || target.directorProfile === "NATURE_SLOW" || target.format === "LIVE_STAGE_SPEECH" || target?.ambientMeta?.isAmbient)) {
+          return 0;
+        }
+        const comedyOn = opts.forceComedy ? true : isComedyDialogueContext(isSceneObj ? null : target);
+        if (!comedyOn) return 0;
+        const validVoiceIds = new Set(VOICE_PERSONAS.map(v => v.id));
+        const dnaList = getActiveDnaList().filter(d => d && d.voiceId && validVoiceIds.has(d.voiceId));
+        const remap = new Map();
+        const used = new Set();
+        scenes.forEach(sc => {
+          const turns = Array.isArray(sc?.dialogueLines) ? sc.dialogueLines : [];
+          turns.forEach(dl => {
+            if (dl?.voiceId && !COMEDY_AVOID_VOICES.has(dl.voiceId)) used.add(dl.voiceId);
+          });
+        });
+        let changed = 0;
+        const resolveReplacement = (speaker, oldVoice) => {
+          const key = String(speaker || "").trim().toLowerCase();
+          if (remap.has(key)) return remap.get(key);
+          const pick = pickComedyVoiceReplacement(oldVoice, speaker, used);
+          remap.set(key, pick);
+          used.add(pick);
+          return pick;
+        };
+        scenes.forEach(sc => {
+          if (!sc || sc.speaker === "AMBIENT") return;
+          if (Array.isArray(sc.dialogueLines) && sc.dialogueLines.length) {
+            sc.dialogueLines.forEach((dl, idx) => {
+              if (!dl) return;
+              if (findDnaCharForSpeaker(dl.speaker, dnaList) && !opts.overrideDna) return;
+              if (COMEDY_AVOID_VOICES.has(dl.voiceId)) {
+                const nextVoice = resolveReplacement(dl.speaker || sc.speaker, dl.voiceId);
+                dl.voiceId = nextVoice;
+                changed++;
+                if (idx === 0) sc.suggestedVoiceId = nextVoice;
+              }
+            });
+          } else if (COMEDY_AVOID_VOICES.has(sc.suggestedVoiceId)) {
+            if (findDnaCharForSpeaker(sc.speaker, dnaList) && !opts.overrideDna) return;
+            sc.suggestedVoiceId = resolveReplacement(sc.speaker, sc.suggestedVoiceId);
+            changed++;
+          }
+        });
+        return changed;
+      }
+
       function syncDialogueVoicesWithDna(target) {
         if (!target) return 0;
         const validVoiceIds = new Set(VOICE_PERSONAS.map(v => v.id));
@@ -3057,30 +3133,32 @@
         }
         const scopedDna = getActiveDnaList().filter(d => d && d.voiceId && validVoiceIds.has(d.voiceId));
         const dnaList = scopedDna.length ? scopedDna : [];
-        if (!dnaList.length) return 0;
         let synced = 0;
-        scenes.forEach(sc => {
-          if (!sc || sc.speaker === "AMBIENT") return;
-          if (Array.isArray(sc.dialogueLines) && sc.dialogueLines.length) {
-            sc.dialogueLines.forEach((dl, idx) => {
-              if (!dl) return;
-              const match = findDnaCharForSpeaker(dl.speaker, dnaList);
-              if (match && match.voiceId && dl.voiceId !== match.voiceId) {
-                dl.voiceId = match.voiceId;
+        if (dnaList.length) {
+          scenes.forEach(sc => {
+            if (!sc || sc.speaker === "AMBIENT") return;
+            if (Array.isArray(sc.dialogueLines) && sc.dialogueLines.length) {
+              sc.dialogueLines.forEach((dl, idx) => {
+                if (!dl) return;
+                const match = findDnaCharForSpeaker(dl.speaker, dnaList);
+                if (match && match.voiceId && dl.voiceId !== match.voiceId) {
+                  dl.voiceId = match.voiceId;
+                  synced++;
+                }
+                if (idx === 0 && match && match.voiceId && (!sc.suggestedVoiceId || sc.speaker === dl.speaker) && sc.suggestedVoiceId !== match.voiceId) {
+                  sc.suggestedVoiceId = match.voiceId;
+                }
+              });
+            } else {
+              const match = findDnaCharForSpeaker(sc.speaker, dnaList);
+              if (match && match.voiceId && sc.suggestedVoiceId !== match.voiceId) {
+                sc.suggestedVoiceId = match.voiceId;
                 synced++;
               }
-              if (idx === 0 && match && match.voiceId && (!sc.suggestedVoiceId || sc.speaker === dl.speaker) && sc.suggestedVoiceId !== match.voiceId) {
-                sc.suggestedVoiceId = match.voiceId;
-              }
-            });
-          } else {
-            const match = findDnaCharForSpeaker(sc.speaker, dnaList);
-            if (match && match.voiceId && sc.suggestedVoiceId !== match.voiceId) {
-              sc.suggestedVoiceId = match.voiceId;
-              synced++;
             }
-          }
-        });
+          });
+        }
+        synced += fixComedyVoicesInStoryboard(target);
         return synced;
       }
 
@@ -5323,11 +5401,17 @@
             const usedDialogBlock = usedDialogList.length
               ? `\nDIALOG YANG SUDAH DIPAKAI DI ADEGAN SEBELUMNYA (WAJIB BERBEDA — DILARANG mengulang kalimat, punchline, atau memindahkan kalimat yang sama ke tokoh lain seperti ke Raka/Pak Budi!):\n- ${usedDialogList.slice(-18).join("\n- ").slice(0, 1400)}`
               : "";
+            const storyLedgerBlock = (!isAmbientRun && allScenes.length)
+              ? buildStoryStateLedger(allScenes, isLiveSpeechRun)
+              : "";
+            const continuityRulesBlock = isAmbientRun
+              ? ""
+              : `\nATURAN KONTINUITAS & LOGIKA DIALOG (WAJIB DIPATUHI):\n- SEBAB-AKIBAT: Setiap baris balasan WAJIB menanggapi langsung kalimat sebelumnya (DILARANG membalas tuduhan/fakta yang belum diucapkan!).\n- TRANSISI TOPIK: Jika muncul benda/topik baru (mis. uang kembalian), WAJIB dikaitkan ke tujuan utama scene sebelumnya (mis. saat mengubek sofa mencari remot).\n- WAKTU & LOKASI KONSISTEN: DILARANG kontradiktif dengan scene sebelumnya (mis. "baru tadi pegang" ≠ "tadi malam taruh di meja makan").\n- KATA GANTI KONSISTEN: Kunci gaya sebut per tokoh (jika menyebut diri "Bapak/Mak", jangan campur dengan "-ku/aku/saya").\n- VARIASI EMOSI: Jangan ulang label emotion yang sama persis pada 2 scene berurutan.`;
             const continuity = isAmbientRun
               ? (allScenes.length ? `Lanjutkan atmosfer & pencahayaan dari Scene ${allScenes[allScenes.length - 1].sceneNumber} secara harmonis, dengan sudut kamera atau jarak makro berbeda namun warna & cuaca seragam agar cocok di-crossfade.` : `Buka dengan komposisi alam paling menenangkan & jernih (tripod stabil, gerak air/hujan langsung terasa di detik 0).`)
               : (allScenes.length
-                ? `Adegan sebelumnya berakhir pada: "${allScenes[allScenes.length - 1].dialogue.slice(0, 140)}". ${isLiveSpeechRun ? "Lanjutkan kalimat ceramah/orasi secara langsung & menyambung (JANGAN mengulang salam atau pembukaan baru!)." : "Lanjutkan konflik/cerita ke beat BARU secara mulus."}${usedDialogBlock}`
-                : (hookContext ? `Buka dengan hook/konteks berikut: "${hookContext}".` : `Buka dengan hook ${lockedDur} detik pertama yang kuat.`));
+                ? `Adegan sebelumnya berakhir pada: "${allScenes[allScenes.length - 1].dialogue.slice(0, 140)}". ${isLiveSpeechRun ? "Lanjutkan kalimat ceramah/orasi secara langsung & menyambung (JANGAN mengulang salam atau pembukaan baru!)." : "Lanjutkan konflik/cerita ke beat BARU secara mulus & logis."}${storyLedgerBlock}${usedDialogBlock}${continuityRulesBlock}`
+                : `${hookContext ? `Buka dengan hook/konteks berikut: "${hookContext}".` : `Buka dengan hook ${lockedDur} detik pertama yang kuat.`}${continuityRulesBlock}`);
             const dirProf = getDirectorProfileObj();
             const jawaDirectiveTxt = isAmbientRun ? "" : buildJawaProDirectiveBlock();
             const brandDirectiveTxt = isAmbientRun ? "" : buildBrandDirectiveBlock();
@@ -5536,7 +5620,12 @@
           state.expandAllScenes = false;
           state.editingTitle = false;
           const dupDlgWarnings = isAmbientRun ? [] : detectDuplicateDialogues(allScenes);
+          if (!isAmbientRun) {
+            const fixedComedy = fixComedyVoicesInStoryboard(state.currentStoryboard);
+            if (fixedComedy > 0) logDiag(`Smart Comedy Voice Lock: ${fixedComedy} slot suara dokumenter/berbisik otomatis dialihkan ke suara lincah.`, "ok");
+          }
           state.currentStoryboard.duplicateDialogueWarnings = dupDlgWarnings;
+          state.currentStoryboard.dialogueContinuity = isAmbientRun ? null : analyzeDialogueContinuityLocal(state.currentStoryboard);
           registerEpisodeStoryboard(state.currentStoryboard);
           if (dupDlgWarnings.length) {
             logDiag(`Detektor Duplikat Dialog: ditemukan ${dupDlgWarnings.length} pasangan dialog mirip antar-scene.`, "warn");
@@ -5565,6 +5654,9 @@
           }
           showToast(`Storyboard ${allScenes.length} adegan × 4 shot selesai!`);
           maybeAutoSaveStoryboardToDrive(state.currentStoryboard);
+          if (!isAmbientRun && state.scriptDoctorAuto && allScenes.length >= 2) {
+            setTimeout(() => runAiScriptDoctor(state.currentStoryboard, { silentAuto: true }), 450);
+          }
         } catch (err) {
           clearActiveLoadingTimer();
           if (allScenes.length) {
@@ -6740,6 +6832,422 @@
           }
         }
         return warnings.slice(0, 8);
+      }
+
+      // v2.56.0 — Layer 1: Compact Story State Ledger (0 extra tokens across batches)
+      function buildStoryStateLedger(allScenes, isLiveSpeechRun = false) {
+        if (!Array.isArray(allScenes) || !allScenes.length) return "";
+        const first = allScenes[0];
+        const last = allScenes[allScenes.length - 1];
+        const recent = allScenes.slice(-2);
+        const goalTxt = String(first?.dialogue || first?.subtitleTranslation || "").trim().slice(0, 120);
+        const propTxt = String(last?.propStateEnd || last?.propStateStart || "").trim().slice(0, 120);
+        const posTxt = [last?.screenLeft ? `Kiri=${last.screenLeft}` : "", last?.screenRight ? `Kanan=${last.screenRight}` : ""].filter(Boolean).join(" | ");
+        const lastEmotions = [];
+        const transcriptLines = [];
+        recent.forEach(sc => {
+          const turns = Array.isArray(sc?.dialogueLines) && sc.dialogueLines.length
+            ? sc.dialogueLines
+            : (sc?.dialogue ? [{ speaker: sc.speaker, line: sc.dialogue, emotion: "" }] : []);
+          turns.forEach(t => {
+            const em = String(t?.emotion || "").trim();
+            if (sc === last && em) lastEmotions.push(em);
+            const ln = String(t?.line || "").trim().slice(0, 110);
+            if (ln) transcriptLines.push(`  • Sc ${sc.sceneNumber} ${t.speaker || sc.speaker || "Tokoh"}${em ? ` (${em})` : ""}: "${ln}"`);
+          });
+        });
+        const lines = [];
+        if (goalTxt && !isLiveSpeechRun) lines.push(`- Tujuan/Konflik Awal (Sc 1): "${goalTxt}"`);
+        if (propTxt) lines.push(`- Status Objek/Properti Akhir (Sc ${last.sceneNumber}): ${propTxt}`);
+        if (posTxt) lines.push(`- Posisi Layar Terkunci: ${posTxt}`);
+        if (transcriptLines.length) lines.push(`- Jejak Percakapan Terakhir (cek siapa bilang apa & fakta waktu!):\n${transcriptLines.join("\n")}`);
+        if (lastEmotions.length) lines.push(`- Emosi Scene ${last.sceneNumber} (JANGAN ulang sama persis di scene berikut!): ${[...new Set(lastEmotions)].join(", ")}`);
+        return lines.length ? `\nSTORY STATE LEDGER (SUMBER KEBENARAN KONTINUITAS):\n${lines.join("\n")}` : "";
+      }
+
+      // v2.56.0 — Layer 2: Zero-Token Local Dialogue Continuity Detector (runs instant in browser)
+      function analyzeDialogueContinuityLocal(sb) {
+        if (!sb || !Array.isArray(sb.scenes) || !sb.scenes.length) {
+          return { active: false, status: "OK", score: 100, issues: [] };
+        }
+        if (sb.format === "PURE_AMBIENT" || sb.directorProfile === "NATURE_SLOW" || sb?.ambientMeta?.isAmbient) {
+          return { active: false, status: "OK", score: 100, issues: [] };
+        }
+        const issues = [];
+        const isComedy = isComedyDialogueContext(sb);
+        const emotionCounts = new Map();
+        const prevSceneEmotions = new Map();
+        const pronounBySpeaker = new Map(); // speaker -> { first: [{scene, sample}], title: [{scene, sample}] }
+        const timeMentions = []; // { scene, speaker, kind: "RECENT"|"PAST", phrase, line }
+        const flaggedVoices = new Set();
+
+        const recentRe = /\b(baru tadi|barusan|baru saja|tadi banget|sebentar tadi|baru aja|tadi dipegang|baru pegang)\b/i;
+        const pastRe = /\b(tadi malam|semalam|kemarin|kemaren|minggu lalu|bulan lalu|tadi pagi banget)\b/i;
+        const objRe = /\b(remot|remote|dompet|kunci|hp|ponsel|handphone|uang|kacamata|tas|surat|sepatu|baju|buku|majalah|ac|tv)\b/i;
+        const titleSelfSubjectRe = (sp) => {
+          const base = String(sp || "").trim().toLowerCase().split(/\s+/);
+          const role = base.find(w => /^(bapak|pak|ayah|ibu|bu|mak|emak|mbah|kak|kakak|abang|bang|om|tante|nenek|kakek)$/.test(w));
+          if (!role) return null;
+          const groupMap = {
+            pak: "(?:bapak|pak)", bapak: "(?:bapak|pak)",
+            bu: "(?:ibu|bu)", ibu: "(?:ibu|bu)",
+            mak: "(?:emak|mak)", emak: "(?:emak|mak)",
+            bang: "(?:abang|bang)", abang: "(?:abang|bang)",
+            kak: "(?:kakak|kak)", kakak: "(?:kakak|kak)"
+          };
+          const pat = groupMap[role] || role;
+          return new RegExp(`\\b${pat}\\s+(taruh|pegang|simpan|lihat|cari|beli|ambil|bawa|punya|tahu|gak|nggak|tidak|bukan|udah|sudah|baru|mau|jangan|lupa|inget|ingat|rasa|bilang)\\b`, "i");
+        };
+
+        sb.scenes.forEach((sc) => {
+          if (!sc || sc.speaker === "AMBIENT") return;
+          const scNum = sc.sceneNumber;
+          const dur = Math.max(2, parseInt(sc.durationSec, 10) || 10);
+          const turns = Array.isArray(sc.dialogueLines) && sc.dialogueLines.length
+            ? sc.dialogueLines
+            : (sc.dialogue ? [{ speaker: sc.speaker, voiceId: sc.suggestedVoiceId, line: sc.dialogue, emotion: "" }] : []);
+
+          const thisSceneEmotions = new Map();
+          let totalWords = 0;
+
+          turns.forEach((dl) => {
+            const sp = String(dl?.speaker || sc.speaker || "Tokoh").trim();
+            const spKey = sp.toLowerCase();
+            const line = String(dl?.line || "").trim();
+            const em = String(dl?.emotion || "").trim().toLowerCase();
+            const vid = String(dl?.voiceId || sc.suggestedVoiceId || "").trim();
+            if (line) totalWords += line.split(/\s+/).filter(Boolean).length;
+
+            // 1. Emotion repetition tracking
+            if (em && em.length >= 4 && !/^(natural|neutral|normal)$/.test(em)) {
+              emotionCounts.set(em, (emotionCounts.get(em) || 0) + 1);
+              thisSceneEmotions.set(em, sp);
+            }
+
+            // 2. Pronoun mixing per speaker
+            if (line) {
+              const cleanNoQuotes = line.replace(/[“”"'.,!?]/g, " ");
+              const tRe = titleSelfSubjectRe(sp);
+              const hasTitleSelf = tRe ? tRe.test(cleanNoQuotes) : false;
+              if (!pronounBySpeaker.has(spKey)) pronounBySpeaker.set(spKey, { name: sp, first: [], title: [] });
+              const bucket = pronounBySpeaker.get(spKey);
+              const firstMatches = [...cleanNoQuotes.matchAll(/\b(aku|gue|gw|saya|[a-z]{3,}ku)\b/gi)];
+              const hitFirst = firstMatches.find(m => !/^(buku|baku|saku|kuku|laku|taku|daku|suku|duku|kaku|paku|beku|tunggu|terlalu)$/i.test(m[0]));
+              if (hitFirst) {
+                bucket.first.push({ scene: scNum, word: hitFirst[0] });
+              }
+              if (hasTitleSelf) {
+                const m2 = cleanNoQuotes.match(tRe);
+                if (m2) bucket.title.push({ scene: scNum, word: m2[0] });
+              }
+
+              // 3. Time mention tracking
+              const rm = line.match(recentRe);
+              const pm = line.match(pastRe);
+              const om = line.match(objRe);
+              if (rm) timeMentions.push({ scene: scNum, speaker: sp, kind: "RECENT", phrase: rm[0], obj: om ? om[0].toLowerCase() : "" });
+              if (pm) timeMentions.push({ scene: scNum, speaker: sp, kind: "PAST", phrase: pm[0], obj: om ? om[0].toLowerCase() : "" });
+            }
+
+            // 4. Comedy slow/whispery voice check
+            if (isComedy && vid && COMEDY_AVOID_VOICES.has(vid)) {
+              const fKey = `${spKey}:${vid}`;
+              if (!flaggedVoices.has(fKey)) {
+                flaggedVoices.add(fKey);
+                issues.push({
+                  sceneNumber: scNum,
+                  code: "COMEDY_VOICE",
+                  severity: "WARN",
+                  message: `${sp} memakai suara "${vid}" (dokumenter/berbisik) di cerita komedi — disarankan suara lincah (Puck/Achird/Umbriel/Sadachbia).`
+                });
+              }
+            }
+          });
+
+          // Check consecutive scene duplicate emotion
+          thisSceneEmotions.forEach((sp, em) => {
+            if (prevSceneEmotions.has(em)) {
+              issues.push({
+                sceneNumber: scNum,
+                code: "EMOTION_REPEAT",
+                severity: "WARN",
+                message: `Emosi "${em}" terulang berurutan dari scene sebelumnya (buat akting lebih bervariasi).`
+              });
+            }
+          });
+          prevSceneEmotions.clear();
+          thisSceneEmotions.forEach((sp, em) => prevSceneEmotions.set(em, sp));
+
+          // 5. Rough word-pace check (skip if 1 tiny scene without speech)
+          if (totalWords > 0 && sb.format !== "PURE_AMBIENT") {
+            const maxAllowed = Math.round(dur * 3.3);
+            if (totalWords > maxAllowed) {
+              issues.push({
+                sceneNumber: scNum,
+                code: "WORD_PACE",
+                severity: "WARN",
+                message: `Dialog terlalu padat (${totalWords} kata untuk ${dur} dtk; ideal ±${Math.round(dur * 1.8)}–${Math.round(dur * 2.5)} kata).`
+              });
+            }
+          }
+        });
+
+        // Overall excessive emotion repetition (>= 3 times)
+        emotionCounts.forEach((cnt, em) => {
+          if (cnt >= 3) {
+            issues.push({
+              sceneNumber: null,
+              code: "EMOTION_OVERUSE",
+              severity: "WARN",
+              message: `Label emosi "${em}" dipakai ${cnt}× dalam 1 video — variasi ekspresi akan jauh lebih hidup.`
+            });
+          }
+        });
+
+        // Pronoun shift per speaker
+        pronounBySpeaker.forEach((b) => {
+          if (b.first.length && b.title.length) {
+            issues.push({
+              sceneNumber: b.first[0].scene,
+              code: "PRONOUN_MIX",
+              severity: "WARN",
+              message: `Kata ganti ${b.name} bercampur: "${b.first[0].word}" (Sc ${b.first[0].scene}) vs "${b.title[0].word}" (Sc ${b.title[0].scene}).`
+            });
+          }
+        });
+
+        // Rough time contradiction across scenes
+        const recentHits = timeMentions.filter(t => t.kind === "RECENT");
+        const pastHits = timeMentions.filter(t => t.kind === "PAST");
+        if (recentHits.length && pastHits.length) {
+          const sameSpOrObj = recentHits.find(r => pastHits.some(p =>
+            p.scene !== r.scene && (p.speaker.toLowerCase() === r.speaker.toLowerCase() || (r.obj && p.obj && r.obj === p.obj))
+          ));
+          if (sameSpOrObj) {
+            const pMatch = pastHits.find(p => p.scene !== sameSpOrObj.scene && (p.speaker.toLowerCase() === sameSpOrObj.speaker.toLowerCase() || (sameSpOrObj.obj && p.obj === sameSpOrObj.obj)));
+            issues.push({
+              sceneNumber: pMatch.scene,
+              code: "TIME_CLASH",
+              severity: "WARN",
+              message: `Potensi kontradiksi waktu: Sc ${sameSpOrObj.scene} "${sameSpOrObj.phrase}" vs Sc ${pMatch.scene} "${pMatch.phrase}" (${pMatch.speaker}).`
+            });
+          }
+        }
+
+        // Deduplicate & cap cleanly
+        const dedup = [];
+        const seen = new Set();
+        issues.forEach(is => {
+          const k = `${is.code}:${is.sceneNumber}:${is.message}`;
+          if (!seen.has(k)) { seen.add(k); dedup.push(is); }
+        });
+        const finalIssues = dedup.slice(0, 10);
+        const score = Math.max(40, 100 - finalIssues.length * 9);
+        return {
+          active: true,
+          status: finalIssues.length ? "WARN" : "OK",
+          score,
+          comedyVoiceCount: finalIssues.filter(x => x.code === "COMEDY_VOICE").length,
+          issues: finalIssues
+        };
+      }
+
+      // v2.56.0 — Layer 3: AI Script Doctor (1 compact dialogue-only call, 100% free via user's BYOK router!)
+      async function runAiScriptDoctor(sb, opts = {}) {
+        if (!sb || !Array.isArray(sb.scenes) || sb.scenes.length < 2) {
+          if (!opts.silentAuto) showToast("Minimal butuh 2 scene untuk Audit Dialog.");
+          return;
+        }
+        if (sb.format === "PURE_AMBIENT" || sb.directorProfile === "NATURE_SLOW" || sb?.ambientMeta?.isAmbient) {
+          return;
+        }
+        if (state.scriptDoctorBusy) return;
+        state.scriptDoctorBusy = true;
+        if (!opts.silentAuto) {
+          state.scriptDoctorOpen = true;
+          renderStoryboardUI();
+        }
+        const outEl = document.getElementById("scriptDoctorOut");
+        if (outEl) renderLoading(outEl, "🩺 AI Script Doctor sedang mengaudit alur & logika dialog (hemat ~85% token, tanpa prompt gambar)...");
+        try {
+          const localEval = analyzeDialogueContinuityLocal(sb);
+          const dupWarnings = detectDuplicateDialogues(sb.scenes);
+          const compactScenes = sb.scenes.map(sc => ({
+            sceneNumber: sc.sceneNumber,
+            durationSec: sc.durationSec || 10,
+            propStateStart: String(sc.propStateStart || "").slice(0, 90),
+            propStateEnd: String(sc.propStateEnd || "").slice(0, 90),
+            dialogueLines: Array.isArray(sc.dialogueLines) && sc.dialogueLines.length
+              ? sc.dialogueLines.map(dl => ({
+                speaker: String(dl?.speaker || sc.speaker || "Tokoh").trim(),
+                voiceId: String(dl?.voiceId || sc.suggestedVoiceId || "Puck").trim(),
+                line: String(dl?.line || "").trim(),
+                emotion: String(dl?.emotion || "natural").trim()
+              }))
+              : [{
+                speaker: String(sc.speaker || "Tokoh").trim(),
+                voiceId: String(sc.suggestedVoiceId || "Puck").trim(),
+                line: String(sc.dialogue || "").trim(),
+                emotion: "natural"
+              }]
+          }));
+          const clueLines = [
+            ...localEval.issues.map(x => `- [Lokal ${x.code}${x.sceneNumber ? ` Sc ${x.sceneNumber}` : ""}] ${x.message}`),
+            ...dupWarnings.map(w => `- [Duplikat Sc ${w.sceneA}↔${w.sceneB}] ${w.similarityPct}% mirip: "${w.lineA.slice(0, 70)}"`)
+          ].join("\n") || "(tidak ada petunjuk lokal otomatis)";
+
+          const isComedy = isComedyDialogueContext(sb);
+          const prompt = `Kamu adalah Script Doctor profesional (Editor Dialog Serial/Video Pendek Indonesia).
+TUGAS: Audit dan perbaiki HANYA teks dialog & label emosi agar cerita 100% LOGIS, MENGALIR, dan NATURAL (JANGAN ubah jumlah scene, nama tokoh, atau objek utama cerita!).
+Judul: "${sb.title || ""}" | Genre: "${sb.genre || ""}" | Gaya: ${isComedy ? "KOMEDI / NATURAL TEKTOKAN" : "DRAMA / STORYTELLING NATURAL"}
+
+CHECKLIST WAJIB (6 POIN):
+1. Lompat topik/transisi: tiap scene wajib terhubung ke tujuan utama (mis. jika menemukan benda lain saat mencari remot, sebut transisinya!).
+2. Respons tidak nyambung / tuduhan fiktif: balasan WAJIB menjawab kalimat tepat sebelumnya (mis. jangan bilang "jangan nuduh!" kalau tidak ada tuduhan).
+3. Kontradiksi waktu & lokasi: konsisten dari Scene 1 sampai akhir (mis. "baru tadi pegang" ≠ "tadi malam taruh di meja makan").
+4. Konsistensi kata ganti per tokoh: jangan campur "Bapak/Mak" dengan "-ku/aku/saya" pada tokoh yang sama tanpa alasan.
+5. Variasi emosi/acting: dilarang mengulang label emotion yang sama pada 2 scene berurutan atau berlebihan (buat hidup & spesifik).
+6. Durasi pas: tiap scene ±1.8–2.5 kata per detik durationSec, bahasa lisan cair & alami.
+
+PETUNJUK OTOMATIS LOKAL:
+${clueLines}
+
+DATA DIALOG SAAT INI (COMPACT):
+${JSON.stringify(compactScenes)}
+
+INSTRUKSI KELUARAN:
+- Isi "revisions" HANYA untuk sceneNumber yang memang perlu diperbaiki (jangan kembalikan scene yang sudah bagus!).
+- Pertahankan speaker & voiceId yang ada${isComedy ? " (ganti Enceladus/Charon/Orus/Algenib/Achernar ke Puck/Achird/Umbriel/Sadachbia/Laomedeia bila muncul)" : ""}.
+- Berikan penjelasan singkat & jujur dalam Bahasa Indonesia.`;
+
+          const schema = {
+            type: "OBJECT",
+            properties: {
+              score: { type: "INTEGER" },
+              verdict: { type: "STRING" },
+              summary: { type: "STRING" },
+              issues: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    sceneNumber: { type: "INTEGER" },
+                    type: { type: "STRING" },
+                    message: { type: "STRING" }
+                  },
+                  required: ["sceneNumber", "type", "message"]
+                }
+              },
+              revisions: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    sceneNumber: { type: "INTEGER" },
+                    reason: { type: "STRING" },
+                    dialogueLines: {
+                      type: "ARRAY",
+                      items: {
+                        type: "OBJECT",
+                        properties: {
+                          speaker: { type: "STRING" },
+                          voiceId: { type: "STRING" },
+                          line: { type: "STRING" },
+                          emotion: { type: "STRING" }
+                        },
+                        required: ["speaker", "voiceId", "line", "emotion"]
+                      }
+                    }
+                  },
+                  required: ["sceneNumber", "reason", "dialogueLines"]
+                }
+              }
+            },
+            required: ["score", "verdict", "summary", "issues", "revisions"]
+          };
+
+          const res = await callGeminiJson(prompt, schema, {
+            lightMode: true,
+            validate: (d) => typeof d?.summary === "string" && Array.isArray(d?.revisions)
+          });
+
+          const cleanRevs = (Array.isArray(res.revisions) ? res.revisions : [])
+            .filter(r => r && sb.scenes.some(sc => Number(sc.sceneNumber) === Number(r.sceneNumber)) && Array.isArray(r.dialogueLines) && r.dialogueLines.length)
+            .map(r => ({
+              sceneNumber: Number(r.sceneNumber),
+              reason: String(r.reason || "Perbaikan kontinuitas dialog").trim(),
+              dialogueLines: r.dialogueLines.map(dl => ({
+                speaker: String(dl?.speaker || "Tokoh").trim(),
+                voiceId: String(dl?.voiceId || "Puck").trim(),
+                line: String(dl?.line || "").trim(),
+                emotion: String(dl?.emotion || "natural").trim()
+              })).filter(dl => dl.line)
+            }))
+            .filter(r => r.dialogueLines.length > 0);
+
+          sb.scriptDoctorReport = {
+            checkedAt: Date.now(),
+            score: Math.max(0, Math.min(100, parseInt(res.score, 10) || localEval.score)),
+            verdict: cleanRevs.length ? String(res.verdict || "PERLU REVISI").toUpperCase() : String(res.verdict || "AMAN").toUpperCase(),
+            summary: String(res.summary || "").trim(),
+            issues: Array.isArray(res.issues) ? res.issues.slice(0, 10) : [],
+            revisions: cleanRevs
+          };
+          if (opts.silentAuto && cleanRevs.length > 0) {
+            state.scriptDoctorOpen = true;
+            logDiag(`AI Script Doctor (Auto): menemukan ${cleanRevs.length} scene yang disarankan revisi dialog.`, "warn");
+          } else if (opts.silentAuto) {
+            logDiag(`AI Script Doctor (Auto): dialog sudah rapi (Skor ${sb.scriptDoctorReport.score}/100).`, "ok");
+          } else {
+            showToast(cleanRevs.length ? `Audit selesai: ${cleanRevs.length} scene bisa dirapikan!` : `Dialog sudah mulus! (Skor ${sb.scriptDoctorReport.score}/100)`);
+          }
+        } catch (err) {
+          logDiag(`AI Script Doctor gagal: ${String(err?.message || err).slice(0, 90)}`, "warn");
+          if (!opts.silentAuto) showToast(`Gagal audit dialog: ${String(err?.message || err).slice(0, 70)}`);
+        } finally {
+          state.scriptDoctorBusy = false;
+          renderStoryboardUI();
+        }
+      }
+
+      function applyScriptDoctorRevisions(sb) {
+        const rep = sb?.scriptDoctorReport;
+        if (!rep || !Array.isArray(rep.revisions) || !rep.revisions.length) return 0;
+        const validVoiceIds = new Set(VOICE_PERSONAS.map(v => v.id));
+        let applied = 0;
+        rep.revisions.forEach(rev => {
+          const target = sb.scenes.find(sc => Number(sc.sceneNumber) === Number(rev.sceneNumber));
+          if (!target || !Array.isArray(rev.dialogueLines) || !rev.dialogueLines.length) return;
+          const oldLines = Array.isArray(target.dialogueLines) ? target.dialogueLines : [];
+          target.dialogueLines = rev.dialogueLines.map((dl, idx) => {
+            const fallbackVoice = (oldLines[idx]?.voiceId && validVoiceIds.has(oldLines[idx].voiceId)) ? oldLines[idx].voiceId : (target.suggestedVoiceId || "Puck");
+            const safeVoice = validVoiceIds.has(dl.voiceId) ? dl.voiceId : fallbackVoice;
+            return {
+              speaker: String(dl.speaker || oldLines[idx]?.speaker || target.speaker || "Tokoh").trim(),
+              voiceId: safeVoice,
+              line: String(dl.line || "").trim(),
+              emotion: String(dl.emotion || "natural").trim()
+            };
+          });
+          target.dialogue = target.dialogueLines.map(dl => dl.line).join(" ").trim();
+          if (target.dialogueLines[0]?.speaker) target.speaker = target.dialogueLines[0].speaker;
+          if (target.dialogueLines[0]?.voiceId) target.suggestedVoiceId = target.dialogueLines[0].voiceId;
+          applied++;
+        });
+        syncDialogueVoicesWithDna(sb);
+        sb.duplicateDialogueWarnings = detectDuplicateDialogues(sb.scenes);
+        sb.scriptDoctorReport = {
+          ...rep,
+          appliedAt: Date.now(),
+          revisions: [],
+          verdict: "DITERAPKAN",
+          summary: `${applied} scene dialog berhasil diperbaiki. Gambar utama, shot S1–S4, dan prompt visual 100% aman!`
+        };
+        registerEpisodeStoryboard(sb);
+        maybeAutoSaveStoryboardToDrive(sb);
+        renderStoryboardUI();
+        showToast(`✓ ${applied} scene dialog diperbaiki (gambar & shot S1–S4 aman!).`);
+        return applied;
       }
 
       function buildHollywoodPosterPrompt(sb) {
@@ -11469,9 +11977,12 @@
         }
         const hookEval = scoreViralHook(sb);
         const etqEval = isAmbientSbUi ? { issues: [] } : analyzeDialogueEtiquette(sb);
+        const contEval = isAmbientSbUi ? { active: false, status: "OK", score: 100, issues: [] } : analyzeDialogueContinuityLocal(sb);
         const dalilEval = isAmbientSbUi ? { status: "NONE", label: "" } : analyzeDalilVerification(sb);
         const njAlignEval = isAmbientSbUi ? { active: false, status: "NONE", label: "", issues: [] } : evaluateNjAlignment(sb);
         const missingShotScenesCount = sb.scenes.filter(sc => !Array.isArray(sc.shots) || sc.shots.length < 4).length;
+        const sdRep = sb.scriptDoctorReport || null;
+        const sdPendingCount = Array.isArray(sdRep?.revisions) ? sdRep.revisions.length : 0;
         const inspectorCard = el("div", { className: "card", style: "border-color:var(--outline-var);padding:12px;gap:8px" },
           el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between" },
             el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
@@ -11481,6 +11992,13 @@
                 style: etqEval.issues.length ? "background:#FEF3C7;color:#92400E" : "",
                 text: isAmbientSbUi ? "✓ Zero-VO (Ambient)" : (etqEval.issues.length ? `⚠ ${etqEval.issues.length} Sapaan Perlu Cek` : "✓ Sapaan Sopan")
               }),
+              contEval.active ? el("button", {
+                type: "button",
+                className: contEval.issues.length || sdPendingCount ? "badge" : "status-pill-on",
+                style: `cursor:pointer;${(contEval.issues.length || sdPendingCount) ? "background:#FEF3C7;color:#92400E;border-color:#F59E0B" : ""}`,
+                text: sdPendingCount ? `🩺 Revisi ${sdPendingCount} Sc` : (contEval.issues.length ? `🧠 Dialog: ${contEval.issues.length} Isu` : "🧠 Dialog OK"),
+                onClick: () => { state.scriptDoctorOpen = !state.scriptDoctorOpen; renderStoryboardUI(); }
+              }) : null,
               dalilEval.status !== "NONE" ? el("span", {
                 className: dalilEval.status === "VERIFIED" ? "status-pill-on" : "badge",
                 style: dalilEval.status === "WARN" ? "background:#FEE2E2;color:#991B1B;border-color:#FCA5A5" : "",
@@ -11505,6 +12023,13 @@
                 text: state.sbInspectorOpen ? "▲ Tutup Cek" : (isAmbientSbUi ? "🔍 Cek Loop & Audio" : "🔍 Cek Tata Krama & Hook"),
                 onClick: () => { state.sbInspectorOpen = !state.sbInspectorOpen; renderStoryboardUI(); }
               }),
+              (!isAmbientSbUi && sb.scenes?.length >= 2) ? el("button", {
+                className: "btn-outline", type: "button",
+                disabled: !!state.scriptDoctorBusy,
+                style: "min-height:30px;padding:3px 10px;font-size:11.5px;white-space:nowrap;border-color:var(--primary);color:var(--primary)",
+                text: state.scriptDoctorBusy ? "⏳ Mengaudit..." : "🩺 Audit & Perbaiki Dialog",
+                onClick: () => runAiScriptDoctor(sb)
+              }) : null,
               isAmbientSbUi ? el("button", {
                 className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 10px;font-size:11.5px;white-space:nowrap",
                 text: "🔊 Salin Soundscape",
@@ -11571,6 +12096,82 @@
               })
             ] : [el("div", { style: "font-size:11.5px;color:var(--primary);margin-top:2px", text: "✓ Dialog, sapaan keluarga, dan suara karakter sudah sesuai DNA." })]))
           ));
+        }
+        // v2.56.0: Compact Script Doctor Drawer (Local 0-token checks + AI Audit & Before/After 1-Click Fix)
+        if (!isAmbientSbUi && (state.scriptDoctorOpen || sdPendingCount > 0)) {
+          const sdOut = el("div", { id: "scriptDoctorOut", style: "display:flex;flex-direction:column;gap:6px" });
+          const sdBox = el("div", {
+            id: "scriptDoctorPanel",
+            style: `background:${sdPendingCount || contEval.issues.length ? "#FFFBEB" : "rgba(11,66,50,0.06)"};border:1px solid ${sdPendingCount || contEval.issues.length ? "#F59E0B" : "rgba(11,66,50,0.22)"};border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:7px`
+          },
+            el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap" },
+              el("strong", { style: "font-size:12px;color:var(--primary)", text: `🩺 Script Doctor — Kontinuitas Dialog${sdRep ? ` • Skor AI ${sdRep.score}/100 (${sdRep.verdict})` : ` • Cek Lokal ${contEval.score}/100`}` }),
+              el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+                el("label", { className: "row", style: "cursor:pointer;font-size:10.5px;align-items:center;gap:4px;color:var(--secondary)" },
+                  el("input", {
+                    type: "checkbox",
+                    checked: !!state.scriptDoctorAuto,
+                    onChange: (ev) => {
+                      state.scriptDoctorAuto = !!ev.target.checked;
+                      safeSetStorage(STORAGE_KEYS.SCRIPT_DOCTOR_AUTO, state.scriptDoctorAuto ? "true" : "false");
+                      showToast(state.scriptDoctorAuto ? "Auto-Audit AI aktif tiap selesai generate." : "Auto-Audit AI dimatikan (hemat kuota).");
+                    }
+                  }),
+                  el("span", { text: "Auto-Audit AI" })
+                ),
+                contEval.comedyVoiceCount > 0 ? el("button", {
+                  className: "btn-outline", type: "button", style: "min-height:28px;padding:2px 9px;font-size:11px;white-space:nowrap",
+                  text: "🔊 Rapikan Suara Komedi",
+                  onClick: () => {
+                    const fx = fixComedyVoicesInStoryboard(sb, { forceComedy: true, overrideDna: true });
+                    renderStoryboardUI();
+                    showToast(fx ? `${fx} slot suara komedi diganti ke suara lincah!` : "Semua suara sudah sesuai.");
+                  }
+                }) : null,
+                el("button", {
+                  className: "btn-ghost", type: "button", style: "min-height:26px;padding:1px 7px;font-size:11px",
+                  text: "Tutup",
+                  onClick: () => { state.scriptDoctorOpen = false; renderStoryboardUI(); }
+                })
+              )
+            ),
+            contEval.issues.length ? el("div", { style: "display:flex;flex-direction:column;gap:2px" },
+              el("strong", { style: "font-size:11px;color:#92400E", text: `Temuan Lokal Otomatis (0 token API — ${contEval.issues.length}):` }),
+              ...contEval.issues.map(is => el("div", { style: "font-size:11px;color:#78350F", text: `• ${is.sceneNumber ? `Sc ${is.sceneNumber}: ` : ""}${is.message}` }))
+            ) : el("div", { style: "font-size:11px;color:#166534;font-weight:600", text: "✓ Cek lokal 0-token bersih: variasi emosi, kata ganti, waktu, dan suara aman." }),
+            sdRep ? el("div", { style: "display:flex;flex-direction:column;gap:5px;padding-top:4px;border-top:1px solid rgba(0,0,0,0.08)" },
+              el("div", { style: "font-size:11.5px;color:var(--secondary)", text: `Ringkasan AI: ${sdRep.summary}` }),
+              ...(Array.isArray(sdRep.issues) && sdRep.issues.length ? sdRep.issues.slice(0, 6).map(x => el("div", { style: "font-size:10.5px;color:#92400E", text: `• Sc ${x.sceneNumber} [${x.type}]: ${x.message}` })) : []),
+              sdPendingCount > 0 ? el("div", { style: "display:flex;flex-direction:column;gap:6px;margin-top:2px" },
+                ...sdRep.revisions.map(rev => {
+                  const orig = sb.scenes.find(sc => Number(sc.sceneNumber) === Number(rev.sceneNumber));
+                  const beforeTxt = orig ? (Array.isArray(orig.dialogueLines) && orig.dialogueLines.length ? orig.dialogueLines.map(d => `${d.speaker}: "${d.line}" (${d.emotion || "-"})`).join(" / ") : (orig.dialogue || "")) : "";
+                  const afterTxt = rev.dialogueLines.map(d => `${d.speaker}: "${d.line}" (${d.emotion || "-"})`).join(" / ");
+                  return el("div", { style: "background:var(--surface);border:1px solid var(--outline-var);border-radius:8px;padding:7px 9px;display:flex;flex-direction:column;gap:3px;font-size:11px" },
+                    el("strong", { style: "color:var(--primary)", text: `Scene ${rev.sceneNumber} — ${rev.reason}` }),
+                    el("div", { style: "color:#991B1B;opacity:0.9", text: `Sebelum: ${beforeTxt}` }),
+                    el("div", { style: "color:#166534;font-weight:600", text: `Sesudah: ${afterTxt}` })
+                  );
+                }),
+                el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+                  el("button", {
+                    className: "btn-primary", type: "button",
+                    style: "min-height:34px;padding:4px 12px;font-size:11.5px;white-space:nowrap",
+                    text: `✓ Terapkan Revisi ${sdPendingCount} Scene (Gambar & Shot Aman!)`,
+                    onClick: () => applyScriptDoctorRevisions(sb)
+                  }),
+                  el("button", {
+                    className: "btn-outline", type: "button",
+                    style: "min-height:34px;padding:4px 10px;font-size:11px",
+                    text: "Abaikan",
+                    onClick: () => { sb.scriptDoctorReport = null; renderStoryboardUI(); }
+                  })
+                )
+              ) : null
+            ) : el("div", { style: "font-size:11px;color:var(--muted)", text: "Klik '🩺 Audit & Perbaiki Dialog' di atas untuk audit logika 6-poin gratis (hanya kirim teks dialog tanpa gambar/shot)." }),
+            sdOut
+          );
+          inspectorCard.appendChild(sdBox);
         }
         // v2.32.0: Kartu Dalil Card PNG Siap Video (VIA, Ceramah, Podcast) + Cue Scene
         if (!isAmbientSbUi && dalilEval.scope !== "OFF") {

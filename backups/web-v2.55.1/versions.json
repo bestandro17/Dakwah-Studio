@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-29",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.55.1",
+      "path": "../web/",
+      "note": "TKS Studio v2.55.1 — Smart cooldown kuota harian Cloudflare (4006) agar produksi otomatis melompati akun yang habis ke Akun #2–#10 + deteksi jelas Worker v1 vs v2."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.55.1",
+      "path": "../beta/",
+      "note": "TKS Studio v2.55.1 — Smart cooldown kuota harian Cloudflare (4006) agar produksi otomatis melompati akun yang habis ke Akun #2–#10 + deteksi jelas Worker v1 vs v2."
+    }
+  ]
+}

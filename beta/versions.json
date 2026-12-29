@@ -4,16 +4,16 @@
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.55.1",
+      "version": "v2.56.0",
       "path": "../web/",
-      "note": "TKS Studio v2.55.1 — Smart cooldown kuota harian Cloudflare (4006) agar produksi otomatis melompati akun yang habis ke Akun #2–#10 + deteksi jelas Worker v1 vs v2."
+      "note": "TKS Studio v2.56.0 — Story State Ledger, detektor kontinuitas dialog lokal (0 token), AI Script Doctor 1-klik (hanya teks dialog, gambar & shot aman!), dan Smart Comedy Voice Lock."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.55.1",
+      "version": "v2.56.0",
       "path": "../beta/",
-      "note": "TKS Studio v2.55.1 — Smart cooldown kuota harian Cloudflare (4006) agar produksi otomatis melompati akun yang habis ke Akun #2–#10 + deteksi jelas Worker v1 vs v2."
+      "note": "TKS Studio v2.56.0 — Story State Ledger, detektor kontinuitas dialog lokal (0 token), AI Script Doctor 1-klik (hanya teks dialog, gambar & shot aman!), dan Smart Comedy Voice Lock."
     }
   ]
 }
