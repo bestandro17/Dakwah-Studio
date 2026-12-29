@@ -145,6 +145,7 @@
         sceneMatrixFilter: "ALL",
         quickDnaDraft: null,
         batchFilter: "PENDING",
+        batchIncludeShots: true,
         batchCooldownSec: 10,
         batchRunning: false,
         batchAbort: false,
@@ -681,7 +682,7 @@
         const hasWebWorker = list.some(x => x.kind === "WORKER_URL");
         const hasDirectOnly = list.some(x => x.kind === "DIRECT_API");
         const priorityNote = (hasWebWorker && hasDirectOnly)
-          ? el("div", { style: "font-size:11px;font-weight:700;color:#166534;background:#DCFCE7;border:1px solid #86EFAC;border-radius:8px;padding:6px 9px;margin-bottom:4px", text: "✓ Mode Web aktif: FLUX.1 otomatis memprioritaskan Worker/Proxy URL (mengabaikan Direct REST API agar bebas CORS)." })
+          ? el("div", { style: "font-size:11px;font-weight:700;color:#166534;background:#DCFCE7;border:1px solid #86EFAC;border-radius:8px;padding:6px 9px;margin-bottom:4px", text: "✓ Mode Rotasi Multi-Akun aktif: Akun ID+Token otomatis di-relay lewat 1 Worker URL (bebas CORS). Pastikan Worker Anda sudah memakai 'Salin Kode Worker' v2 agar rotasi 10 akun aktif penuh!" })
           : (!hasWebWorker && hasDirectOnly)
             ? el("div", { style: "font-size:11px;font-weight:700;color:#92400E;background:#FEF3C7;border:1px solid #F59E0B;border-radius:8px;padding:6px 9px;margin-bottom:4px", text: "ℹ Akun Direct REST API hanya jalan di APK Android (diblokir CORS browser oleh api.cloudflare.com). Di Web, isi URL Worker (https://...workers.dev) lalu klik '+ Verifikasi & Simpan Akun'." })
             : null;
@@ -690,13 +691,16 @@
             ? `${w.accountId.slice(0, 6)}…${w.accountId.slice(-4)} (API & Token)`
             : w.url.replace(/^https?:\/\//i, "").replace(/\/+$/, "").slice(0, 40);
           const tokText = w.token ? (w.token.length >= 10 ? `${w.token.slice(0, 5)}…${w.token.slice(-4)}` : "••••") : "tanpa token";
+          const isRelayReady = w.kind === "DIRECT_API" && hasWebWorker;
           const modeBadge = w.kind === "WORKER_URL"
-            ? el("span", { style: "display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#DCFCE7;color:#166534", text: "✓ Siap Web" })
-            : el("span", { style: "display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#FEF3C7;color:#92400E", text: "📱 APK Only" });
+            ? el("span", { style: "display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#DCFCE7;color:#166534", text: "✓ Worker Web" })
+            : (isRelayReady
+                ? el("span", { style: "display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#DBEAFE;color:#1E40AF", text: "🔄 Relay via Worker" })
+                : el("span", { style: "display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#FEF3C7;color:#92400E", text: "📱 APK Only" }));
           return el("div", { className: "key-row", style: "flex-wrap:wrap;align-items:center" },
             el("div", { className: "key-row-info" },
               el("strong", {}, document.createTextNode(`Akun #${idx + 1} • ${titleText}`), modeBadge),
-              el("span", { text: `Token: ${tokText}${w.kind === "DIRECT_API" ? " • Direct REST API (diblokir CORS di browser; valid di APK)" : " • Worker/Proxy URL (bebas CORS di Web)"}` })
+              el("span", { text: `Token: ${tokText}${w.kind === "DIRECT_API" ? (isRelayReady ? " • Di-relay otomatis lewat Worker URL (butuh Kode Worker v2)" : " • Direct REST API (diblokir CORS di browser; valid di APK)") : " • Worker/Proxy URL (sekaligus router relay 10 akun)"}` })
             ),
             el("div", { className: "row", style: "gap:5px" },
               el("button", {
@@ -2286,24 +2290,29 @@
         if (!check.ok) throw new Error(check.warning);
         const workers = parseCfWorkers();
         if (!workers.length) throw new Error("Belum ada URL Cloudflare Worker valid. Klik tombol Key di kanan atas untuk menambah URL Worker FLUX.1 (contoh: https://...workers.dev).");
-        // v2.54.1: Always prioritize WORKER_URL entries over DIRECT_API on Web browser (api.cloudflare.com blocks browser CORS)
-        const indexedWorkers = workers.map((w, origIdx) => ({ w, origIdx }));
-        const webWorkerEntries = indexedWorkers.filter(x => x.w.kind === "WORKER_URL");
-        const directEntries = indexedWorkers.filter(x => x.w.kind !== "WORKER_URL");
-        const orderedWorkers = webWorkerEntries.length ? [...webWorkerEntries, ...directEntries] : indexedWorkers;
+        // v2.55.0: True 10-account rotation on Web — DIRECT_API accounts auto-relay through the first WORKER_URL!
+        const relayWorker = workers.find(x => x.kind === "WORKER_URL") || null;
         const fullPrompt = negativePrompt ? `${englishPrompt}. Avoid: ${negativePrompt}` : englishPrompt;
         let lastErr = null;
-        for (let off = 0; off < orderedWorkers.length; off++) {
-          const pick = orderedWorkers[(state.cfPoolIdx + off) % orderedWorkers.length];
-          const idx = pick.origIdx;
-          const w = pick.w;
+        for (let off = 0; off < workers.length; off++) {
+          const idx = (state.cfPoolIdx + off) % workers.length;
+          const w = workers[idx];
+          const useRelay = w.kind === "DIRECT_API" && !!relayWorker;
+          const reqUrl = useRelay ? relayWorker.url : w.url;
           try {
-            logDiag(`CF Worker #${idx + 1} merender FLUX.1...`);
+            logDiag(`CF Akun #${idx + 1}${useRelay ? " (Relay via Worker)" : ""} merender FLUX.1...`);
             const headers = { "Content-Type": "application/json" };
-            if (w.token) headers["Authorization"] = `Bearer ${w.token}`;
-            const resp = await fetchWithTimeout(w.url, {
+            const bodyObj = { prompt: fullPrompt, steps: 4 };
+            if (useRelay) {
+              if (relayWorker.token) headers["Authorization"] = `Bearer ${relayWorker.token}`;
+              bodyObj.accountId = w.accountId;
+              bodyObj.apiToken = w.token;
+            } else if (w.token) {
+              headers["Authorization"] = `Bearer ${w.token}`;
+            }
+            const resp = await fetchWithTimeout(reqUrl, {
               method: "POST", headers,
-              body: JSON.stringify({ prompt: fullPrompt, steps: 4 })
+              body: JSON.stringify(bodyObj)
             }, 35000);
             if (!resp.ok) {
               const errTxt = await resp.text().catch(() => "");
@@ -2342,13 +2351,24 @@
 
       async function testSingleCfEntry(w, idx) {
         const entryLabel = idx >= 0 ? `Akun #${idx + 1}` : "URL Form (belum disimpan)";
+        const allWorkers = parseCfWorkers();
+        const relayWorker = w.kind === "DIRECT_API" ? (allWorkers.find(x => x.kind === "WORKER_URL") || null) : null;
+        const useRelay = !!relayWorker;
+        const reqUrl = useRelay ? relayWorker.url : w.url;
         try {
-          logDiag(`Uji CF ${entryLabel}: ${w.kind === "DIRECT_API" ? `Account ${w.accountId.slice(0, 6)}…` : w.url}`);
+          logDiag(`Uji CF ${entryLabel}${useRelay ? " (Relay via Worker)" : ""}: ${w.kind === "DIRECT_API" ? `Account ${w.accountId.slice(0, 6)}…` : w.url}`);
           const headers = { "Content-Type": "application/json" };
-          if (w.token) headers["Authorization"] = `Bearer ${w.token}`;
-          const resp = await fetchWithTimeout(w.url, {
+          const bodyObj = { prompt: "minimalist lantern warm light", steps: 2 };
+          if (useRelay) {
+            if (relayWorker.token) headers["Authorization"] = `Bearer ${relayWorker.token}`;
+            bodyObj.accountId = w.accountId;
+            bodyObj.apiToken = w.token;
+          } else if (w.token) {
+            headers["Authorization"] = `Bearer ${w.token}`;
+          }
+          const resp = await fetchWithTimeout(reqUrl, {
             method: "POST", headers,
-            body: JSON.stringify({ prompt: "minimalist lantern warm light", steps: 2 })
+            body: JSON.stringify(bodyObj)
           }, 25000);
           if (!resp.ok) {
             const errTxt = await resp.text().catch(() => "");
@@ -2368,11 +2388,15 @@
           } else if (!ct.includes("image/")) {
             throw new Error(`Content-Type tak terduga: ${ct || "kosong"}`);
           }
-          logDiag(`Uji CF ${entryLabel} SUKSES!`, "ok");
+          const pMode = resp.headers.get("x-tks-proxy-mode") || "";
+          const relayHint = useRelay && pMode !== "relay"
+            ? " (⚠ Worker masih versi v1 — klik 'Salin Kode Worker' & deploy ulang sekali agar Akun #2–#10 ikut berotasi di akun masing-masing!)"
+            : (useRelay && pMode === "relay" ? " (🔄 Relay v2 aktif — rotasi kuota akun sendiri OK!)" : "");
+          logDiag(`Uji CF ${entryLabel} SUKSES!${relayHint}`, "ok");
           return {
             ok: true,
             message: idx >= 0
-              ? `✓ VALID — ${entryLabel} aktif & siap generate FLUX.1!`
+              ? `✓ VALID — ${entryLabel} aktif & siap generate FLUX.1!${relayHint}`
               : `✓ VALID — Worker di form siap di Web! Klik "+ Verifikasi & Simpan Akun" agar tersimpan & langsung dipakai FLUX.1.`
           };
         } catch (err) {
@@ -11232,12 +11256,18 @@
         if (runBtn) runBtn.disabled = true;
         if (stopBtn) stopBtn.style.display = "inline-flex";
 
+        const incShots = !!state.batchIncludeShots;
+        const countMissingShots = (sc) => Array.isArray(sc.shots)
+          ? sc.shots.filter(sh => !state.shotImages[getShotKey(sc.sceneNumber, sh.shotNumber)]).length
+          : 0;
         const targets = sb.scenes.filter(s => {
           const hasImg = !!state.sceneImages[s.sceneNumber];
+          const missSh = countMissingShots(s);
           const hasAud = !!state.sceneAudios[s.sceneNumber];
-          if (state.batchFilter === "IMAGES_ONLY") return !hasImg && state.imageEngine !== "GOOGLE_FLOW";
+          if (state.batchFilter === "SHOTS_ONLY") return missSh > 0 && state.imageEngine !== "GOOGLE_FLOW";
+          if (state.batchFilter === "IMAGES_ONLY") return (!hasImg || (incShots && missSh > 0)) && state.imageEngine !== "GOOGLE_FLOW";
           if (state.batchFilter === "AUDIO_ONLY") return !hasAud;
-          if (state.batchFilter === "PENDING") return (!hasImg && state.imageEngine !== "GOOGLE_FLOW") || !hasAud;
+          if (state.batchFilter === "PENDING") return ((!hasImg || (incShots && missSh > 0)) && state.imageEngine !== "GOOGLE_FLOW") || !hasAud;
           return true;
         });
 
@@ -11254,8 +11284,43 @@
         for (let i = 0; i < targets.length; i++) {
           if (state.batchAbort) break;
           const s = targets[i];
-          const wantImg = (state.batchFilter === "ALL" || state.batchFilter === "PENDING" || state.batchFilter === "IMAGES_ONLY") && state.imageEngine !== "GOOGLE_FLOW" && !state.sceneImages[s.sceneNumber];
+          const wantShots = state.imageEngine !== "GOOGLE_FLOW" && Array.isArray(s.shots) && s.shots.length > 0 && (state.batchFilter === "SHOTS_ONLY" || ((state.batchFilter === "ALL" || state.batchFilter === "PENDING" || state.batchFilter === "IMAGES_ONLY") && incShots));
+          const wantImg = (state.batchFilter === "ALL" || state.batchFilter === "PENDING" || state.batchFilter === "IMAGES_ONLY") && state.imageEngine !== "GOOGLE_FLOW" && !state.sceneImages[s.sceneNumber] && !wantShots;
           const wantAud = (state.batchFilter === "ALL" || state.batchFilter === "PENDING" || state.batchFilter === "AUDIO_ONLY") && !state.sceneAudios[s.sceneNumber];
+          if (wantShots) {
+            for (let j = 0; j < s.shots.length; j++) {
+              if (state.batchAbort) break;
+              const sh = s.shots[j];
+              const sk = getShotKey(s.sceneNumber, sh.shotNumber);
+              if (state.shotImages[sk]) {
+                if (!state.sceneImages[s.sceneNumber] && j === 0) {
+                  state.sceneImages[s.sceneNumber] = { ...state.shotImages[sk] };
+                  persistMediaSlot(sb, "sceneImg", s.sceneNumber, state.sceneImages[s.sceneNumber]);
+                }
+                continue;
+              }
+              const shRatio = getShotRatio(sh, sb);
+              if (st) st.textContent = `Scene ${s.sceneNumber} • Shot ${sh.shotNumber}/${s.shots.length}: merender (${getEngineObj().label})...`;
+              try {
+                const res = await generateImageBySelectedEngine(sh.imagePromptEn, s.negativePrompt, shRatio);
+                if (state.shotImages[sk]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.shotImages[sk].url);
+                state.shotImages[sk] = { ...res, ratio: shRatio };
+                persistMediaSlot(sb, "shotImg", sk, state.shotImages[sk]);
+                state.selectedShotKeys[sk] = true;
+                if (!state.sceneImages[s.sceneNumber]) {
+                  state.sceneImages[s.sceneNumber] = { url: res.url, imgEl: res.imgEl };
+                  persistMediaSlot(sb, "sceneImg", s.sceneNumber, state.sceneImages[s.sceneNumber]);
+                }
+              } catch (err) {
+                logDiag(`Shot Sc ${s.sceneNumber}.S${sh.shotNumber} gagal: ${err.message}`, "error");
+                showToast(`Sc ${s.sceneNumber} Shot ${sh.shotNumber}: ${err.message}`);
+              }
+              if (j < s.shots.length - 1 && !state.batchAbort) {
+                await new Promise(r => setTimeout(r, state.imageEngine === "CF_FLUX" ? 800 : 1800));
+              }
+            }
+          }
+          if (state.batchAbort) break;
           if (wantImg) {
             if (st) st.textContent = `Scene ${s.sceneNumber}: merender gambar (${getEngineObj().label})...`;
             try {
@@ -11929,17 +11994,20 @@
         }
 
         // Batch Auto-Generator Queue + RPM Cooldown
+        const batchTotShots = sb.scenes.reduce((acc, sc) => acc + (Array.isArray(sc.shots) ? sc.shots.length : 0), 0);
+        const batchReadyShots = sb.scenes.reduce((acc, sc) => acc + (Array.isArray(sc.shots) ? sc.shots.filter(sh => !!state.shotImages[getShotKey(sc.sceneNumber, sh.shotNumber)]).length : 0), 0);
         const batchFilters = [
           { id: "PENDING", label: "Belum Selesai" },
-          { id: "ALL", label: "Semua" },
+          { id: "SHOTS_ONLY", label: `Shot S1–S4 (${batchReadyShots}/${batchTotShots})` },
           { id: "IMAGES_ONLY", label: "Gambar Saja" },
-          { id: "AUDIO_ONLY", label: "Audio Saja" }
+          { id: "AUDIO_ONLY", label: "Audio Saja" },
+          { id: "ALL", label: "Semua" }
         ];
         const cooldowns = [5, 10, 15, 20];
         nodes.push(el("div", { className: "card", style: "background:var(--surface-low)" },
           el("div", { className: "idea-head" },
             el("span", { className: "badge", text: "⚡ Batch Auto-Generator & Jeda RPM" }),
-            el("span", { className: "section-sub", text: `Gambar ${imgCount}/${sb.scenes.length} • Audio ${audCount}/${sb.scenes.length} • ${eng.label}` })
+            el("span", { className: "section-sub", text: `Scene ${imgCount}/${sb.scenes.length} • Shot ${batchReadyShots}/${batchTotShots} • Audio ${audCount}/${sb.scenes.length} • ${eng.label}` })
           ),
           el("div", { className: "row" },
             ...batchFilters.map(bf => el("button", {
@@ -11947,6 +12015,14 @@
               onClick: () => { state.batchFilter = bf.id; renderStoryboardUI(); }
             }))
           ),
+          state.imageEngine !== "GOOGLE_FLOW" && batchTotShots > 0 ? el("label", { className: "row", style: "cursor:pointer;font-size:12px;align-items:center;gap:7px;padding:6px 10px;border-radius:10px;border:1px solid var(--outline-var);background:var(--surface)" },
+            el("input", {
+              type: "checkbox",
+              checked: !!state.batchIncludeShots,
+              onChange: (ev) => { state.batchIncludeShots = !!ev.target.checked; }
+            }),
+            el("span", { text: "🎞 Ikut render semua Shot (S1–S4) otomatis & salin Shot 1 ke gambar utama scene (hemat klik & hemat kuota!)" })
+          ) : null,
           el("div", { className: "row" },
             el("span", { className: "section-sub", text: "Jeda aman RPM:" }),
             ...cooldowns.map(sec => el("button", {
@@ -12480,7 +12556,43 @@
                     const sk = getShotKey(s.sceneNumber, sh.shotNumber);
                     const hasImg = !!state.shotImages[sk];
                     return el("button", { className: `chip ${shotTab === sh.shotNumber ? "active" : ""}`, type: "button", text: `Shot ${sh.shotNumber}${hasImg ? " ✓" : ""}`, onClick: () => { state.sceneShotTabMap[s.sceneNumber] = sh.shotNumber; renderStoryboardUI(); } });
-                  })
+                  }),
+                  state.imageEngine !== "GOOGLE_FLOW" ? (() => {
+                    const missCnt = allShots.filter(sh => !state.shotImages[getShotKey(s.sceneNumber, sh.shotNumber)]).length;
+                    if (!missCnt) return null;
+                    return el("button", {
+                      className: "chip accent", type: "button",
+                      style: "font-weight:700",
+                      text: `🖼 Render ${missCnt} Shot Belum`,
+                      onClick: async (ev) => {
+                        const b = ev.currentTarget; b.disabled = true;
+                        let okCnt = 0;
+                        for (let j = 0; j < allShots.length; j++) {
+                          const sh = allShots[j];
+                          const sk = getShotKey(s.sceneNumber, sh.shotNumber);
+                          if (state.shotImages[sk]) continue;
+                          const shRatio = getShotRatio(sh, sb);
+                          b.textContent = `⏳ Shot ${sh.shotNumber}/${allShots.length}...`;
+                          try {
+                            const res = await generateImageBySelectedEngine(sh.imagePromptEn, s.negativePrompt, shRatio);
+                            if (state.shotImages[sk]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.shotImages[sk].url);
+                            state.shotImages[sk] = { ...res, ratio: shRatio };
+                            persistMediaSlot(sb, "shotImg", sk, state.shotImages[sk]);
+                            state.selectedShotKeys[sk] = true;
+                            if (!state.sceneImages[s.sceneNumber]) {
+                              state.sceneImages[s.sceneNumber] = { url: res.url, imgEl: res.imgEl };
+                              persistMediaSlot(sb, "sceneImg", s.sceneNumber, state.sceneImages[s.sceneNumber]);
+                            }
+                            okCnt++;
+                          } catch (err) {
+                            showToast(`Sc ${s.sceneNumber} Shot ${sh.shotNumber}: ${err.message}`);
+                          }
+                        }
+                        renderStoryboardUI();
+                        showToast(`✓ ${okCnt}/${missCnt} shot Scene ${s.sceneNumber} selesai dirender!`);
+                      }
+                    });
+                  })() : null
                 ),
                 el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px" },
                   ...visShots.map(sh => {
