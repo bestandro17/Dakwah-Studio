@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-29",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.59.0",
+      "path": "../web/",
+      "note": "TKS Studio v2.59.0 — Kontrol Batch penuh (Pause, Lanjut, Stop, Abort dengan AbortController), fix status/tombol Batch hilang saat renderStoryboardUI(), fix false fallback FLUX.2→FLUX.1 saat kuota 4006/429/401/403, fix dropdown Model CF (deferred select value di el()), dan fix teks literal 'null' di panel Subtitle & BGM."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.59.0",
+      "path": "../beta/",
+      "note": "TKS Studio v2.59.0 — Kontrol Batch penuh (Pause, Lanjut, Stop, Abort dengan AbortController), fix status/tombol Batch hilang saat renderStoryboardUI(), fix false fallback FLUX.2→FLUX.1 saat kuota 4006/429/401/403, fix dropdown Model CF (deferred select value di el()), dan fix teks literal 'null' di panel Subtitle & BGM."
+    }
+  ]
+}

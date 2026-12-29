@@ -34,6 +34,10 @@
     PH_STYLE_PRESETS,
     DEFAULT_BROADCAST_STUDIO,
     DEFAULT_NATURE_STUDIO,
+    WHITEBOARD_THEMES,
+    WHITEBOARD_TOOLS,
+    WHITEBOARD_HAND_STYLES,
+    DEFAULT_WHITEBOARD_STUDIO,
     DEFAULT_CUSTOM_SLOTS,
     DEFAULT_TEXT_FALLBACK,
     DIRECTOR_PROFILES,
@@ -135,6 +139,8 @@
         genreGroup: "ALL",
         videoDuration: DURATION_OPTIONS[0],
         videoVisualStyle: VISUAL_STYLES_16[0],
+        styleGroup: "ALL",
+        houseCatFilter: "ALL",
         videoRatio: "9:16",
         seriesEpisodeCount: 10,
         seriesBlueprintOverride: "AUTO",
@@ -332,6 +338,7 @@
         viralCreator: { ...DEFAULT_VIRAL_CREATOR, ...(loadJson(STORAGE_KEYS.VIRAL_CREATOR, {}) || {}) },
         natureStudio: { ...DEFAULT_NATURE_STUDIO, ...(loadJson(STORAGE_KEYS.NATURE_STUDIO, {}) || {}) },
         broadcastStudio: { ...DEFAULT_BROADCAST_STUDIO, ...(loadJson(STORAGE_KEYS.BROADCAST_STUDIO, {}) || {}) },
+        whiteboardStudio: { ...DEFAULT_WHITEBOARD_STUDIO, ...(loadJson(STORAGE_KEYS.WHITEBOARD_STUDIO, {}) || {}) },
         activeHouse: (() => {
           const saved = String(localStorage.getItem(STORAGE_KEYS.ACTIVE_HOUSE) || "DAKWAH").toUpperCase();
           return PRODUCTION_HOUSES.some(h => h.id === saved) ? saved : "DAKWAH";
@@ -5663,7 +5670,22 @@
                 ? (isComedyDialogueContext({ title, synopsis: hookContext })
                     ? `Format DIALOG KOMEDI / POV NATURAL (TEKTOKAN HIDUP — ANTI-ROBOT): tiap scene wajib punya minimal 2 baris dialogueLines bergantian speaker & voiceId berbeda dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder / reaction close-up pada videoPromptEn.\n- FIELD "speaker" BERSIH (WAJIB): Isi "speaker" HANYA dengan nama pendek tokoh (maks 2–3 kata, mis. "Budi", "Mak Ijah", "Pak Slamet"). DILARANG KERAS memasukkan dialog, tanda kutip, emosi, nomor scene/adegan, atau deskripsi aksi ke field "speaker"!\n- GAYA DIALOG WAJIB: Bahasa Indonesia lisan sehari-hari yang cair, pendek (5–12 kata per baris), spontan, penuh celetukan wajar ("Lah", "Lho", "Astaga", "Bentar deh", "Eh", "Ya ampun"), reaksi natural, dan timing punchline komedi yang nendang. Gunakan tanda baca ekspresif ("?", "!", "...", "—") agar intonasi TTS tepat dan TIDAK datar. Hindari satu kata ambigu berdiri sendiri tanpa konteks kalimat agar maknanya tidak berubah saat dibacakan TTS. DILARANG menulis dialog kaku/baku seperti buku pelajaran atau membaca naskah berita!\n- PEMILIHAN SUARA KOMEDI: Prioritaskan suara lincah & kasual (Pria: Puck, Zubenelgenubi, Achird, Umbriel; Wanita: Sadachbia, Laomedeia, Zephyr, Leda, Callirrhoe) daripada suara dokumenter/berbisik (Charon/Enceladus/Orus).\n- EMOSI HIDUP: Isi field "emotion" dengan akting spesifik & lucu (mis. "nyamber kaget", "nggerutu kocak", "panik salah tingkah", "nyengir jahil", "pasrah santai"), bukan sekadar "Tenang"/"Marah".`
                     : `Format DIALOG TURN-TAKING ala drama/film: tiap scene wajib punya minimal 2 baris dialogueLines bergantian speaker & voiceId berbeda dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder pada videoPromptEn. Field "speaker" WAJIB hanya nama pendek tokoh (tanpa dialog/aksi/nomor scene). Dialog wajib terdengar lisan alami seperti manusia sungguhan mengobrol (bukan kalimat baku kaku) dengan tanda baca ekspresif (?, !, ...), serta field "emotion" yang spesifik & ekspresif.`)
-                : `Format VIDEO CAROUSEL NARASI padat: 1 narator konsisten + 4 visual shot dinamis per scene.`;
+                : state.videoFormat === "WHITEBOARD_SCRIBE"
+                  ? (() => {
+                      const wb = getWhiteboardStudio();
+                      const th = getWhiteboardThemeObj();
+                      const tl = getWhiteboardToolObj();
+                      const hs = getWhiteboardHandObj();
+                      const cycleNote = wb.autoCycleThemes
+                        ? `Variasikan tema kertas/alat secara halus antar-scene (mis. Papan Putih Spidol → Kertas Krem Pensil → Papan Kapur Hitam → Sticky Notes/Blueprint) agar penonton tidak bosan seperti kanal VideoScribe/Doodly/RSA Animate!`
+                        : `Kunci konsisten memakai media "${th.label}" & alat "${tl.label}" di semua scene.`;
+                      return `Format WHITEBOARD ANIMATION / SCRIBE VIDEO (Ala VideoScribe / Doodly / Draw My Life / RSA Animate):\n- NARATOR TUNGGAL: 1 narator ramah & jelas menjelaskan topik (dialogueLines 1 baris narator konsisten dari ${voiceNames}).\n- MEDIA & ALAT: ${th.paperPrompt} | Alat: ${tl.cue} | Gaya tangan: ${hs.cue}.\n- ${cycleNote}\n- ATURAN VISUAL: kamera flat-lay top-down tegak lurus, latar bersih kontras tinggi, sketsa garis ikon/metafora sederhana yang mudah digambar tangan bertahap (hindari foto realistis penuh, hindari paragraf teks kecil acak di dalam gambar!).\n- SFX CUE: sertakan suara goresan lembut (soft marker/pencil scribble, page flip, light pop).`;
+                    })()
+                  : state.videoFormat === "EXPLAINER_MOTION"
+                    ? `Format EXPLAINER & DATA MOTION (Ala Vox / Kurzgesagt):\n- 1 narator edukatif runtut & mudah dicerna (dialogueLines 1 baris narator konsisten dari ${voiceNames}).\n- Visual fokus pada metafora visual jelas, diagram/grafik sederhana, perbandingan sebelum-sesudah, dan ruang kosong bersih untuk subtitle/label lokal (tanpa teks acak kecil di dalam gambar AI).\n- Sertakan transisi visual halus & sfxCue (whoosh, pop, chime).`
+                    : state.videoFormat === "KINETIC_TYPO"
+                      ? `Format KINETIC TYPOGRAPHY (Tipografi Bergerak Mengikuti Narasi):\n- 1 narator bertempo tegas & ritmis (dialogueLines 1 baris narator konsisten dari ${voiceNames}).\n- Visual latar editorial bersih kontras tinggi (tanpa teks kecil acak AI — kata kunci utama ditampilkan lewat subtitle/overlay lokal agar 100% akurat & tajam!).\n- Pecah kalimat pendek punchy agar ritme gerak teks terasa enerjik.`
+                      : `Format VIDEO CAROUSEL NARASI padat: 1 narator konsisten + 4 visual shot dinamis per scene.`;
         const allScenes = [];
         state.lastBatchProviders = [];
         const recordProvider = (pLabel) => {
@@ -6134,7 +6156,13 @@
               ? "CINEMATIC MOTION STORYTELLING (Narrator-Led Movie Mode — NO 2-person ping-pong dialogue)"
               : sb.format === "DIALOGUE"
                 ? "MULTI-CHARACTER DIALOGUE (Shot-Reverse-Shot)"
-                : "CAROUSEL MOTION (Narrated Slides)";
+                : sb.format === "WHITEBOARD_SCRIBE"
+                  ? "WHITEBOARD / SCRIBE ANIMATION (Hand-Drawn Speedpaint Explainer)"
+                  : sb.format === "EXPLAINER_MOTION"
+                    ? "EDITORIAL EXPLAINER & DATA MOTION (Clean Visual Metaphor)"
+                    : sb.format === "KINETIC_TYPO"
+                      ? "KINETIC TYPOGRAPHY (Voice-Synced Bold Key Phrases)"
+                      : "CAROUSEL MOTION (Narrated Slides)";
         const sbBrandIdEarly = String(sb.brandProfileId || "").toUpperCase();
         const isSbNonJawaEarly = ["EDUKASI_SEKOLAH", "UMKM_AFFILIATE", "VIA", "DAPUR_TAKESHI", "ASMR_ALAM"].includes(sbBrandIdEarly);
         const out = [
@@ -7889,7 +7917,7 @@ INSTRUKSI KELUARAN:
       function applyHousePanelVisibility() {
         const showAll = !!state.showAllHousePanels;
         const activePanels = new Set(getHouseObj().panels || []);
-        for (const pid of ["jawaProBox", "viralCreatorBox", "natureStudioBox", "broadcastStudioBox", "eduPackBox", "umkmPackBox"]) {
+        for (const pid of ["jawaProBox", "viralCreatorBox", "natureStudioBox", "broadcastStudioBox", "whiteboardStudioBox", "eduPackBox", "umkmPackBox"]) {
           const node = document.getElementById(pid);
           if (node) node.style.display = (showAll || activePanels.has(pid)) ? "flex" : "none";
         }
@@ -8058,6 +8086,82 @@ INSTRUKSI KELUARAN:
             if (isComedyDialogueContext() && state.selectedVoiceStyle === "Tenang & Merenung") {
               state.selectedVoiceStyle = "Santai & Komedi Natural";
             }
+          } else if (h.id === "WHITEBOARD") {
+            jp.enabled = false; jp.tksNjRules = false;
+            state.activeBrandId = "NONE";
+            safeSetStorage(STORAGE_KEYS.ACTIVE_BRAND_ID, "NONE");
+            state.videoFormat = "WHITEBOARD_SCRIBE";
+            state.directorProfile = "WHITEBOARD_SCRIBE";
+            safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, "WHITEBOARD_SCRIBE");
+            state.genreGroup = "EXPLAINER";
+            const g = VIDEO_GENRES.find(x => x.id === h.genreId);
+            if (g) state.videoGenre = g;
+            const ws = VISUAL_STYLES_16.find(x => x.id === "whiteboard_marker");
+            if (ws) state.videoVisualStyle = ws;
+            state.styleGroup = "WHITEBOARD";
+            state.videoRatio = "9:16";
+            state.defaultSceneOptions.voiceOver = true;
+            state.defaultSceneOptions.wardrobeLock = false;
+            state.customEpisodeDurationSec = null;
+            if (!state.modestyLock && state.modestyMode === "NONE") setModestyModeSafe("NETRAL_UMUM", { source: "Rumah Whiteboard" });
+            getWhiteboardStudio().panelOpen = true;
+            saveWhiteboardStudio();
+            if (state.whiteboardStudio.autoSyncCanvasFx !== false) {
+              state.videoRenderOpts.cameraMotion = getWhiteboardCanvasMotionId();
+              saveVideoRenderOpts();
+            }
+          } else if (h.id === "SEJARAH_DATA") {
+            jp.enabled = false; jp.tksNjRules = false;
+            state.activeBrandId = "NONE";
+            safeSetStorage(STORAGE_KEYS.ACTIVE_BRAND_ID, "NONE");
+            state.videoFormat = "EXPLAINER_MOTION";
+            state.directorProfile = "MAP_HISTORY";
+            safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, "MAP_HISTORY");
+            state.genreGroup = "EXPLAINER";
+            const g = VIDEO_GENRES.find(x => x.id === h.genreId);
+            if (g) state.videoGenre = g;
+            const ms = VISUAL_STYLES_16.find(x => x.id === "historical_map");
+            if (ms) state.videoVisualStyle = ms;
+            state.styleGroup = "WHITEBOARD";
+            state.defaultSceneOptions.voiceOver = true;
+            state.defaultSceneOptions.wardrobeLock = false;
+            state.customEpisodeDurationSec = null;
+            getWhiteboardStudio().themeId = "PARCHMENT_MAP";
+            getWhiteboardStudio().toolId = "FOUNTAIN";
+            getWhiteboardStudio().panelOpen = true;
+            saveWhiteboardStudio();
+          } else if (h.id === "MISTERI_HOROR") {
+            jp.enabled = false; jp.tksNjRules = false;
+            state.activeBrandId = "NONE";
+            safeSetStorage(STORAGE_KEYS.ACTIVE_BRAND_ID, "NONE");
+            state.videoFormat = "MOVIE_STORYTELLING";
+            state.directorProfile = "INTIMATE";
+            safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, "INTIMATE");
+            state.genreGroup = "CORE";
+            const g = VIDEO_GENRES.find(x => x.id === h.genreId);
+            if (g) state.videoGenre = g;
+            const ns = VISUAL_STYLES_16.find(x => x.id === "noir_comic");
+            if (ns) state.videoVisualStyle = ns;
+            state.styleGroup = "ALL";
+            state.defaultSceneOptions.voiceOver = true;
+            state.defaultSceneOptions.wardrobeLock = true;
+            state.customEpisodeDurationSec = null;
+          } else if (h.id === "TECH_FINANCE") {
+            jp.enabled = false; jp.tksNjRules = false;
+            state.activeBrandId = "NONE";
+            safeSetStorage(STORAGE_KEYS.ACTIVE_BRAND_ID, "NONE");
+            state.videoFormat = "EXPLAINER_MOTION";
+            state.directorProfile = "EXPLAINER_DATA";
+            safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, "EXPLAINER_DATA");
+            state.genreGroup = "EXPLAINER";
+            const g = VIDEO_GENRES.find(x => x.id === h.genreId);
+            if (g) state.videoGenre = g;
+            const es = VISUAL_STYLES_16.find(x => x.id === "editorial_explainer");
+            if (es) state.videoVisualStyle = es;
+            state.styleGroup = "WHITEBOARD";
+            state.defaultSceneOptions.voiceOver = true;
+            state.defaultSceneOptions.wardrobeLock = false;
+            state.customEpisodeDurationSec = null;
           } else {
             // DAKWAH
             jp.enabled = false; jp.tksNjRules = false;
@@ -8217,14 +8321,18 @@ INSTRUKSI KELUARAN:
         const th = (typeof getNatureThemeObj === "function") ? getNatureThemeObj() : { genreId: h.genreId };
         const eduGenreId = (typeof eduState !== "undefined" && eduState.jenjangId === "PRA_SEKOLAH") ? "kids" : "education";
         const map = {
-          DAKWAH:  { format: "MOVIE_STORYTELLING", genreId: h.genreId, styleId: "cinematic", dir: "AUTO", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
-          JAWA:    { format: "DIALOGUE", genreId: h.genreId, styleId: "cinematic", dir: "JAWA_POETIC", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
-          DRAMA:   { format: "DIALOGUE", genreId: h.genreId, styleId: "cinematic", dir: "AUTO", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
-          VIRAL:   { format: "MOVIE_STORYTELLING", genreId: h.genreId, styleId: "cinematic", dir: "VIRAL", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
-          NATURE:  { format: "PURE_AMBIENT", genreId: th.genreId || h.genreId, styleId: "cinematic", dir: "NATURE_SLOW", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: pl.scenes * pl.durSec, scDur: pl.durSec },
-          SIARAN:  { format: bm.format || "DIALOGUE", genreId: bm.genreId || h.genreId, styleId: "cinematic", dir: bm.dir || "TABLIGH_LIVE", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
-          EDUKASI: { format: "DIALOGUE", genreId: eduGenreId, styleId: "cinematic", dir: "DOCU", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
-          UMKM:    { format: "DIALOGUE", genreId: h.genreId, styleId: "cinematic", dir: "VIRAL", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 }
+          DAKWAH:        { format: "MOVIE_STORYTELLING", genreId: h.genreId, styleId: "cinematic", dir: "AUTO", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
+          JAWA:          { format: "DIALOGUE", genreId: h.genreId, styleId: "cinematic", dir: "JAWA_POETIC", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
+          DRAMA:         { format: "DIALOGUE", genreId: h.genreId, styleId: "cinematic", dir: "AUTO", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
+          VIRAL:         { format: "MOVIE_STORYTELLING", genreId: h.genreId, styleId: "cinematic", dir: "VIRAL", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
+          WHITEBOARD:    { format: "WHITEBOARD_SCRIBE", genreId: h.genreId, styleId: "whiteboard_marker", dir: "WHITEBOARD_SCRIBE", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
+          SEJARAH_DATA:  { format: "EXPLAINER_MOTION", genreId: h.genreId, styleId: "historical_map", dir: "MAP_HISTORY", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
+          MISTERI_HOROR: { format: "MOVIE_STORYTELLING", genreId: h.genreId, styleId: "noir_comic", dir: "INTIMATE", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
+          TECH_FINANCE:  { format: "EXPLAINER_MOTION", genreId: h.genreId, styleId: "editorial_explainer", dir: "EXPLAINER_DATA", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
+          NATURE:        { format: "PURE_AMBIENT", genreId: th.genreId || h.genreId, styleId: "cinematic", dir: "NATURE_SLOW", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: pl.scenes * pl.durSec, scDur: pl.durSec },
+          SIARAN:        { format: bm.format || "DIALOGUE", genreId: bm.genreId || h.genreId, styleId: "cinematic", dir: bm.dir || "TABLIGH_LIVE", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
+          EDUKASI:       { format: "DIALOGUE", genreId: eduGenreId, styleId: "cinematic", dir: "DOCU", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 },
+          UMKM:          { format: "DIALOGUE", genreId: h.genreId, styleId: "cinematic", dir: "VIRAL", ratio: "9:16", engine: "CLOUDFLARE_WORKER", customDur: null, scDur: 10 }
         };
         return map[h.id] || map.DAKWAH;
       }
@@ -8327,11 +8435,20 @@ INSTRUKSI KELUARAN:
         const bar = document.getElementById("productionHouseBar");
         if (!bar) return;
         const active = getHouseObj();
+        const catFilter = state.houseCatFilter || "ALL";
+        const catDefs = [
+          ["ALL", `Semua (${PRODUCTION_HOUSES.length})`],
+          ["EDU", "✍️ Whiteboard & Edukasi"],
+          ["CORE", "🕌 Dakwah, Jawa & Alam"],
+          ["STORY", "🎭 Drama & Misteri"],
+          ["GROWTH", "⚡ Viral, Bisnis & UMKM"]
+        ];
+        const visibleHouses = PRODUCTION_HOUSES.filter(h => catFilter === "ALL" || h.cat === catFilter);
         bar.replaceChildren(
           el("div", { className: "section-head", style: "margin:0;gap:6px;flex-wrap:wrap" },
             el("div", { style: "min-width:0" },
-              el("div", { className: "section-title", style: "font-size:13px;color:var(--primary)", text: "🏠 Pilih Rumah Produksi (Multi-Production House)" }),
-              el("div", { className: "section-sub", style: "font-size:11px", text: "Otomatis menyesuaikan panel, sutradara & sakelar agar cepat & bebas salah setting." })
+              el("div", { className: "section-title", style: "font-size:13px;color:var(--primary)", text: `🏠 Pilih Rumah Produksi (${PRODUCTION_HOUSES.length} Preset Studio Siap Pakai)` }),
+              el("div", { className: "section-sub", style: "font-size:11px", text: "Otomatis menyesuaikan panel, gaya visual, sutradara & format — cocok untuk pemula & kreator pro." })
             ),
             el("div", { className: "row", style: "gap:6px;align-items:center" },
               el("span", { className: "status-pill-on", style: `background:${active.accent}`, text: `${active.icon} ${active.label}` }),
@@ -8348,8 +8465,25 @@ INSTRUKSI KELUARAN:
               })
             )
           ),
+          el("div", { className: "catalog-stat-strip" },
+            el("span", { className: "catalog-stat-pill", text: `🏠 ${PRODUCTION_HOUSES.length} Rumah Produksi` }),
+            el("span", { className: "catalog-stat-pill", text: `🎭 ${VIDEO_GENRES.length} Niche / Genre` }),
+            el("span", { className: "catalog-stat-pill", text: `🎨 ${VISUAL_STYLES_16.length} Gaya Visual` }),
+            el("span", { className: "catalog-stat-pill", text: `🎬 ${DIRECTOR_PROFILES.length} Sutradara` }),
+            el("span", { className: "catalog-stat-pill", text: `📽 ${VIDEO_FORMATS.length} Format Video` }),
+            el("span", { className: "catalog-stat-pill is-free", text: "✓ 100% Gratis" })
+          ),
+          el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
+            ...catDefs.map(([cid, clbl]) => el("button", {
+              className: `chip ${catFilter === cid ? "active" : ""}`,
+              type: "button",
+              style: "min-height:26px;padding:2px 9px;font-size:10.5px",
+              text: `${catFilter === cid ? "✓ " : ""}${clbl}`,
+              onClick: () => { state.houseCatFilter = cid; renderProductionHouseBar(); }
+            }))
+          ),
           el("div", { className: "house-grid" },
-            ...PRODUCTION_HOUSES.map(h => el("button", {
+            ...visibleHouses.map(h => el("button", {
               className: `house-btn ${h.id === active.id ? "active" : ""}`,
               type: "button",
               onClick: () => switchProductionHouse(h.id, true)
@@ -9945,6 +10079,117 @@ INSTRUKSI KELUARAN:
           );
         }
         box.replaceChildren(...bodyKids);
+      }
+
+      // v2.60.0: Whiteboard Animation / Scribe Video / Explainer Studio (100% Free, VideoScribe/Doodly/RSA Animate style)
+      function getWhiteboardStudio() {
+        if (!state.whiteboardStudio || typeof state.whiteboardStudio !== "object") {
+          state.whiteboardStudio = { ...DEFAULT_WHITEBOARD_STUDIO };
+        }
+        return state.whiteboardStudio;
+      }
+      function saveWhiteboardStudio() {
+        safeSetStorage(STORAGE_KEYS.WHITEBOARD_STUDIO, JSON.stringify(getWhiteboardStudio()));
+      }
+      function getWhiteboardThemeObj(id = null) {
+        const tid = id || getWhiteboardStudio().themeId;
+        return WHITEBOARD_THEMES.find(t => t.id === tid) || WHITEBOARD_THEMES[0];
+      }
+      function getWhiteboardToolObj(id = null) {
+        const tid = id || getWhiteboardStudio().toolId;
+        return WHITEBOARD_TOOLS.find(t => t.id === tid) || WHITEBOARD_TOOLS[0];
+      }
+      function getWhiteboardHandObj(id = null) {
+        const hid = id || getWhiteboardStudio().handStyleId;
+        return WHITEBOARD_HAND_STYLES.find(h => h.id === hid) || WHITEBOARD_HAND_STYLES[0];
+      }
+      function getWhiteboardCanvasMotionId() {
+        const th = getWhiteboardStudio().themeId;
+        if (th === "BLACKBOARD") return "CHALK_BLACKBOARD_DRAW";
+        if (th === "CREAM_SKETCH" || th === "PARCHMENT_MAP") return "PENCIL_SKETCH_DRAW";
+        return "WHITEBOARD_DRAW";
+      }
+      function renderWhiteboardStudioPanel() {
+        const box = document.getElementById("whiteboardStudioBox");
+        if (!box) return;
+        const wb = getWhiteboardStudio();
+        const th = getWhiteboardThemeObj();
+        const tl = getWhiteboardToolObj();
+        const header = el("button", {
+          type: "button",
+          style: "background:none;border:none;color:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;width:100%;padding:0;text-align:left",
+          onClick: () => { wb.panelOpen = !wb.panelOpen; saveWhiteboardStudio(); renderWhiteboardStudioPanel(); }
+        },
+          el("div", { style: "min-width:0;flex:1" },
+            el("div", { className: "section-title", style: "font-size:13.5px;color:#0F766E", text: "✍️ Whiteboard & Scribe Animation Studio (VideoScribe • Doodly • RSA Animate)" }),
+            el("div", { className: "section-sub", style: "font-size:11.5px", text: "Tangan & pensil/spidol/kapur menggambar bertahap di papan putih/hitam/kertas krem — 100% gratis langsung di Live Preview & Export MP4!" })
+          ),
+          el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:nowrap" },
+            el("span", { className: "status-pill-on", style: "background:#0F766E;white-space:nowrap", text: `${th.icon} ${tl.icon} ${tl.label.split(" ")[0]}` }),
+            el("span", { style: "font-size:12px;font-weight:700", text: wb.panelOpen ? "▲" : "▼" })
+          )
+        );
+        if (!wb.panelOpen) {
+          box.replaceChildren(header);
+          return;
+        }
+        const applyPreviewMotion = () => {
+          if (wb.autoSyncCanvasFx !== false) {
+            state.videoRenderOpts.cameraMotion = getWhiteboardCanvasMotionId();
+            saveVideoRenderOpts();
+            if (state.currentStoryboard) drawRenderPreview(state.currentStoryboard);
+          }
+        };
+        box.replaceChildren(
+          header,
+          el("div", { className: "section-sub", style: "font-weight:700;font-size:11.5px", text: "1. Tema Kertas / Papan (Berganti sesuai topik):" }),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            ...WHITEBOARD_THEMES.map(t => el("button", {
+              className: `chip ${wb.themeId === t.id ? "active" : ""}`, type: "button",
+              text: `${t.icon} ${t.label}`,
+              onClick: () => {
+                wb.themeId = t.id;
+                if (t.id === "BLACKBOARD") wb.toolId = "CHALK";
+                else if (t.id === "CREAM_SKETCH") wb.toolId = "PENCIL";
+                else if (t.id === "PARCHMENT_MAP") wb.toolId = "FOUNTAIN";
+                else if (t.id === "WHITEBOARD") wb.toolId = "MARKER";
+                saveWhiteboardStudio();
+                applyPreviewMotion();
+                renderWhiteboardStudioPanel();
+                showToast(`Tema Whiteboard: ${t.label}`);
+              }
+            }))
+          ),
+          el("div", { className: "section-sub", style: "font-weight:700;font-size:11.5px", text: "2. Alat Gambar & Gaya Tangan:" }),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            ...WHITEBOARD_TOOLS.map(tlOpt => el("button", {
+              className: `chip ${wb.toolId === tlOpt.id ? "active" : ""}`, type: "button",
+              text: `${tlOpt.icon} ${tlOpt.label}`,
+              onClick: () => { wb.toolId = tlOpt.id; saveWhiteboardStudio(); applyPreviewMotion(); renderWhiteboardStudioPanel(); }
+            }))
+          ),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            ...WHITEBOARD_HAND_STYLES.map(hs => el("button", {
+              className: `chip ${wb.handStyleId === hs.id ? "active" : ""}`, type: "button",
+              style: "font-size:11px",
+              text: `${wb.handStyleId === hs.id ? "✓ " : ""}${hs.label}`,
+              onClick: () => { wb.handStyleId = hs.id; saveWhiteboardStudio(); applyPreviewMotion(); renderWhiteboardStudioPanel(); }
+            }))
+          ),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            el("button", {
+              className: `chip ${wb.autoCycleThemes ? "active" : ""}`, type: "button",
+              text: wb.autoCycleThemes ? "✓ Variasi Tema Otomatis antar-Scene ON" : "○ Kunci 1 Tema Semua Scene",
+              onClick: () => { wb.autoCycleThemes = !wb.autoCycleThemes; saveWhiteboardStudio(); renderWhiteboardStudioPanel(); }
+            }),
+            el("button", {
+              className: `chip ${wb.autoSyncCanvasFx !== false ? "active" : ""}`, type: "button",
+              text: wb.autoSyncCanvasFx !== false ? "✓ Efek Tangan Menggambar Live Canvas ON" : "○ Efek Canvas OFF",
+              onClick: () => { wb.autoSyncCanvasFx = wb.autoSyncCanvasFx === false; saveWhiteboardStudio(); applyPreviewMotion(); renderWhiteboardStudioPanel(); }
+            })
+          ),
+          el("div", { className: "helper", style: "font-size:11px;line-height:1.45", text: "💡 Tip Gratis: Setel Gerak Kamera di panel Render Video ke 'Whiteboard: Tangan + Spidol', 'Speedpaint: Pensil di Kertas', atau 'Doodly: Kapur Papan Hitam' agar gambar hasil FLUX/Gemini otomatis tampil seolah sedang digambar tangan secara bertahap di Live Preview & file MP4!" })
+        );
       }
 
       function renderBroadcastStudioPanel() {
@@ -14107,6 +14352,11 @@ INSTRUKSI KELUARAN:
       }
 
       function drawBackgroundWithMotion(ctx, W, H, imgEl, localP, motionId, opts) {
+        const isDrawMotion = motionId === "WHITEBOARD_DRAW" || motionId === "PENCIL_SKETCH_DRAW" || motionId === "CHALK_BLACKBOARD_DRAW";
+        if (isDrawMotion && imgEl && imgEl.width && imgEl.height) {
+          drawWhiteboardHandReveal(ctx, W, H, imgEl, localP, motionId, opts);
+          return;
+        }
         const filterObj = COLOR_FILTERS.find(f => f.id === opts.colorFilter) || COLOR_FILTERS[0];
         ctx.save();
         if (typeof ctx.filter === "string") ctx.filter = filterObj.css || "none";
@@ -14156,6 +14406,166 @@ INSTRUKSI KELUARAN:
           vg.addColorStop(1, `rgba(0,0,0,${vig.toFixed(2)})`);
           ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
         }
+      }
+
+      // v2.60.0: Free browser-native Whiteboard / Speedpaint / Blackboard Hand-Drawing Reveal for Live Preview & MP4 Export
+      function drawWhiteboardHandReveal(ctx, W, H, imgEl, localP, motionId, opts) {
+        const wb = (typeof getWhiteboardStudio === "function") ? getWhiteboardStudio() : DEFAULT_WHITEBOARD_STUDIO;
+        const isChalk = motionId === "CHALK_BLACKBOARD_DRAW";
+        const isPencil = motionId === "PENCIL_SKETCH_DRAW";
+        const paperBg = isChalk ? "#1B2622" : (isPencil ? "#F6EFE0" : "#FBFBF9");
+        const toolKind = wb.toolId || (isChalk ? "CHALK" : isPencil ? "PENCIL" : "MARKER");
+        const drawProgress = Math.max(0, Math.min(1, localP / 0.80)); // 0..80% draw-on, 80..100% hold complete art
+
+        ctx.save();
+        // 1. Clean board/paper backdrop
+        ctx.fillStyle = paperBg;
+        ctx.fillRect(0, 0, W, H);
+        if (isPencil) {
+          ctx.strokeStyle = "rgba(120,100,70,0.06)";
+          ctx.lineWidth = 1;
+          for (let y = 0; y < H; y += Math.max(20, Math.round(H * 0.032))) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+          }
+        } else if (isChalk) {
+          const cg = ctx.createRadialGradient(W / 2, H / 2, W * 0.15, W / 2, H / 2, Math.max(W, H) * 0.72);
+          cg.addColorStop(0, "rgba(255,255,255,0.03)");
+          cg.addColorStop(1, "rgba(0,0,0,0.34)");
+          ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H);
+        }
+
+        // 2. Compute centered image rect with subtle paper padding
+        const pad = Math.min(W, H) * 0.04;
+        const availW = W - pad * 2, availH = H - pad * 2;
+        const fitScale = (opts.fitMode === "COVER")
+          ? Math.max(W / imgEl.width, H / imgEl.height)
+          : Math.min(availW / imgEl.width, availH / imgEl.height);
+        const dw = imgEl.width * fitScale, dh = imgEl.height * fitScale;
+        const dx = (W - dw) / 2, dy = (H - dh) / 2;
+
+        // 3. Progressive horizontal-band speedpaint reveal mask
+        const bands = 5;
+        const rawPos = drawProgress * bands;
+        const bandIdx = Math.min(bands - 1, Math.floor(rawPos));
+        const bandFrac = rawPos - Math.floor(rawPos);
+        const activeBandH = H / bands;
+
+        ctx.save();
+        ctx.beginPath();
+        // Fully revealed bands above
+        if (bandIdx > 0) ctx.rect(0, 0, W, bandIdx * activeBandH + 2);
+        // Active band sweeping left→right (odd) or right→left (even)
+        if (drawProgress >= 1) {
+          ctx.rect(0, 0, W, H);
+        } else {
+          const evenRow = bandIdx % 2 === 0;
+          const curW = Math.max(0, Math.min(1, bandFrac)) * W;
+          const bx = evenRow ? 0 : (W - curW);
+          ctx.rect(bx, bandIdx * activeBandH - 2, curW, activeBandH + 4);
+        }
+        ctx.clip();
+        if (typeof ctx.filter === "string") {
+          ctx.filter = isChalk
+            ? "contrast(1.12) brightness(1.02)"
+            : (isPencil ? "sepia(0.14) contrast(1.06)" : "contrast(1.08) saturate(1.04)");
+        }
+        ctx.drawImage(imgEl, dx, dy, dw, dh);
+        ctx.restore();
+
+        // 4. Subtle frame edge for authentic whiteboard/paper look
+        if (!isChalk) {
+          ctx.strokeStyle = isPencil ? "rgba(120,96,64,0.16)" : "rgba(15,23,42,0.08)";
+          ctx.lineWidth = Math.max(2, Math.round(W * 0.005));
+          ctx.strokeRect(pad * 0.4, pad * 0.4, W - pad * 0.8, H - pad * 0.8);
+        }
+
+        // 5. Animated hand + pencil / marker / chalk / fountain pen following the live stroke tip
+        if (drawProgress > 0.01 && drawProgress < 0.99 && toolKind !== "NONE") {
+          const evenRow = bandIdx % 2 === 0;
+          const wobbleY = Math.sin(localP * 48) * activeBandH * 0.19;
+          const tipX = Math.max(W * 0.06, Math.min(W * 0.94, evenRow ? (bandFrac * W) : (W - bandFrac * W)));
+          const tipY = Math.max(H * 0.06, Math.min(H * 0.94, (bandIdx + 0.5) * activeBandH + wobbleY));
+          drawDrawingHandOverlay(ctx, tipX, tipY, Math.min(W, H), toolKind, wb.handStyleId || "REAL");
+        }
+        ctx.restore();
+      }
+
+      function drawDrawingHandOverlay(ctx, tipX, tipY, refSize, toolKind, handStyleId) {
+        const s = refSize / 720;
+        ctx.save();
+        ctx.translate(tipX, tipY);
+        ctx.rotate(-0.58);
+        // Contact shadow
+        ctx.fillStyle = "rgba(0,0,0,0.18)";
+        ctx.beginPath(); ctx.ellipse(12 * s, 10 * s, 12 * s, 5 * s, 0.25, 0, Math.PI * 2); ctx.fill();
+
+        // Tool body (tip sits exactly at 0,0)
+        const shaftLen = 115 * s;
+        const shaftW = toolKind === "CHALK" ? 13 * s : (toolKind === "PENCIL" ? 12 * s : 16 * s);
+        if (toolKind === "CHALK") {
+          ctx.fillStyle = "#F8FAFC";
+          ctx.strokeStyle = "#CBD5E1";
+          ctx.lineWidth = 1.5 * s;
+          ctx.fillRect(0, -shaftW / 2, shaftLen * 0.62, shaftW);
+          ctx.strokeRect(0, -shaftW / 2, shaftLen * 0.62, shaftW);
+        } else if (toolKind === "PENCIL") {
+          // Graphite tip + wood cone + yellow barrel
+          ctx.fillStyle = "#1E293B";
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10 * s, -3 * s); ctx.lineTo(10 * s, 3 * s); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#E8C39E";
+          ctx.beginPath(); ctx.moveTo(10 * s, -3 * s); ctx.lineTo(28 * s, -shaftW / 2); ctx.lineTo(28 * s, shaftW / 2); ctx.lineTo(10 * s, 3 * s); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#EAB308";
+          ctx.fillRect(28 * s, -shaftW / 2, shaftLen, shaftW);
+          ctx.fillStyle = "#CA8A04";
+          ctx.fillRect(28 * s, shaftW * 0.1, shaftLen, shaftW * 0.35);
+          ctx.fillStyle = "#FCA5A5";
+          ctx.fillRect(28 * s + shaftLen, -shaftW / 2, 16 * s, shaftW);
+        } else if (toolKind === "FOUNTAIN") {
+          ctx.fillStyle = "#D4AF37";
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(28 * s, -7 * s); ctx.lineTo(28 * s, 7 * s); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#0F172A";
+          ctx.fillRect(28 * s, -7 * s, shaftLen, 14 * s);
+          ctx.fillStyle = "#D4AF37";
+          ctx.fillRect(58 * s, -7 * s, 7 * s, 14 * s);
+        } else {
+          // Whiteboard Marker
+          ctx.fillStyle = "#111827";
+          ctx.beginPath(); ctx.moveTo(0, -2 * s); ctx.lineTo(14 * s, -5 * s); ctx.lineTo(14 * s, 5 * s); ctx.lineTo(0, 2 * s); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#F8FAFC";
+          ctx.strokeStyle = "#1E293B";
+          ctx.lineWidth = 2 * s;
+          ctx.fillRect(14 * s, -shaftW / 2, shaftLen, shaftW);
+          ctx.strokeRect(14 * s, -shaftW / 2, shaftLen, shaftW);
+          ctx.fillStyle = "#0F766E";
+          ctx.fillRect(42 * s, -shaftW / 2 + 2 * s, 52 * s, shaftW - 4 * s);
+        }
+
+        // Hand gripping the tool (unless TOOL_ONLY)
+        if (handStyleId !== "TOOL_ONLY") {
+          const skinFill = handStyleId === "ILLUSTRATED" ? "#FDE6C4" : "#E5B78E";
+          const skinShade = handStyleId === "ILLUSTRATED" ? "#E2C39A" : "#C9956A";
+          ctx.strokeStyle = handStyleId === "ILLUSTRATED" ? "#1E293B" : "rgba(74,42,18,0.45)";
+          ctx.lineWidth = (handStyleId === "ILLUSTRATED" ? 2.5 : 1.5) * s;
+          // Fingers gripping
+          ctx.fillStyle = skinFill;
+          ctx.beginPath();
+          ctx.ellipse(48 * s, -12 * s, 20 * s, 9 * s, 0.2, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          // Palm / back of hand
+          ctx.beginPath();
+          ctx.ellipse(84 * s, 16 * s, 44 * s, 26 * s, 0.15, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          // Subtle cuff / modest sleeve
+          ctx.fillStyle = skinShade;
+          ctx.beginPath();
+          ctx.ellipse(54 * s, 12 * s, 22 * s, 9 * s, -0.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#0B4232";
+          ctx.fillRect(116 * s, -14 * s, 88 * s, 60 * s);
+          ctx.fillStyle = "#F6DFAB";
+          ctx.fillRect(112 * s, -14 * s, 7 * s, 60 * s);
+        }
+        ctx.restore();
       }
 
       function drawParticles(ctx, W, H, elapsedSec, particleId) {
@@ -16660,11 +17070,12 @@ INSTRUKSI KELUARAN:
 
         const GENRE_GROUPS = [
           { id: "ALL", label: `📚 Semua (${VIDEO_GENRES.length})` },
-          { id: "SIARAN", label: "🎙️ Panggung & Siaran (4)" },
-          { id: "JAWA", label: "🌾 Budaya Jawa (5)" },
-          { id: "DRAMA", label: "🎭 Drama & Film (19)" },
-          { id: "LIFESTYLE", label: "🌲 Wisata & Gaya (8)" },
-          { id: "CORE", label: "🕌 Umum & Dakwah (16)" }
+          { id: "EXPLAINER", label: `✍️ Whiteboard & Explainer (${VIDEO_GENRES.filter(x => x.group === "EXPLAINER").length})` },
+          { id: "SIARAN", label: `🎙️ Panggung & Siaran (${VIDEO_GENRES.filter(x => x.group === "SIARAN").length})` },
+          { id: "JAWA", label: `🌾 Budaya Jawa (${VIDEO_GENRES.filter(x => x.group === "JAWA").length})` },
+          { id: "DRAMA", label: `🎭 Drama & Film (${VIDEO_GENRES.filter(x => x.group === "DRAMA").length})` },
+          { id: "LIFESTYLE", label: `🌲 Wisata & Gaya (${VIDEO_GENRES.filter(x => x.group === "LIFESTYLE").length})` },
+          { id: "CORE", label: `🕌 Umum & Dakwah (${VIDEO_GENRES.filter(x => x.group === "CORE").length})` }
         ];
         const refGenreGroups = () => renderChips("genreGroupChips", GENRE_GROUPS, x => `${x.id === state.genreGroup ? "✓ " : ""}${x.label}`, x => x.id === state.genreGroup, x => { state.genreGroup = x.id; refGenreGroups(); refGenres(); }, "chip accent");
         refGenreGroups();
@@ -16760,16 +17171,45 @@ INSTRUKSI KELUARAN:
           });
         }
 
+        const STYLE_GROUPS = [
+          { id: "ALL", label: `Semua (${VISUAL_STYLES_16.length})` },
+          { id: "WHITEBOARD", label: `✍️ Whiteboard & Data (${VISUAL_STYLES_16.filter(s => s.group === "WHITEBOARD").length})` },
+          { id: "CARTOON", label: `🎨 Kartun & Cerita (${VISUAL_STYLES_16.filter(s => s.group === "CARTOON").length})` },
+          { id: "CINEMA", label: `🎬 Sinematik & Ruang (${VISUAL_STYLES_16.filter(s => s.group === "CINEMA").length})` },
+          { id: "ART", label: `🖼️ Artistik & Wayang (${VISUAL_STYLES_16.filter(s => s.group === "ART").length})` }
+        ];
+        const refStyleGroups = () => {
+          const gWrap = document.getElementById("styleGroupChips");
+          if (!gWrap) return;
+          renderChips("styleGroupChips", STYLE_GROUPS, x => `${x.id === (state.styleGroup || "ALL") ? "✓ " : ""}${x.label}`, x => x.id === (state.styleGroup || "ALL"), x => { state.styleGroup = x.id; refStyleGroups(); refVStyles16(); }, "chip accent");
+        };
         const refVStyles16 = () => {
+          refStyleGroups();
           const asEl = document.getElementById("activeStyleStatus");
           if (asEl) asEl.textContent = `✓ ${state.videoVisualStyle.icon || "🎨"} ${state.videoVisualStyle.name}`;
           const wrap = document.getElementById("videoVisualStyleChips");
           if (!wrap) return;
-          wrap.replaceChildren(...VISUAL_STYLES_16.map(s => {
+          const sg = state.styleGroup || "ALL";
+          const list = VISUAL_STYLES_16.filter(s => sg === "ALL" || s.group === sg);
+          wrap.replaceChildren(...list.map(s => {
             const active = s.id === state.videoVisualStyle.id;
             return el("button", {
               className: `fw-card ${active ? "active" : ""}`, type: "button",
-              onClick: () => { state.videoVisualStyle = s; refVStyles16(); syncWorkflowUI(); }
+              onClick: () => {
+                state.videoVisualStyle = s;
+                if (s.id === "whiteboard_marker" || s.id === "blackboard_chalk" || s.id === "pencil_speedpaint") {
+                  const wb = getWhiteboardStudio();
+                  wb.themeId = s.id === "blackboard_chalk" ? "BLACKBOARD" : (s.id === "pencil_speedpaint" ? "CREAM_SKETCH" : "WHITEBOARD");
+                  wb.toolId = s.id === "blackboard_chalk" ? "CHALK" : (s.id === "pencil_speedpaint" ? "PENCIL" : "MARKER");
+                  saveWhiteboardStudio();
+                  if (wb.autoSyncCanvasFx !== false) {
+                    state.videoRenderOpts.cameraMotion = getWhiteboardCanvasMotionId();
+                    saveVideoRenderOpts();
+                  }
+                  if (typeof renderWhiteboardStudioPanel === "function") renderWhiteboardStudioPanel();
+                }
+                refVStyles16(); syncWorkflowUI();
+              }
             },
               el("div", { className: "genre-card-head" },
                 el("span", { className: "menu-thumb", style: `background:${s.bg || "linear-gradient(135deg,#0B4232,#1F6E54)"}`, text: s.icon || "🎨" }),
@@ -16989,7 +17429,7 @@ INSTRUKSI KELUARAN:
           refFormats(); refGenreGroups(); refGenres(); refDuration();
           if (customEpInp) customEpInp.value = state.customEpisodeDurationSec ? String(state.customEpisodeDurationSec) : "";
           refVStyles16(); refVRatio(); refEngines(); refLangs(); refVStyles(); refVoices();
-          syncWorkflowUI(); renderProductionHouseBar(); renderDirectorProfiles(); renderJawaProPanel(); renderNjQueuePanel(); renderViralCreatorPanel(); renderNatureStudioPanel(); renderBroadcastStudioPanel(); renderDalilVerifyPanel(); renderGlobalProdControls();
+          syncWorkflowUI(); renderProductionHouseBar(); renderDirectorProfiles(); renderJawaProPanel(); renderNjQueuePanel(); renderViralCreatorPanel(); renderNatureStudioPanel(); renderBroadcastStudioPanel(); renderWhiteboardStudioPanel(); renderDalilVerifyPanel(); renderGlobalProdControls();
           updateModeBadgesUI(); renderDnaList();
         };
 
@@ -17626,6 +18066,7 @@ INSTRUKSI KELUARAN:
         renderNjQueuePanel();
         renderViralCreatorPanel();
         renderNatureStudioPanel();
+        renderWhiteboardStudioPanel();
         renderBroadcastStudioPanel();
         renderDalilVerifyPanel();
         // v2.27.0 Teleprompter modal bindings

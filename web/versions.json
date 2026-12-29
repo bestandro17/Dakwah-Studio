@@ -4,16 +4,16 @@
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.59.0",
+      "version": "v2.60.0",
       "path": "../web/",
-      "note": "TKS Studio v2.59.0 — Kontrol Batch penuh (Pause, Lanjut, Stop, Abort dengan AbortController), fix status/tombol Batch hilang saat renderStoryboardUI(), fix false fallback FLUX.2→FLUX.1 saat kuota 4006/429/401/403, fix dropdown Model CF (deferred select value di el()), dan fix teks literal 'null' di panel Subtitle & BGM."
+      "note": "TKS Studio v2.60.0 — 12 Rumah Produksi (baru: Whiteboard & Explainer, Sejarah/Peta & Data, Misteri & Kisah Malam, Bisnis/Finansial & AI), 60 Niche, 24 Gaya Visual dengan filter kategori, 16 Sutradara, 8 Format Video, Whiteboard Studio & Animasi Tangan/Pensil/Spidol/Kapur Draw-On 100% gratis di Live Preview & Export MP4."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.59.0",
+      "version": "v2.60.0",
       "path": "../beta/",
-      "note": "TKS Studio v2.59.0 — Kontrol Batch penuh (Pause, Lanjut, Stop, Abort dengan AbortController), fix status/tombol Batch hilang saat renderStoryboardUI(), fix false fallback FLUX.2→FLUX.1 saat kuota 4006/429/401/403, fix dropdown Model CF (deferred select value di el()), dan fix teks literal 'null' di panel Subtitle & BGM."
+      "note": "TKS Studio v2.60.0 — 12 Rumah Produksi (baru: Whiteboard & Explainer, Sejarah/Peta & Data, Misteri & Kisah Malam, Bisnis/Finansial & AI), 60 Niche, 24 Gaya Visual dengan filter kategori, 16 Sutradara, 8 Format Video, Whiteboard Studio & Animasi Tangan/Pensil/Spidol/Kapur Draw-On 100% gratis di Live Preview & Export MP4."
     }
   ]
 }
