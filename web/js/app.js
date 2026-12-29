@@ -2460,39 +2460,83 @@
         let cleaned = raw.replace(/\b(avoid|negative\s*prompt)\s*:\s*[^.\n]+/gi, "").trim();
         // v2.58.0: Strip empty buzzwords that dilute FLUX composition & subject adherence
         cleaned = stripFluxEmptyBuzzwords(cleaned);
+        // v2.60.1: Style-aware guard — NEVER inject "photography" or "no ink marks" into Whiteboard / Sketch / Illustration styles!
+        const activeStyleId = String((meta && meta.sb && meta.sb.visualStyleId) || (meta && meta.visualStyleId) || (state.videoVisualStyle && state.videoVisualStyle.id) || "").toLowerCase();
+        const activeFmt = String((meta && meta.sb && meta.sb.format) || state.videoFormat || "").toUpperCase();
+        const wbStyles = new Set(["whiteboard_marker", "blackboard_chalk", "pencil_speedpaint", "stickman_white", "stickman_caveman"]);
+        const nonPhotoStyles = new Set(["editorial_explainer", "data_storytelling", "historical_map", "flat_cartoon", "wayang_shadow", "anime_2d", "clay_3d", "paper_collage", "watercolor", "comic_noir", "oil_painting", "pastel_book", ...wbStyles]);
+        const isBlackboardHint = activeStyleId === "blackboard_chalk" || /\b(blackboard|chalkboard|chalk\s+drawing|chalk\s+art)\b/i.test(cleaned);
+        const isPencilHint = activeStyleId === "pencil_speedpaint" || /\b(pencil\s+sketch|graphite\s+(pencil|sketch|drawing)|sketchnote|draw\s+my\s+life|speedpaint)\b/i.test(cleaned);
+        const isWhiteboardSketch = wbStyles.has(activeStyleId) || activeFmt === "WHITEBOARD_SCRIBE" || /\b(whiteboard(\s+style|\s+marker|\s+animation|\s+drawing)?|dry[-\s]?erase|blackboard|chalkboard|pencil\s+sketch|graphite\s+(pencil|sketch)|sketchnote|line\s+art|marker\s+(drawing|illustration|sketch)|ink\s+sketch|stickman|doodle\s+illustration)\b/i.test(cleaned);
+        const isNonPhotoArt = isWhiteboardSketch || nonPhotoStyles.has(activeStyleId) || /\b(flat\s+(vector|cartoon|illustration)|2d\s+(cartoon|anime|illustration)|anime\s+style|claymation|paper\s+collage|watercolor|oil\s+painting|historical\s+map|antique\s+map|infographic|motion\s+graphic|wayang|shadow\s+puppet|comic\s+noir|storybook\s+illustration)\b/i.test(cleaned);
+
         const stripConflicts = (txt) => txt
           .replace(/\b(sleeveless|tank\s*top|crop\s*top|bikini|lingerie|cleavage|off[-\s]?shoulder|bare\s+shoulders?|arm\s+tattoo|shoulder\s+tattoo|tattoos?|tattooed|mini\s*skirt|short\s*pants|shorts|tight\s+dress|revealing\s+(outfit|clothing|dress)|uncovered\s+hair|spaghetti\s+strap)\b/gi, "modest long-sleeve attire")
           .replace(/\s{2,}/g, " ")
           .replace(/,\s*,+/g, ",")
           .trim();
 
+        // Strip conflicting photorealistic buzzwords from sketch prompts so FLUX.1 Schnell stays pure line art
+        if (isWhiteboardSketch) {
+          cleaned = cleaned
+            .replace(/\b(photo[-\s]?realistic|photorealism|35mm(\s+lens)?|dslr|film\s+still|raw\s+photo|cinema\s+camera|bokeh|shallow\s+depth\s+of\s+field|skin\s+pores|studio\s+photography)\b/gi, "")
+            .replace(/\s{2,}/g, " ")
+            .trim();
+        }
+
         const dnaAnchor = modeId === "NONE" ? "" : buildDnaWardrobeAnchorForPrompt(cleaned, meta);
         const anchorPart = dnaAnchor ? `Character wardrobe lock: ${dnaAnchor}. ` : "";
         // v2.58.0: Clean-surface suffix to reduce garbled tiny text unless shot explicitly asks for typography/signage
         const wantsText = /\b(poster|signboard|banner|book\s+cover|headline|title\s+text|calligraphy|arabic\s+text|quote\s+card|dalil\s+card|typography|caption|written\s+text|neon\s+sign)\b/i.test(cleaned);
-        const cleanSurf = wantsText ? "" : " Clean unbranded surfaces with plain smooth walls and objects.";
+        const cleanSurf = wantsText
+          ? ""
+          : (isWhiteboardSketch
+            ? " Minimal uncluttered hand-drawn background with generous open board space."
+            : " Clean unbranded surfaces with plain smooth walls and objects.");
+
+        const wbMediumLead = isBlackboardHint
+          ? "Hand-drawn matte dark green-black chalkboard illustration, crisp white and warm pastel chalk line art, dusty textured strokes."
+          : (isPencilHint
+            ? "Hand-drawn graphite pencil sketch illustration on warm cream cotton sketchbook paper, clean hatched shading and crisp drawn outlines, monochrome with subtle warm accent."
+            : "Hand-drawn dry-erase whiteboard marker illustration on pure bright white board, crisp bold black ink outlines with minimal emerald and amber marker accents, 2D flat doodle line art.");
 
         if (modeId === "STRICT_FACELESS") {
           cleaned = cleaned
             .replace(/\b(close-?up of (a |the )?(man|woman|person|girl|boy|face)|smiling face|expressive face|portrait of (a |the )?(man|woman|person))\b/gi, "quiet atmospheric still-life view")
             .replace(/\b(face|portrait|eyes|smile|smiling)\b/gi, "warm light");
-          return `Strictly faceless aniconic scene focusing purely on architecture, nature, objects, and atmospheric lighting, empty tranquil environment. ${cleaned}${cleanSurf}`.trim();
+          const facelessLead = isWhiteboardSketch ? `${wbMediumLead} Strictly faceless symbolic objects, diagrams, and architecture.` : (isNonPhotoArt ? "Strictly faceless aniconic stylized illustration focusing purely on architecture, objects, and light." : "Strictly faceless aniconic scene focusing purely on architecture, nature, objects, and atmospheric lighting, empty tranquil environment.");
+          return `${facelessLead} ${cleaned}${cleanSurf}`.trim();
         }
         if (modeId === "MODEST_SILHOUETTE") {
           cleaned = stripConflicts(cleaned).replace(/\b(front-?facing portrait|close-?up face|detailed face|expressive face)\b/gi, "distant rear view silhouette");
-          return `Modest distant rear view composition, any person seen strictly from behind or far silhouette in loose modest clothing, soft backlight. ${anchorPart}${cleaned}${cleanSurf}`.trim();
+          const silLead = isWhiteboardSketch ? `${wbMediumLead} People sketched strictly from behind or simple distant silhouettes in loose modest attire.` : "Modest distant rear view composition, any person seen strictly from behind or far silhouette in loose modest clothing, soft backlight.";
+          return `${silLead} ${anchorPart}${cleaned}${cleanSurf}`.trim();
         }
         if (modeId === "MUSLIM_DRAMATIC") {
           cleaned = stripConflicts(cleaned);
+          if (isWhiteboardSketch) {
+            return `${wbMediumLead} Respectful modest Indonesian illustrated characters only (never a photograph): women drawn in loose syar'i hijab covering hair neck and chest with long-sleeve gamis; men drawn in neat collared shirt or koko. ${anchorPart}${cleaned}${cleanSurf}`.trim();
+          }
+          if (isNonPhotoArt) {
+            return `Respectful Indonesian Islamic modest stylized illustration (not a photograph). All illustrated women wearing loose syar'i hijab covering hair neck and chest with long-sleeve modest gamis; men wearing neat modest collared shirt or koko shirt; calm dignified expressions. ${anchorPart}${cleaned}${cleanSurf}`.trim();
+          }
           return `Respectful Indonesian Islamic modest family drama photography. All women wearing loose syar'i hijab covering hair neck and chest with long-sleeve modest gamis robe; men wearing neat modest collared shirt or koko shirt; clean natural skin with no ink marks, calm natural dignified expressions. ${anchorPart}${cleaned}${cleanSurf}`.trim();
         }
         if (modeId === "NETRAL_UMUM") {
           cleaned = stripConflicts(cleaned);
+          if (isWhiteboardSketch) {
+            return `${wbMediumLead} Friendly modest drawn characters in simple everyday long-sleeve attire (illustrated line art, never a photograph). ${anchorPart}${cleaned}${cleanSurf}`.trim();
+          }
+          if (isNonPhotoArt) {
+            return `Clean tidy respectful modest modern Indonesian stylized illustration, covered shoulders and sleeves, friendly calm expressions. ${anchorPart}${cleaned}${cleanSurf}`.trim();
+          }
           return `Clean tidy respectful modest modern Indonesian everyday clothing, neat covered shoulders and sleeves, clean natural skin, warm friendly natural expressions. ${anchorPart}${cleaned}${cleanSurf}`.trim();
         }
         if (modeId === "OPEN_GENERAL") {
+          if (isWhiteboardSketch) return `${wbMediumLead} ${anchorPart}${cleaned}${cleanSurf}`.trim();
           return `Tasteful well-lit cinematic natural framing, crisp lighting. ${anchorPart}${cleaned}${cleanSurf}`.trim();
         }
+        if (isWhiteboardSketch) return `${wbMediumLead} ${cleaned}${cleanSurf}`.trim();
         return `${cleaned}${cleanSurf}`.trim();
       }
 
@@ -7917,9 +7961,12 @@ INSTRUKSI KELUARAN:
       function applyHousePanelVisibility() {
         const showAll = !!state.showAllHousePanels;
         const activePanels = new Set(getHouseObj().panels || []);
+        const gid = state.videoGenre ? state.videoGenre.id : "";
+        const isWbGenre = ["whiteboard_animation", "scribe_draw_my_life", "blackboard_chalk", "explainer_concept", "data_storytelling", "history_map"].includes(gid);
         for (const pid of ["jawaProBox", "viralCreatorBox", "natureStudioBox", "broadcastStudioBox", "whiteboardStudioBox", "eduPackBox", "umkmPackBox"]) {
           const node = document.getElementById(pid);
-          if (node) node.style.display = (showAll || activePanels.has(pid)) ? "flex" : "none";
+          const autoShow = (pid === "whiteboardStudioBox" && isWbGenre);
+          if (node) node.style.display = (showAll || activePanels.has(pid) || autoShow) ? "flex" : "none";
         }
         // v2.29.0: Antrean Multi-Seri Universal (NJ, VIA, Dapur Takeshi, TKS Kids, TKS Journey) selalu tampil rapi (terlipat)
         const queueNode = document.getElementById("njQueueBox");
@@ -10188,7 +10235,7 @@ INSTRUKSI KELUARAN:
               onClick: () => { wb.autoSyncCanvasFx = wb.autoSyncCanvasFx === false; saveWhiteboardStudio(); applyPreviewMotion(); renderWhiteboardStudioPanel(); }
             })
           ),
-          el("div", { className: "helper", style: "font-size:11px;line-height:1.45", text: "💡 Tip Gratis: Setel Gerak Kamera di panel Render Video ke 'Whiteboard: Tangan + Spidol', 'Speedpaint: Pensil di Kertas', atau 'Doodly: Kapur Papan Hitam' agar gambar hasil FLUX/Gemini otomatis tampil seolah sedang digambar tangan secara bertahap di Live Preview & file MP4!" })
+          el("div", { className: "helper", style: "font-size:11px;line-height:1.45", text: "💡 Alur 2 Tahap 100% Gratis: (1) Klik 'Mulai Batch Auto-Generator' agar FLUX/Gemini menggambar sketsa tiap adegan (Guard FLUX v2.60.1 otomatis mode ilustrasi, bukan foto!). (2) Di bawah Live Preview, animasi tangan/pensil/spidol/kapur & variasi tema antar-scene langsung berjalan gratis saat Putar Preview & Export MP4!" })
         );
       }
 
@@ -14351,10 +14398,10 @@ INSTRUKSI KELUARAN:
         return seq[sceneIndex % seq.length];
       }
 
-      function drawBackgroundWithMotion(ctx, W, H, imgEl, localP, motionId, opts) {
+      function drawBackgroundWithMotion(ctx, W, H, imgEl, localP, motionId, opts, sceneIndex = 0) {
         const isDrawMotion = motionId === "WHITEBOARD_DRAW" || motionId === "PENCIL_SKETCH_DRAW" || motionId === "CHALK_BLACKBOARD_DRAW";
         if (isDrawMotion && imgEl && imgEl.width && imgEl.height) {
-          drawWhiteboardHandReveal(ctx, W, H, imgEl, localP, motionId, opts);
+          drawWhiteboardHandReveal(ctx, W, H, imgEl, localP, motionId, opts, sceneIndex);
           return;
         }
         const filterObj = COLOR_FILTERS.find(f => f.id === opts.colorFilter) || COLOR_FILTERS[0];
@@ -14408,83 +14455,159 @@ INSTRUKSI KELUARAN:
         }
       }
 
-      // v2.60.0: Free browser-native Whiteboard / Speedpaint / Blackboard Hand-Drawing Reveal for Live Preview & MP4 Export
-      function drawWhiteboardHandReveal(ctx, W, H, imgEl, localP, motionId, opts) {
+      // v2.60.1: Smooth organic 14-stroke Whiteboard / Speedpaint / Blackboard Hand-Drawing Reveal with per-scene auto-cycled themes
+      function drawWhiteboardHandReveal(ctx, W, H, imgEl, localP, motionId, opts, sceneIndex = 0) {
         const wb = (typeof getWhiteboardStudio === "function") ? getWhiteboardStudio() : DEFAULT_WHITEBOARD_STUDIO;
-        const isChalk = motionId === "CHALK_BLACKBOARD_DRAW";
-        const isPencil = motionId === "PENCIL_SKETCH_DRAW";
-        const paperBg = isChalk ? "#1B2622" : (isPencil ? "#F6EFE0" : "#FBFBF9");
-        const toolKind = wb.toolId || (isChalk ? "CHALK" : isPencil ? "PENCIL" : "MARKER");
-        const drawProgress = Math.max(0, Math.min(1, localP / 0.80)); // 0..80% draw-on, 80..100% hold complete art
+        const themesArr = Array.isArray(WHITEBOARD_THEMES) && WHITEBOARD_THEMES.length ? WHITEBOARD_THEMES : [{ id: "WHITEBOARD", bgHex: "#FBFBF9", fgHex: "#1E293B" }];
+        const baseIdx = Math.max(0, themesArr.findIndex(t => t.id === (wb.themeId || "WHITEBOARD")));
+        const activeTheme = wb.autoCycleThemes
+          ? themesArr[(baseIdx + Math.max(0, Number(sceneIndex) || 0)) % themesArr.length]
+          : themesArr[baseIdx];
+        const tid = activeTheme.id || (motionId === "CHALK_BLACKBOARD_DRAW" ? "BLACKBOARD" : motionId === "PENCIL_SKETCH_DRAW" ? "CREAM_SKETCH" : "WHITEBOARD");
+        const isChalk = tid === "BLACKBOARD" || (!wb.autoCycleThemes && motionId === "CHALK_BLACKBOARD_DRAW");
+        const isBlueprint = tid === "BLUEPRINT";
+        const isPencil = tid === "CREAM_SKETCH" || tid === "PARCHMENT_MAP" || (!wb.autoCycleThemes && motionId === "PENCIL_SKETCH_DRAW");
+        const isSticky = tid === "STICKY_NOTES";
+        const paperBg = activeTheme.bgHex || (isChalk ? "#1F2A26" : (isPencil ? "#F6EFE0" : "#FBFBF9"));
+
+        let toolKind = wb.toolId || (isChalk ? "CHALK" : isPencil ? "PENCIL" : "MARKER");
+        if (toolKind !== "NONE" && wb.autoCycleThemes) {
+          if (tid === "BLACKBOARD") toolKind = "CHALK";
+          else if (tid === "CREAM_SKETCH") toolKind = "PENCIL";
+          else if (tid === "PARCHMENT_MAP" || tid === "BLUEPRINT") toolKind = "FOUNTAIN";
+          else toolKind = wb.toolId || "MARKER";
+        }
+        const drawProgress = Math.max(0, Math.min(1, localP / 0.78)); // 0..78% organic draw-on, 78..100% hold complete art
 
         ctx.save();
-        // 1. Clean board/paper backdrop
+        // 1. Authentic board/paper backdrop synced to active/cycled theme
         ctx.fillStyle = paperBg;
         ctx.fillRect(0, 0, W, H);
-        if (isPencil) {
-          ctx.strokeStyle = "rgba(120,100,70,0.06)";
+        if (isBlueprint) {
+          ctx.strokeStyle = "rgba(186,230,253,0.14)";
+          ctx.lineWidth = 1;
+          const step = Math.max(22, Math.round(W * 0.045));
+          for (let x = 0; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+          for (let y = 0; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        } else if (isPencil) {
+          ctx.strokeStyle = tid === "PARCHMENT_MAP" ? "rgba(120,82,36,0.08)" : "rgba(120,100,70,0.065)";
           ctx.lineWidth = 1;
           for (let y = 0; y < H; y += Math.max(20, Math.round(H * 0.032))) {
             ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
           }
+        } else if (isSticky) {
+          ctx.fillStyle = "rgba(31,41,55,0.08)";
+          const dotStep = Math.max(26, Math.round(W * 0.055));
+          for (let y = dotStep; y < H; y += dotStep) {
+            for (let x = dotStep; x < W; x += dotStep) {
+              ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI * 2); ctx.fill();
+            }
+          }
         } else if (isChalk) {
           const cg = ctx.createRadialGradient(W / 2, H / 2, W * 0.15, W / 2, H / 2, Math.max(W, H) * 0.72);
-          cg.addColorStop(0, "rgba(255,255,255,0.03)");
-          cg.addColorStop(1, "rgba(0,0,0,0.34)");
+          cg.addColorStop(0, "rgba(255,255,255,0.04)");
+          cg.addColorStop(1, "rgba(0,0,0,0.36)");
           ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H);
         }
 
-        // 2. Compute centered image rect with subtle paper padding
-        const pad = Math.min(W, H) * 0.04;
+        // 2. Compute centered image rect with subtle board margin
+        const pad = Math.min(W, H) * 0.035;
         const availW = W - pad * 2, availH = H - pad * 2;
-        const fitScale = (opts.fitMode === "COVER")
+        const fitScale = (opts && opts.fitMode === "COVER")
           ? Math.max(W / imgEl.width, H / imgEl.height)
           : Math.min(availW / imgEl.width, availH / imgEl.height);
         const dw = imgEl.width * fitScale, dh = imgEl.height * fitScale;
         const dx = (W - dw) / 2, dy = (H - dh) / 2;
 
-        // 3. Progressive horizontal-band speedpaint reveal mask
-        const bands = 5;
-        const rawPos = drawProgress * bands;
-        const bandIdx = Math.min(bands - 1, Math.floor(rawPos));
-        const bandFrac = rawPos - Math.floor(rawPos);
-        const activeBandH = H / bands;
+        // 3. Organic 14-stroke wavy brush-sweep reveal (no boxy 5-row curtain cuts!)
+        const strokes = 14;
+        const rawPos = drawProgress * strokes;
+        const strokeIdx = Math.min(strokes - 1, Math.floor(rawPos));
+        const strokeFrac = Math.max(0, Math.min(1, rawPos - Math.floor(rawPos)));
+        const bandH = H / strokes;
+        const evenRow = strokeIdx % 2 === 0;
+        const curY = (strokeIdx + 0.5) * bandH;
+        const tipX = Math.max(W * 0.04, Math.min(W * 0.96, evenRow ? (strokeFrac * W) : (W - strokeFrac * W)));
+        const tipY = Math.max(H * 0.04, Math.min(H * 0.96, curY + Math.sin(localP * 62 + strokeIdx * 1.3) * bandH * 0.42));
+
+        // Transition subtly from crisp sketch-ink feel during drawing into full clean art at end
+        const colorBlend = Math.max(0, Math.min(1, (drawProgress - 0.55) / 0.45));
+        const filterStr = isChalk
+          ? `contrast(${(1.22 - 0.10 * colorBlend).toFixed(2)}) brightness(1.03)`
+          : (isBlueprint
+            ? `contrast(${(1.18 - 0.08 * colorBlend).toFixed(2)}) saturate(${(0.45 + 0.55 * colorBlend).toFixed(2)})`
+            : (isPencil
+              ? `grayscale(${(0.55 * (1 - colorBlend)).toFixed(2)}) sepia(${(0.20 - 0.08 * colorBlend).toFixed(2)}) contrast(${(1.16 - 0.08 * colorBlend).toFixed(2)})`
+              : `contrast(${(1.18 - 0.08 * colorBlend).toFixed(2)}) saturate(${(0.65 + 0.39 * colorBlend).toFixed(2)})`));
 
         ctx.save();
         ctx.beginPath();
-        // Fully revealed bands above
-        if (bandIdx > 0) ctx.rect(0, 0, W, bandIdx * activeBandH + 2);
-        // Active band sweeping left→right (odd) or right→left (even)
         if (drawProgress >= 1) {
           ctx.rect(0, 0, W, H);
         } else {
-          const evenRow = bandIdx % 2 === 0;
-          const curW = Math.max(0, Math.min(1, bandFrac)) * W;
-          const bx = evenRow ? 0 : (W - curW);
-          ctx.rect(bx, bandIdx * activeBandH - 2, curW, activeBandH + 4);
+          // Completed top region with wavy hand-drawn bottom edge
+          const topDoneY = strokeIdx * bandH;
+          if (topDoneY > 0) {
+            ctx.moveTo(0, 0);
+            ctx.lineTo(W, 0);
+            ctx.lineTo(W, topDoneY + 4);
+            const segs = 12;
+            for (let i = segs; i >= 0; i--) {
+              const px = (i / segs) * W;
+              const wave = Math.sin(i * 1.9 + strokeIdx * 0.9) * bandH * 0.28 + Math.cos(i * 3.1) * bandH * 0.14;
+              ctx.lineTo(px, topDoneY + wave + 3);
+            }
+            ctx.closePath();
+          }
+          // Active wavy brush-stroke ribbon sweeping left→right or right→left
+          const halfH = bandH * 0.88;
+          const xStart = evenRow ? 0 : tipX;
+          const xEnd = evenRow ? tipX : W;
+          const wSegs = 8;
+          if (xEnd > xStart + 2) {
+            ctx.moveTo(xStart, curY - halfH);
+            for (let i = 1; i <= wSegs; i++) {
+              const px = xStart + ((xEnd - xStart) * i) / wSegs;
+              const wy = curY - halfH + Math.sin(i * 1.7 + strokeIdx) * bandH * 0.24;
+              ctx.lineTo(px, wy);
+            }
+            // Feathered elliptical brush tip front
+            const frontX = evenRow ? xEnd : xStart;
+            const noseDir = evenRow ? 1 : -1;
+            ctx.lineTo(frontX + noseDir * bandH * 0.55, curY);
+            for (let i = wSegs; i >= 0; i--) {
+              const px = xStart + ((xEnd - xStart) * i) / wSegs;
+              const wy = curY + halfH + Math.cos(i * 2.1 + strokeIdx) * bandH * 0.26;
+              ctx.lineTo(px, wy);
+            }
+            ctx.closePath();
+          }
         }
         ctx.clip();
-        if (typeof ctx.filter === "string") {
-          ctx.filter = isChalk
-            ? "contrast(1.12) brightness(1.02)"
-            : (isPencil ? "sepia(0.14) contrast(1.06)" : "contrast(1.08) saturate(1.04)");
-        }
+        if (typeof ctx.filter === "string") ctx.filter = filterStr;
         ctx.drawImage(imgEl, dx, dy, dw, dh);
         ctx.restore();
 
-        // 4. Subtle frame edge for authentic whiteboard/paper look
-        if (!isChalk) {
-          ctx.strokeStyle = isPencil ? "rgba(120,96,64,0.16)" : "rgba(15,23,42,0.08)";
+        // 4. Subtle frame border for clean board/paper presentation
+        if (!isChalk && !isBlueprint) {
+          ctx.strokeStyle = isPencil ? "rgba(120,96,64,0.18)" : "rgba(15,23,42,0.09)";
           ctx.lineWidth = Math.max(2, Math.round(W * 0.005));
-          ctx.strokeRect(pad * 0.4, pad * 0.4, W - pad * 0.8, H - pad * 0.8);
+          ctx.strokeRect(pad * 0.35, pad * 0.35, W - pad * 0.7, H - pad * 0.7);
         }
 
-        // 5. Animated hand + pencil / marker / chalk / fountain pen following the live stroke tip
+        // 5. Live stroke tip sparks / graphite / chalk dust while actively drawing
         if (drawProgress > 0.01 && drawProgress < 0.99 && toolKind !== "NONE") {
-          const evenRow = bandIdx % 2 === 0;
-          const wobbleY = Math.sin(localP * 48) * activeBandH * 0.19;
-          const tipX = Math.max(W * 0.06, Math.min(W * 0.94, evenRow ? (bandFrac * W) : (W - bandFrac * W)));
-          const tipY = Math.max(H * 0.06, Math.min(H * 0.94, (bandIdx + 0.5) * activeBandH + wobbleY));
+          const dustColor = isChalk
+            ? "rgba(248,250,252,0.55)"
+            : (isBlueprint ? "rgba(186,230,253,0.55)" : (isPencil ? "rgba(71,85,105,0.42)" : "rgba(15,118,110,0.34)"));
+          ctx.fillStyle = dustColor;
+          for (let d = 0; d < 6; d++) {
+            const ang = (localP * 40 + d * 1.15);
+            const r = (d * 3.5 + 2) * (W / 720);
+            ctx.beginPath();
+            ctx.arc(tipX + Math.cos(ang) * r, tipY + Math.sin(ang) * r * 0.7, (1.6 + (d % 2)) * (W / 720), 0, Math.PI * 2);
+            ctx.fill();
+          }
           drawDrawingHandOverlay(ctx, tipX, tipY, Math.min(W, H), toolKind, wb.handStyleId || "REAL");
         }
         ctx.restore();
@@ -14494,76 +14617,78 @@ INSTRUKSI KELUARAN:
         const s = refSize / 720;
         ctx.save();
         ctx.translate(tipX, tipY);
-        ctx.rotate(-0.58);
-        // Contact shadow
-        ctx.fillStyle = "rgba(0,0,0,0.18)";
-        ctx.beginPath(); ctx.ellipse(12 * s, 10 * s, 12 * s, 5 * s, 0.25, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate(-0.62);
+        // Soft natural contact shadow
+        ctx.fillStyle = "rgba(0,0,0,0.16)";
+        ctx.beginPath(); ctx.ellipse(16 * s, 14 * s, 16 * s, 6 * s, 0.2, 0, Math.PI * 2); ctx.fill();
 
-        // Tool body (tip sits exactly at 0,0)
-        const shaftLen = 115 * s;
-        const shaftW = toolKind === "CHALK" ? 13 * s : (toolKind === "PENCIL" ? 12 * s : 16 * s);
+        // Tool body (tip sits accurately at 0,0)
+        const shaftLen = 118 * s;
+        const shaftW = toolKind === "CHALK" ? 13 * s : (toolKind === "PENCIL" ? 11 * s : 15 * s);
         if (toolKind === "CHALK") {
           ctx.fillStyle = "#F8FAFC";
           ctx.strokeStyle = "#CBD5E1";
           ctx.lineWidth = 1.5 * s;
-          ctx.fillRect(0, -shaftW / 2, shaftLen * 0.62, shaftW);
-          ctx.strokeRect(0, -shaftW / 2, shaftLen * 0.62, shaftW);
+          ctx.fillRect(0, -shaftW / 2, shaftLen * 0.60, shaftW);
+          ctx.strokeRect(0, -shaftW / 2, shaftLen * 0.60, shaftW);
         } else if (toolKind === "PENCIL") {
-          // Graphite tip + wood cone + yellow barrel
           ctx.fillStyle = "#1E293B";
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10 * s, -3 * s); ctx.lineTo(10 * s, 3 * s); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10 * s, -2.5 * s); ctx.lineTo(10 * s, 2.5 * s); ctx.closePath(); ctx.fill();
           ctx.fillStyle = "#E8C39E";
-          ctx.beginPath(); ctx.moveTo(10 * s, -3 * s); ctx.lineTo(28 * s, -shaftW / 2); ctx.lineTo(28 * s, shaftW / 2); ctx.lineTo(10 * s, 3 * s); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(10 * s, -2.5 * s); ctx.lineTo(28 * s, -shaftW / 2); ctx.lineTo(28 * s, shaftW / 2); ctx.lineTo(10 * s, 2.5 * s); ctx.closePath(); ctx.fill();
           ctx.fillStyle = "#EAB308";
           ctx.fillRect(28 * s, -shaftW / 2, shaftLen, shaftW);
           ctx.fillStyle = "#CA8A04";
-          ctx.fillRect(28 * s, shaftW * 0.1, shaftLen, shaftW * 0.35);
+          ctx.fillRect(28 * s, shaftW * 0.12, shaftLen, shaftW * 0.34);
           ctx.fillStyle = "#FCA5A5";
           ctx.fillRect(28 * s + shaftLen, -shaftW / 2, 16 * s, shaftW);
         } else if (toolKind === "FOUNTAIN") {
           ctx.fillStyle = "#D4AF37";
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(28 * s, -7 * s); ctx.lineTo(28 * s, 7 * s); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(28 * s, -6.5 * s); ctx.lineTo(28 * s, 6.5 * s); ctx.closePath(); ctx.fill();
           ctx.fillStyle = "#0F172A";
-          ctx.fillRect(28 * s, -7 * s, shaftLen, 14 * s);
+          ctx.fillRect(28 * s, -6.5 * s, shaftLen, 13 * s);
           ctx.fillStyle = "#D4AF37";
-          ctx.fillRect(58 * s, -7 * s, 7 * s, 14 * s);
+          ctx.fillRect(58 * s, -6.5 * s, 7 * s, 13 * s);
         } else {
-          // Whiteboard Marker
           ctx.fillStyle = "#111827";
-          ctx.beginPath(); ctx.moveTo(0, -2 * s); ctx.lineTo(14 * s, -5 * s); ctx.lineTo(14 * s, 5 * s); ctx.lineTo(0, 2 * s); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, -1.8 * s); ctx.lineTo(14 * s, -4.5 * s); ctx.lineTo(14 * s, 4.5 * s); ctx.lineTo(0, 1.8 * s); ctx.closePath(); ctx.fill();
           ctx.fillStyle = "#F8FAFC";
           ctx.strokeStyle = "#1E293B";
-          ctx.lineWidth = 2 * s;
+          ctx.lineWidth = 1.8 * s;
           ctx.fillRect(14 * s, -shaftW / 2, shaftLen, shaftW);
           ctx.strokeRect(14 * s, -shaftW / 2, shaftLen, shaftW);
           ctx.fillStyle = "#0F766E";
-          ctx.fillRect(42 * s, -shaftW / 2 + 2 * s, 52 * s, shaftW - 4 * s);
+          ctx.fillRect(42 * s, -shaftW / 2 + 2 * s, 50 * s, shaftW - 4 * s);
         }
 
-        // Hand gripping the tool (unless TOOL_ONLY)
+        // Natural angled hand gripping the tool (unless TOOL_ONLY)
         if (handStyleId !== "TOOL_ONLY") {
-          const skinFill = handStyleId === "ILLUSTRATED" ? "#FDE6C4" : "#E5B78E";
-          const skinShade = handStyleId === "ILLUSTRATED" ? "#E2C39A" : "#C9956A";
-          ctx.strokeStyle = handStyleId === "ILLUSTRATED" ? "#1E293B" : "rgba(74,42,18,0.45)";
-          ctx.lineWidth = (handStyleId === "ILLUSTRATED" ? 2.5 : 1.5) * s;
-          // Fingers gripping
-          ctx.fillStyle = skinFill;
-          ctx.beginPath();
-          ctx.ellipse(48 * s, -12 * s, 20 * s, 9 * s, 0.2, 0, Math.PI * 2);
-          ctx.fill(); ctx.stroke();
-          // Palm / back of hand
-          ctx.beginPath();
-          ctx.ellipse(84 * s, 16 * s, 44 * s, 26 * s, 0.15, 0, Math.PI * 2);
-          ctx.fill(); ctx.stroke();
-          // Subtle cuff / modest sleeve
+          const skinFill = handStyleId === "ILLUSTRATED" ? "#FDE6C4" : "#E6BC94";
+          const skinShade = handStyleId === "ILLUSTRATED" ? "#E2C39A" : "#C9966B";
+          ctx.strokeStyle = handStyleId === "ILLUSTRATED" ? "#1E293B" : "rgba(74,42,18,0.38)";
+          ctx.lineWidth = (handStyleId === "ILLUSTRATED" ? 2.2 : 1.4) * s;
+          // Curled lower fingers behind barrel
           ctx.fillStyle = skinShade;
-          ctx.beginPath();
-          ctx.ellipse(54 * s, 12 * s, 22 * s, 9 * s, -0.1, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(54 * s, 14 * s, 21 * s, 9 * s, -0.15, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(66 * s, 22 * s, 23 * s, 9.5 * s, -0.1, 0, Math.PI * 2); ctx.fill();
+          // Back of palm connecting smoothly into wrist
+          ctx.fillStyle = skinFill;
+          ctx.beginPath(); ctx.ellipse(90 * s, 18 * s, 46 * s, 27 * s, 0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Index finger resting along top side of tool
+          ctx.beginPath(); ctx.ellipse(44 * s, -10 * s, 22 * s, 7.5 * s, 0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Thumb tucked cleanly
+          ctx.beginPath(); ctx.ellipse(58 * s, 2 * s, 18 * s, 8 * s, -0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Clean modest sleeve cuff extending off-canvas
           ctx.fillStyle = "#0B4232";
-          ctx.fillRect(116 * s, -14 * s, 88 * s, 60 * s);
+          ctx.beginPath();
+          ctx.moveTo(124 * s, -14 * s);
+          ctx.lineTo(240 * s, -18 * s);
+          ctx.lineTo(240 * s, 54 * s);
+          ctx.lineTo(124 * s, 46 * s);
+          ctx.closePath();
+          ctx.fill();
           ctx.fillStyle = "#F6DFAB";
-          ctx.fillRect(112 * s, -14 * s, 7 * s, 60 * s);
+          ctx.fillRect(118 * s, -14 * s, 7 * s, 60 * s);
         }
         ctx.restore();
       }
@@ -14936,7 +15061,7 @@ INSTRUKSI KELUARAN:
         const opts = state.videoRenderOpts;
         const motionId = resolveCameraMotion(s, sceneIndex);
         const particleId = (s && s.particlePreset) || opts.particleEffect || "NONE";
-        drawBackgroundWithMotion(ctx, W, H, imgEl, localP, motionId, opts);
+        drawBackgroundWithMotion(ctx, W, H, imgEl, localP, motionId, opts, sceneIndex);
         drawParticles(ctx, W, H, elapsedSec, particleId);
         drawSubtitleLayer(ctx, W, H, s, localP, opts);
         drawWatermarkAndBadge(ctx, W, H, s, totalScenesCount, opts);
@@ -17093,7 +17218,22 @@ INSTRUKSI KELUARAN:
           if (agEl) agEl.textContent = `✓ ${state.videoGenre.icon || "🎬"} ${state.videoGenre.name}`;
           document.getElementById("videoGenreGrid").replaceChildren(...list.map(g => {
             const active = g.id === state.videoGenre.id;
-            return el("button", { className: `fw-card ${active ? "active" : ""}`, type: "button", onClick: () => { state.videoGenre = g; refGenres(); renderDirectorProfiles(); renderJawaProPanel(); syncWorkflowUI(); } },
+            return el("button", { className: `fw-card ${active ? "active" : ""}`, type: "button", onClick: () => {
+              state.videoGenre = g;
+              if (["whiteboard_animation", "scribe_draw_my_life", "blackboard_chalk"].includes(g.id)) {
+                const wb = getWhiteboardStudio();
+                wb.panelOpen = true;
+                if (g.id === "blackboard_chalk") { wb.themeId = "BLACKBOARD"; wb.toolId = "CHALK"; }
+                else if (g.id === "scribe_draw_my_life") { wb.themeId = "CREAM_SKETCH"; wb.toolId = "PENCIL"; }
+                else { wb.themeId = "WHITEBOARD"; wb.toolId = "MARKER"; }
+                saveWhiteboardStudio();
+                if (wb.autoSyncCanvasFx !== false) {
+                  state.videoRenderOpts.cameraMotion = getWhiteboardCanvasMotionId();
+                  saveVideoRenderOpts();
+                }
+              }
+              refGenres(); renderDirectorProfiles(); renderJawaProPanel(); applyHousePanelVisibility(); if (typeof renderWhiteboardStudioPanel === "function") renderWhiteboardStudioPanel(); syncWorkflowUI();
+            } },
               el("div", { className: "genre-card-head" },
                 el("span", { className: "menu-thumb", style: `background:${g.bg || "linear-gradient(135deg,#0B4232,#1F6E54)"}`, text: g.icon || "🎬" }),
                 el("div", { style: "min-width:0;text-align:left;flex:1" },
