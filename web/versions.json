@@ -4,16 +4,16 @@
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.21.0",
+      "version": "v2.52.1",
       "path": "../web/",
-      "note": "Jalur utama produksi harian (tetap beku di v2.21.0 sampai Beta lulus uji)."
+      "note": "TKS Studio Stabil v2.52.1 — Dipromosikan dari Beta setelah uji nyata E2E lulus (Stand-Up Solo, Gemini AI, CF FLUX.1, Export MP4 56.2 dtk). Termasuk modularisasi aman, CSP ketat (0 error CSP), mediabunny@1.66.8, safeSetStorage(), favicon SVG inline (0 error 404), dan perbaikan overlap tombol Diagnostic. Backup versi lama v2.21.0 tersimpan di backups/web-v2.21.0/."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.52.0",
+      "version": "v2.52.1",
       "path": "../beta/",
-      "note": "TKS Studio Beta v2.52.0 — Hardening Keamanan BYOK, Modularisasi & Aksesibilitas (Master Prompt V2.0): CSS dipisah ke ./css/app.css, wrapper storage aman di ./js/storage-safe.js, katalog statis di ./js/constants.js, dan logika inti di ./js/app.js. Meta CSP ketat (script-src tanpa unsafe-inline), pin versi mediabunny@1.66.8, hapus ID proyek GCP di tombol klien, validasi HTTPS Worker/Proxy Custom, safeSetStorage(), logging error IndexedDB & SW, perbaikan aksesibilitas (:focus-visible, prefers-reduced-motion, default type='button', alt, role=dialog, aria-live), selaraskan theme-color #9E7427, serta hapus 4 fungsi tak terpakai."
+      "note": "TKS Studio Beta v2.52.1 — Sinkron dengan rilis Stabil v2.52.1 (favicon SVG inline 0-error Console, anti-overlap tombol SYSTEM LOG & DIAGNOSTIC hingga 1240px, dan isolasi IndexedDB otomatis per channel)."
     }
   ]
 }

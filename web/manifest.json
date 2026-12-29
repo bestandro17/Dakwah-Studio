@@ -1,7 +1,7 @@
 {
-  "name": "Dakwah Studio AI v2.21.0",
-  "short_name": "DakwahStudio",
-  "description": "Studio naskah, storyboard 4-shot, film/drama berseri, 3 engine gambar (CF FLUX.1 / Gemini / Google Flow), & 30 suara Gemini TTS.",
+  "name": "TKS Studio v2.52.1",
+  "short_name": "TKS Studio",
+  "description": "Studio produksi konten video, narasi, storyboard 4-shot, film/drama berseri, Siaran & Stand-Up Solo, 3 engine gambar, 30 suara TTS, dan export MP4 WebCodecs gratis di browser.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

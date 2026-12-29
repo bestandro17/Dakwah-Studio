@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-28",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.21.0",
+      "path": "../web/",
+      "note": "Jalur utama produksi harian (beku & aman, tidak diubah)."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.52.0",
+      "path": "../beta/",
+      "note": "TKS Studio Beta v2.52.0 — Hardening Keamanan BYOK, Modularisasi & Aksesibilitas (Master Prompt V2.0): CSS dipisah ke ./css/app.css, wrapper storage aman di ./js/storage-safe.js, katalog statis di ./js/constants.js, dan logika inti di ./js/app.js. Meta CSP ketat (script-src tanpa unsafe-inline), pin versi mediabunny@1.66.8, hapus ID proyek GCP di tombol klien, validasi HTTPS Worker/Proxy Custom, safeSetStorage(), logging error IndexedDB & SW, perbaikan aksesibilitas (:focus-visible, prefers-reduced-motion, default type='button', alt, role=dialog, aria-live), selaraskan theme-color #9E7427, serta hapus 4 fungsi tak terpakai."
+    }
+  ]
+}

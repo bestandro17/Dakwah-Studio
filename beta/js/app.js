@@ -3160,7 +3160,7 @@
         }
       }
       // --- v2.41.0: IndexedDB Persistent Workspace, Episode Storyboard Library & Media Store ---
-      const TKS_DB_NAME = "tks_studio_beta_db";
+      const TKS_DB_NAME = IS_BETA_CHANNEL ? "tks_studio_beta_db" : "tks_studio_stable_db";
       const TKS_DB_VER = 1;
       const TKS_MEDIA_BACKUP_MAX_BYTES = 12 * 1024 * 1024;
       let _tksDbPromise = null;
