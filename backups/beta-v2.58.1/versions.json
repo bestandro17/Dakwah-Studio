@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-29",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.58.1",
+      "path": "../web/",
+      "note": "TKS Studio v2.58.1 — Hotfix FLUX HTTP 400 ('Additional or unevaluated properties /width, /height, /seed'): payload FLUX.1 Schnell diperketat hanya { prompt, steps } + batas 2000 karakter + auto-strip retry + Worker v3.1 (opsional, flux-2-klein-* tanpa steps)."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.58.1",
+      "path": "../beta/",
+      "note": "TKS Studio v2.58.1 — Hotfix FLUX HTTP 400 ('Additional or unevaluated properties /width, /height, /seed'): payload FLUX.1 Schnell diperketat hanya { prompt, steps } + batas 2000 karakter + auto-strip retry + Worker v3.1 (opsional, flux-2-klein-* tanpa steps)."
+    }
+  ]
+}

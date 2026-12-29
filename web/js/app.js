@@ -161,7 +161,12 @@
         batchIncludeShots: true,
         batchCooldownSec: 10,
         batchRunning: false,
+        batchPaused: false,
         batchAbort: false,
+        batchStatusMsg: "",
+        batchProgressPct: 0,
+        batchDoneCount: 0,
+        batchTotalCount: 0,
         renderedVideoUrl: null,
         voiceGenderFilter: "ALL",
         selectedVoice: VOICE_PERSONAS[0],
@@ -365,6 +370,8 @@
       function el(tag, attrs = {}, ...children) {
         const node = document.createElement(tag);
         if (String(tag).toLowerCase() === "button" && !("type" in (attrs || {}))) node.type = "button";
+        let hasDeferredVal = false;
+        let deferredVal = "";
         for (const [k, v] of Object.entries(attrs)) {
           if (k === "className") node.className = v;
           else if (k === "text") node.textContent = v;
@@ -374,7 +381,15 @@
               if (k === "selected") node.defaultSelected = true;
             }
           }
-          else if (k === "value") { node.value = (v === null || v === undefined) ? "" : String(v); }
+          else if (k === "value") {
+            const strV = (v === null || v === undefined) ? "" : String(v);
+            if (String(tag).toLowerCase() === "select") {
+              hasDeferredVal = true;
+              deferredVal = strV;
+            } else {
+              node.value = strV;
+            }
+          }
           else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
           else if (v !== null && v !== undefined && v !== false) node.setAttribute(k, v);
         }
@@ -384,6 +399,7 @@
           node.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
         };
         children.forEach(appendChildSafe);
+        if (hasDeferredVal) node.value = deferredVal;
         return node;
       }
 
@@ -1189,17 +1205,35 @@
 
       async function fetchWithTimeout(url, init = {}, timeoutMs = 15000) {
         const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const extSignal = init && init.signal ? init.signal : null;
         let timedOut = false;
+        let userAborted = false;
+        const onExtAbort = () => { userAborted = true; if (ctrl) ctrl.abort(); };
+        if (extSignal) {
+          if (extSignal.aborted) {
+            const ae = new Error("Dibatalkan paksa (Abort) oleh pengguna.");
+            ae._isUserAbort = true;
+            throw ae;
+          }
+          extSignal.addEventListener("abort", onExtAbort, { once: true });
+        }
         const timer = ctrl ? setTimeout(() => { timedOut = true; ctrl.abort(); }, timeoutMs) : null;
         try {
-          return await fetch(url, ctrl ? { ...init, signal: ctrl.signal } : init);
+          const nextInit = ctrl ? { ...init, signal: ctrl.signal } : init;
+          return await fetch(url, nextInit);
         } catch (err) {
+          if (userAborted || extSignal?.aborted) {
+            const ae = new Error("Dibatalkan paksa (Abort) oleh pengguna.");
+            ae._isUserAbort = true;
+            throw ae;
+          }
           if (timedOut || err?.name === "AbortError") {
             throw new Error(`Timeout (>${Math.round(timeoutMs / 1000)}d)`);
           }
           throw err;
         } finally {
           if (timer) clearTimeout(timer);
+          if (extSignal) extSignal.removeEventListener("abort", onExtAbort);
         }
       }
 
@@ -2510,8 +2544,14 @@
             } else if (w.token) {
               headers["Authorization"] = `Bearer ${w.token}`;
             }
+            const batchSig = activeBatchAbortCtrl ? activeBatchAbortCtrl.signal : undefined;
+            if (batchSig && batchSig.aborted) {
+              const ae = new Error("Dibatalkan paksa (Abort) oleh pengguna.");
+              ae._isUserAbort = true;
+              throw ae;
+            }
             let resp = await fetchWithTimeout(reqUrl, {
-              method: "POST", headers,
+              method: "POST", headers, signal: batchSig,
               body: JSON.stringify(bodyObj)
             }, activeModel.includes("flux-2-dev") ? 60000 : 40000);
             const wVer = resp.headers.get("x-tks-worker-ver") || "";
@@ -2530,19 +2570,23 @@
                 if (stripped.length) {
                   logDiag(`CF menolak field [${stripped.join(", ")}] — otomatis kirim ulang tanpa field tsb...`, "warn");
                   resp = await fetchWithTimeout(reqUrl, {
-                    method: "POST", headers,
+                    method: "POST", headers, signal: batchSig,
                     body: JSON.stringify(retryBody)
                   }, 35000);
                 }
               }
             }
-            // v2.58.0: Safe auto-fallback if user picks FLUX.2 while deployed Worker is still v2.1
-            if (activeModel.includes("flux-2-") && !fallbackNotified && (!resp.ok || (wVer && Number(wVer) < 3))) {
-              const errProbe = !resp.ok ? await resp.clone().text().catch(() => "") : "";
-              const unsupportedFlux2 = !resp.ok && (
-                resp.status === 400 || resp.status === 404 || resp.status === 415 || resp.status === 422 ||
-                /model|multipart|form-?data|unsupported|unknown|not found|flux-2/i.test(errProbe) ||
-                !wVer
+            // v2.58.0/v2.59.0: Safe auto-fallback if Worker truly lacks FLUX.2 — NEVER downgrade on 4006 quota/auth/rate errors!
+            if (activeModel.includes("flux-2-") && !fallbackNotified && !resp.ok) {
+              const errProbe = await resp.clone().text().catch(() => "");
+              const isQuotaOrAuthErr = (
+                resp.status === 401 || resp.status === 403 || resp.status === 429 ||
+                /4006|10,000 neurons|daily free allocation|rate\s*limit|unauthorized|invalid\s+token|authentication|quota/i.test(errProbe)
+              );
+              const unsupportedFlux2 = !isQuotaOrAuthErr && (
+                resp.status === 404 || resp.status === 415 || resp.status === 422 ||
+                (resp.status === 400 && /model|multipart|form-?data|unsupported|unknown|not found|flux-2/i.test(errProbe)) ||
+                (wVer && Number(wVer) < 3)
               );
               if (unsupportedFlux2) {
                 fallbackNotified = true;
@@ -2556,7 +2600,7 @@
                 const fbBody = buildCfModelPayload(activeModel, fullPrompt, activeSteps, null, null);
                 if (useRelay) { fbBody.accountId = w.accountId; fbBody.apiToken = w.token; }
                 resp = await fetchWithTimeout(reqUrl, {
-                  method: "POST", headers,
+                  method: "POST", headers, signal: batchSig,
                   body: JSON.stringify(fbBody)
                 }, 35000);
               }
@@ -2601,6 +2645,7 @@
             logDiag(`CF Akun #${idx + 1}${useRelay ? " (Relay)" : ""} berhasil render (${usedModelName}${wVer ? ` • Wv${wVer}` : ""}).`, "ok");
             return { url, imgEl };
           } catch (err) {
+            if (err && err._isUserAbort) throw err;
             const rawMsg = err && err.message ? err.message : String(err);
             const hint = w.kind === "DIRECT_API" && rawMsg.includes("Failed to fetch")
               ? "Browser statis diblokir CORS oleh api.cloudflare.com (405 OPTIONS). Gunakan APK Android (100% langsung tanpa Worker) atau isi kolom URL Worker/Proxy Custom."
@@ -11999,38 +12044,128 @@ INSTRUKSI KELUARAN:
         showToast("Proyek & seluruh setting tersimpan! Bisa dibuka langsung dari Series Bible atau Pustaka (0 token).");
       }
 
-      function stopBatchQueue() {
-        state.batchAbort = true;
-        state.batchRunning = false;
+      let activeBatchAbortCtrl = null;
+      let _batchWaitResolvers = [];
+
+      function wakeBatchWaiters() {
+        const list = _batchWaitResolvers.splice(0, _batchWaitResolvers.length);
+        list.forEach(fn => { try { fn(); } catch {} });
+      }
+
+      function setBatchStatus(msg) {
+        state.batchStatusMsg = msg;
         const st = document.getElementById("batchStatusText");
-        if (st) st.textContent = "Antrean dihentikan.";
+        if (st) st.textContent = msg;
+      }
+
+      function syncBatchControlsUI() {
+        const running = !!state.batchRunning;
+        const paused = running && !!state.batchPaused;
         const runBtn = document.getElementById("btnStartBatch");
+        const pauseBtn = document.getElementById("btnPauseBatch");
+        const resumeBtn = document.getElementById("btnResumeBatch");
         const stopBtn = document.getElementById("btnStopBatch");
-        if (runBtn) runBtn.disabled = false;
-        if (stopBtn) stopBtn.style.display = "none";
+        const abortBtn = document.getElementById("btnAbortBatch");
+        const prog = document.getElementById("batchProgFill");
+        const st = document.getElementById("batchStatusText");
+        if (runBtn) {
+          runBtn.style.display = running ? "none" : "inline-flex";
+          runBtn.disabled = running;
+        }
+        if (pauseBtn) pauseBtn.style.display = (running && !paused) ? "inline-flex" : "none";
+        if (resumeBtn) resumeBtn.style.display = paused ? "inline-flex" : "none";
+        if (stopBtn) stopBtn.style.display = running ? "inline-flex" : "none";
+        if (abortBtn) abortBtn.style.display = running ? "inline-flex" : "none";
+        if (prog && running && Number.isFinite(state.batchProgressPct)) {
+          prog.style.width = `${state.batchProgressPct}%`;
+        }
+        if (st && state.batchStatusMsg) st.textContent = state.batchStatusMsg;
+      }
+
+      function pauseBatchQueue() {
+        if (!state.batchRunning || state.batchPaused) return;
+        state.batchPaused = true;
+        setBatchStatus(`⏸ Batch dijeda (${state.batchDoneCount}/${state.batchTotalCount} selesai). Aset aktif akan disimpan dulu — tekan ▶ Lanjut untuk meneruskan.`);
+        logDiag("Batch dijeda (Pause) oleh pengguna.", "warn");
+        syncBatchControlsUI();
+      }
+
+      function resumeBatchQueue() {
+        if (!state.batchRunning || !state.batchPaused) return;
+        state.batchPaused = false;
+        setBatchStatus(`▶ Melanjutkan batch (${state.batchDoneCount}/${state.batchTotalCount} selesai)...`);
+        logDiag("Batch dilanjutkan (Lanjut) oleh pengguna.", "ok");
+        wakeBatchWaiters();
+        syncBatchControlsUI();
+      }
+
+      function stopBatchQueue() {
+        if (!state.batchRunning) return;
+        state.batchAbort = true;
+        state.batchPaused = false;
+        setBatchStatus(`⏹ Menghentikan batch dengan rapi setelah item aktif selesai... (${state.batchDoneCount}/${state.batchTotalCount} tersimpan)`);
+        logDiag("Batch dihentikan rapi (Stop) — menunggu item aktif tersimpan.", "warn");
+        wakeBatchWaiters();
+        syncBatchControlsUI();
+      }
+
+      function abortBatchQueue() {
+        if (!state.batchRunning && !activeBatchAbortCtrl) return;
+        state.batchAbort = true;
+        state.batchPaused = false;
+        if (activeBatchAbortCtrl && !activeBatchAbortCtrl.signal.aborted) {
+          try { activeBatchAbortCtrl.abort(); } catch {}
+        }
+        activeBatchAbortCtrl = null;
+        state.batchRunning = false;
+        setBatchStatus(`🛑 Batch dibatalkan paksa (Abort). ${state.batchDoneCount}/${state.batchTotalCount} adegan sebelumnya tetap aman tersimpan.`);
+        logDiag("Batch dibatalkan paksa (Abort) — request aktif langsung diputus.", "warn");
+        showToast("Batch dibatalkan paksa (Abort). Data yang sudah jadi tetap tersimpan.");
+        wakeBatchWaiters();
+        syncBatchControlsUI();
+      }
+
+      async function waitWhileBatchPaused() {
+        while (state.batchPaused && !state.batchAbort) {
+          await new Promise(res => _batchWaitResolvers.push(res));
+        }
+        return !state.batchAbort;
+      }
+
+      async function sleepCancelableMs(ms) {
+        if (ms <= 0 || state.batchAbort) return !state.batchAbort;
+        await new Promise(res => {
+          const timer = setTimeout(() => {
+            _batchWaitResolvers = _batchWaitResolvers.filter(fn => fn !== doneFn);
+            res();
+          }, ms);
+          const doneFn = () => { clearTimeout(timer); res(); };
+          _batchWaitResolvers.push(doneFn);
+        });
+        return !state.batchAbort;
       }
 
       async function sleepWithCountdown(sec, labelPrefix) {
-        const st = document.getElementById("batchStatusText");
         for (let r = sec; r > 0; r--) {
           if (state.batchAbort) return false;
-          if (st) st.textContent = `${labelPrefix} • Jeda aman RPM ${r} dtk...`;
-          await new Promise(res => setTimeout(res, 1000));
+          if (state.batchPaused) {
+            const ok = await waitWhileBatchPaused();
+            if (!ok) return false;
+          }
+          setBatchStatus(`${labelPrefix} • Jeda aman RPM ${r} dtk...`);
+          const okSleep = await sleepCancelableMs(1000);
+          if (!okSleep) return false;
         }
+        if (state.batchPaused) return await waitWhileBatchPaused();
         return !state.batchAbort;
       }
 
       async function runBatchQueue(sb) {
         if (state.batchRunning) return;
         state.batchRunning = true;
+        state.batchPaused = false;
         state.batchAbort = false;
-        const runBtn = document.getElementById("btnStartBatch");
-        const stopBtn = document.getElementById("btnStopBatch");
-        const st = document.getElementById("batchStatusText");
-        const prog = document.getElementById("batchProgFill");
-        if (runBtn) runBtn.disabled = true;
-        if (stopBtn) stopBtn.style.display = "inline-flex";
-
+        activeBatchAbortCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
         const incShots = !!state.batchIncludeShots;
         const countMissingShots = (sc) => Array.isArray(sc.shots)
           ? sc.shots.filter(sh => !state.shotImages[getShotKey(sc.sceneNumber, sh.shotNumber)]).length
@@ -12047,88 +12182,123 @@ INSTRUKSI KELUARAN:
         });
 
         if (!targets.length) {
-          if (st) st.textContent = "Tidak ada item antrean sesuai filter (semua selesai atau engine = Google Flow).";
           state.batchRunning = false;
-          if (runBtn) runBtn.disabled = false;
-          if (stopBtn) stopBtn.style.display = "none";
+          activeBatchAbortCtrl = null;
+          setBatchStatus("Tidak ada item antrean sesuai filter (semua selesai atau engine = Google Flow).");
+          syncBatchControlsUI();
           return;
         }
 
+        state.batchDoneCount = 0;
+        state.batchTotalCount = targets.length;
+        state.batchProgressPct = 0;
+        setBatchStatus(`Menyiapkan batch (${targets.length} adegan)...`);
+        syncBatchControlsUI();
+
         const customStyle = getCustomVoiceStyle();
         let done = 0;
-        for (let i = 0; i < targets.length; i++) {
-          if (state.batchAbort) break;
-          const s = targets[i];
-          const wantShots = state.imageEngine !== "GOOGLE_FLOW" && Array.isArray(s.shots) && s.shots.length > 0 && (state.batchFilter === "SHOTS_ONLY" || ((state.batchFilter === "ALL" || state.batchFilter === "PENDING" || state.batchFilter === "IMAGES_ONLY") && incShots));
-          const wantImg = (state.batchFilter === "ALL" || state.batchFilter === "PENDING" || state.batchFilter === "IMAGES_ONLY") && state.imageEngine !== "GOOGLE_FLOW" && !state.sceneImages[s.sceneNumber] && !wantShots;
-          const wantAud = (state.batchFilter === "ALL" || state.batchFilter === "PENDING" || state.batchFilter === "AUDIO_ONLY") && !state.sceneAudios[s.sceneNumber];
-          if (wantShots) {
-            for (let j = 0; j < s.shots.length; j++) {
-              if (state.batchAbort) break;
-              const sh = s.shots[j];
-              const sk = getShotKey(s.sceneNumber, sh.shotNumber);
-              if (state.shotImages[sk]) {
-                if (!state.sceneImages[s.sceneNumber] && j === 0) {
-                  state.sceneImages[s.sceneNumber] = { ...state.shotImages[sk] };
-                  persistMediaSlot(sb, "sceneImg", s.sceneNumber, state.sceneImages[s.sceneNumber]);
+        let userHardAborted = false;
+        try {
+          for (let i = 0; i < targets.length; i++) {
+            if (state.batchAbort) break;
+            if (state.batchPaused && !(await waitWhileBatchPaused())) break;
+            const s = targets[i];
+            const wantShots = state.imageEngine !== "GOOGLE_FLOW" && Array.isArray(s.shots) && s.shots.length > 0 && (state.batchFilter === "SHOTS_ONLY" || ((state.batchFilter === "ALL" || state.batchFilter === "PENDING" || state.batchFilter === "IMAGES_ONLY") && incShots));
+            const wantImg = (state.batchFilter === "ALL" || state.batchFilter === "PENDING" || state.batchFilter === "IMAGES_ONLY") && state.imageEngine !== "GOOGLE_FLOW" && !state.sceneImages[s.sceneNumber] && !wantShots;
+            const wantAud = (state.batchFilter === "ALL" || state.batchFilter === "PENDING" || state.batchFilter === "AUDIO_ONLY") && !state.sceneAudios[s.sceneNumber];
+            if (wantShots) {
+              for (let j = 0; j < s.shots.length; j++) {
+                if (state.batchAbort) break;
+                if (state.batchPaused && !(await waitWhileBatchPaused())) break;
+                const sh = s.shots[j];
+                const sk = getShotKey(s.sceneNumber, sh.shotNumber);
+                if (state.shotImages[sk]) {
+                  if (!state.sceneImages[s.sceneNumber] && j === 0) {
+                    state.sceneImages[s.sceneNumber] = { ...state.shotImages[sk] };
+                    persistMediaSlot(sb, "sceneImg", s.sceneNumber, state.sceneImages[s.sceneNumber]);
+                  }
+                  continue;
                 }
-                continue;
-              }
-              const shRatio = getShotRatio(sh, sb);
-              if (st) st.textContent = `Scene ${s.sceneNumber} • Shot ${sh.shotNumber}/${s.shots.length}: merender (${getEngineObj().label})...`;
-              try {
-                const res = await generateImageBySelectedEngine(sh.imagePromptEn, s.negativePrompt, shRatio, { sb, scene: s, speaker: s.speaker });
-                if (state.shotImages[sk]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.shotImages[sk].url);
-                state.shotImages[sk] = { ...res, ratio: shRatio };
-                persistMediaSlot(sb, "shotImg", sk, state.shotImages[sk]);
-                state.selectedShotKeys[sk] = true;
-                if (!state.sceneImages[s.sceneNumber]) {
-                  state.sceneImages[s.sceneNumber] = { url: res.url, imgEl: res.imgEl };
-                  persistMediaSlot(sb, "sceneImg", s.sceneNumber, state.sceneImages[s.sceneNumber]);
+                const shRatio = getShotRatio(sh, sb);
+                setBatchStatus(`Scene ${s.sceneNumber} • Shot ${sh.shotNumber}/${s.shots.length}: merender (${getEngineObj().label})...`);
+                try {
+                  const res = await generateImageBySelectedEngine(sh.imagePromptEn, s.negativePrompt, shRatio, { sb, scene: s, speaker: s.speaker });
+                  if (userHardAborted) break;
+                  if (state.shotImages[sk]?.url?.startsWith("blob:")) URL.revokeObjectURL(state.shotImages[sk].url);
+                  state.shotImages[sk] = { ...res, ratio: shRatio };
+                  persistMediaSlot(sb, "shotImg", sk, state.shotImages[sk]);
+                  state.selectedShotKeys[sk] = true;
+                  if (!state.sceneImages[s.sceneNumber]) {
+                    state.sceneImages[s.sceneNumber] = { url: res.url, imgEl: res.imgEl };
+                    persistMediaSlot(sb, "sceneImg", s.sceneNumber, state.sceneImages[s.sceneNumber]);
+                  }
+                } catch (err) {
+                  if (err && err._isUserAbort) { userHardAborted = true; break; }
+                  logDiag(`Shot Sc ${s.sceneNumber}.S${sh.shotNumber} gagal: ${err.message}`, "error");
+                  showToast(`Sc ${s.sceneNumber} Shot ${sh.shotNumber}: ${err.message}`);
                 }
-              } catch (err) {
-                logDiag(`Shot Sc ${s.sceneNumber}.S${sh.shotNumber} gagal: ${err.message}`, "error");
-                showToast(`Sc ${s.sceneNumber} Shot ${sh.shotNumber}: ${err.message}`);
-              }
-              if (j < s.shots.length - 1 && !state.batchAbort) {
-                await new Promise(r => setTimeout(r, state.imageEngine === "CLOUDFLARE_WORKER" ? 800 : 1800));
+                if (j < s.shots.length - 1 && !state.batchAbort) {
+                  if (!(await sleepCancelableMs(state.imageEngine === "CLOUDFLARE_WORKER" ? 800 : 1800))) break;
+                }
               }
             }
+            if (state.batchAbort || userHardAborted) break;
+            if (state.batchPaused && !(await waitWhileBatchPaused())) break;
+            if (wantImg) {
+              setBatchStatus(`Scene ${s.sceneNumber}: merender gambar (${getEngineObj().label})...`);
+              try {
+                const res = await generateImageBySelectedEngine(s.imagePromptEn, s.negativePrompt, sb.ratio, { sb, scene: s, speaker: s.speaker });
+                state.sceneImages[s.sceneNumber] = res;
+                persistMediaSlot(sb, "sceneImg", s.sceneNumber, res);
+              } catch (err) {
+                if (err && err._isUserAbort) { userHardAborted = true; break; }
+                showToast(`Gambar Sc ${s.sceneNumber}: ${err.message}`);
+              }
+            }
+            if (state.batchAbort || userHardAborted) break;
+            if (state.batchPaused && !(await waitWhileBatchPaused())) break;
+            if (wantAud) {
+              const hasMulti = Array.isArray(s.dialogueLines) && s.dialogueLines.filter(l => l && String(l.line || "").trim()).length > 0;
+              setBatchStatus(hasMulti
+                ? `Scene ${s.sceneNumber}: merekam dialog (${s.dialogueLines.length} baris)...`
+                : `Scene ${s.sceneNumber}: merekam Voice Over (${s.suggestedVoiceId})...`);
+              try {
+                const res = hasMulti
+                  ? await stitchDialogueAudioLines(s.dialogueLines, state.selectedLanguage, state.selectedVoiceStyle, customStyle, (m) => { setBatchStatus(`Scene ${s.sceneNumber}: ${m}`); }, sb)
+                  : await callGeminiTts(s.dialogue, VOICE_PERSONAS.find(v => v.id === s.suggestedVoiceId) || VOICE_PERSONAS[0], state.selectedLanguage, state.selectedVoiceStyle, customStyle, sb);
+                if (state.sceneAudios[s.sceneNumber]) URL.revokeObjectURL(state.sceneAudios[s.sceneNumber].url);
+                state.sceneAudios[s.sceneNumber] = res;
+                persistMediaSlot(sb, "sceneAud", s.sceneNumber, res);
+              } catch (err) {
+                if (err && err._isUserAbort) { userHardAborted = true; break; }
+                logDiag(`Audio Sc ${s.sceneNumber} gagal: ${err.message}`, "error");
+                showToast(`Audio Sc ${s.sceneNumber}: ${err.message}`);
+              }
+            }
+            if (state.batchAbort || userHardAborted) break;
+            done++;
+            state.batchDoneCount = done;
+            state.batchProgressPct = Math.round((done / targets.length) * 100);
+            syncBatchControlsUI();
+            if (i < targets.length - 1 && !state.batchAbort) {
+              const ok = await sleepWithCountdown(state.batchCooldownSec, `Selesai ${done}/${targets.length}`);
+              if (!ok) break;
+            }
           }
-          if (state.batchAbort) break;
-          if (wantImg) {
-            if (st) st.textContent = `Scene ${s.sceneNumber}: merender gambar (${getEngineObj().label})...`;
-            try {
-              const res = await generateImageBySelectedEngine(s.imagePromptEn, s.negativePrompt, sb.ratio, { sb, scene: s, speaker: s.speaker });
-              state.sceneImages[s.sceneNumber] = res;
-              persistMediaSlot(sb, "sceneImg", s.sceneNumber, res);
-            } catch (err) { showToast(`Gambar Sc ${s.sceneNumber}: ${err.message}`); }
-          }
-          if (state.batchAbort) break;
-          if (wantAud) {
-            const hasMulti = Array.isArray(s.dialogueLines) && s.dialogueLines.filter(l => l && String(l.line || "").trim()).length > 0;
-            if (st) st.textContent = hasMulti
-              ? `Scene ${s.sceneNumber}: merekam dialog (${s.dialogueLines.length} baris)...`
-              : `Scene ${s.sceneNumber}: merekam Voice Over (${s.suggestedVoiceId})...`;
-            try {
-              const res = hasMulti
-                ? await stitchDialogueAudioLines(s.dialogueLines, state.selectedLanguage, state.selectedVoiceStyle, customStyle, (m) => { if (st) st.textContent = `Scene ${s.sceneNumber}: ${m}`; }, sb)
-                : await callGeminiTts(s.dialogue, VOICE_PERSONAS.find(v => v.id === s.suggestedVoiceId) || VOICE_PERSONAS[0], state.selectedLanguage, state.selectedVoiceStyle, customStyle, sb);
-              if (state.sceneAudios[s.sceneNumber]) URL.revokeObjectURL(state.sceneAudios[s.sceneNumber].url);
-              state.sceneAudios[s.sceneNumber] = res;
-              persistMediaSlot(sb, "sceneAud", s.sceneNumber, res);
-            } catch (err) { logDiag(`Audio Sc ${s.sceneNumber} gagal: ${err.message}`, "error"); showToast(`Audio Sc ${s.sceneNumber}: ${err.message}`); }
-          }
-          done++;
-          if (prog) prog.style.width = `${Math.round((done / targets.length) * 100)}%`;
-          if (i < targets.length - 1 && !state.batchAbort) {
-            const ok = await sleepWithCountdown(state.batchCooldownSec, `Selesai ${done}/${targets.length}`);
-            if (!ok) break;
-          }
+        } finally {
+          const wasAbort = state.batchAbort || userHardAborted;
+          state.batchRunning = false;
+          state.batchPaused = false;
+          activeBatchAbortCtrl = null;
+          wakeBatchWaiters();
+          state.batchStatusMsg = wasAbort
+            ? `⏹ Batch dihentikan (${done}/${targets.length} adegan tersimpan). Klik Mulai untuk melanjutkan sisanya.`
+            : `✓ Batch Queue selesai (${done}/${targets.length} adegan)!`;
+          if (!wasAbort) state.batchProgressPct = 100;
+          renderStoryboardUI();
+          syncBatchControlsUI();
+          showToast(wasAbort ? `Batch dihentikan (${done}/${targets.length} adegan tersimpan).` : `Batch Queue selesai (${done}/${targets.length} adegan)!`);
         }
-        state.batchRunning = false;
-        renderStoryboardUI();
-        showToast(state.batchAbort ? "Batch Queue dihentikan." : `Batch Queue selesai (${done}/${targets.length} adegan)!`);
       }
 
       function renderStoryboardUI() {
@@ -12928,12 +13098,16 @@ INSTRUKSI KELUARAN:
               onClick: () => { state.batchCooldownSec = sec; renderStoryboardUI(); }
             }))
           ),
-          el("div", { className: "progress-track" }, el("div", { className: "progress-fill", id: "batchProgFill", style: `width:${sb.scenes.length ? Math.round(((imgCount + audCount) / (sb.scenes.length * 2)) * 100) : 0}%` })),
-          el("div", { className: "section-sub", id: "batchStatusText", text: state.imageEngine === "GOOGLE_FLOW" ? "Mode Google Flow aktif: Batch otomatis hanya merekam audio; gunakan tombol 'Buka di Flow' pada tiap scene/shot." : "Klik Mulai Batch untuk merender gambar & audio otomatis dengan jeda aman." }),
-          el("div", { className: "row" },
-            el("button", { className: "btn-primary", id: "btnStartBatch", type: "button", style: "flex:1", text: "🚀 Mulai Batch Auto-Generator", onClick: () => runBatchQueue(sb) }),
-            el("button", { className: "btn-danger", id: "btnStopBatch", type: "button", style: "display:none", text: "⏹ Stop", onClick: stopBatchQueue })
-          )
+          el("div", { className: "progress-track" }, el("div", { className: "progress-fill", id: "batchProgFill", style: `width:${state.batchRunning ? state.batchProgressPct : (sb.scenes.length ? Math.round(((imgCount + audCount) / (sb.scenes.length * 2)) * 100) : 0)}%` })),
+          el("div", { className: "section-sub", id: "batchStatusText", text: state.batchRunning && state.batchStatusMsg ? state.batchStatusMsg : (state.imageEngine === "GOOGLE_FLOW" ? "Mode Google Flow aktif: Batch otomatis hanya merekam audio; gunakan tombol 'Buka di Flow' pada tiap scene/shot." : (state.batchStatusMsg || "Klik Mulai Batch untuk merender gambar & audio otomatis dengan jeda aman.")) }),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            el("button", { className: "btn-primary", id: "btnStartBatch", type: "button", style: `flex:1;min-width:190px;display:${state.batchRunning ? "none" : "inline-flex"}`, text: (imgCount > 0 || batchReadyShots > 0 || audCount > 0) && state.batchFilter !== "ALL" ? "▶ Lanjut / Mulai Batch" : "🚀 Mulai Batch Auto-Generator", onClick: () => runBatchQueue(sb) }),
+            el("button", { className: "btn-outline", id: "btnPauseBatch", type: "button", style: `flex:1;min-width:100px;display:${(state.batchRunning && !state.batchPaused) ? "inline-flex" : "none"};border-color:#D97706;color:#92400E;background:#FEF3C7;font-weight:700`, text: "⏸ Pause", title: "Jeda sementara setelah item aktif selesai (data tersimpan)", onClick: pauseBatchQueue }),
+            el("button", { className: "btn-primary", id: "btnResumeBatch", type: "button", style: `flex:1;min-width:110px;display:${(state.batchRunning && state.batchPaused) ? "inline-flex" : "none"}`, text: "▶ Lanjut", title: "Lanjutkan batch dari posisi terakhir", onClick: resumeBatchQueue }),
+            el("button", { className: "btn-outline", id: "btnStopBatch", type: "button", style: `flex:1;min-width:95px;display:${state.batchRunning ? "inline-flex" : "none"};border-color:var(--error);color:var(--error);font-weight:700`, text: "⏹ Stop", title: "Hentikan rapi setelah item aktif selesai tersimpan", onClick: stopBatchQueue }),
+            el("button", { className: "btn-danger", id: "btnAbortBatch", type: "button", style: `flex:1;min-width:100px;display:${state.batchRunning ? "inline-flex" : "none"}`, text: "🛑 Abort", title: "Batal paksa seketika — putus proses jaringan saat ini", onClick: abortBatchQueue })
+          ),
+          state.batchRunning ? el("div", { className: "section-sub", style: "font-size:11px;color:var(--muted)", text: "Tips: Pause = jeda aman • Stop = berhenti rapi setelah item aktif • Abort = batal paksa seketika." }) : null
         ));
 
         syncSelectionDefaults(sb);
@@ -14404,7 +14578,7 @@ INSTRUKSI KELUARAN:
 
           if (state.renderPanelTab === "SUBTITLE") {
             const cur = SUBTITLE_PRESETS.find(p => p.id === opts.subtitlePresetId) || SUBTITLE_PRESETS[0];
-            bodyBox.replaceChildren(
+            bodyBox.replaceChildren(...[
               el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
                 el("button", { className: `chip ${opts.subtitleEnabled ? "active" : ""}`, type: "button", text: opts.subtitleEnabled ? "✓ Subtitle ON" : "○ Subtitle OFF", onClick: () => { opts.subtitleEnabled = !opts.subtitleEnabled; state.endCardPreviewOn = false; liveRefresh(); renderTabBody(); } }),
                 el("button", { className: `chip ${opts.dualSubtitleEnabled ? "active" : ""}`, type: "button", text: opts.dualSubtitleEnabled ? "✓ Subtitle Ganda (Arti ID) ON" : "○ Subtitle Ganda OFF", onClick: () => { opts.dualSubtitleEnabled = !opts.dualSubtitleEnabled; state.endCardPreviewOn = false; liveRefresh(); renderTabBody(); } }),
@@ -14447,7 +14621,7 @@ INSTRUKSI KELUARAN:
                   })
                 )
               )
-            );
+            ].filter(Boolean));
           } else if (state.renderPanelTab === "MOTION") {
             bodyBox.replaceChildren(
               el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
@@ -14590,7 +14764,7 @@ INSTRUKSI KELUARAN:
                 showToast(`Ambience otomatis dipilih: ${lbl}`);
               }
             });
-            bodyBox.replaceChildren(
+            bodyBox.replaceChildren(...[
               // --- SECTION 1: AMBIENCE / SUARA LOKASI ---
               el("div", { className: "audio-section-lbl", text: "🌿 1. Ambience / Suara Lokasi (Loop Otomatis • 0 MB)" }),
               el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
@@ -14700,7 +14874,7 @@ INSTRUKSI KELUARAN:
                 )
               ),
               el("div", { className: "helper", style: "font-size:10.5px", text: "100% gratis & bebas copyright. Ambience & SFX disintesis langsung oleh Web Audio API browser — berbunyi sama persis di Live Preview Player maupun file MP4/WebM hasil render, lengkap dengan limiter anti-pecah." })
-            );
+            ].filter(Boolean));
           } else if (state.renderPanelTab === "ENDCARD") {
             const downloadEndCardPng = () => {
               const c = document.createElement("canvas");

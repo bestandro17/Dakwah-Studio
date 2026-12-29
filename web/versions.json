@@ -4,16 +4,16 @@
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.58.1",
+      "version": "v2.59.0",
       "path": "../web/",
-      "note": "TKS Studio v2.58.1 — Hotfix FLUX HTTP 400 ('Additional or unevaluated properties /width, /height, /seed'): payload FLUX.1 Schnell diperketat hanya { prompt, steps } + batas 2000 karakter + auto-strip retry + Worker v3.1 (opsional, flux-2-klein-* tanpa steps)."
+      "note": "TKS Studio v2.59.0 — Kontrol Batch penuh (Pause, Lanjut, Stop, Abort dengan AbortController), fix status/tombol Batch hilang saat renderStoryboardUI(), fix false fallback FLUX.2→FLUX.1 saat kuota 4006/429/401/403, fix dropdown Model CF (deferred select value di el()), dan fix teks literal 'null' di panel Subtitle & BGM."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.58.1",
+      "version": "v2.59.0",
       "path": "../beta/",
-      "note": "TKS Studio v2.58.1 — Hotfix FLUX HTTP 400 ('Additional or unevaluated properties /width, /height, /seed'): payload FLUX.1 Schnell diperketat hanya { prompt, steps } + batas 2000 karakter + auto-strip retry + Worker v3.1 (opsional, flux-2-klein-* tanpa steps)."
+      "note": "TKS Studio v2.59.0 — Kontrol Batch penuh (Pause, Lanjut, Stop, Abort dengan AbortController), fix status/tombol Batch hilang saat renderStoryboardUI(), fix false fallback FLUX.2→FLUX.1 saat kuota 4006/429/401/403, fix dropdown Model CF (deferred select value di el()), dan fix teks literal 'null' di panel Subtitle & BGM."
     }
   ]
 }
