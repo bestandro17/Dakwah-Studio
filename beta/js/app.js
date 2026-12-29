@@ -74,7 +74,11 @@
     DEFAULT_BRAND
   } = window.TKS_CONSTANTS;
 
-      const safeSetStorage = (key, val) => window.TKS_STORAGE ? window.TKS_STORAGE.set(key, val) : false;
+      const safeSetStorage = (key, val) => {
+        const ok = window.TKS_STORAGE ? window.TKS_STORAGE.set(key, val) : false;
+        if (ok && typeof scheduleCredentialVaultMirror === "function") scheduleCredentialVaultMirror(key);
+        return ok;
+      };
       const safeGetStorage = (key, fallback = null) => window.TKS_STORAGE ? window.TKS_STORAGE.get(key, fallback) : fallback;
       const safeRemoveStorage = (key) => window.TKS_STORAGE ? window.TKS_STORAGE.remove(key) : false;
       if (window.TKS_STORAGE && typeof window.TKS_STORAGE.setHooks === "function") {
@@ -87,7 +91,9 @@
         return window.TKS_STORAGE ? window.TKS_STORAGE.getJson(key, fallback) : fallback;
       }
       function saveJson(key, val) {
-        return window.TKS_STORAGE ? window.TKS_STORAGE.setJson(key, val) : false;
+        const ok = window.TKS_STORAGE ? window.TKS_STORAGE.setJson(key, val) : false;
+        if (ok && typeof scheduleCredentialVaultMirror === "function") scheduleCredentialVaultMirror(key);
+        return ok;
       }
 
       function loadInitialApiKeys() {
@@ -810,7 +816,10 @@
         document.getElementById("viewSinglePrompt").style.display = sub === "prompt" ? "flex" : "none";
       }
 
-      function openModal(id) { document.getElementById(id).classList.add("open"); }
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+        if (id === "apiModal" && typeof renderCredentialVaultPanel === "function") renderCredentialVaultPanel();
+      }
       function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
       function maskKey(k) {
@@ -4135,10 +4144,574 @@
           } else if (state.seriesBible) {
             renderSeriesBibleUI();
           }
+          if (typeof requestPersistentBrowserStorage === "function") requestPersistentBrowserStorage();
+          if (typeof restoreCredentialsFromIdb === "function") await restoreCredentialsFromIdb();
+          if (typeof checkSiblingCredentialVault === "function") await checkSiblingCredentialVault();
           if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
           if (typeof window.__syncWorkflowUI === "function") window.__syncWorkflowUI();
           if (typeof updateActiveWorkspaceBanner === "function") updateActiveWorkspaceBanner();
+          if (typeof renderCredentialVaultPanel === "function") renderCredentialVaultPanel();
         } catch {}
+      }
+
+      // --- v2.61.0: Brankas Kredensial Anti-Hilang 3 Lapis (IndexedDB Mirror + AES-256-GCM File + Encrypted Drive Vault) ---
+      const TKS_VAULT_DRIVE_FILE = "tks-vault-encrypted.json";
+      const TKS_VAULT_IDB_KEY = "credentials_vault";
+      const TKS_VAULT_ITERATIONS = 120000;
+      let _credVaultTimer = null;
+      let _credVaultStatusMsg = "";
+      let _credVaultStatusIsWarn = false;
+      let _credVaultMirrorActive = false;
+      let _storagePersistedState = null; // true | false | null
+      let _siblingVaultCandidate = null;
+
+      function getCredVaultTrackedKeys() {
+        return new Set([
+          STORAGE_KEYS.API_KEYS,
+          STORAGE_KEYS.ACTIVE_KEY_IDX,
+          STORAGE_KEYS.AUTO_ROTATE,
+          STORAGE_KEYS.MODEL,
+          STORAGE_KEYS.CF_WORKERS,
+          STORAGE_KEYS.CF_FLUX_MODEL,
+          STORAGE_KEYS.IMAGE_ENGINE,
+          STORAGE_KEYS.TEXT_FALLBACK,
+          STORAGE_KEYS.GDRIVE_CLIENT_ID,
+          STORAGE_KEYS.MODESTY,
+          STORAGE_KEYS.MODESTY_LOCK,
+          STORAGE_KEYS.DIRECTOR_PROFILE,
+          STORAGE_KEYS.HOLLYWOOD_MODE,
+          STORAGE_KEYS.ACTIVE_HOUSE,
+          STORAGE_KEYS.WHITEBOARD_STUDIO,
+          STORAGE_KEYS.VIDEO_RENDER_OPTS,
+          STORAGE_KEYS.SCRIPT_DOCTOR_AUTO,
+          STORAGE_KEYS.CREDENTIAL_LOCK,
+          STORAGE_KEYS.BRAND,
+          STORAGE_KEYS.JAWA_PRO,
+          STORAGE_KEYS.VIRAL_CREATOR,
+          STORAGE_KEYS.NATURE_STUDIO,
+          STORAGE_KEYS.BROADCAST_STUDIO
+        ]);
+      }
+
+      function countFallbackProviderKeys(tf) {
+        if (!tf || typeof tf !== "object") return 0;
+        let n = 0;
+        if (tf.openRouter && String(tf.openRouter.apiKey || "").trim()) n++;
+        if (tf.customOpenAi) {
+          if (String(tf.customOpenAi.apiKey || "").trim()) n++;
+          if (Array.isArray(tf.customOpenAi.slots)) {
+            n += tf.customOpenAi.slots.filter(sl => sl && String(sl.apiKey || "").trim()).length;
+          }
+        }
+        return n;
+      }
+
+      function hasAnySavedCredentials(snap) {
+        if (!snap || typeof snap !== "object") return false;
+        if (Array.isArray(snap.apiKeys) && snap.apiKeys.some(k => k && String(k.key || "").trim())) return true;
+        if (String(snap.cfWorkersText || "").trim()) return true;
+        if (countFallbackProviderKeys(snap.textFallback) > 0) return true;
+        if (String(snap.gdriveClientId || "").trim()) return true;
+        return false;
+      }
+
+      function buildCredentialVaultSnapshot() {
+        const modelSel = document.getElementById("modelSelect");
+        const modelVal = (modelSel && modelSel.value) || safeGetStorage(STORAGE_KEYS.MODEL, "gemini-3.5-flash-lite");
+        return {
+          kind: "tks_credentials_snapshot",
+          schema: 1,
+          appVersion: APP_VERSION,
+          channel: IS_BETA_CHANNEL ? "beta" : "stable",
+          updatedAt: Date.now(),
+          apiKeys: Array.isArray(state.apiKeys) ? state.apiKeys.slice(0, MAX_API_KEYS) : [],
+          activeKeyIdx: Number(state.activeKeyIdx) || 0,
+          autoRotate: state.autoRotate !== false,
+          model: modelVal,
+          cfWorkersText: String(state.cfWorkersText || ""),
+          cfFluxModel: String(state.cfFluxModel || safeGetStorage(STORAGE_KEYS.CF_FLUX_MODEL, "") || ""),
+          imageEngine: String(state.imageEngine || "CLOUDFLARE_WORKER"),
+          textFallback: state.textFallback || DEFAULT_TEXT_FALLBACK,
+          gdriveClientId: String(state.gdriveClientId || ""),
+          modestyMode: String(state.modestyMode || "MUSLIM_DRAMATIC"),
+          modestyLock: !!state.modestyLock,
+          directorProfile: String(state.directorProfile || "AUTO"),
+          hollywoodMode: String(state.hollywoodMode || "AUTO"),
+          activeHouse: String(state.activeHouse || "DAKWAH"),
+          whiteboardStudio: state.whiteboardStudio || DEFAULT_WHITEBOARD_STUDIO,
+          videoRenderOpts: state.videoRenderOpts || DEFAULT_VIDEO_RENDER_OPTS,
+          scriptDoctorAuto: !!state.scriptDoctorAuto,
+          credentialDeleteLock: state.credentialDeleteLock !== false,
+          brand: state.brand || DEFAULT_BRAND,
+          jawaPro: state.jawaPro || DEFAULT_JAWA_PRO,
+          viralCreator: state.viralCreator || DEFAULT_VIRAL_CREATOR,
+          natureStudio: state.natureStudio || DEFAULT_NATURE_STUDIO,
+          broadcastStudio: state.broadcastStudio || DEFAULT_BROADCAST_STUDIO
+        };
+      }
+
+      function applyCredentialVaultSnapshot(snap, opts = {}) {
+        if (!snap || typeof snap !== "object") return 0;
+        const overwrite = opts.overwrite !== false;
+        let restored = 0;
+        if (Array.isArray(snap.apiKeys) && (overwrite ? snap.apiKeys.length > 0 : state.apiKeys.length === 0)) {
+          state.apiKeys = snap.apiKeys.filter(k => k && String(k.key || "").trim()).slice(0, MAX_API_KEYS);
+          window.TKS_STORAGE?.setJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
+          state.activeKeyIdx = Math.min(Math.max(0, Number(snap.activeKeyIdx) || 0), Math.max(0, state.apiKeys.length - 1));
+          window.TKS_STORAGE?.set(STORAGE_KEYS.ACTIVE_KEY_IDX, String(state.activeKeyIdx));
+          restored++;
+        }
+        if (typeof snap.autoRotate === "boolean") {
+          state.autoRotate = snap.autoRotate;
+          window.TKS_STORAGE?.set(STORAGE_KEYS.AUTO_ROTATE, String(state.autoRotate));
+        }
+        if (snap.model && typeof snap.model === "string") {
+          window.TKS_STORAGE?.set(STORAGE_KEYS.MODEL, snap.model);
+          const ms = document.getElementById("modelSelect");
+          if (ms) ms.value = snap.model;
+        }
+        if (typeof snap.cfWorkersText === "string" && (overwrite ? snap.cfWorkersText.trim().length > 0 : !String(state.cfWorkersText || "").trim())) {
+          state.cfWorkersText = snap.cfWorkersText;
+          window.TKS_STORAGE?.set(STORAGE_KEYS.CF_WORKERS, state.cfWorkersText);
+          restored++;
+        }
+        if (snap.cfFluxModel && typeof snap.cfFluxModel === "string") {
+          state.cfFluxModel = snap.cfFluxModel;
+          window.TKS_STORAGE?.set(STORAGE_KEYS.CF_FLUX_MODEL, snap.cfFluxModel);
+        }
+        if (snap.imageEngine && typeof snap.imageEngine === "string") {
+          state.imageEngine = snap.imageEngine;
+          window.TKS_STORAGE?.set(STORAGE_KEYS.IMAGE_ENGINE, snap.imageEngine);
+        }
+        if (snap.textFallback && typeof snap.textFallback === "object" && (overwrite ? countFallbackProviderKeys(snap.textFallback) > 0 : countFallbackProviderKeys(state.textFallback) === 0)) {
+          state.textFallback = {
+            ...DEFAULT_TEXT_FALLBACK,
+            ...snap.textFallback,
+            openRouter: { ...(DEFAULT_TEXT_FALLBACK.openRouter || {}), ...(snap.textFallback.openRouter || {}) },
+            customOpenAi: { ...(DEFAULT_TEXT_FALLBACK.customOpenAi || {}), ...(snap.textFallback.customOpenAi || {}) }
+          };
+          window.TKS_STORAGE?.setJson(STORAGE_KEYS.TEXT_FALLBACK, state.textFallback);
+          restored++;
+        }
+        if (typeof snap.gdriveClientId === "string" && snap.gdriveClientId.trim() && (overwrite || !String(state.gdriveClientId || "").trim())) {
+          state.gdriveClientId = snap.gdriveClientId.trim();
+          window.TKS_STORAGE?.set(STORAGE_KEYS.GDRIVE_CLIENT_ID, state.gdriveClientId);
+          const cidIn = document.getElementById("gdriveClientIdInput");
+          if (cidIn) cidIn.value = state.gdriveClientId;
+          restored++;
+        }
+        if (snap.modestyMode && typeof snap.modestyMode === "string") {
+          state.modestyMode = snap.modestyMode;
+          window.TKS_STORAGE?.set(STORAGE_KEYS.MODESTY, snap.modestyMode);
+        }
+        if (typeof snap.modestyLock === "boolean") {
+          state.modestyLock = snap.modestyLock;
+          window.TKS_STORAGE?.set(STORAGE_KEYS.MODESTY_LOCK, String(snap.modestyLock));
+        }
+        if (snap.directorProfile && typeof snap.directorProfile === "string") {
+          state.directorProfile = snap.directorProfile;
+          window.TKS_STORAGE?.set(STORAGE_KEYS.DIRECTOR_PROFILE, snap.directorProfile);
+        }
+        if (snap.hollywoodMode && ["AUTO", "ON", "OFF"].includes(snap.hollywoodMode)) {
+          state.hollywoodMode = snap.hollywoodMode;
+          window.TKS_STORAGE?.set(STORAGE_KEYS.HOLLYWOOD_MODE, snap.hollywoodMode);
+        }
+        if (snap.activeHouse && PRODUCTION_HOUSES.some(h => h.id === snap.activeHouse)) {
+          state.activeHouse = snap.activeHouse;
+          window.TKS_STORAGE?.set(STORAGE_KEYS.ACTIVE_HOUSE, snap.activeHouse);
+        }
+        if (snap.whiteboardStudio && typeof snap.whiteboardStudio === "object") {
+          state.whiteboardStudio = { ...DEFAULT_WHITEBOARD_STUDIO, ...snap.whiteboardStudio };
+          window.TKS_STORAGE?.setJson(STORAGE_KEYS.WHITEBOARD_STUDIO, state.whiteboardStudio);
+        }
+        if (snap.videoRenderOpts && typeof snap.videoRenderOpts === "object") {
+          state.videoRenderOpts = { ...DEFAULT_VIDEO_RENDER_OPTS, ...snap.videoRenderOpts };
+          window.TKS_STORAGE?.setJson(STORAGE_KEYS.VIDEO_RENDER_OPTS, state.videoRenderOpts);
+        }
+        if (typeof snap.scriptDoctorAuto === "boolean") {
+          state.scriptDoctorAuto = snap.scriptDoctorAuto;
+          window.TKS_STORAGE?.set(STORAGE_KEYS.SCRIPT_DOCTOR_AUTO, String(snap.scriptDoctorAuto));
+        }
+        if (snap.brand && snap.brand.studioName) {
+          state.brand = { ...DEFAULT_BRAND, ...snap.brand };
+          window.TKS_STORAGE?.setJson(STORAGE_KEYS.BRAND, state.brand);
+        }
+        if (snap.jawaPro && typeof snap.jawaPro === "object") {
+          state.jawaPro = { ...DEFAULT_JAWA_PRO, ...snap.jawaPro };
+          window.TKS_STORAGE?.setJson(STORAGE_KEYS.JAWA_PRO, state.jawaPro);
+        }
+        if (snap.viralCreator && typeof snap.viralCreator === "object") {
+          state.viralCreator = { ...DEFAULT_VIRAL_CREATOR, ...snap.viralCreator };
+          window.TKS_STORAGE?.setJson(STORAGE_KEYS.VIRAL_CREATOR, state.viralCreator);
+        }
+        if (snap.natureStudio && typeof snap.natureStudio === "object") {
+          state.natureStudio = { ...DEFAULT_NATURE_STUDIO, ...snap.natureStudio };
+          window.TKS_STORAGE?.setJson(STORAGE_KEYS.NATURE_STUDIO, state.natureStudio);
+        }
+        if (snap.broadcastStudio && typeof snap.broadcastStudio === "object") {
+          state.broadcastStudio = { ...DEFAULT_BROADCAST_STUDIO, ...snap.broadcastStudio };
+          window.TKS_STORAGE?.setJson(STORAGE_KEYS.BROADCAST_STUDIO, state.broadcastStudio);
+        }
+        try { persistCredentialVaultNow(); } catch {}
+        try {
+          if (typeof renderApiKeyPool === "function") renderApiKeyPool();
+          if (typeof syncFallbackModalUI === "function") syncFallbackModalUI();
+          if (typeof updateCfValidatorUI === "function") updateCfValidatorUI();
+          if (typeof updateApiStatusUI === "function") updateApiStatusUI();
+          if (typeof updateModeBadgesUI === "function") updateModeBadgesUI();
+          if (typeof renderBrandUI === "function") renderBrandUI();
+          if (typeof renderWebDriveSyncCard === "function") renderWebDriveSyncCard();
+          if (typeof renderCredentialVaultPanel === "function") renderCredentialVaultPanel();
+          if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+        } catch {}
+        return restored;
+      }
+
+      function scheduleCredentialVaultMirror(changedKey) {
+        try {
+          if (changedKey && !getCredVaultTrackedKeys().has(changedKey)) return;
+          if (_credVaultTimer) clearTimeout(_credVaultTimer);
+          _credVaultTimer = setTimeout(() => { persistCredentialVaultNow(); }, 450);
+        } catch {}
+      }
+
+      async function persistCredentialVaultNow() {
+        try {
+          const snap = buildCredentialVaultSnapshot();
+          if (!hasAnySavedCredentials(snap)) return false;
+          const ok = await tksKvSet(TKS_VAULT_IDB_KEY, snap);
+          _credVaultMirrorActive = !!ok;
+          return ok;
+        } catch { return false; }
+      }
+
+      async function requestPersistentBrowserStorage() {
+        try {
+          if (!navigator.storage) return false;
+          if (typeof navigator.storage.persisted === "function") {
+            const already = await navigator.storage.persisted();
+            if (already) { _storagePersistedState = true; return true; }
+          }
+          if (typeof navigator.storage.persist === "function") {
+            const granted = await navigator.storage.persist();
+            _storagePersistedState = !!granted;
+            return !!granted;
+          }
+        } catch {}
+        _storagePersistedState = false;
+        return false;
+      }
+
+      async function restoreCredentialsFromIdb() {
+        try {
+          const saved = await tksKvGet(TKS_VAULT_IDB_KEY);
+          if (saved && hasAnySavedCredentials(saved)) {
+            _credVaultMirrorActive = true;
+            const localNow = buildCredentialVaultSnapshot();
+            if (!hasAnySavedCredentials(localNow)) {
+              const cnt = applyCredentialVaultSnapshot(saved, { overwrite: false });
+              if (cnt > 0) {
+                logDiag(`Auto-Heal Brankas IndexedDB: ${state.apiKeys.length} Gemini Key & kredensial dipulihkan otomatis!`, "ok");
+                showToast(`🔐 Auto-Heal: ${state.apiKeys.length} Key & pengaturan dipulihkan otomatis dari IndexedDB!`);
+                return true;
+              }
+            }
+          } else {
+            await persistCredentialVaultNow();
+          }
+        } catch {}
+        return false;
+      }
+
+      async function readSiblingKvValue(kvKey) {
+        if (typeof indexedDB === "undefined") return null;
+        const siblingDbName = IS_BETA_CHANNEL ? "tks_studio_stable_db" : "tks_studio_beta_db";
+        return new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(siblingDbName, 1);
+            req.onupgradeneeded = () => { try { req.transaction?.abort(); } catch {} resolve(null); };
+            req.onerror = () => resolve(null);
+            req.onsuccess = () => {
+              const db = req.result;
+              try {
+                if (!db.objectStoreNames.contains("kv")) { db.close(); resolve(null); return; }
+                const tx = db.transaction("kv", "readonly");
+                const gr = tx.objectStore("kv").get(kvKey);
+                gr.onsuccess = () => { db.close(); resolve(gr.result ?? null); };
+                gr.onerror = () => { db.close(); resolve(null); };
+              } catch { try { db.close(); } catch {} resolve(null); }
+            };
+          } catch { resolve(null); }
+        });
+      }
+
+      async function checkSiblingCredentialVault() {
+        try {
+          const localSnap = buildCredentialVaultSnapshot();
+          if (hasAnySavedCredentials(localSnap)) { _siblingVaultCandidate = null; return null; }
+          const sib = await readSiblingKvValue(TKS_VAULT_IDB_KEY);
+          if (sib && hasAnySavedCredentials(sib)) {
+            _siblingVaultCandidate = sib;
+            logDiag(`Ditemukan Brankas Kredensial di channel ${IS_BETA_CHANNEL ? "Stabil" : "Beta"} — siap dipulihkan 1-klik.`, "ok");
+            return sib;
+          }
+        } catch {}
+        return null;
+      }
+
+      function vaultBytesToB64(bytes) {
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+      function vaultB64ToBytes(b64) {
+        const bin = atob(String(b64 || ""));
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      async function encryptVaultPayload(plainObj, passphrase) {
+        const pass = String(passphrase || "");
+        if (pass.length < 6) throw new Error("Kata sandi brankas minimal 6 karakter.");
+        if (!window.crypto || !window.crypto.subtle) throw new Error("Browser ini belum mendukung Web Crypto AES-256-GCM (pastikan HTTPS).");
+        const enc = new TextEncoder();
+        const salt = window.crypto.getRandomValues(new Uint8Array(16));
+        const iv = window.crypto.getRandomValues(new Uint8Array(12));
+        const keyMat = await window.crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveKey"]);
+        const aesKey = await window.crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt, iterations: TKS_VAULT_ITERATIONS, hash: "SHA-256" },
+          keyMat,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt"]
+        );
+        const cipherBuf = await window.crypto.subtle.encrypt(
+          { name: "AES-GCM", iv },
+          aesKey,
+          enc.encode(JSON.stringify(plainObj))
+        );
+        return {
+          kind: "tks_encrypted_vault",
+          schema: 1,
+          appVersion: APP_VERSION,
+          createdAt: new Date().toISOString(),
+          algo: "PBKDF2-SHA256-AES256-GCM",
+          iterations: TKS_VAULT_ITERATIONS,
+          salt: vaultBytesToB64(salt),
+          iv: vaultBytesToB64(iv),
+          ciphertext: vaultBytesToB64(new Uint8Array(cipherBuf))
+        };
+      }
+
+      async function decryptVaultPayload(envelope, passphrase) {
+        const pass = String(passphrase || "");
+        if (pass.length < 6) throw new Error("Masukkan kata sandi brankas (minimal 6 karakter).");
+        if (!envelope || envelope.kind !== "tks_encrypted_vault" || !envelope.salt || !envelope.iv || !envelope.ciphertext) {
+          throw new Error("Format file brankas tidak valid.");
+        }
+        if (!window.crypto || !window.crypto.subtle) throw new Error("Browser ini belum mendukung Web Crypto AES-256-GCM.");
+        const enc = new TextEncoder();
+        const dec = new TextDecoder();
+        const salt = vaultB64ToBytes(envelope.salt);
+        const iv = vaultB64ToBytes(envelope.iv);
+        const ciphertext = vaultB64ToBytes(envelope.ciphertext);
+        const iterations = Math.max(10000, Number(envelope.iterations) || TKS_VAULT_ITERATIONS);
+        const keyMat = await window.crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveKey"]);
+        const aesKey = await window.crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+          keyMat,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["decrypt"]
+        );
+        try {
+          const plainBuf = await window.crypto.subtle.decrypt({ name: "AES-GCM", iv }, aesKey, ciphertext);
+          return JSON.parse(dec.decode(plainBuf));
+        } catch {
+          throw new Error("Kata sandi brankas salah atau file rusak.");
+        }
+      }
+
+      function setCredVaultStatus(msg, isWarn = false) {
+        _credVaultStatusMsg = msg;
+        _credVaultStatusIsWarn = !!isWarn;
+        renderCredentialVaultPanel();
+      }
+
+      function downloadTextFile(filename, content, mimeType = "text/plain;charset=utf-8") {
+        const blob = new Blob([String(content ?? "")], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = String(filename || "tks-file.txt");
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 1500);
+      }
+
+      async function exportEncryptedVaultFile() {
+        const pass = (document.getElementById("vaultPassphraseInput")?.value || "").trim();
+        try {
+          const snap = buildCredentialVaultSnapshot();
+          if (!hasAnySavedCredentials(snap)) throw new Error("Belum ada API Key/kredensial tersimpan untuk dimasukkan ke brankas.");
+          const env = await encryptVaultPayload(snap, pass);
+          const dateTag = new Date().toISOString().slice(0, 10);
+          const fname = `tks-brankas-kredensial_${dateTag}.json`;
+          downloadTextFile(fname, JSON.stringify(env, null, 2), "application/json");
+          await persistCredentialVaultNow();
+          setCredVaultStatus(`✓ File brankas terenkripsi '${fname}' berhasil diunduh. Simpan di PC/email/flashdisk pribadi.`, false);
+          showToast("Brankas terenkripsi AES-256-GCM berhasil diunduh!");
+        } catch (err) {
+          setCredVaultStatus(`⚠ ${err.message || err}`, true);
+          showToast(err.message || "Gagal membuat file brankas.");
+        }
+      }
+
+      async function importEncryptedVaultFile(file) {
+        const pass = (document.getElementById("vaultPassphraseInput")?.value || "").trim();
+        if (!file) return;
+        try {
+          const raw = await file.text();
+          const env = JSON.parse(raw);
+          const snap = await decryptVaultPayload(env, pass);
+          const restored = applyCredentialVaultSnapshot(snap, { overwrite: true });
+          setCredVaultStatus(`✓ Brankas dibuka! ${state.apiKeys.length} Gemini Key, ${parseCfWorkers().length} CF Worker & ${restored} kelompok setting dipulihkan.`, false);
+          showToast(`🔓 Brankas dipulihkan (${state.apiKeys.length} Gemini Key)!`);
+          logDiag(`Brankas file terenkripsi dipulihkan: ${state.apiKeys.length} Gemini Key.`, "ok");
+        } catch (err) {
+          setCredVaultStatus(`⚠ ${err.message || err}`, true);
+          showToast(err.message || "Gagal membuka file brankas.");
+        }
+      }
+
+      async function gdriveSaveEncryptedVault() {
+        const pass = (document.getElementById("vaultPassphraseInput")?.value || "").trim();
+        try {
+          if (!isGdriveTokenFresh()) {
+            const ok = await trySilentGdriveRefresh("vault_save");
+            if (!ok) throw new Error("Silakan klik 'Masuk Google' dulu di bagian Pustaka → Google Drive.");
+          }
+          const snap = buildCredentialVaultSnapshot();
+          if (!hasAnySavedCredentials(snap)) throw new Error("Belum ada API Key/kredensial tersimpan untuk dicadangkan ke Drive.");
+          setCredVaultStatus("⏳ Mengenkripsi (AES-256-GCM) & mengunggah ke Google Drive...", false);
+          const env = await encryptVaultPayload(snap, pass);
+          const act = await gdriveUploadJson(TKS_VAULT_DRIVE_FILE, JSON.stringify(env, null, 2));
+          await persistCredentialVaultNow();
+          setCredVaultStatus(`✓ Brankas terenkripsi '${TKS_VAULT_DRIVE_FILE}' berhasil ${act} di Google Drive (isi terenkripsi penuh, aman!).`, false);
+          showToast("🔐 Brankas terenkripsi tersimpan aman di Google Drive!");
+        } catch (err) {
+          setCredVaultStatus(`⚠ ${err.message || err}`, true);
+          showToast(err.message || "Gagal menyimpan brankas ke Drive.");
+        }
+      }
+
+      async function gdriveRestoreEncryptedVault() {
+        const pass = (document.getElementById("vaultPassphraseInput")?.value || "").trim();
+        try {
+          if (!isGdriveTokenFresh()) {
+            const ok = await trySilentGdriveRefresh("vault_restore");
+            if (!ok) throw new Error("Silakan klik 'Masuk Google' dulu di bagian Pustaka → Google Drive.");
+          }
+          setCredVaultStatus("⏳ Mencari brankas terenkripsi di Google Drive...", false);
+          const q = encodeURIComponent(`name = '${TKS_VAULT_DRIVE_FILE}' and mimeType = 'application/json' and trashed = false`);
+          const findRes = await gdriveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&pageSize=5`);
+          const found = await findRes.json().catch(() => ({}));
+          if (!found.files || !found.files.length) throw new Error(`Belum ditemukan '${TKS_VAULT_DRIVE_FILE}' di Google Drive Anda.`);
+          const dl = await gdriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(found.files[0].id)}?alt=media`);
+          if (!dl.ok) throw new Error("Gagal mengunduh brankas (HTTP " + dl.status + ").");
+          const env = await dl.json();
+          const snap = await decryptVaultPayload(env, pass);
+          applyCredentialVaultSnapshot(snap, { overwrite: true });
+          setCredVaultStatus(`✓ Brankas Drive dipulihkan! ${state.apiKeys.length} Gemini Key, ${parseCfWorkers().length} CF Worker & semua setting aktif kembali.`, false);
+          showToast(`🔓 Brankas Drive dipulihkan (${state.apiKeys.length} Gemini Key)!`);
+        } catch (err) {
+          setCredVaultStatus(`⚠ ${err.message || err}`, true);
+          showToast(err.message || "Gagal memulihkan brankas dari Drive.");
+        }
+      }
+
+      function renderCredentialVaultPanel() {
+        const box = document.getElementById("credVaultBox");
+        if (!box) return;
+        const prevPass = document.getElementById("vaultPassphraseInput")?.value || "";
+        const cfCount = typeof parseCfWorkers === "function" ? parseCfWorkers().length : 0;
+        const fbCount = countFallbackProviderKeys(state.textFallback);
+        const persistLabel = _storagePersistedState === true
+          ? "✓ Penyimpanan Browser Terkunci"
+          : (_storagePersistedState === false ? "⚠ Belum Terkunci (Klik Kunci)" : "○ Mengecek Persist...");
+        const mirrorLabel = _credVaultMirrorActive ? "✓ Mirror IndexedDB Aktif" : "○ Mirror Siap";
+
+        const fileInput = el("input", {
+          type: "file",
+          id: "vaultImportFileInput",
+          accept: ".json,application/json",
+          style: "display:none",
+          onChange: (ev) => {
+            const f = ev.target.files && ev.target.files[0];
+            ev.target.value = "";
+            if (f) importEncryptedVaultFile(f);
+          }
+        });
+
+        box.replaceChildren(
+          el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap" },
+            el("div", { style: "min-width:0;flex:1" },
+              el("div", { className: "section-title", style: "font-size:13px;color:var(--primary)", text: "🔐 Brankas Kredensial Anti-Hilang (3 Lapis • 100% Gratis)" }),
+              el("div", { className: "section-sub", style: "font-size:11px", text: `Gemini: ${state.apiKeys.length} • Cloudflare: ${cfCount} • Cadangan Teks: ${fbCount} • OAuth ID: ${state.gdriveClientId ? "✓" : "○"}` })
+            ),
+            el("span", { className: "badge", style: `font-size:10.5px;${_storagePersistedState === true ? "background:#DCFCE7;color:#166534" : "background:#FEF3C7;color:#92400E"}`, text: `${persistLabel} • ${mirrorLabel}` })
+          ),
+          _siblingVaultCandidate ? el("button", {
+            type: "button",
+            className: "btn-primary",
+            style: "min-height:40px;font-size:12px",
+            onClick: () => {
+              applyCredentialVaultSnapshot(_siblingVaultCandidate, { overwrite: true });
+              _siblingVaultCandidate = null;
+              setCredVaultStatus(`✓ Berhasil dipulihkan dari channel ${IS_BETA_CHANNEL ? "Stabil" : "Beta"}!`, false);
+              showToast("Kredensial dipulihkan dari channel sebelah!");
+            },
+            text: `↻ Pulihkan Kredensial dari Channel ${IS_BETA_CHANNEL ? "Stabil" : "Beta"} (1-Klik)`
+          }) : null,
+          el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:wrap" },
+            el("input", {
+              type: "password",
+              id: "vaultPassphraseInput",
+              placeholder: "Kata Sandi Brankas (min. 6 karakter, tidak pernah disimpan)",
+              autocomplete: "new-password",
+              style: "flex:1;min-width:200px",
+              value: prevPass
+            }),
+            _storagePersistedState !== true ? el("button", {
+              type: "button",
+              className: "btn-outline",
+              style: "min-height:42px;font-size:11.5px;white-space:nowrap",
+              onClick: async () => {
+                const ok = await requestPersistentBrowserStorage();
+                setCredVaultStatus(ok ? "✓ Browser mengunci penyimpanan permanen (tahan pembersihan otomatis)." : "⚠ Browser menolak kunci otomatis. Matikan 'Clear site data on close' di pengaturan Chrome & simpan File Brankas.", !ok);
+              },
+              text: "⚡ Kunci Browser"
+            }) : null
+          ),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            el("button", { type: "button", className: "btn-outline", style: "min-height:40px;font-size:11.5px;flex:1;min-width:130px", onClick: exportEncryptedVaultFile, text: "⬇ Unduh Brankas (.json)" }),
+            el("button", { type: "button", className: "btn-outline", style: "min-height:40px;font-size:11.5px;flex:1;min-width:130px", onClick: () => fileInput.click(), text: "📂 Impor Brankas" }),
+            el("button", { type: "button", className: "btn-outline", style: "min-height:40px;font-size:11.5px;flex:1;min-width:130px", onClick: gdriveSaveEncryptedVault, text: "☁ Simpan ke Drive" }),
+            el("button", { type: "button", className: "btn-outline", style: "min-height:40px;font-size:11.5px;flex:1;min-width:130px", onClick: gdriveRestoreEncryptedVault, text: "🔓 Pulihkan Drive" }),
+            fileInput
+          ),
+          _credVaultStatusMsg ? el("div", {
+            style: `font-size:11.5px;padding:6px 8px;border-radius:8px;${_credVaultStatusIsWarn ? "background:#FEF2F2;color:#991B1B;border:1px solid #FECACA" : "background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0"}`,
+            text: _credVaultStatusMsg
+          }) : null,
+          el("div", {
+            className: "helper",
+            style: "font-size:10.5px;line-height:1.4;margin:0",
+            text: "Tip Keamanan: Data dienkripsi AES-256-GCM langsung di browser (tidak ada key polos di Google Drive/server). Agar tidak terhapus saat PC restart, cek Chrome → Settings → Privacy & security → Site settings → matikan 'Delete data sites have saved to your device when you close all windows'."
+          })
+        );
       }
 
       function updateActiveWorkspaceBanner() {
@@ -18272,7 +18845,8 @@ INSTRUKSI KELUARAN:
           }
         });
         if (IS_BETA_CHANNEL) { const vp = document.getElementById("btnVersionInfo"); if (vp) vp.textContent = `BETA ${APP_VERSION}`; }
-        logDiag(`TKS Studio ${IS_BETA_CHANNEL ? "BETA " : ""}${APP_VERSION} siap. CSP connect-src: https: (Worker FLUX.1, Groq Proxy, OpenRouter, Cerebras, SambaNova & Gemini diizinkan).`);
+        if (typeof renderCredentialVaultPanel === "function") renderCredentialVaultPanel();
+        logDiag(`TKS Studio ${IS_BETA_CHANNEL ? "BETA " : ""}${APP_VERSION} siap. Brankas Kredensial 3 Lapis (IndexedDB + AES-256-GCM + Drive Terenkripsi) aktif.`);
       }
 
       const GDRIVE_FOLDER_NAME = "Dakwah Studio AI";
@@ -18803,6 +19377,18 @@ INSTRUKSI KELUARAN:
           viralCreator: state.viralCreator,
           natureStudio: state.natureStudio,
           broadcastStudio: state.broadcastStudio,
+          whiteboardStudio: state.whiteboardStudio,
+          modestyMode: state.modestyMode,
+          modestyLock: !!state.modestyLock,
+          directorProfile: state.directorProfile,
+          hollywoodMode: state.hollywoodMode,
+          videoRenderOpts: state.videoRenderOpts,
+          imageEngine: state.imageEngine,
+          cfFluxModel: state.cfFluxModel,
+          model: safeGetStorage(STORAGE_KEYS.MODEL, "gemini-3.5-flash-lite"),
+          autoRotate: state.autoRotate !== false,
+          scriptDoctorAuto: !!state.scriptDoctorAuto,
+          gdriveClientId: state.gdriveClientId || "",
           seriesBible: state.seriesBible || null,
           seriesBibles: state.seriesBibles || {},
           activeSeriesEpNum: state.activeSeriesEpNum || 1,
@@ -19063,6 +19649,18 @@ INSTRUKSI KELUARAN:
         if (p.viralCreator && typeof p.viralCreator === "object") { state.viralCreator = { ...DEFAULT_VIRAL_CREATOR, ...p.viralCreator }; saveViralCreator(); count++; }
         if (p.natureStudio && typeof p.natureStudio === "object") { state.natureStudio = { ...DEFAULT_NATURE_STUDIO, ...p.natureStudio }; saveNatureStudio(); count++; }
         if (p.broadcastStudio && typeof p.broadcastStudio === "object") { state.broadcastStudio = { ...DEFAULT_BROADCAST_STUDIO, ...p.broadcastStudio }; saveBroadcastStudio(); count++; }
+        if (p.whiteboardStudio && typeof p.whiteboardStudio === "object") { state.whiteboardStudio = { ...DEFAULT_WHITEBOARD_STUDIO, ...p.whiteboardStudio }; saveWhiteboardStudio(); count++; }
+        if (p.modestyMode && typeof p.modestyMode === "string") { state.modestyMode = p.modestyMode; safeSetStorage(STORAGE_KEYS.MODESTY, p.modestyMode); }
+        if (typeof p.modestyLock === "boolean") { state.modestyLock = p.modestyLock; safeSetStorage(STORAGE_KEYS.MODESTY_LOCK, String(p.modestyLock)); }
+        if (p.directorProfile && typeof p.directorProfile === "string") { state.directorProfile = p.directorProfile; safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, p.directorProfile); }
+        if (p.hollywoodMode && ["AUTO", "ON", "OFF"].includes(p.hollywoodMode)) { state.hollywoodMode = p.hollywoodMode; safeSetStorage(STORAGE_KEYS.HOLLYWOOD_MODE, p.hollywoodMode); }
+        if (p.videoRenderOpts && typeof p.videoRenderOpts === "object") { state.videoRenderOpts = { ...DEFAULT_VIDEO_RENDER_OPTS, ...p.videoRenderOpts }; saveVideoRenderOpts(); }
+        if (p.imageEngine && typeof p.imageEngine === "string") { state.imageEngine = p.imageEngine; safeSetStorage(STORAGE_KEYS.IMAGE_ENGINE, p.imageEngine); }
+        if (p.cfFluxModel && typeof p.cfFluxModel === "string") { state.cfFluxModel = p.cfFluxModel; safeSetStorage(STORAGE_KEYS.CF_FLUX_MODEL, p.cfFluxModel); }
+        if (p.model && typeof p.model === "string") { safeSetStorage(STORAGE_KEYS.MODEL, p.model); }
+        if (typeof p.autoRotate === "boolean") { state.autoRotate = p.autoRotate; safeSetStorage(STORAGE_KEYS.AUTO_ROTATE, String(p.autoRotate)); }
+        if (typeof p.scriptDoctorAuto === "boolean") { state.scriptDoctorAuto = p.scriptDoctorAuto; safeSetStorage(STORAGE_KEYS.SCRIPT_DOCTOR_AUTO, String(p.scriptDoctorAuto)); }
+        if (p.gdriveClientId && typeof p.gdriveClientId === "string" && !String(state.gdriveClientId || "").trim()) { state.gdriveClientId = p.gdriveClientId.trim(); safeSetStorage(STORAGE_KEYS.GDRIVE_CLIENT_ID, state.gdriveClientId); }
         // v2.41.0: Restore episode storyboards library (merge keeping newer updatedAt!)
         if (p.episodeStoryboards && typeof p.episodeStoryboards === "object") {
           if (!state.episodeStoryboards || typeof state.episodeStoryboards !== "object") state.episodeStoryboards = {};

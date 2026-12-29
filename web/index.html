@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://accounts.google.com; frame-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:* blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self';" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B4232'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23F6DFAB'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
   <link rel="manifest" href="manifest.json" />
-  <title>TKS Studio v2.60.1 — 12 Rumah Produksi, 60 Niche &amp; Whiteboard Animation</title>
+  <title>TKS Studio v2.61.0 — 12 Rumah Produksi, 60 Niche &amp; Brankas Kredensial</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.60.1</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.61.0</button>
           <button class="icon-btn" id="btnOpenTutorial" type="button" title="Tutorial 6 Tab &amp; Tips Kuota Gratis Gemini">❓</button>
           <button class="icon-btn" id="btnOpenAdminDash" type="button" title="Dashboard Admin &amp; Sakelar License Gate (Default: OPEN ALL)">🛡️</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
@@ -153,7 +153,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.60.1 • 12 Studio • 60 Niche • Whiteboard</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.61.0 • 12 Studio • 60 Niche • Brankas Aman</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Sutradara Multi-Genre ala Hollywood, Login Google Persisten (tanpa pop-up berulang), Storyboard 4-Shot, Master Prompt Google Flow All-in-One, serta kunci durasi 5 / 8 / 10 dtk + bebas.</p>
           </div>
@@ -621,6 +621,8 @@
         </label>
         <button class="btn-outline" id="btnOpenDeleteTrash" type="button" style="min-height:36px;padding:4px 10px;font-size:11.5px;white-space:nowrap">🗑 Sampah Pemulihan (0)</button>
       </div>
+      <!-- v2.61.0 Brankas Kredensial Anti-Hilang 3 Lapis (IndexedDB + File AES-256-GCM + Drive Terenkripsi) -->
+      <div id="credVaultBox" style="display:flex;flex-direction:column;gap:8px;background:var(--surface-low);border:1.5px solid #0B4232;border-radius:14px;padding:12px"></div>
       <div class="row" style="align-items:flex-end">
         <div style="flex:1;min-width:130px">
           <label class="label" for="newKeyLabel">Label Key</label>

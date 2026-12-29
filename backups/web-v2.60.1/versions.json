@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-29",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.60.1",
+      "path": "../web/",
+      "note": "TKS Studio v2.60.1 — Guard FLUX sadar-gaya (Whiteboard/Pensil/Papan Kapur/Kartun/Anime/Wayang/Data/Peta kini murni ilustrasi, tidak dipaksa jadi foto), animasi tangan 14-stroke organik + debu kapur/grafit/tinta, Variasi Tema Otomatis antar-Scene langsung aktif di Canvas MP4, dan panel Whiteboard Studio otomatis muncul saat memilih niche Whiteboard/Scribe/Papan Kapur."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.60.1",
+      "path": "../beta/",
+      "note": "TKS Studio v2.60.1 — Guard FLUX sadar-gaya (Whiteboard/Pensil/Papan Kapur/Kartun/Anime/Wayang/Data/Peta kini murni ilustrasi, tidak dipaksa jadi foto), animasi tangan 14-stroke organik + debu kapur/grafit/tinta, Variasi Tema Otomatis antar-Scene langsung aktif di Canvas MP4, dan panel Whiteboard Studio otomatis muncul saat memilih niche Whiteboard/Scribe/Papan Kapur."
+    }
+  ]
+}
