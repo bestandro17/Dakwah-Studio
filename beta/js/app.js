@@ -6041,14 +6041,65 @@
                 className: "btn-primary", type: "button", style: "flex:1;min-height:36px;font-size:12px",
                 text: nextEp ? `▶ Lanjut Ep ${nextEp}` : "Buka di Studio",
                 onClick: () => {
+                  const targetTitle = String(p.title || "").trim().toLowerCase();
+                  const isSingleProj = total <= 1;
+                  const targetEp = nextEp || 1;
+                  const normTitle = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+                  // 1) Cari di episodeStoryboards tersimpan (cocok judul persis atau serial + episode)
+                  const epEntries = Object.values(state.episodeStoryboards || {});
+                  const matchedEp = epEntries.find(e => {
+                    const et = normTitle(e?.title || e?.storyboard?.title);
+                    const es = normTitle(e?.seriesTitle);
+                    if (isSingleProj) return et === targetTitle || (et && targetTitle && (et.includes(targetTitle) || targetTitle.includes(et)));
+                    return (es === targetTitle || et.startsWith(targetTitle)) && Number(e?.episodeNumber || 0) === targetEp;
+                  });
+                  // 2) Fallback: cari di Pustaka draf VIDEO_PROJECT
+                  const matchedDraft = !matchedEp ? (state.drafts || []).find(d => {
+                    if (d?.draftType !== "VIDEO_PROJECT") return false;
+                    const dt = normTitle(d.title);
+                    return dt === targetTitle || (dt && targetTitle && (dt.includes(targetTitle) || targetTitle.includes(dt)));
+                  }) : null;
+                  if (matchedEp && matchedEp.storyboard && Array.isArray(matchedEp.storyboard.scenes)) {
+                    resetStoryboardMediaState();
+                    if (isSingleProj) { state.seriesBible = null; if (typeof renderSeriesBibleUI === "function") renderSeriesBibleUI(); }
+                    const msg = applyFullProjectPayload({
+                      storyboard: matchedEp.storyboard,
+                      projectSettings: matchedEp.projectSettings || {},
+                      seriesBible: isSingleProj ? null : (state.seriesBible && normTitle(state.seriesBible.seriesTitle) === targetTitle ? state.seriesBible : null)
+                    }, p.title);
+                    showToast(msg || `Membuka "${p.title}" di Studio!`);
+                    return;
+                  }
+                  if (matchedDraft && matchedDraft.content) {
+                    try {
+                      const parsed = JSON.parse(matchedDraft.content);
+                      resetStoryboardMediaState();
+                      if (isSingleProj && !parsed.seriesBible) { state.seriesBible = null; if (typeof renderSeriesBibleUI === "function") renderSeriesBibleUI(); }
+                      const msg = applyFullProjectPayload(parsed, matchedDraft.title || p.title);
+                      showToast(msg || `Membuka "${p.title}" dari Pustaka!`);
+                      return;
+                    } catch (_) {}
+                  }
+                  // 3) Belum ada storyboard tersimpan: bersihkan tampilan proyek lama agar tidak tertukar
+                  if (isSingleProj && state.seriesBible) {
+                    state.seriesBible = null;
+                    if (typeof renderSeriesBibleUI === "function") renderSeriesBibleUI();
+                  }
+                  if (state.currentStoryboard && normTitle(state.currentStoryboard.title) !== targetTitle) {
+                    resetStoryboardMediaState();
+                    state.currentStoryboard = null;
+                    if (typeof renderStoryboardUI === "function") renderStoryboardUI();
+                  }
                   const vt = document.getElementById("videoTitle");
-                  if (vt) vt.value = total > 1 ? `${p.title} - Episode ${nextEp || 1}` : p.title;
+                  if (vt) vt.value = total > 1 ? `${p.title} - Episode ${targetEp}` : p.title;
                   const matchedG = VIDEO_GENRES.find(g => g.name.toLowerCase() === String(p.genre).toLowerCase());
                   if (matchedG) state.videoGenre = matchedG;
                   state.workflowMode = total > 1 ? "SERIES" : "SINGLE";
                   state.seriesEpisodeCount = Math.min(100, Math.max(1, total));
+                  if (typeof window.__syncWorkflowUI === "function") window.__syncWorkflowUI();
+                  if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
                   switchTab("visual");
-                  showToast(`Siap melanjutkan "${p.title}" (Ep ${nextEp || 1})!`);
+                  showToast(`Siap melanjutkan "${p.title}" (Ep ${targetEp}) — klik Generate bila naskah belum tersimpan.`);
                 }
               }),
               nextEp ? el("button", {
@@ -16120,14 +16171,23 @@
       function loadGisScript() {
         return new Promise((resolve, reject) => {
           if (window.google && window.google.accounts && window.google.accounts.oauth2) return resolve();
+          let settled = false;
+          const finish = (fn, val) => { if (settled) return; settled = true; clearTimeout(timer); fn(val); };
+          const timer = setTimeout(() => {
+            finish(reject, new Error("Timeout memuat Google Identity Services (periksa koneksi atau CSP browser)."));
+          }, 12000);
           const ex = document.getElementById("gisClientScript");
-          if (ex) { ex.addEventListener("load", () => resolve()); ex.addEventListener("error", () => reject(new Error("Gagal memuat Google Identity Services."))); return; }
+          if (ex) {
+            ex.addEventListener("load", () => finish(resolve));
+            ex.addEventListener("error", () => finish(reject, new Error("Gagal memuat Google Identity Services (diblokir jaringan/CSP).")));
+            return;
+          }
           const s = document.createElement("script");
           s.id = "gisClientScript";
           s.src = "https://accounts.google.com/gsi/client";
           s.async = true;
-          s.onload = () => resolve();
-          s.onerror = () => reject(new Error("Tidak dapat memuat Google Identity Services (periksa koneksi)."));
+          s.onload = () => finish(resolve);
+          s.onerror = () => finish(reject, new Error("Tidak dapat memuat Google Identity Services (periksa koneksi atau CSP)."));
           document.head.appendChild(s);
         });
       }

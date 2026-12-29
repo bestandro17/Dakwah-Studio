@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-28",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.52.1",
+      "path": "../web/",
+      "note": "TKS Studio Stabil v2.52.1 — Dipromosikan dari Beta setelah uji nyata E2E lulus (Stand-Up Solo, Gemini AI, CF FLUX.1, Export MP4 56.2 dtk). Termasuk modularisasi aman, CSP ketat (0 error CSP), mediabunny@1.66.8, safeSetStorage(), favicon SVG inline (0 error 404), dan perbaikan overlap tombol Diagnostic. Backup versi lama v2.21.0 tersimpan di backups/web-v2.21.0/."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.52.1",
+      "path": "../beta/",
+      "note": "TKS Studio Beta v2.52.1 — Sinkron dengan rilis Stabil v2.52.1 (favicon SVG inline 0-error Console, anti-overlap tombol SYSTEM LOG & DIAGNOSTIC hingga 1240px, dan isolasi IndexedDB otomatis per channel)."
+    }
+  ]
+}
