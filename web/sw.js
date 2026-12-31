@@ -1,4 +1,4 @@
-const CACHE_NAME = "tks-studio-stable-v2-62-0";
+const CACHE_NAME = "tks-studio-stable-v2-63-0";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,6 +6,8 @@ const APP_SHELL = [
   "./js/storage-safe.js",
   "./js/constants.js",
   "./js/app.js",
+  "./js/orps-seed.js",
+  "./js/engine-governance.js",
   "./manifest.json",
   "./versions.json"
 ];

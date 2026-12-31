@@ -5155,11 +5155,11 @@
       }
 
       const WHATS_NEW_ITEMS_V262 = [
-        { num: "01", title: "Auto-Heal Total Saat Browser Reset", desc: "Perbaikan bug kritis sehingga Brankas API Key, kunci persistensi browser, serta data pekerjaan (proyek, draf, riwayat aktivitas, DNA) selalu pulih otomatis dari IndexedDB meskipun localStorage kosong." },
-        { num: "02", title: "Sinkron Google Cloud 1-Klik (100% Gratis)", desc: "Saat login Google, aplikasi otomatis memeriksa keberadaan Brankas Terenkripsi & Backup Penuh di Google Drive Anda lalu memunculkan banner pemulihan 1-klik. Tersedia tombol 'Simpan Semua' & 'Pulihkan Semua'." },
-        { num: "03", title: "Auto-Sync Brankas Terenkripsi AES-256-GCM", desc: "Sakelar opsional menyimpan perubahan API Key secara otomatis ke 'tks-vault-encrypted.json' di Drive pribadi Anda (terenkripsi penuh di browser, kata sandi hanya disimpan di memori sesi tab)." },
-        { num: "04", title: "Pengaturan API Key 4 Tab + Tabel Kuota", desc: "Modal API Key kini terbagi rapi (Gemini 10 Key, Cloudflare 10 Akun, Cadangan & Router, Brankas & Cloud) lengkap dengan tabel estimasi kuota harian gratis & tombol cepat terpisah di header." },
-        { num: "05", title: "Cadangan Lengkap Semua Preferensi Studio", desc: "Backup penuh Google Drive kini mencakup pengaturan Dalil, Dapur Takeshi, status DNA, Whiteboard Studio, Guard Visual, Kunci Hapus & Tema (tetap tanpa API Key polos)." }
+        { num: "01", title: "Studio Serial & Master List Lock (ORPS 100 Ep)", desc: "Tombol baru '📚 Serial & QC (100)' di header & tab Pustaka memuat verbatim ORPS001–ORPS100 (V1.1) berstatus MENUNGGU PERSETUJUAN. Klik 'Setujui & Kunci Master List' agar judul & pesan utama terlindungi dari salah ubah." },
+        { num: "02", title: "Character Bible & World Bible Terkunci", desc: "ORPS-CH01 Hasan (28 thn, koko olive, cepat/lugu) & ORPS-CH02 Fikri (30 thn, koko navy, tenang/deadpan) otomatis terkunci bersama editor lokasi/properti World Bible & aturan larangan konten." },
+        { num: "03", title: "Approval 6-Status & Gatekeeper 5 Tahap", desc: "Alur produksi ketat (Konsep → Naskah → Storyboard → Prompt → QC). AI tidak pernah menyetujui sendiri — tahap berikutnya hanya terbuka setelah Anda klik Setujui (APPROVED)." },
+        { num: "04", title: "Riwayat Versi + Diff & Cek Otomatis 0 Token", desc: "Setiap revisi membuat versi baru lengkap dengan perbandingan perubahan (Diff), cek Continuity otomatis, Estimator Lip-Sync 10 detik, Badge Verifikasi Dalil, QC 10 poin & Laporan 11-bagian." },
+        { num: "05", title: "100% Gratis, Cepat & Terbackup ke Google Drive", desc: "Seluruh data Serial & Governance tersimpan di IndexedDB lokal khusus (bebas batas 5 MB, 0 cold start) dan otomatis ikut masuk Backup Google Drive tanpa pernah membocorkan API Key." }
       ];
 
       function openWhatsNewModal() {
@@ -19886,7 +19886,8 @@ INSTRUKSI KELUARAN:
           projectSettings: state.currentStoryboard ? captureProjectSettings() : null,
           selectedSceneNums: Array.isArray(state.selectedSceneNums) ? state.selectedSceneNums : null,
           selectedShotKeys: (state.selectedShotKeys && typeof state.selectedShotKeys === "object") ? state.selectedShotKeys : {},
-          episodeStoryboards: epMap
+          episodeStoryboards: epMap,
+          governanceState: (window.TKS_GOVERNANCE && typeof window.TKS_GOVERNANCE.exportSnapshot === "function") ? window.TKS_GOVERNANCE.exportSnapshot() : null
         };
       }
 
@@ -20156,6 +20157,7 @@ INSTRUKSI KELUARAN:
         if (typeof p.credentialDeleteLock === "boolean") { state.credentialDeleteLock = p.credentialDeleteLock; safeSetStorage(STORAGE_KEYS.CREDENTIAL_LOCK, String(p.credentialDeleteLock)); }
         if (p.theme && typeof p.theme === "string") { safeSetStorage(STORAGE_KEYS.THEME, p.theme); document.documentElement.setAttribute("data-theme", p.theme); }
         if (p.gdriveClientId && typeof p.gdriveClientId === "string" && !String(state.gdriveClientId || "").trim()) { state.gdriveClientId = p.gdriveClientId.trim(); safeSetStorage(STORAGE_KEYS.GDRIVE_CLIENT_ID, state.gdriveClientId); }
+        if (p.governanceState && window.TKS_GOVERNANCE && typeof window.TKS_GOVERNANCE.importSnapshot === "function") { window.TKS_GOVERNANCE.importSnapshot(p.governanceState); count++; }
         // v2.41.0: Restore episode storyboards library (merge keeping newer updatedAt!)
         if (p.episodeStoryboards && typeof p.episodeStoryboards === "object") {
           if (!state.episodeStoryboards || typeof state.episodeStoryboards !== "object") state.episodeStoryboards = {};

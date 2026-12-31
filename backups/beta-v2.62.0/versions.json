@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-30",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.62.0",
+      "path": "../web/",
+      "note": "TKS Studio v2.62.0 — Sinkron Cloud 1-Klik, Auto-Heal Total (API Key + Proyek + Riwayat), UI Pengaturan API Key 4 Tab dengan Tabel Kuota Gratis, Tombol Cepat Header & Popup Fitur Baru."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.62.0",
+      "path": "../beta/",
+      "note": "TKS Studio v2.62.0 — Sinkron Cloud 1-Klik, Auto-Heal Total (API Key + Proyek + Riwayat), UI Pengaturan API Key 4 Tab dengan Tabel Kuota Gratis, Tombol Cepat Header & Popup Fitur Baru."
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+MASTER LIST ORPS — 100 EPISODE
+TKS STUDIO | OBROLAN RECEH, PESAN SERIUS
+
+USULAN REKONSTRUKSI V1.1
+ MENUNGGU PERSETUJUAN BOS
+
+A. Kebiasaan dan kehidupan sehari-hari (ORPS001–010)
+Kode	Judul episode	Pesan utama
+ORPS001	Niat Berubah, Bangun Masih Susah	Perubahan harus dimulai dengan tindakan.
+ORPS002	Sibuk Scroll, Katanya Tidak Punya Waktu	Prioritaskan waktu untuk hal bermanfaat.
+ORPS003	Besok Saja, Besok Lagi	Jangan membiasakan menunda pekerjaan.
+ORPS004	Rumah Berantakan, Pikiran Ikut Berantakan	Kedisiplinan dimulai dari hal kecil.
+ORPS005	Rajin Membuat Rencana, Malas Menjalankan	Rencana tanpa tindakan tidak menghasilkan apa-apa.
+ORPS006	Mau Hidup Sehat, Tapi Pantang Menolak Gorengan	Konsistensi lebih penting daripada sekadar niat.
+ORPS007	Waktu Luang Habis untuk Mengeluh	Gunakan waktu untuk mencari solusi.
+ORPS008	Bangun Siang, Menyalahkan Nasib	Jangan menyalahkan keadaan atas kebiasaan sendiri.
+ORPS009	Pekerjaan Kecil Selalu Diremehkan	Tanggung jawab besar dimulai dari hal sederhana.
+ORPS010	Katanya Mau Produktif, Malah Rebahan	Disiplin membutuhkan usaha, bukan alasan.
+B. Sikap, karakter, dan pengendalian diri (ORPS011–020)
+Kode	Judul episode	Pesan utama
+ORPS011	Mulut Lebih Cepat daripada Otak	Berpikir sebelum berbicara.
+ORPS012	Merasa Paling Benar, Padahal Belum Tentu	Belajar menerima pendapat orang lain.
+ORPS013	Mudah Tersinggung, Sulit Introspeksi	Periksa diri sebelum menyalahkan orang lain.
+ORPS014	Sabar di Status, Marah di Dunia Nyata	Kesabaran harus terlihat dalam tindakan.
+ORPS015	Gengsi Minta Maaf, Berani Menyakiti	Rendah hati untuk mengakui kesalahan.
+ORPS016	Paling Jago Menasihati, Paling Sulit Dinasehati	Nasihat harus dimulai dari diri sendiri.
+ORPS017	Sedikit Dipuji, Langsung Merasa Hebat	Jangan biarkan pujian membuat sombong.
+ORPS018	Marahnya Lama, Ingat Salahnya Sebentar	Belajar mengendalikan emosi dan memaafkan.
+ORPS019	Tidak Mau Kalah dalam Segala Hal	Tidak semua hal harus dimenangkan.
+ORPS020	Mengaku Sederhana, Selalu Ingin Dipuji	Ketulusan tidak membutuhkan pengakuan.
+C. Persahabatan dan hubungan sosial (ORPS021–030)
+Kode	Judul episode	Pesan utama
+ORPS021	Teman Datang Saat Ada Maunya	Persahabatan sejati tidak hanya soal keuntungan.
+ORPS022	Bercanda Kok Sampai Menyakiti?	Humor harus tetap menghormati perasaan orang.
+ORPS023	Rahasia Teman Jadi Bahan Cerita	Jaga kepercayaan orang lain.
+ORPS024	Baik di Depan, Membicarakan di Belakang	Jaga kejujuran dalam pergaulan.
+ORPS025	Minta Tolong Selalu, Terima Kasih Tidak Pernah	Belajar menghargai bantuan orang.
+ORPS026	Teman Berhasil, Kok Kita Malah Kesal?	Ikut bahagia atas keberhasilan orang lain.
+ORPS027	Salah Paham Gara-Gara Pesan Singkat	Jangan cepat menyimpulkan tanpa klarifikasi.
+ORPS028	Dekat Saat Senang, Hilang Saat Susah	Hadir dan peduli dalam keadaan sulit.
+ORPS029	Tidak Sependapat Bukan Berarti Bermusuhan	Perbedaan pendapat tidak harus merusak hubungan.
+ORPS030	Membantu Orang, Tapi Ingin Dipuji	Menolong dengan tulus tanpa menuntut balasan.
+D. Uang, rezeki, dan tanggung jawab (ORPS031–040)
+Kode	Judul episode	Pesan utama
+ORPS031	Gaji Baru Masuk, Dompet Sudah Menangis	Belajar mengatur pengeluaran.
+ORPS032	Diskon Besar, Padahal Tidak Butuh	Hemat berarti membeli sesuai kebutuhan.
+ORPS033	Utang Kecil, Ingatnya Bisa Hilang	Tunaikan kewajiban membayar utang.
+ORPS034	Ingin Kaya, Tidak Mau Belajar Mengelola Uang	Kemampuan mengelola uang sama pentingnya dengan mencari uang.
+ORPS035	Pamer Barang, Cicilan Menumpuk	Jangan memaksakan gaya hidup.
+ORPS036	Rezeki Orang Lain Kok Dihitung Terus?	Fokus memperbaiki usaha sendiri.
+ORPS037	Pinjam Uang, Menghindar Saat Ditagih	Bertanggung jawab atas janji keuangan.
+ORPS038	Banyak Penghasilan, Tidak Punya Simpanan	Biasakan menyiapkan dana untuk masa depan.
+ORPS039	Takut Kehilangan Uang, Lupa Kehilangan Waktu	Hargai waktu dan gunakan dengan bijak.
+ORPS040	Sedikit Rezeki, Banyak Mengeluh	Belajar bersyukur tanpa berhenti berusaha.
+E. Keluarga dan rumah tangga (ORPS041–050)
+Kode	Judul episode	Pesan utama
+ORPS041	Di Luar Ramah, di Rumah Gampang Marah	Keluarga juga berhak mendapat sikap terbaik.
+ORPS042	Orang Tua Tidak Selamanya Ada	Hargai dan sayangi orang tua selagi ada.
+ORPS043	Sibuk Bekerja, Lupa Mengobrol dengan Keluarga	Kehadiran lebih dari sekadar memenuhi kebutuhan materi.
+ORPS044	Minta Dimengerti, Tidak Mau Mengerti	Hubungan membutuhkan saling memahami.
+ORPS045	Hal Kecil yang Membuat Pasangan Bahagia	Perhatian sederhana bisa berarti besar.
+ORPS046	Anak Tidak Butuh Orang Tua yang Selalu Marah	Didik dengan ketegasan dan kasih sayang.
+ORPS047	Membandingkan Pasangan dengan Orang Lain	Hargai kelebihan pasangan sendiri.
+ORPS048	Rumah Bukan Tempat Melampiaskan Emosi	Ciptakan suasana rumah yang aman dan nyaman.
+ORPS049	Lupa Mengucapkan Terima Kasih kepada Keluarga	Jangan anggap pengorbanan keluarga sebagai kewajiban tanpa penghargaan.
+ORPS050	Ingin Dihormati Anak, Tapi Tidak Memberi Contoh	Keteladanan lebih kuat daripada perintah.
+F. Kejujuran dan tanggung jawab pribadi (ORPS051–060)
+Kode	Judul episode	Pesan utama
+ORPS051	Bohong Sedikit Katanya Tidak Apa-Apa	Kebohongan kecil bisa merusak kepercayaan.
+ORPS052	Janji Tinggal Janji	Jaga ucapan dengan tindakan nyata.
+ORPS053	Menyalahkan Orang Lain atas Kesalahan Sendiri	Berani bertanggung jawab.
+ORPS054	Takut Mengaku Salah, Akhirnya Makin Rumit	Mengakui kesalahan lebih baik daripada menutupinya.
+ORPS055	Bekerja Hanya Saat Dilihat Atasan	Integritas tetap penting meski tidak diawasi.
+ORPS056	Mengambil yang Bukan Haknya	Hormati hak dan kepemilikan orang lain.
+ORPS057	Satu Alasan untuk Menutupi Seribu Kesalahan	Berhenti mencari pembenaran.
+ORPS058	Katanya Amanah, Tapi Sering Mengingkari	Kepercayaan harus dijaga.
+ORPS059	Ingin Dipercaya, Tapi Tidak Bisa Menjaga Rahasia	Kepercayaan dibangun dari sikap konsisten.
+ORPS060	Tidak Ada yang Melihat, Bukan Berarti Boleh	Tetap berbuat benar meski sendirian.
+G. Media sosial dan kehidupan modern (ORPS061–070)
+Kode	Judul episode	Pesan utama
+ORPS061	Hidup Orang Lain Terlihat Lebih Bahagia	Jangan membandingkan hidup dengan tampilan media sosial.
+ORPS062	Semua Momen Harus Difoto Dulu	Nikmati momen tanpa selalu mengejar dokumentasi.
+ORPS063	Komentar Pedas, Hati Tidak Pernah Diperiksa	Bijak sebelum berkomentar.
+ORPS064	Berita Belum Jelas, Sudah Ikut Menyebarkan	Periksa kebenaran informasi sebelum membagikan.
+ORPS065	Ponsel Dekat, Orang Terdekat Terabaikan	Beri perhatian kepada orang di sekitar.
+ORPS066	Ingin Viral, Sampai Lupa Batas	Jangan mengorbankan etika demi popularitas.
+ORPS067	Debat Panjang di Internet, Tidak Ada Hasil	Pilih perdebatan yang bermanfaat.
+ORPS068	Terlalu Percaya pada Informasi yang Viral	Popularitas bukan jaminan kebenaran.
+ORPS069	Sibuk Melihat Kehidupan Orang, Lupa Memperbaiki Diri	Fokus pada perkembangan diri.
+ORPS070	Punya Banyak Pengikut, Tapi Sedikit Kepedulian	Nilai seseorang bukan jumlah pengikutnya.
+H. Agama, ibadah, dan akhlak (ORPS071–080)
+Kode	Judul episode	Pesan utama
+ORPS071	Rajin Mengingatkan, Lupa Memperbaiki Diri	Nasihat agama juga harus diterapkan sendiri.
+ORPS072	Ibadah Bukan Hanya Saat Sedang Susah	Jaga kedekatan dengan Allah dalam segala keadaan.
+ORPS073	Sedekah Sedikit, Mengeluhnya Banyak	Berbagi sesuai kemampuan dengan ikhlas.
+ORPS074	Takut Rezeki Kurang, Lupa Bersyukur	Syukur dan ikhtiar harus berjalan bersama.
+ORPS075	Rajin Beribadah, Tapi Masih Suka Merendahkan	Ibadah seharusnya membentuk akhlak yang baik.
+ORPS076	Doa Terus, Usaha Belum Dimulai	Sertai doa dengan ikhtiar.
+ORPS077	Mudah Menilai Dosa Orang Lain	Hindari merasa paling suci dan mudah menghakimi.
+ORPS078	Memaafkan Itu Mudah Diucapkan	Belajar melepaskan dendam secara bertahap.
+ORPS079	Berbuat Baik Tidak Harus Menunggu Kaya	Kebaikan bisa dimulai dari hal sederhana.
+ORPS080	Takut Kehilangan Dunia, Lupa Mempersiapkan Akhirat	Seimbangkan urusan dunia dan akhirat.
+I. Mental, perjuangan, dan pengembangan diri (ORPS081–090)
+Kode	Judul episode	Pesan utama
+ORPS081	Gagal Sekali, Langsung Menyerah	Kegagalan adalah bagian dari proses belajar.
+ORPS082	Terlalu Takut Memulai	Keberanian dimulai dari langkah pertama.
+ORPS083	Melihat Orang Sukses, Lupa Prosesnya	Setiap keberhasilan memiliki perjalanan.
+ORPS084	Ingin Cepat Berhasil, Tidak Sabar Berproses	Hargai proses dan konsistensi.
+ORPS085	Selalu Merasa Kurang Mampu	Kenali kemampuan dan kembangkan diri.
+ORPS086	Terlalu Banyak Mendengar Omongan Orang	Jangan biarkan penilaian orang mengendalikan hidup.
+ORPS087	Istirahat Bukan Berarti Malas	Kenali batas kemampuan dan jaga keseimbangan.
+ORPS088	Tidak Semua Kesempatan Harus Diambil	Belajar menentukan prioritas.
+ORPS089	Sibuk Mengejar Kesempurnaan, Tidak Pernah Selesai	Lebih baik berkembang daripada menunggu sempurna.
+ORPS090	Umur Bertambah, Kebiasaan Tidak Berubah	Gunakan waktu untuk terus memperbaiki diri.
+J. Makna hidup dan kebijaksanaan (ORPS091–100)
+Kode	Judul episode	Pesan utama
+ORPS091	Kita Sibuk Mengejar, Tapi Lupa Menikmati	Hargai perjalanan hidup, bukan hanya tujuan.
+ORPS092	Tidak Semua yang Hilang Harus Dikejar Kembali	Belajar menerima hal yang sudah berlalu.
+ORPS093	Orang Baik Belum Tentu Selalu Disukai	Tetap berbuat baik tanpa bergantung pada penilaian orang.
+ORPS094	Hidup Bukan Perlombaan Siapa Paling Cepat	Setiap orang memiliki perjalanan berbeda.
+ORPS095	Semakin Banyak Tahu, Seharusnya Semakin Rendah Hati	Ilmu seharusnya melahirkan kebijaksanaan.
+ORPS096	Kita Mudah Melupakan Kebaikan Orang	Biasakan mengingat kebaikan dan menghargai sesama.
+ORPS097	Tidak Semua Perpisahan Berarti Permusuhan	Berpisah dengan baik adalah bentuk kedewasaan.
+ORPS098	Yang Sederhana Kadang Justru Paling Berharga	Kebahagiaan tidak selalu berasal dari kemewahan.
+ORPS099	Jangan Menunggu Kehilangan untuk Menghargai	Hargai orang dan kesempatan selagi masih ada.
+ORPS100	Obrolan Selesai, Pesannya Jangan Dilupakan	Jadikan pelajaran hidup sebagai tindakan nyata.

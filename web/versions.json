@@ -4,16 +4,16 @@
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.62.0",
+      "version": "v2.63.0",
       "path": "../web/",
-      "note": "TKS Studio v2.62.0 — Sinkron Cloud 1-Klik, Auto-Heal Total (API Key + Proyek + Riwayat), UI Pengaturan API Key 4 Tab dengan Tabel Kuota Gratis, Tombol Cepat Header & Popup Fitur Baru."
+      "note": "TKS Studio v2.63.0 — Studio Serial, Master List Lock (ORPS 100 Ep), Character/World Bible, Approval 6-Status, Version Diff, Continuity 0-Token, Lip-Sync 10s & QC 10-Poin (100% Gratis, Zero Backend)."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.62.0",
+      "version": "v2.63.0",
       "path": "../beta/",
-      "note": "TKS Studio v2.62.0 — Sinkron Cloud 1-Klik, Auto-Heal Total (API Key + Proyek + Riwayat), UI Pengaturan API Key 4 Tab dengan Tabel Kuota Gratis, Tombol Cepat Header & Popup Fitur Baru."
+      "note": "TKS Studio v2.63.0 — Studio Serial, Master List Lock (ORPS 100 Ep), Character/World Bible, Approval 6-Status, Version Diff, Continuity 0-Token, Lip-Sync 10s & QC 10-Poin (100% Gratis, Zero Backend)."
     }
   ]
 }
