@@ -4,16 +4,16 @@
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.65.0",
+      "version": "v2.66.0",
       "path": "../web/",
-      "note": "TKS Studio v2.65.0 — Upgrade P0+P1+P2: Default Video Bersih (No Subtitle/Overlay/Kinetic, toggle manual tetap aktif), Kunci Dialog Verbatim & TIMED DIALOGUE Google Flow, Skor Mutu Naskah 0–100, Poles Dialog (Punch-Up), Multi-Scene & Durasi 10–60s, serta 4 Preset Serial Viral (Cucu & Nenek, Suami Istri, Warung Salah Pesan, Tetangga Kepo)."
+      "note": "TKS Studio v2.66.0 — VideoScribe Pro V2 (Contour Ink→Warna + Virtual Camera Pan/Zoom + tangan realistis), Dokumenter Dinamis (>10 menit) + Grafik Data Otomatis (default OFF), peringatan render >10 menit, & Papan Cerita Diskusi Ide AI dengan 1-klik terapkan rekomendasi preset."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.65.0",
+      "version": "v2.66.0",
       "path": "../beta/",
-      "note": "TKS Studio v2.65.0 — Upgrade P0+P1+P2: Default Video Bersih (No Subtitle/Overlay/Kinetic, toggle manual tetap aktif), Kunci Dialog Verbatim & TIMED DIALOGUE Google Flow, Skor Mutu Naskah 0–100, Poles Dialog (Punch-Up), Multi-Scene & Durasi 10–60s, serta 4 Preset Serial Viral (Cucu & Nenek, Suami Istri, Warung Salah Pesan, Tetangga Kepo)."
+      "note": "TKS Studio v2.66.0 — VideoScribe Pro V2 (Contour Ink→Warna + Virtual Camera Pan/Zoom + tangan realistis), Dokumenter Dinamis (>10 menit) + Grafik Data Otomatis (default OFF), peringatan render >10 menit, & Papan Cerita Diskusi Ide AI dengan 1-klik terapkan rekomendasi preset."
     }
   ]
 }

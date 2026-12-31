@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-31",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.65.0",
+      "path": "../web/",
+      "note": "TKS Studio v2.65.0 — Upgrade P0+P1+P2: Default Video Bersih (No Subtitle/Overlay/Kinetic, toggle manual tetap aktif), Kunci Dialog Verbatim & TIMED DIALOGUE Google Flow, Skor Mutu Naskah 0–100, Poles Dialog (Punch-Up), Multi-Scene & Durasi 10–60s, serta 4 Preset Serial Viral (Cucu & Nenek, Suami Istri, Warung Salah Pesan, Tetangga Kepo)."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.65.0",
+      "path": "../beta/",
+      "note": "TKS Studio v2.65.0 — Upgrade P0+P1+P2: Default Video Bersih (No Subtitle/Overlay/Kinetic, toggle manual tetap aktif), Kunci Dialog Verbatim & TIMED DIALOGUE Google Flow, Skor Mutu Naskah 0–100, Poles Dialog (Punch-Up), Multi-Scene & Durasi 10–60s, serta 4 Preset Serial Viral (Cucu & Nenek, Suami Istri, Warung Salah Pesan, Tetangga Kepo)."
+    }
+  ]
+}

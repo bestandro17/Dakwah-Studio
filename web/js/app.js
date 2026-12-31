@@ -11557,6 +11557,16 @@ INSTRUKSI KELUARAN:
           ),
           el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
             el("button", {
+              className: `chip ${wb.inkColorV2 !== false ? "active" : ""}`, type: "button",
+              text: wb.inkColorV2 !== false ? "✓ Mode Ink → Warna V2 (VideoScribe)" : "○ Sapuan Klasik 14-Baris",
+              onClick: () => { wb.inkColorV2 = wb.inkColorV2 === false; saveWhiteboardStudio(); applyPreviewMotion(); renderWhiteboardStudioPanel(); }
+            }),
+            el("button", {
+              className: `chip ${wb.virtualCamera !== false ? "active" : ""}`, type: "button",
+              text: wb.virtualCamera !== false ? "✓ Virtual Camera Pan & Zoom ON" : "○ Kamera Statis",
+              onClick: () => { wb.virtualCamera = wb.virtualCamera === false; saveWhiteboardStudio(); applyPreviewMotion(); renderWhiteboardStudioPanel(); }
+            }),
+            el("button", {
               className: `chip ${wb.autoCycleThemes ? "active" : ""}`, type: "button",
               text: wb.autoCycleThemes ? "✓ Variasi Tema Otomatis antar-Scene ON" : "○ Kunci 1 Tema Semua Scene",
               onClick: () => { wb.autoCycleThemes = !wb.autoCycleThemes; saveWhiteboardStudio(); renderWhiteboardStudioPanel(); }
@@ -11567,7 +11577,7 @@ INSTRUKSI KELUARAN:
               onClick: () => { wb.autoSyncCanvasFx = wb.autoSyncCanvasFx === false; saveWhiteboardStudio(); applyPreviewMotion(); renderWhiteboardStudioPanel(); }
             })
           ),
-          el("div", { className: "helper", style: "font-size:11px;line-height:1.45", text: "💡 Alur 2 Tahap 100% Gratis: (1) Klik 'Mulai Batch Auto-Generator' agar FLUX/Gemini menggambar sketsa tiap adegan (Guard FLUX v2.60.1 otomatis mode ilustrasi, bukan foto!). (2) Di bawah Live Preview, animasi tangan/pensil/spidol/kapur & variasi tema antar-scene langsung berjalan gratis saat Putar Preview & Export MP4!" })
+          el("div", { className: "helper", style: "font-size:11px;line-height:1.45", text: "💡 VideoScribe Pro V2 (100% Gratis): Tangan kini mendeteksi tepi garis objek asli (lewati ruang kosong!), menggambar sketsa tinta dulu lalu mengisi warna halus, diakhiri Zoom-Out kamera halus agar adegan tidak pernah membeku. Cocok untuk FLUX/Gemini maupun gambar upload Anda!" })
         );
       }
 
@@ -14844,6 +14854,15 @@ INSTRUKSI KELUARAN:
               })
             )
           );
+          const estTotalSec = (sb.scenes || []).filter(sc => selSet.has(sc.sceneNumber)).reduce((acc, sc) => acc + Math.max(2, Number(sc.durationSec || state.defaultSceneDurationSec || 10)), 0);
+          const longRenderTip = estTotalSec >= 300
+            ? el("div", {
+                style: "padding:8px 11px;border-radius:10px;background:color-mix(in srgb,#D97706 14%,var(--surface));border:1px solid rgba(217,119,6,0.45);font-size:11.5px;line-height:1.45;color:var(--on-surface)"
+              },
+                el("strong", { text: `⚠ Video Panjang (±${Math.round(estTotalSec / 60)} menit • ${selSet.size} adegan): ` }),
+                el("span", { text: "Agar RAM browser tetap aman & render cepat, pilih Kualitas 'Standar (Hemat MB)' atau centang per bab (3–5 menit per file MP4) lalu gabung di CapCut/DaVinci. Gunakan gerak 'Dokumenter Dinamis' agar visual bergerak 100%!" })
+              )
+            : null;
           const proPanel = buildVideoRenderProPanel(sb, canvas);
           nodes.push(el("div", { className: "render-box", id: "motionRenderBox" },
             el("div", { className: "idea-head" },
@@ -14854,6 +14873,7 @@ INSTRUKSI KELUARAN:
             previewBar,
             proPanel,
             formatBar,
+            longRenderTip,
             el("div", { className: "progress-track" }, progFill),
             statusLbl,
             el("div", { className: "row", style: "gap:8px;width:100%" }, renderBtn, cancelBtn),
@@ -15741,11 +15761,20 @@ INSTRUKSI KELUARAN:
         if (typeof ctx.filter === "string") ctx.filter = filterObj.css || "none";
         if (imgEl && imgEl.width && imgEl.height) {
           let zoom = 1.04, ox = 0, oy = 0;
-          if (motionId === "ZOOM_IN") zoom = 1.0 + localP * 0.12;
-          else if (motionId === "ZOOM_OUT") zoom = 1.14 - localP * 0.12;
-          else if (motionId === "PAN_LEFT") { zoom = 1.14; ox = (0.5 - localP) * 0.08 * W; }
-          else if (motionId === "PAN_RIGHT") { zoom = 1.14; ox = (localP - 0.5) * 0.08 * W; }
-          else if (motionId === "PAN_UP") { zoom = 1.14; oy = (0.5 - localP) * 0.07 * H; }
+          const easeSine = 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, localP)));
+          if (motionId === "ZOOM_IN") zoom = 1.0 + easeSine * 0.13;
+          else if (motionId === "ZOOM_OUT") zoom = 1.15 - easeSine * 0.13;
+          else if (motionId === "PAN_LEFT") { zoom = 1.14; ox = (0.5 - easeSine) * 0.08 * W; }
+          else if (motionId === "PAN_RIGHT") { zoom = 1.14; ox = (easeSine - 0.5) * 0.08 * W; }
+          else if (motionId === "PAN_UP") { zoom = 1.14; oy = (0.5 - easeSine) * 0.07 * H; }
+          else if (motionId === "DYNAMIC_DOCU") {
+            const dir = (sceneIndex % 4);
+            const breathe = Math.sin(localP * Math.PI * 2) * 0.012;
+            if (dir === 0) { zoom = 1.05 + easeSine * 0.11 + breathe; ox = (easeSine - 0.5) * 0.045 * W; oy = (0.5 - easeSine) * 0.028 * H; }
+            else if (dir === 1) { zoom = 1.16 - easeSine * 0.09 + breathe; ox = (0.5 - easeSine) * 0.055 * W; oy = (easeSine - 0.5) * 0.022 * H; }
+            else if (dir === 2) { zoom = 1.07 + easeSine * 0.09 + breathe; ox = (0.5 - easeSine) * 0.032 * W; oy = (0.5 - easeSine) * 0.04 * H; }
+            else { zoom = 1.15 - easeSine * 0.08 + breathe; ox = (easeSine - 0.5) * 0.05 * W; oy = (easeSine - 0.5) * 0.025 * H; }
+          }
           else zoom = 1.0;
 
           if (opts.fitMode === "BLUR_FIT") {
@@ -15787,7 +15816,159 @@ INSTRUKSI KELUARAN:
         }
       }
 
-      // v2.60.1: Smooth organic 14-stroke Whiteboard / Speedpaint / Blackboard Hand-Drawing Reveal with per-scene auto-cycled themes
+      // v2.66.0: VideoScribe Pro V2 — Cached Sobel Contour Ink→Color + Greedy Stroke Ordering + Virtual Camera
+      const WB_ART_CACHE = (typeof WeakMap === "function") ? new WeakMap() : null;
+
+      function easeInOutCubic(t) {
+        const x = Math.max(0, Math.min(1, t));
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      }
+
+      function hexToRgbTuple(hex, fallback = [30, 41, 59]) {
+        const h = String(hex || "").replace("#", "").trim();
+        if (h.length !== 6) return fallback;
+        const n = parseInt(h, 16);
+        if (isNaN(n)) return fallback;
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function buildWhiteboardInkCache(imgEl, tid, fgHex, isChalk, isBlueprint, isPencil) {
+        if (!imgEl || !imgEl.width || !imgEl.height) return null;
+        if (typeof document === "undefined") return null;
+        const key = `${tid}|${fgHex}`;
+        if (WB_ART_CACHE && WB_ART_CACHE.has(imgEl)) {
+          const bag = WB_ART_CACHE.get(imgEl);
+          if (bag && bag[key]) return bag[key];
+        }
+        try {
+          const maxDim = 152;
+          const aspect = imgEl.width / imgEl.height;
+          const cw = aspect >= 1 ? maxDim : Math.max(48, Math.round(maxDim * aspect));
+          const ch = aspect >= 1 ? Math.max(48, Math.round(maxDim / aspect)) : maxDim;
+          const srcC = document.createElement("canvas");
+          srcC.width = cw; srcC.height = ch;
+          const sCtx = srcC.getContext("2d", { willReadFrequently: true });
+          sCtx.drawImage(imgEl, 0, 0, cw, ch);
+          const srcData = sCtx.getImageData(0, 0, cw, ch).data;
+
+          // 1. Grayscale luminance buffer
+          const lum = new Float32Array(cw * ch);
+          let lumSum = 0;
+          for (let i = 0; i < cw * ch; i++) {
+            const p = i * 4;
+            const v = 0.299 * srcData[p] + 0.587 * srcData[p + 1] + 0.114 * srcData[p + 2];
+            lum[i] = v;
+            lumSum += v;
+          }
+          const avgLum = lumSum / Math.max(1, cw * ch);
+
+          // 2. Crisp Sobel edge map + ink sketch canvas (transparent bg so paper shows through!)
+          const inkC = document.createElement("canvas");
+          inkC.width = cw; inkC.height = ch;
+          const iCtx = inkC.getContext("2d");
+          const outImg = iCtx.createImageData(cw, ch);
+          const out = outImg.data;
+          const [ir, ig, ib] = isChalk
+            ? [248, 250, 252]
+            : (isBlueprint ? [224, 242, 254] : (tid === "PARCHMENT_MAP" ? [62, 39, 35] : hexToRgbTuple(fgHex, [24, 34, 48])));
+          const inkMask = new Uint8Array(cw * ch);
+
+          for (let y = 1; y < ch - 1; y++) {
+            for (let x = 1; x < cw - 1; x++) {
+              const i = y * cw + x;
+              const gx = -lum[i - cw - 1] - 2 * lum[i - 1] - lum[i + cw - 1]
+                       + lum[i - cw + 1] + 2 * lum[i + 1] + lum[i + cw + 1];
+              const gy = -lum[i - cw - 1] - 2 * lum[i - cw] - lum[i - cw + 1]
+                       + lum[i + cw - 1] + 2 * lum[i + cw] + lum[i + cw + 1];
+              const edge = Math.min(255, Math.hypot(gx, gy) * 0.85);
+              // Dark-ink fill hint for non-dark boards, bright-stroke hint for chalkboard/blueprint
+              const shade = (isChalk || isBlueprint)
+                ? Math.max(0, (lum[i] - avgLum * 0.92) * 1.15)
+                : Math.max(0, (avgLum * 0.94 - lum[i]) * 1.18);
+              const strength = Math.max(edge * 1.12, shade * (isPencil ? 0.85 : 0.72));
+              if (strength > 44) {
+                inkMask[i] = strength > 92 ? 2 : 1;
+                const p = i * 4;
+                const alpha = Math.min(255, Math.round((strength - 32) * 1.55));
+                out[p] = ir; out[p + 1] = ig; out[p + 2] = ib; out[p + 3] = alpha;
+              }
+            }
+          }
+          iCtx.putImageData(outImg, 0, 0);
+
+          // 3. Build active ink cells (skip whitespace!) & order via greedy nearest-neighbor stroke path
+          const gridN = 20;
+          const cellW = cw / gridN, cellH = ch / gridN;
+          const activeCells = [];
+          for (let gy = 0; gy < gridN; gy++) {
+            for (let gx = 0; gx < gridN; gx++) {
+              let hits = 0;
+              const x0 = Math.floor(gx * cellW), x1 = Math.min(cw, Math.ceil((gx + 1) * cellW));
+              const y0 = Math.floor(gy * cellH), y1 = Math.min(ch, Math.ceil((gy + 1) * cellH));
+              for (let y = y0; y < y1; y++) {
+                const row = y * cw;
+                for (let x = x0; x < x1; x++) hits += inkMask[row + x];
+              }
+              const area = Math.max(1, (x1 - x0) * (y1 - y0));
+              const density = hits / area;
+              if (density > 0.045) {
+                activeCells.push({
+                  nx: (gx + 0.5) / gridN,
+                  ny: (gy + 0.5) / gridN,
+                  density,
+                  rNorm: 1.05 / gridN
+                });
+              }
+            }
+          }
+          // Fallback if image is very low-contrast (ensure smooth reveal)
+          if (activeCells.length < 18) {
+            activeCells.length = 0;
+            for (let gy = 0; gy < 10; gy++) {
+              const rowOrder = gy % 2 === 0 ? [0,1,2,3,4,5,6,7,8,9] : [9,8,7,6,5,4,3,2,1,0];
+              for (const gx of rowOrder) {
+                activeCells.push({ nx: (gx + 0.5) / 10, ny: (gy + 0.5) / 10, density: 0.2, rNorm: 0.115 });
+              }
+            }
+          }
+
+          // Start top-left heavy cell and walk nearest neighbor (feels like a human sketching!)
+          activeCells.sort((a, b) => (a.ny * 0.8 + a.nx * 0.2) - (b.ny * 0.8 + b.nx * 0.2));
+          const ordered = [];
+          const used = new Uint8Array(activeCells.length);
+          let curIdx = 0;
+          for (let step = 0; step < activeCells.length; step++) {
+            const cur = activeCells[curIdx];
+            used[curIdx] = 1;
+            // Detect pen jump distance so hand can lift cleanly
+            const prev = ordered.length ? ordered[ordered.length - 1] : null;
+            const jumpDist = prev ? Math.hypot(cur.nx - prev.nx, cur.ny - prev.ny) : 0;
+            ordered.push({ ...cur, isJump: jumpDist > 0.18 });
+            let bestIdx = -1, bestDist = 1e9;
+            for (let j = 0; j < activeCells.length; j++) {
+              if (used[j]) continue;
+              const dx = activeCells[j].nx - cur.nx;
+              const dy = activeCells[j].ny - cur.ny;
+              const d = dx * dx + dy * dy * 1.15;
+              if (d < bestDist) { bestDist = d; bestIdx = j; }
+            }
+            if (bestIdx === -1) break;
+            curIdx = bestIdx;
+          }
+
+          const result = { inkCanvas: inkC, points: ordered, cw, ch };
+          if (WB_ART_CACHE) {
+            const bag = WB_ART_CACHE.get(imgEl) || {};
+            bag[key] = result;
+            WB_ART_CACHE.set(imgEl, bag);
+          }
+          return result;
+        } catch {
+          return null;
+        }
+      }
+
+      // v2.66.0: VideoScribe Pro V2 — Contour Ink→Color + Virtual Camera + Classic 14-stroke fallback
       function drawWhiteboardHandReveal(ctx, W, H, imgEl, localP, motionId, opts, sceneIndex = 0) {
         const wb = (typeof getWhiteboardStudio === "function") ? getWhiteboardStudio() : DEFAULT_WHITEBOARD_STUDIO;
         const themesArr = Array.isArray(WHITEBOARD_THEMES) && WHITEBOARD_THEMES.length ? WHITEBOARD_THEMES : [{ id: "WHITEBOARD", bgHex: "#FBFBF9", fgHex: "#1E293B" }];
@@ -15801,6 +15982,8 @@ INSTRUKSI KELUARAN:
         const isPencil = tid === "CREAM_SKETCH" || tid === "PARCHMENT_MAP" || (!wb.autoCycleThemes && motionId === "PENCIL_SKETCH_DRAW");
         const isSticky = tid === "STICKY_NOTES";
         const paperBg = activeTheme.bgHex || (isChalk ? "#1F2A26" : (isPencil ? "#F6EFE0" : "#FBFBF9"));
+        const useV2 = wb.inkColorV2 !== false;
+        const useVirtCam = wb.virtualCamera !== false;
 
         let toolKind = wb.toolId || (isChalk ? "CHALK" : isPencil ? "PENCIL" : "MARKER");
         if (toolKind !== "NONE" && wb.autoCycleThemes) {
@@ -15809,10 +15992,64 @@ INSTRUKSI KELUARAN:
           else if (tid === "PARCHMENT_MAP" || tid === "BLUEPRINT") toolKind = "FOUNTAIN";
           else toolKind = wb.toolId || "MARKER";
         }
-        const drawProgress = Math.max(0, Math.min(1, localP / 0.78)); // 0..78% organic draw-on, 78..100% hold complete art
+
+        const p = Math.max(0, Math.min(1, localP));
+        const inkCache = useV2 ? buildWhiteboardInkCache(imgEl, tid, activeTheme.fgHex || "#1E293B", isChalk, isBlueprint, isPencil) : null;
+
+        // Compute active tip coordinate & virtual whiteboard camera transform
+        let tipNormX = 0.5, tipNormY = 0.5, tipTilt = 0, isPenLifted = false;
+        let inkProgress = Math.max(0, Math.min(1, p / (useV2 ? 0.60 : 0.78)));
+        let colorProgress = useV2 ? easeInOutCubic((p - 0.56) / 0.26) : easeInOutCubic((p - 0.52) / 0.34);
+        let camZoom = 1.0, camPanX = 0, camPanY = 0;
+
+        const pad = Math.min(W, H) * 0.04;
+        const availW = W - pad * 2, availH = H - pad * 2;
+        const fitScale = (opts && opts.fitMode === "COVER")
+          ? Math.max(W / imgEl.width, H / imgEl.height)
+          : Math.min(availW / imgEl.width, availH / imgEl.height);
+        const dw = imgEl.width * fitScale, dh = imgEl.height * fitScale;
+        const dx = (W - dw) / 2, dy = (H - dh) / 2;
+
+        if (inkCache && inkCache.points.length) {
+          const pts = inkCache.points;
+          const drawFloat = inkProgress * pts.length;
+          const headIdx = Math.min(pts.length - 1, Math.floor(drawFloat));
+          const headFrac = drawFloat - Math.floor(drawFloat);
+          const curPt = pts[headIdx];
+          const prevPt = headIdx > 0 ? pts[headIdx - 1] : curPt;
+          const smoothX = prevPt.nx + (curPt.nx - prevPt.nx) * Math.min(1, headFrac * 1.4);
+          const smoothY = prevPt.ny + (curPt.ny - prevPt.ny) * Math.min(1, headFrac * 1.4);
+          // Micro hand scribble wobble for organic human marker motion
+          tipNormX = Math.max(0.03, Math.min(0.97, smoothX + Math.sin(p * 110 + headIdx) * 0.008));
+          tipNormY = Math.max(0.03, Math.min(0.97, smoothY + Math.cos(p * 95 + headIdx * 1.7) * 0.008));
+          tipTilt = Math.max(-0.14, Math.min(0.14, (curPt.nx - prevPt.nx) * 1.6));
+          isPenLifted = !!(curPt.isJump && headFrac < 0.35);
+
+          if (useVirtCam) {
+            if (p < 0.78) {
+              // Gentle focus zoom onto the active drawing zone (damped average of recent 8 pts)
+              let sx = 0, sy = 0, cnt = 0;
+              for (let k = Math.max(0, headIdx - 7); k <= headIdx; k++) { sx += pts[k].nx; sy += pts[k].ny; cnt++; }
+              const fx = sx / Math.max(1, cnt), fy = sy / Math.max(1, cnt);
+              const zoomRamp = easeInOutCubic(Math.min(1, p / 0.14));
+              camZoom = 1.0 + 0.12 * zoomRamp;
+              camPanX = (0.5 - fx) * W * 0.10 * zoomRamp;
+              camPanY = (0.5 - fy) * H * 0.10 * zoomRamp;
+            } else {
+              // Smooth zoom-out reveal during hold phase — NEVER frozen!
+              const holdT = easeInOutCubic((p - 0.78) / 0.22);
+              const lastPt = pts[pts.length - 1];
+              camZoom = 1.12 - 0.12 * holdT + Math.sin(holdT * Math.PI) * 0.015;
+              camPanX = (0.5 - lastPt.nx) * W * 0.07 * (1 - holdT);
+              camPanY = (0.5 - lastPt.ny) * H * 0.07 * (1 - holdT);
+            }
+          }
+        } else if (useVirtCam) {
+          camZoom = p < 0.78 ? (1.0 + 0.07 * easeInOutCubic(p / 0.78)) : (1.07 - 0.07 * easeInOutCubic((p - 0.78) / 0.22));
+        }
 
         ctx.save();
-        // 1. Authentic board/paper backdrop synced to active/cycled theme
+        // 1. Authentic textured board/paper backdrop
         ctx.fillStyle = paperBg;
         ctx.fillRect(0, 0, W, H);
         if (isBlueprint) {
@@ -15822,7 +16059,7 @@ INSTRUKSI KELUARAN:
           for (let x = 0; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
           for (let y = 0; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
         } else if (isPencil) {
-          ctx.strokeStyle = tid === "PARCHMENT_MAP" ? "rgba(120,82,36,0.08)" : "rgba(120,100,70,0.065)";
+          ctx.strokeStyle = tid === "PARCHMENT_MAP" ? "rgba(120,82,36,0.085)" : "rgba(120,100,70,0.065)";
           ctx.lineWidth = 1;
           for (let y = 0; y < H; y += Math.max(20, Math.round(H * 0.032))) {
             ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
@@ -15837,190 +16074,269 @@ INSTRUKSI KELUARAN:
           }
         } else if (isChalk) {
           const cg = ctx.createRadialGradient(W / 2, H / 2, W * 0.15, W / 2, H / 2, Math.max(W, H) * 0.72);
-          cg.addColorStop(0, "rgba(255,255,255,0.04)");
-          cg.addColorStop(1, "rgba(0,0,0,0.36)");
+          cg.addColorStop(0, "rgba(255,255,255,0.05)");
+          cg.addColorStop(1, "rgba(0,0,0,0.38)");
           ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H);
-        }
-
-        // 2. Compute centered image rect with subtle board margin
-        const pad = Math.min(W, H) * 0.035;
-        const availW = W - pad * 2, availH = H - pad * 2;
-        const fitScale = (opts && opts.fitMode === "COVER")
-          ? Math.max(W / imgEl.width, H / imgEl.height)
-          : Math.min(availW / imgEl.width, availH / imgEl.height);
-        const dw = imgEl.width * fitScale, dh = imgEl.height * fitScale;
-        const dx = (W - dw) / 2, dy = (H - dh) / 2;
-
-        // 3. Organic 14-stroke wavy brush-sweep reveal (no boxy 5-row curtain cuts!)
-        const strokes = 14;
-        const rawPos = drawProgress * strokes;
-        const strokeIdx = Math.min(strokes - 1, Math.floor(rawPos));
-        const strokeFrac = Math.max(0, Math.min(1, rawPos - Math.floor(rawPos)));
-        const bandH = H / strokes;
-        const evenRow = strokeIdx % 2 === 0;
-        const curY = (strokeIdx + 0.5) * bandH;
-        const tipX = Math.max(W * 0.04, Math.min(W * 0.96, evenRow ? (strokeFrac * W) : (W - strokeFrac * W)));
-        const tipY = Math.max(H * 0.04, Math.min(H * 0.96, curY + Math.sin(localP * 62 + strokeIdx * 1.3) * bandH * 0.42));
-
-        // Transition subtly from crisp sketch-ink feel during drawing into full clean art at end
-        const colorBlend = Math.max(0, Math.min(1, (drawProgress - 0.55) / 0.45));
-        const filterStr = isChalk
-          ? `contrast(${(1.22 - 0.10 * colorBlend).toFixed(2)}) brightness(1.03)`
-          : (isBlueprint
-            ? `contrast(${(1.18 - 0.08 * colorBlend).toFixed(2)}) saturate(${(0.45 + 0.55 * colorBlend).toFixed(2)})`
-            : (isPencil
-              ? `grayscale(${(0.55 * (1 - colorBlend)).toFixed(2)}) sepia(${(0.20 - 0.08 * colorBlend).toFixed(2)}) contrast(${(1.16 - 0.08 * colorBlend).toFixed(2)})`
-              : `contrast(${(1.18 - 0.08 * colorBlend).toFixed(2)}) saturate(${(0.65 + 0.39 * colorBlend).toFixed(2)})`));
-
-        ctx.save();
-        ctx.beginPath();
-        if (drawProgress >= 1) {
-          ctx.rect(0, 0, W, H);
         } else {
-          // Completed top region with wavy hand-drawn bottom edge
-          const topDoneY = strokeIdx * bandH;
-          if (topDoneY > 0) {
-            ctx.moveTo(0, 0);
-            ctx.lineTo(W, 0);
-            ctx.lineTo(W, topDoneY + 4);
-            const segs = 12;
-            for (let i = segs; i >= 0; i--) {
-              const px = (i / segs) * W;
-              const wave = Math.sin(i * 1.9 + strokeIdx * 0.9) * bandH * 0.28 + Math.cos(i * 3.1) * bandH * 0.14;
-              ctx.lineTo(px, topDoneY + wave + 3);
-            }
-            ctx.closePath();
-          }
-          // Active wavy brush-stroke ribbon sweeping left→right or right→left
-          const halfH = bandH * 0.88;
-          const xStart = evenRow ? 0 : tipX;
-          const xEnd = evenRow ? tipX : W;
-          const wSegs = 8;
-          if (xEnd > xStart + 2) {
-            ctx.moveTo(xStart, curY - halfH);
-            for (let i = 1; i <= wSegs; i++) {
-              const px = xStart + ((xEnd - xStart) * i) / wSegs;
-              const wy = curY - halfH + Math.sin(i * 1.7 + strokeIdx) * bandH * 0.24;
-              ctx.lineTo(px, wy);
-            }
-            // Feathered elliptical brush tip front
-            const frontX = evenRow ? xEnd : xStart;
-            const noseDir = evenRow ? 1 : -1;
-            ctx.lineTo(frontX + noseDir * bandH * 0.55, curY);
-            for (let i = wSegs; i >= 0; i--) {
-              const px = xStart + ((xEnd - xStart) * i) / wSegs;
-              const wy = curY + halfH + Math.cos(i * 2.1 + strokeIdx) * bandH * 0.26;
-              ctx.lineTo(px, wy);
-            }
-            ctx.closePath();
-          }
-        }
-        ctx.clip();
-        if (typeof ctx.filter === "string") ctx.filter = filterStr;
-        ctx.drawImage(imgEl, dx, dy, dw, dh);
-        ctx.restore();
-
-        // 4. Subtle frame border for clean board/paper presentation
-        if (!isChalk && !isBlueprint) {
-          ctx.strokeStyle = isPencil ? "rgba(120,96,64,0.18)" : "rgba(15,23,42,0.09)";
-          ctx.lineWidth = Math.max(2, Math.round(W * 0.005));
-          ctx.strokeRect(pad * 0.35, pad * 0.35, W - pad * 0.7, H - pad * 0.7);
+          // Subtle studio lighting vignette on pure whiteboard
+          const wg = ctx.createRadialGradient(W * 0.5, H * 0.42, W * 0.18, W * 0.5, H * 0.5, Math.max(W, H) * 0.75);
+          wg.addColorStop(0, "rgba(255,255,255,0.22)");
+          wg.addColorStop(1, "rgba(15,23,42,0.05)");
+          ctx.fillStyle = wg; ctx.fillRect(0, 0, W, H);
         }
 
-        // 5. Live stroke tip sparks / graphite / chalk dust while actively drawing
-        if (drawProgress > 0.01 && drawProgress < 0.99 && toolKind !== "NONE") {
-          const dustColor = isChalk
-            ? "rgba(248,250,252,0.55)"
-            : (isBlueprint ? "rgba(186,230,253,0.55)" : (isPencil ? "rgba(71,85,105,0.42)" : "rgba(15,118,110,0.34)"));
-          ctx.fillStyle = dustColor;
-          for (let d = 0; d < 6; d++) {
-            const ang = (localP * 40 + d * 1.15);
-            const r = (d * 3.5 + 2) * (W / 720);
+        // Apply virtual whiteboard camera transform around center
+        ctx.save();
+        ctx.translate(W / 2 + camPanX, H / 2 + camPanY);
+        ctx.scale(camZoom, camZoom);
+        ctx.translate(-W / 2, -H / 2);
+
+        let tipX = dx + tipNormX * dw;
+        let tipY = dy + tipNormY * dh;
+
+        if (inkCache && inkCache.points.length) {
+          // 2A. Pass 1 — Real contour ink strokes revealed cell-by-cell (skipping empty whitespace!)
+          const pts = inkCache.points;
+          const visibleCount = Math.min(pts.length, Math.ceil(inkProgress * pts.length));
+          if (visibleCount > 0 && colorProgress < 0.99) {
+            ctx.save();
             ctx.beginPath();
-            ctx.arc(tipX + Math.cos(ang) * r, tipY + Math.sin(ang) * r * 0.7, (1.6 + (d % 2)) * (W / 720), 0, Math.PI * 2);
-            ctx.fill();
+            for (let i = 0; i < visibleCount; i++) {
+              const pt = pts[i];
+              const cx = dx + pt.nx * dw;
+              const cy = dy + pt.ny * dh;
+              const rx = Math.max(12, dw * pt.rNorm * 1.18);
+              const ry = Math.max(12, dh * pt.rNorm * 1.18);
+              ctx.moveTo(cx + rx, cy);
+              ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+            }
+            ctx.clip();
+            ctx.globalAlpha = Math.max(0, 1 - colorProgress * 0.72);
+            ctx.drawImage(inkCache.inkCanvas, dx, dy, dw, dh);
+            ctx.restore();
           }
-          drawDrawingHandOverlay(ctx, tipX, tipY, Math.min(W, H), toolKind, wb.handStyleId || "REAL");
+
+          // 2B. Pass 2 — Smooth watercolor/marker color wash fill-in after ink outline
+          if (colorProgress > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = colorProgress;
+            if (typeof ctx.filter === "string") {
+              ctx.filter = isChalk
+                ? `contrast(${(1.14 - 0.06 * colorProgress).toFixed(2)}) brightness(1.03)`
+                : (isPencil
+                  ? `contrast(${(1.10 - 0.04 * colorProgress).toFixed(2)}) saturate(${(0.75 + 0.25 * colorProgress).toFixed(2)})`
+                  : `contrast(${(1.08 - 0.04 * colorProgress).toFixed(2)}) saturate(${(0.85 + 0.19 * colorProgress).toFixed(2)})`);
+            }
+            ctx.drawImage(imgEl, dx, dy, dw, dh);
+            // Keep crisp ink edge reinforcement slightly on top
+            if (colorProgress < 0.95) {
+              ctx.globalAlpha = (1 - colorProgress) * 0.45;
+              ctx.drawImage(inkCache.inkCanvas, dx, dy, dw, dh);
+            }
+            ctx.restore();
+          }
+
+          // 2C. Subtle animated hand-drawn underline accent during final Zoom-Out hold
+          if (p > 0.80) {
+            const uT = easeInOutCubic((p - 0.80) / 0.16);
+            const uy = dy + dh + Math.min(H * 0.018, 12);
+            ctx.save();
+            ctx.strokeStyle = isChalk ? "rgba(250,204,21,0.55)" : (isBlueprint ? "rgba(56,189,248,0.65)" : "rgba(15,118,110,0.42)");
+            ctx.lineWidth = Math.max(2, W * 0.0045);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(dx + dw * 0.28, uy);
+            ctx.lineTo(dx + dw * (0.28 + 0.44 * uT), uy + Math.sin(uT * 3) * 1.5);
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else {
+          // Classic 14-stroke wavy brush-sweep fallback (if user toggles off V2)
+          const drawProgress = Math.max(0, Math.min(1, p / 0.78));
+          const strokes = 14;
+          const rawPos = drawProgress * strokes;
+          const strokeIdx = Math.min(strokes - 1, Math.floor(rawPos));
+          const strokeFrac = Math.max(0, Math.min(1, rawPos - Math.floor(rawPos)));
+          const bandH = H / strokes;
+          const evenRow = strokeIdx % 2 === 0;
+          const curY = (strokeIdx + 0.5) * bandH;
+          tipX = Math.max(W * 0.04, Math.min(W * 0.96, evenRow ? (strokeFrac * W) : (W - strokeFrac * W)));
+          tipY = Math.max(H * 0.04, Math.min(H * 0.96, curY + Math.sin(p * 62 + strokeIdx * 1.3) * bandH * 0.42));
+          tipTilt = evenRow ? 0.05 : -0.05;
+          const colorBlend = Math.max(0, Math.min(1, (drawProgress - 0.55) / 0.45));
+          const filterStr = isChalk
+            ? `contrast(${(1.22 - 0.10 * colorBlend).toFixed(2)}) brightness(1.03)`
+            : (isBlueprint
+              ? `contrast(${(1.18 - 0.08 * colorBlend).toFixed(2)}) saturate(${(0.45 + 0.55 * colorBlend).toFixed(2)})`
+              : (isPencil
+                ? `grayscale(${(0.55 * (1 - colorBlend)).toFixed(2)}) sepia(${(0.20 - 0.08 * colorBlend).toFixed(2)}) contrast(${(1.16 - 0.08 * colorBlend).toFixed(2)})`
+                : `contrast(${(1.18 - 0.08 * colorBlend).toFixed(2)}) saturate(${(0.65 + 0.39 * colorBlend).toFixed(2)})`));
+          ctx.save();
+          ctx.beginPath();
+          if (drawProgress >= 1) ctx.rect(0, 0, W, H);
+          else {
+            const topDoneY = strokeIdx * bandH;
+            if (topDoneY > 0) {
+              ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, topDoneY + 4);
+              for (let i = 12; i >= 0; i--) {
+                const px = (i / 12) * W;
+                ctx.lineTo(px, topDoneY + Math.sin(i * 1.9 + strokeIdx * 0.9) * bandH * 0.28 + 3);
+              }
+              ctx.closePath();
+            }
+            const halfH = bandH * 0.88;
+            const xStart = evenRow ? 0 : tipX, xEnd = evenRow ? tipX : W;
+            if (xEnd > xStart + 2) {
+              ctx.moveTo(xStart, curY - halfH);
+              for (let i = 1; i <= 8; i++) {
+                ctx.lineTo(xStart + ((xEnd - xStart) * i) / 8, curY - halfH + Math.sin(i * 1.7 + strokeIdx) * bandH * 0.24);
+              }
+              ctx.lineTo((evenRow ? xEnd : xStart) + (evenRow ? 1 : -1) * bandH * 0.55, curY);
+              for (let i = 8; i >= 0; i--) {
+                ctx.lineTo(xStart + ((xEnd - xStart) * i) / 8, curY + halfH + Math.cos(i * 2.1 + strokeIdx) * bandH * 0.26);
+              }
+              ctx.closePath();
+            }
+          }
+          ctx.clip();
+          if (typeof ctx.filter === "string") ctx.filter = filterStr;
+          ctx.drawImage(imgEl, dx, dy, dw, dh);
+          ctx.restore();
         }
+
+        // 3. Subtle board frame border
+        if (!isChalk && !isBlueprint) {
+          ctx.strokeStyle = isPencil ? "rgba(120,96,64,0.18)" : "rgba(15,23,42,0.08)";
+          ctx.lineWidth = Math.max(2, Math.round(W * 0.004));
+          ctx.strokeRect(pad * 0.4, pad * 0.4, W - pad * 0.8, H - pad * 0.8);
+        }
+
+        // 4. Live sparks / chalk dust & articulated hand during active drawing phase
+        const handCutoff = useV2 ? 0.66 : 0.78;
+        if (p > 0.01 && p < handCutoff && toolKind !== "NONE") {
+          const dustColor = isChalk
+            ? "rgba(248,250,252,0.60)"
+            : (isBlueprint ? "rgba(186,230,253,0.58)" : (isPencil ? "rgba(71,85,105,0.46)" : "rgba(15,118,110,0.34)"));
+          if (!isPenLifted) {
+            ctx.fillStyle = dustColor;
+            for (let d = 0; d < 6; d++) {
+              const ang = (p * 48 + d * 1.12);
+              const r = (d * 3.0 + 1.8) * (W / 720);
+              ctx.beginPath();
+              ctx.arc(tipX + Math.cos(ang) * r, tipY + Math.sin(ang) * r * 0.7, (1.4 + (d % 2) * 0.9) * (W / 720), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          // Smooth slide-off as color fill starts
+          const exitSlide = p > handCutoff - 0.07 ? easeInOutCubic((p - (handCutoff - 0.07)) / 0.07) : 0;
+          const offX = exitSlide * W * 0.28;
+          const offY = exitSlide * H * 0.22;
+          drawDrawingHandOverlay(ctx, tipX + offX, tipY + offY, Math.min(W, H), toolKind, wb.handStyleId || "REAL", tipTilt, isPenLifted || exitSlide > 0.2);
+        }
+
+        ctx.restore(); // end virtual camera transform
         ctx.restore();
       }
 
-      function drawDrawingHandOverlay(ctx, tipX, tipY, refSize, toolKind, handStyleId) {
+      function drawDrawingHandOverlay(ctx, tipX, tipY, refSize, toolKind, handStyleId, dynamicTilt = 0, isLifted = false) {
         const s = refSize / 720;
+        const liftOffset = isLifted ? 9 * s : 0;
         ctx.save();
-        ctx.translate(tipX, tipY);
-        ctx.rotate(-0.62);
-        // Soft natural contact shadow
-        ctx.fillStyle = "rgba(0,0,0,0.16)";
-        ctx.beginPath(); ctx.ellipse(16 * s, 14 * s, 16 * s, 6 * s, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.translate(tipX, tipY - liftOffset * 0.4);
+        ctx.rotate(-0.62 + dynamicTilt);
 
-        // Tool body (tip sits accurately at 0,0)
-        const shaftLen = 118 * s;
+        // Realistic soft directional drop shadow (expands & softens when pen lifts!)
+        ctx.fillStyle = isLifted ? "rgba(0,0,0,0.11)" : "rgba(0,0,0,0.19)";
+        ctx.beginPath();
+        ctx.ellipse((15 + liftOffset * 0.7) * s, (13 + liftOffset) * s, (20 + liftOffset * 0.8) * s, (7 + liftOffset * 0.35) * s, 0.22, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tool body (drawing tip locked accurately at 0,0)
+        const shaftLen = 122 * s;
         const shaftW = toolKind === "CHALK" ? 13 * s : (toolKind === "PENCIL" ? 11 * s : 15 * s);
         if (toolKind === "CHALK") {
-          ctx.fillStyle = "#F8FAFC";
-          ctx.strokeStyle = "#CBD5E1";
-          ctx.lineWidth = 1.5 * s;
-          ctx.fillRect(0, -shaftW / 2, shaftLen * 0.60, shaftW);
-          ctx.strokeRect(0, -shaftW / 2, shaftLen * 0.60, shaftW);
+          ctx.fillStyle = "#F8FAFC"; ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 1.5 * s;
+          ctx.fillRect(0, -shaftW / 2, shaftLen * 0.62, shaftW);
+          ctx.strokeRect(0, -shaftW / 2, shaftLen * 0.62, shaftW);
+          ctx.fillStyle = "rgba(148,163,184,0.32)";
+          ctx.fillRect(0, shaftW * 0.14, shaftLen * 0.62, shaftW * 0.36);
         } else if (toolKind === "PENCIL") {
           ctx.fillStyle = "#1E293B";
           ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10 * s, -2.5 * s); ctx.lineTo(10 * s, 2.5 * s); ctx.closePath(); ctx.fill();
           ctx.fillStyle = "#E8C39E";
-          ctx.beginPath(); ctx.moveTo(10 * s, -2.5 * s); ctx.lineTo(28 * s, -shaftW / 2); ctx.lineTo(28 * s, shaftW / 2); ctx.lineTo(10 * s, 2.5 * s); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = "#EAB308";
-          ctx.fillRect(28 * s, -shaftW / 2, shaftLen, shaftW);
-          ctx.fillStyle = "#CA8A04";
-          ctx.fillRect(28 * s, shaftW * 0.12, shaftLen, shaftW * 0.34);
-          ctx.fillStyle = "#FCA5A5";
-          ctx.fillRect(28 * s + shaftLen, -shaftW / 2, 16 * s, shaftW);
+          ctx.beginPath(); ctx.moveTo(10 * s, -2.5 * s); ctx.lineTo(29 * s, -shaftW / 2); ctx.lineTo(29 * s, shaftW / 2); ctx.lineTo(10 * s, 2.5 * s); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#EAB308"; ctx.fillRect(29 * s, -shaftW / 2, shaftLen, shaftW);
+          ctx.fillStyle = "#CA8A04"; ctx.fillRect(29 * s, shaftW * 0.12, shaftLen, shaftW * 0.34);
+          ctx.fillStyle = "#FDE047"; ctx.fillRect(29 * s, -shaftW * 0.42, shaftLen, shaftW * 0.22);
+          ctx.fillStyle = "#CBD5E1"; ctx.fillRect(29 * s + shaftLen, -shaftW / 2, 8 * s, shaftW);
+          ctx.fillStyle = "#FDA4AF"; ctx.fillRect(37 * s + shaftLen, -shaftW / 2, 13 * s, shaftW);
         } else if (toolKind === "FOUNTAIN") {
           ctx.fillStyle = "#D4AF37";
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(28 * s, -6.5 * s); ctx.lineTo(28 * s, 6.5 * s); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = "#0F172A";
-          ctx.fillRect(28 * s, -6.5 * s, shaftLen, 13 * s);
-          ctx.fillStyle = "#D4AF37";
-          ctx.fillRect(58 * s, -6.5 * s, 7 * s, 13 * s);
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(29 * s, -6.5 * s); ctx.lineTo(29 * s, 6.5 * s); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "#78350F"; ctx.lineWidth = 1.1 * s;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(18 * s, 0); ctx.stroke();
+          ctx.fillStyle = "#0F172A"; ctx.fillRect(29 * s, -6.5 * s, shaftLen, 13 * s);
+          ctx.fillStyle = "#334155"; ctx.fillRect(29 * s, -5 * s, shaftLen, 3 * s);
+          ctx.fillStyle = "#D4AF37"; ctx.fillRect(58 * s, -6.5 * s, 7 * s, 13 * s);
         } else {
           ctx.fillStyle = "#111827";
           ctx.beginPath(); ctx.moveTo(0, -1.8 * s); ctx.lineTo(14 * s, -4.5 * s); ctx.lineTo(14 * s, 4.5 * s); ctx.lineTo(0, 1.8 * s); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = "#F8FAFC";
-          ctx.strokeStyle = "#1E293B";
-          ctx.lineWidth = 1.8 * s;
+          ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#1E293B"; ctx.lineWidth = 1.6 * s;
           ctx.fillRect(14 * s, -shaftW / 2, shaftLen, shaftW);
           ctx.strokeRect(14 * s, -shaftW / 2, shaftLen, shaftW);
-          ctx.fillStyle = "#0F766E";
-          ctx.fillRect(42 * s, -shaftW / 2 + 2 * s, 50 * s, shaftW - 4 * s);
+          ctx.fillStyle = "#0F766E"; ctx.fillRect(42 * s, -shaftW / 2 + 1.8 * s, 52 * s, shaftW - 3.6 * s);
+          ctx.fillStyle = "rgba(255,255,255,0.28)"; ctx.fillRect(42 * s, -shaftW / 2 + 2.2 * s, 52 * s, 3.2 * s);
         }
 
-        // Natural angled hand gripping the tool (unless TOOL_ONLY)
+        // Articulated realistic hand (unless TOOL_ONLY)
         if (handStyleId !== "TOOL_ONLY") {
-          const skinFill = handStyleId === "ILLUSTRATED" ? "#FDE6C4" : "#E6BC94";
-          const skinShade = handStyleId === "ILLUSTRATED" ? "#E2C39A" : "#C9966B";
-          ctx.strokeStyle = handStyleId === "ILLUSTRATED" ? "#1E293B" : "rgba(74,42,18,0.38)";
-          ctx.lineWidth = (handStyleId === "ILLUSTRATED" ? 2.2 : 1.4) * s;
-          // Curled lower fingers behind barrel
+          const isIll = handStyleId === "ILLUSTRATED";
+          const skinLight = isIll ? "#FDE6C4" : "#F0CAA4";
+          const skinMid = isIll ? "#F6D5A8" : "#DFB086";
+          const skinShade = isIll ? "#D9B07F" : "#BC8659";
+          const strokeCol = isIll ? "#1E293B" : "rgba(82,46,20,0.34)";
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = (isIll ? 2.1 : 1.2) * s;
+
+          // Curled middle & ring fingers under shaft
           ctx.fillStyle = skinShade;
-          ctx.beginPath(); ctx.ellipse(54 * s, 14 * s, 21 * s, 9 * s, -0.15, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(66 * s, 22 * s, 23 * s, 9.5 * s, -0.1, 0, Math.PI * 2); ctx.fill();
-          // Back of palm connecting smoothly into wrist
-          ctx.fillStyle = skinFill;
-          ctx.beginPath(); ctx.ellipse(90 * s, 18 * s, 46 * s, 27 * s, 0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          // Index finger resting along top side of tool
-          ctx.beginPath(); ctx.ellipse(44 * s, -10 * s, 22 * s, 7.5 * s, 0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          // Thumb tucked cleanly
-          ctx.beginPath(); ctx.ellipse(58 * s, 2 * s, 18 * s, 8 * s, -0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          // Clean modest sleeve cuff extending off-canvas
+          ctx.beginPath(); ctx.ellipse(52 * s, 14 * s, 21 * s, 8.5 * s, -0.14, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(65 * s, 22 * s, 23 * s, 9.2 * s, -0.08, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(78 * s, 28 * s, 20 * s, 8.5 * s, -0.04, 0, Math.PI * 2); ctx.fill();
+
+          // Soft shaded back of palm connecting smoothly to wrist
+          const pGrad = ctx.createLinearGradient(50 * s, -8 * s, 130 * s, 44 * s);
+          pGrad.addColorStop(0, skinLight);
+          pGrad.addColorStop(0.55, skinMid);
+          pGrad.addColorStop(1, skinShade);
+          ctx.fillStyle = pGrad;
+          ctx.beginPath(); ctx.ellipse(92 * s, 18 * s, 48 * s, 27 * s, 0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          // Index finger with gentle fingernail highlight
+          ctx.fillStyle = skinLight;
+          ctx.beginPath(); ctx.ellipse(44 * s, -10 * s, 23 * s, 7.6 * s, 0.19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "rgba(255,244,235,0.68)";
+          ctx.beginPath(); ctx.ellipse(29 * s, -13 * s, 5.5 * s, 3.2 * s, 0.19, 0, Math.PI * 2); ctx.fill();
+
+          // Thumb wrapping cleanly across barrel
+          ctx.fillStyle = skinMid;
+          ctx.beginPath(); ctx.ellipse(59 * s, 2 * s, 19 * s, 8.4 * s, -0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "rgba(255,244,235,0.58)";
+          ctx.beginPath(); ctx.ellipse(46 * s, 4 * s, 4.8 * s, 3.0 * s, -0.18, 0, Math.PI * 2); ctx.fill();
+
+          // Modest tailored sleeve cuff extending cleanly off-canvas
           ctx.fillStyle = "#0B4232";
           ctx.beginPath();
-          ctx.moveTo(124 * s, -14 * s);
-          ctx.lineTo(240 * s, -18 * s);
-          ctx.lineTo(240 * s, 54 * s);
-          ctx.lineTo(124 * s, 46 * s);
+          ctx.moveTo(126 * s, -14 * s);
+          ctx.lineTo(255 * s, -19 * s);
+          ctx.lineTo(255 * s, 58 * s);
+          ctx.lineTo(126 * s, 47 * s);
           ctx.closePath();
           ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.08)";
+          ctx.fillRect(126 * s, -12 * s, 128 * s, 14 * s);
           ctx.fillStyle = "#F6DFAB";
-          ctx.fillRect(118 * s, -14 * s, 7 * s, 60 * s);
+          ctx.fillRect(120 * s, -14 * s, 7 * s, 61 * s);
         }
         ctx.restore();
       }
@@ -16389,12 +16705,82 @@ INSTRUKSI KELUARAN:
         ctx.restore();
       }
 
+      // v2.66.0: Optional animated Historical Data / Timeline Callout (only shown when opts.dataOverlayEnabled === true)
+      function extractDocuDataPoints(scene) {
+        const txt = `${scene?.sceneTitle || ""} ${scene?.dialogue || ""} ${scene?.overlayText || ""}`;
+        const years = [...new Set((txt.match(/\b(1[0-9]{3}|20[0-9]{2})\b/g) || []).slice(0, 3))];
+        const metrics = [];
+        const pctMatches = txt.match(/\b\d{1,3}(?:[.,]\d{1,2})?\s*%/g) || [];
+        pctMatches.slice(0, 3).forEach((m, i) => {
+          const val = Math.max(5, Math.min(100, parseFloat(m.replace(",", ".")) || 50));
+          metrics.push({ label: m.replace(/\s+/g, ""), ratio: val / 100 });
+        });
+        if (!metrics.length) {
+          const numUnits = txt.match(/\b\d{1,4}(?:[.,]\d{1,2})?\s*(?:ribu|juta|miliar|triliun|km|tahun|orang|pasukan|kapal|persen)\b/gi) || [];
+          numUnits.slice(0, 3).forEach((m, i) => {
+            metrics.push({ label: m.trim(), ratio: 0.45 + ((i * 0.22) % 0.5) });
+          });
+        }
+        return { years, metrics };
+      }
+
+      function drawDocuDataOverlayIfPresent(ctx, W, H, s, localP, opts) {
+        if (!opts || !opts.dataOverlayEnabled) return;
+        const { years, metrics } = extractDocuDataPoints(s);
+        if (!years.length && !metrics.length) return;
+        const anim = easeInOutCubic(Math.min(1, localP / 0.35));
+        const fadeOut = localP > 0.92 ? Math.max(0, 1 - (localP - 0.92) / 0.08) : 1;
+        ctx.save();
+        ctx.globalAlpha = anim * fadeOut;
+
+        // Animated historical year badge (top-left, under scene badge)
+        if (years.length) {
+          const yLabel = years.length > 1 ? `${years[0]} → ${years[years.length - 1]}` : years[0];
+          const fs = Math.round(W * 0.044);
+          ctx.font = `800 ${fs}px "Playfair Display", Georgia, serif`;
+          const tw = ctx.measureText(yLabel).width + fs * 1.1;
+          const bx = W * 0.05, by = H * 0.11;
+          drawRoundRect(ctx, bx, by, tw, fs * 1.55, 10);
+          ctx.fillStyle = "rgba(15,23,42,0.78)"; ctx.fill();
+          ctx.strokeStyle = "#E6C37A"; ctx.lineWidth = Math.max(1.5, W * 0.003); ctx.stroke();
+          ctx.fillStyle = "#F6DFAB"; ctx.textAlign = "left";
+          ctx.fillText(yLabel, bx + fs * 0.55, by + fs * 1.08);
+        }
+
+        // Animated compact data bars (left mid-lower safe zone)
+        if (metrics.length) {
+          const boxW = Math.min(W * 0.44, 340);
+          const barH = Math.max(14, Math.round(H * 0.022));
+          const gap = Math.round(barH * 0.95);
+          const bx = W * 0.05;
+          const by = H * 0.62 - metrics.length * (barH + gap) * 0.35;
+          const pad = 12;
+          drawRoundRect(ctx, bx, by - pad, boxW + pad * 2, metrics.length * (barH + gap) + pad * 1.3, 12);
+          ctx.fillStyle = "rgba(8,20,18,0.74)"; ctx.fill();
+          ctx.strokeStyle = "rgba(230,195,122,0.55)"; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.font = `700 ${Math.max(11, Math.round(barH * 0.72))}px "Plus Jakarta Sans", sans-serif`;
+          ctx.textAlign = "left";
+          metrics.forEach((m, i) => {
+            const ry = by + i * (barH + gap);
+            ctx.fillStyle = "rgba(255,255,255,0.16)";
+            drawRoundRect(ctx, bx + pad, ry, boxW, barH, 6); ctx.fill();
+            const fillW = Math.max(10, boxW * m.ratio * anim);
+            ctx.fillStyle = i % 2 === 0 ? "#E6C37A" : "#34D399";
+            drawRoundRect(ctx, bx + pad, ry, fillW, barH, 6); ctx.fill();
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillText(m.label, bx + pad + 8, ry + barH * 0.74);
+          });
+        }
+        ctx.restore();
+      }
+
       function drawMotionFrame(ctx, W, H, s, sceneIndex, totalScenesCount, imgEl, localP, elapsedSec) {
         const opts = state.videoRenderOpts;
         const motionId = resolveCameraMotion(s, sceneIndex);
         const particleId = (s && s.particlePreset) || opts.particleEffect || "NONE";
         drawBackgroundWithMotion(ctx, W, H, imgEl, localP, motionId, opts, sceneIndex);
         drawParticles(ctx, W, H, elapsedSec, particleId);
+        drawDocuDataOverlayIfPresent(ctx, W, H, s, localP, opts);
         drawSubtitleLayer(ctx, W, H, s, localP, opts);
         drawWatermarkAndBadge(ctx, W, H, s, totalScenesCount, opts);
       }
@@ -16523,7 +16909,14 @@ INSTRUKSI KELUARAN:
                   })
                 )
               ),
-              el("div", { className: "helper", style: "font-size:11px", text: "Tip: Anda juga dapat mengubah Gerak Kamera & Partikel khusus tiap klip langsung di dalam kartu Scene." })
+              el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+                el("button", {
+                  className: `chip ${opts.dataOverlayEnabled ? "active" : ""}`, type: "button",
+                  text: opts.dataOverlayEnabled ? "✓ Grafik Data / Tahun Otomatis ON" : "○ Grafik Data / Tahun OFF (Bersih)",
+                  onClick: () => { opts.dataOverlayEnabled = !opts.dataOverlayEnabled; liveRefresh(); renderTabBody(); }
+                })
+              ),
+              el("div", { className: "helper", style: "font-size:11px", text: "Tip: Pilih 'Dokumenter Dinamis' untuk video sejarah/data >10 menit agar terus bergerak mulus. Grafik Data otomatis membaca tahun & angka/persentase dari naskah scene bila dinyalakan manual." })
             );
           } else if (state.renderPanelTab === "WATERMARK") {
             const logoInput = el("input", {
@@ -19609,6 +20002,515 @@ INSTRUKSI KELUARAN:
         renderNjQueuePanel();
         renderViralCreatorPanel();
         renderNatureStudioPanel();
+        // ===== v2.66.0: Papan Cerita & Diskusi Ide AI (Beginner Consultation Board — FREE Hybrid AI + 0-Token Offline) =====
+        const IDEA_BOARD_QUICK_SAMPLES = [
+          { label: "🗺️ Sejarah & Data 12 mnt", text: "Saya mau bikin video sejarah Perang Diponegoro lengkap dengan analisa data korban, jalur peta & kronologi tahun 1825-1830, durasi 12 menit untuk YouTube, render internal bergerak 100% dinamis." },
+          { label: "✍️ Whiteboard Edukasi 3 mnt", text: "Video whiteboard spidol ala VideoScribe menjelaskan cara kerja inflasi dan dampaknya ke gaji bulanan dengan analogi sederhana, durasi 3 menit." },
+          { label: "😂 Komedi Suami Istri 15 dtk", text: "Obrolan kocak suami istri tentang uang belanja bulanan habis gara-gara promo tanggal kembar, 15 detik vertikal Reels/TikTok." },
+          { label: "🕵️ Misteri Investigasi 10 mnt", text: "Dokumenter misteri sejarah hilangnya kapal kuno di Selat Malaka lengkap dengan teori dan peta rute, 10 menit landscape." }
+        ];
+
+        function loadIdeaBoardState() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEYS.IDEA_BOARD_STATE);
+            if (raw) {
+              const p = JSON.parse(raw);
+              if (p && typeof p === "object") {
+                return {
+                  open: p.open !== false,
+                  messages: Array.isArray(p.messages) ? p.messages.slice(-12) : [],
+                  rec: p.rec && typeof p.rec === "object" ? p.rec : null
+                };
+              }
+            }
+          } catch {}
+          return { open: true, messages: [], rec: null };
+        }
+        function saveIdeaBoardState(st) {
+          try {
+            const compact = {
+              open: !!st.open,
+              messages: (st.messages || []).slice(-12),
+              rec: st.rec || null
+            };
+            safeSetStorage(STORAGE_KEYS.IDEA_BOARD_STATE, JSON.stringify(compact));
+          } catch {}
+        }
+        let ideaBoardState = loadIdeaBoardState();
+        let ideaBoardBusy = false;
+
+        function buildLocalIdeaBoardRecommendation(allText, prevRec = null) {
+          const t = String(allText || "").toLowerCase();
+          const has = (re) => re.test(t);
+
+          // Detect target duration in minutes/seconds
+          let totalMin = null;
+          let customSec = null;
+          const mMin = t.match(/(\d{1,2})\s*(?:menit|mnt|min)/);
+          const mSec = t.match(/(\d{1,3})\s*(?:detik|dtk|sec)/);
+          if (mMin) totalMin = Math.max(1, Math.min(30, parseInt(mMin[1], 10)));
+          else if (mSec) customSec = Math.max(10, Math.min(600, parseInt(mSec[1], 10)));
+
+          // Detect aspect ratio
+          let ratio = prevRec?.ratio || "16:9";
+          if (has(/\b(9:16|vertikal|reels|tiktok|shorts|hp|portrait)\b/)) ratio = "9:16";
+          else if (has(/\b(1:1|kotak|square|feed)\b/)) ratio = "1:1";
+          else if (has(/\b(16:9|landscape|youtube|yt|lebar|dokumenter|panjang)\b/)) ratio = "16:9";
+
+          // Detect production house & exact matching catalogs
+          let rec = {
+            houseId: "DAKWAH",
+            format: "MOVIE_STORYTELLING",
+            genreId: "islamic",
+            styleId: "cinematic",
+            directorId: "AUTO",
+            ratio,
+            durationMin: totalMin || 3,
+            customSec,
+            cameraMotion: "DYNAMIC_DOCU",
+            wbTheme: "WHITEBOARD",
+            wbTool: "MARKER",
+            wbInkV2: true,
+            wbVirtCam: true,
+            dataOverlayEnabled: false,
+            subtitleEnabled: false,
+            overlayText: false,
+            kineticTypography: false,
+            titleSuggestion: "",
+            reason: "",
+            renderTip: "",
+            roadmap: []
+          };
+
+          if (has(/\b(sejarah|peristiwa|kerajaan|perang|kolonial|diponegoro|majapahit|sriwijaya|atlas|peta|jalur rempah|kronologi|data|grafik|statistik|analisa|analisis)\b/)) {
+            const isData = has(/\b(data|grafik|statistik|analisa|analisis|persen|ekonomi|angka)\b/);
+            rec = {
+              ...rec,
+              houseId: "SEJARAH_DATA",
+              format: "EXPLAINER_MOTION",
+              genreId: isData && !has(/\b(peta|perang|kerajaan|jalur|diponegoro)\b/) ? "data_storytelling" : "history_map",
+              styleId: isData && !has(/\b(peta|atlas|kerajaan|jalur)\b/) ? "data_storytelling" : "historical_map",
+              directorId: "MAP_HISTORY",
+              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : "16:9",
+              durationMin: totalMin || (has(/\b(panjang|10|12|15|20)\b/) ? 10 : 5),
+              cameraMotion: "DYNAMIC_DOCU",
+              wbTheme: "PARCHMENT_MAP",
+              wbTool: "FOUNTAIN",
+              dataOverlayEnabled: isData,
+              reason: "Untuk peristiwa sejarah + analisa data yang dinamis, Rumah 'Sejarah, Peta & Data' + format 'Explainer & Data Motion' + gaya 'Peta Sejarah / Data Storytelling' dengan gerak kamera 'Dokumenter Dinamis (Pan+Zoom+Napas)' menjaga visual bergerak 100% tanpa terasa seperti slideshow."
+            };
+          } else if (has(/\b(whiteboard|videoscribe|video scribe|doodly|rsa animate|spidol|kapur|sketsa|draw my life|coretan|papan tulis|inflasi)\b/)) {
+            const isChalk = has(/\b(kapur|hitam|blackboard|doodly)\b/);
+            const isPencil = has(/\b(pensil|krem|rsa|draw my life)\b/);
+            rec = {
+              ...rec,
+              houseId: "WHITEBOARD",
+              format: "WHITEBOARD_SCRIBE",
+              genreId: isChalk ? "chalkboard" : (has(/\b(inflasi|uang|gaji|finansial|investasi)\b/) ? "explainer_concept" : "whiteboard_animation"),
+              styleId: isChalk ? "blackboard_chalk" : (isPencil ? "pencil_speedpaint" : "whiteboard_marker"),
+              directorId: "WHITEBOARD_SCRIBE",
+              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : "16:9",
+              durationMin: totalMin || 3,
+              cameraMotion: isChalk ? "CHALK_BLACKBOARD_DRAW" : (isPencil ? "PENCIL_SKETCH_DRAW" : "WHITEBOARD_DRAW"),
+              wbTheme: isChalk ? "BLACKBOARD" : (isPencil ? "CREAM_SKETCH" : "WHITEBOARD"),
+              wbTool: isChalk ? "CHALK" : (isPencil ? "PENCIL" : "MARKER"),
+              wbInkV2: true,
+              wbVirtCam: true,
+              reason: "Mode 'Whiteboard / Scribe Video' dengan mesin baru VideoScribe Pro V2 (Ink → Warna + Virtual Camera Pan & Zoom) membuat tangan menelusuri garis objek asli, lalu mengisi warna & zoom-out halus!"
+            };
+          } else if (has(/\b(kocak|lucu|komedi|suami|istri|cucu|nenek|warung|tetangga|orps|dialog|tektokan)\b/)) {
+            rec = {
+              ...rec,
+              houseId: "VIRAL",
+              format: "DIALOGUE",
+              genreId: "drama_slice_comedy",
+              styleId: "cinematic",
+              directorId: "VIRAL_HOOK",
+              ratio: "9:16",
+              durationMin: 1,
+              customSec: customSec || 15,
+              cameraMotion: "AUTO",
+              reason: "Untuk obrolan kocak viral 10–20 detik, pakai 'Viral Short' + format 'Video Berdialog' (9:16) agar tektokan cepat 4–9 giliran & punchline tajam. Anda juga bisa pakai preset siap pakai di menu 📚 Serial & QC → + Proyek Baru!"
+            };
+          } else if (has(/\b(misteri|horor|hilang|investigasi|arsip|kasus|rahasia|mistis)\b/)) {
+            rec = {
+              ...rec,
+              houseId: "MISTERI_HOROR",
+              format: "MOVIE_STORYTELLING",
+              genreId: "mystery",
+              styleId: "noir_comic",
+              directorId: "INTIMATE",
+              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : "16:9",
+              durationMin: totalMin || 10,
+              cameraMotion: "DYNAMIC_DOCU",
+              reason: "Kisah misteri/investigasi panjang paling kuat dengan Rumah 'Misteri & Kisah Malam' + gaya 'Komik Noir B&W' + gerak 'Dokumenter Dinamis' yang membangun ketegangan perlahan."
+            };
+          } else if (has(/\b(keuangan|bisnis|saham|modal|ai|teknologi|finansial|umkm|gaji)\b/)) {
+            rec = {
+              ...rec,
+              houseId: "TECH_FINANCE",
+              format: "EXPLAINER_MOTION",
+              genreId: "personal_finance",
+              styleId: "editorial_explainer",
+              directorId: "EXPLAINER_DATA",
+              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : "16:9",
+              durationMin: totalMin || 5,
+              cameraMotion: "DYNAMIC_DOCU",
+              dataOverlayEnabled: true,
+              reason: "Topik bisnis/finansial & data angka paling rapi dengan 'Bisnis, Finansial & AI' + gaya 'Editorial Explainer' ala Vox + grafik angka dinamis."
+            };
+          } else if (has(/\b(alam|hujan|desa|asmr|tidur|santai|relax)\b/)) {
+            rec = {
+              ...rec,
+              houseId: "NATURE",
+              format: "PURE_AMBIENT",
+              genreId: "relaxation_meditation",
+              styleId: "cinematic",
+              directorId: "AUTO",
+              ratio: ratio,
+              durationMin: totalMin || 5,
+              cameraMotion: "DYNAMIC_DOCU",
+              reason: "Mode 'Nature & Desa' + 'Pure Ambient / Zero-VO' cocok untuk visual tenang tanpa narator dengan ambience suara alam seamless."
+            };
+          } else {
+            rec = {
+              ...rec,
+              houseId: prevRec?.houseId || "DAKWAH",
+              format: prevRec?.format || "MOVIE_STORYTELLING",
+              genreId: prevRec?.genreId || "islamic",
+              styleId: prevRec?.styleId || "cinematic",
+              ratio: ratio,
+              durationMin: totalMin || prevRec?.durationMin || 3,
+              cameraMotion: has(/\b(dinamis|bergerak)\b/) ? "DYNAMIC_DOCU" : (prevRec?.cameraMotion || "DYNAMIC_DOCU"),
+              reason: "Setelan aman serbaguna dipilih otomatis — ceritakan lebih detail (mis. durasi, gaya whiteboard/sejarah/komedi, rasio 16:9/9:16) agar rekomendasi makin presisi!"
+            };
+          }
+
+          if (has(/\b(subtitle\s*on|pakai\s*subtitle|dengan\s*subtitle)\b/)) rec.subtitleEnabled = true;
+          if (has(/\b(tanpa\s*grafik|grafik\s*off)\b/)) rec.dataOverlayEnabled = false;
+          if (has(/\b(pakai\s*grafik|dengan\s*grafik|tampilkan\s*data|grafik\s*data)\b/)) rec.dataOverlayEnabled = true;
+          if (has(/\b(pakai\s*spidol|marker)\b/)) rec.wbTool = "MARKER";
+          if (has(/\b(pakai\s*pensil)\b/)) rec.wbTool = "PENCIL";
+          if (has(/\b(pakai\s*kapur)\b/)) rec.wbTool = "CHALK";
+
+          const effSec = rec.customSec || rec.durationMin * 60;
+          rec.renderTip = effSec >= 600
+            ? `Video ±${Math.round(effSec / 60)} menit: render internal MP4 browser disarankan dibagi per bab (3–5 menit, kualitas Standar) lalu gabung di CapCut/DaVinci agar RAM aman & super cepat.`
+            : effSec >= 300
+              ? `Video ±${Math.round(effSec / 60)} menit: gunakan kualitas 'Standar (Hemat MB)' di menu Export MP4 untuk performa halus.`
+              : `Durasi ringan (±${effSec} dtk): aman langsung Export MP4 HD Tajam di browser!`;
+
+          const lastUserMsg = String((ideaBoardState.messages || []).filter(m => m.role === "user").slice(-1)[0]?.text || allText).trim();
+          rec.titleSuggestion = lastUserMsg.slice(0, 140);
+          rec.roadmap = [
+            "1. Terapkan rekomendasi preset di bawah (semua opsi manual tetap bebas diubah).",
+            `2. Isi/poles Judul & Generate Storyboard (${rec.customSec ? rec.customSec + " dtk" : rec.durationMin + " mnt • " + Math.ceil((rec.durationMin * 60) / 10) + " scene"}).`,
+            rec.houseId === "WHITEBOARD"
+              ? "3. Generate gambar sketsa via FLUX/Gemini (Guard otomatis mode ilustrasi, bukan foto)."
+              : "3. Generate visual per bab (atau upload peta/infografis milik sendiri).",
+            "4. Generate Audio VO / TTS & aktifkan Ambience/SFX ringan di tab Audio.",
+            "5. Cek Live Preview → Export MP4 internal browser (default bersih tanpa Subtitle/Overlay)."
+          ];
+          return rec;
+        }
+
+        async function consultIdeaBoardAI(userText) {
+          const clean = String(userText || "").trim();
+          if (!clean || ideaBoardBusy) return;
+          ideaBoardState.messages.push({ role: "user", text: clean });
+          ideaBoardBusy = true;
+          renderIdeaBoardPanel();
+
+          const allConv = ideaBoardState.messages.map(m => `${m.role === "user" ? "USER" : "AI"}: ${m.text}`).join("\n");
+          const fallbackRec = buildLocalIdeaBoardRecommendation(allConv, ideaBoardState.rec);
+
+          let finalReply = fallbackRec.reason;
+          let finalRec = fallbackRec;
+          let usedProvider = "Analisis Cepat Lokal (0 Token)";
+
+          const hasAnyKey = (typeof getHealthyGeminiKeyCount === "function" && getHealthyGeminiKeyCount() > 0)
+            || (typeof hasActiveFallbackProvider === "function" && hasActiveFallbackProvider())
+            || (Array.isArray(state.apiKeys) && state.apiKeys.some(k => k && k.key));
+
+          if (hasAnyKey && typeof callGeminiJson === "function") {
+            try {
+              const validHouses = PRODUCTION_HOUSES.map(h => h.id).join(", ");
+              const validFormats = VIDEO_FORMATS.map(f => f.id).join(", ");
+              const validStyles = VISUAL_STYLES_16.map(s => s.id).join(", ");
+              const validGenres = VIDEO_GENRES.map(g => g.id).slice(0, 60).join(", ");
+              const prompt = `Anda adalah Produser & Sutradara AI ramah pemula untuk aplikasi TKS Studio (Web Statis GRATIS).
+Analisis percakapan ide video pengguna di bawah, lalu berikan saran ringkas bahasa Indonesia + konfigurasi preset JSON paling tepat.
+Percakapan:
+${allConv}
+
+Nilai valid:
+- houseId: [${validHouses}]
+- format: [${validFormats}]
+- styleId: [${validStyles}]
+- genreId: [${validGenres}]
+- ratio: ["16:9", "9:16", "1:1"]
+- cameraMotion: ["DYNAMIC_DOCU", "WHITEBOARD_DRAW", "PENCIL_SKETCH_DRAW", "CHALK_BLACKBOARD_DRAW", "AUTO"]
+- Default video bersih: subtitleEnabled=false, overlayText=false, kineticTypography=false (kecuali user eksplisit meminta subtitle).
+
+Kembalikan HANYA JSON valid:
+{
+  "reply": "Penjelasan ramah pemula 2-4 kalimat mengapa setelan ini terbaik & tips produksi praktis.",
+  "houseId": "...",
+  "format": "...",
+  "genreId": "...",
+  "styleId": "...",
+  "ratio": "16:9",
+  "durationMin": 10,
+  "customSec": 0,
+  "cameraMotion": "DYNAMIC_DOCU",
+  "dataOverlayEnabled": true,
+  "subtitleEnabled": false,
+  "titleSuggestion": "Judul video ringkas & menarik",
+  "roadmap": ["1. ...", "2. ...", "3. ...", "4. ...", "5. ..."]
+}`;
+              const parsed = await callGeminiJson(prompt, null, { lightMode: true, taskTier: "LIGHT", onProvider: (p) => { usedProvider = p || "AI"; } });
+              if (parsed && typeof parsed === "object") {
+                if (parsed.reply) finalReply = String(parsed.reply).trim();
+                const okHouse = PRODUCTION_HOUSES.some(h => h.id === parsed.houseId) ? parsed.houseId : fallbackRec.houseId;
+                const okFmt = VIDEO_FORMATS.some(f => f.id === parsed.format) ? parsed.format : fallbackRec.format;
+                const okGenre = VIDEO_GENRES.some(g => g.id === parsed.genreId) ? parsed.genreId : fallbackRec.genreId;
+                const okStyle = VISUAL_STYLES_16.some(s => s.id === parsed.styleId) ? parsed.styleId : fallbackRec.styleId;
+                const okRatio = ["16:9", "9:16", "1:1"].includes(parsed.ratio) ? parsed.ratio : fallbackRec.ratio;
+                const okMot = CAMERA_MOTIONS.some(m => m.id === parsed.cameraMotion) ? parsed.cameraMotion : fallbackRec.cameraMotion;
+                const cSec = Number(parsed.customSec) >= 10 ? Math.min(600, Math.round(Number(parsed.customSec))) : null;
+                const dMin = Math.max(1, Math.min(30, Number(parsed.durationMin) || fallbackRec.durationMin));
+                finalRec = {
+                  ...fallbackRec,
+                  houseId: okHouse,
+                  format: okFmt,
+                  genreId: okGenre,
+                  styleId: okStyle,
+                  ratio: okRatio,
+                  durationMin: dMin,
+                  customSec: cSec,
+                  cameraMotion: okMot,
+                  dataOverlayEnabled: typeof parsed.dataOverlayEnabled === "boolean" ? parsed.dataOverlayEnabled : fallbackRec.dataOverlayEnabled,
+                  subtitleEnabled: parsed.subtitleEnabled === true,
+                  titleSuggestion: String(parsed.titleSuggestion || fallbackRec.titleSuggestion).slice(0, 140),
+                  reason: finalReply,
+                  roadmap: Array.isArray(parsed.roadmap) && parsed.roadmap.length ? parsed.roadmap.slice(0, 6).map(String) : fallbackRec.roadmap
+                };
+                const effSec = finalRec.customSec || finalRec.durationMin * 60;
+                finalRec.renderTip = effSec >= 600
+                  ? `Video ±${Math.round(effSec / 60)} menit: render internal MP4 browser disarankan dibagi per bab (3–5 menit, kualitas Standar) lalu gabung di CapCut/DaVinci.`
+                  : effSec >= 300
+                    ? `Video ±${Math.round(effSec / 60)} menit: pilih kualitas 'Standar (Hemat MB)' saat Export MP4.`
+                    : `Durasi ringan (±${effSec} dtk): aman langsung Export MP4 HD Tajam di browser!`;
+              }
+            } catch (e) {
+              usedProvider = "Analisis Cepat Lokal (0 Token • fallback)";
+            }
+          }
+
+          ideaBoardState.rec = finalRec;
+          ideaBoardState.messages.push({ role: "ai", text: `${finalReply}\n\n(Sumber: ${usedProvider})` });
+          ideaBoardBusy = false;
+          saveIdeaBoardState(ideaBoardState);
+          renderIdeaBoardPanel();
+        }
+
+        function applyIdeaBoardRecommendation(rec) {
+          if (!rec) return;
+          // 1. Apply Production House baseline (never locks manual options!)
+          switchProductionHouse(rec.houseId || "DAKWAH", true);
+          // 2. Apply recommended Format / Genre / Visual Style / Director / Ratio / Duration
+          if (VIDEO_FORMATS.some(f => f.id === rec.format)) state.videoFormat = rec.format;
+          const g = VIDEO_GENRES.find(x => x.id === rec.genreId);
+          if (g) { state.videoGenre = g; state.genreGroup = g.group || "ALL"; }
+          const vs = VISUAL_STYLES_16.find(x => x.id === rec.styleId);
+          if (vs) { state.videoVisualStyle = vs; state.styleGroup = vs.group || "ALL"; }
+          if (rec.directorId) {
+            state.directorProfile = rec.directorId;
+            safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, rec.directorId);
+          }
+          if (["16:9", "9:16", "1:1"].includes(rec.ratio)) state.videoRatio = rec.ratio;
+          if (rec.customSec && rec.customSec >= 10) {
+            state.customEpisodeDurationSec = rec.customSec;
+          } else {
+            state.customEpisodeDurationSec = null;
+            const dm = DURATION_OPTIONS.find(d => d.minutes === rec.durationMin)
+              || DURATION_OPTIONS.reduce((best, cur) => Math.abs(cur.minutes - rec.durationMin) < Math.abs(best.minutes - rec.durationMin) ? cur : best, DURATION_OPTIONS[0]);
+            if (dm) state.videoDuration = { ...dm, sceneCount: Math.ceil((dm.minutes * 60) / (state.defaultSceneDurationSec || 10)) };
+          }
+          // 3. Apply Whiteboard V2 & Render Motion settings (Clean default preserved!)
+          const wb = getWhiteboardStudio();
+          if (rec.wbTheme) wb.themeId = rec.wbTheme;
+          if (rec.wbTool) wb.toolId = rec.wbTool;
+          wb.inkColorV2 = rec.wbInkV2 !== false;
+          wb.virtualCamera = rec.wbVirtCam !== false;
+          if (rec.houseId === "WHITEBOARD" || rec.houseId === "SEJARAH_DATA") wb.panelOpen = true;
+          saveWhiteboardStudio();
+
+          state.videoRenderOpts.cameraMotion = rec.cameraMotion || "DYNAMIC_DOCU";
+          state.videoRenderOpts.subtitleEnabled = !!rec.subtitleEnabled;
+          state.videoRenderOpts.dataOverlayEnabled = !!rec.dataOverlayEnabled;
+          saveVideoRenderOpts();
+
+          if (state.defaultSceneOptions) {
+            state.defaultSceneOptions.overlayText = !!rec.overlayText;
+            state.defaultSceneOptions.kineticTypography = !!rec.kineticTypography;
+          }
+
+          // 4. Prefill Topic/Title textarea cleanly
+          const titleEl = document.getElementById("videoTitle");
+          if (titleEl && rec.titleSuggestion) {
+            titleEl.value = rec.titleSuggestion;
+            titleEl.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+
+          if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+          else { renderProductionHouseBar(); applyHousePanelVisibility(); }
+          renderWhiteboardStudioPanel();
+          if (typeof renderPresetSummaryBox === "function") renderPresetSummaryBox();
+          if (state.currentStoryboard) drawRenderPreview(state.currentStoryboard);
+          showToast("✓ Rekomendasi diterapkan! Semua preset & opsi manual di bawah tetap bebas Anda ubah.");
+          const targetBox = document.getElementById("productionHouseBar");
+          if (targetBox && targetBox.scrollIntoView) targetBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function renderIdeaBoardPanel() {
+          const card = document.getElementById("ideaBoardCard");
+          if (!card) return;
+          const head = el("button", {
+            type: "button",
+            className: "idea-board-head",
+            onClick: () => {
+              ideaBoardState.open = !ideaBoardState.open;
+              saveIdeaBoardState(ideaBoardState);
+              renderIdeaBoardPanel();
+            }
+          },
+            el("div", { style: "min-width:0;flex:1" },
+              el("div", { className: "section-title", style: "font-size:14px;color:var(--primary)", text: "🧭 Papan Cerita & Diskusi Ide AI (Konsultasi Awal Pemula)" }),
+              el("div", { className: "section-sub", style: "font-size:11.5px", text: "Bingung pilih niche, model video, atau durasi? Tulis ide Anda → AI menyarankan seluruh paket preset & langkah produksinya (100% gratis, semua opsi manual tetap ada!)." })
+            ),
+            el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:nowrap" },
+              ideaBoardState.rec ? el("span", { className: "badge accent", style: "white-space:nowrap", text: "✓ Ada Saran" }) : el("span", { className: "badge", style: "white-space:nowrap", text: "Opsional" }),
+              el("span", { style: "font-size:12px;font-weight:700", text: ideaBoardState.open ? "▲" : "▼" })
+            )
+          );
+          if (!ideaBoardState.open) {
+            card.replaceChildren(head);
+            return;
+          }
+
+          const inputEl = el("textarea", {
+            id: "ideaBoardInput",
+            rows: 2,
+            placeholder: "Contoh: Saya mau buat video sejarah Perang Diponegoro 12 menit dengan analisa data & peta bergerak dinamis untuk YouTube..."
+          });
+          inputEl.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" && !ev.shiftKey) {
+              ev.preventDefault();
+              consultIdeaBoardAI(inputEl.value);
+            }
+          });
+
+          const quickRow = el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
+            ...IDEA_BOARD_QUICK_SAMPLES.map(q => el("button", {
+              type: "button",
+              className: "chip",
+              style: "font-size:11px;min-height:32px;padding:4px 10px",
+              disabled: ideaBoardBusy,
+              text: q.label,
+              onClick: () => consultIdeaBoardAI(q.text)
+            }))
+          );
+
+          const chatBox = ideaBoardState.messages.length
+            ? el("div", { className: "idea-board-chat" },
+                ...ideaBoardState.messages.map(m => el("div", {
+                  className: `idea-msg ${m.role === "user" ? "user" : "ai"}`,
+                  text: m.text
+                }))
+              )
+            : null;
+          if (chatBox) requestAnimationFrame(() => { chatBox.scrollTop = chatBox.scrollHeight; });
+
+          let recBox = null;
+          if (ideaBoardState.rec) {
+            const r = ideaBoardState.rec;
+            const hLbl = (PRODUCTION_HOUSES.find(x => x.id === r.houseId)?.label) || r.houseId;
+            const fLbl = (VIDEO_FORMATS.find(x => x.id === r.format)?.label) || r.format;
+            const gLbl = (VIDEO_GENRES.find(x => x.id === r.genreId)?.name) || r.genreId;
+            const sLbl = (VISUAL_STYLES_16.find(x => x.id === r.styleId)?.name) || r.styleId;
+            const mLbl = (CAMERA_MOTIONS.find(x => x.id === r.cameraMotion)?.label) || r.cameraMotion;
+            const durTxt = r.customSec ? `${r.customSec} dtk` : `${r.durationMin} menit (±${Math.ceil((r.durationMin * 60) / 10)} sc)`;
+            const recSummary = `Rekomendasi TKS Studio:\n- Rumah Produksi: ${hLbl}\n- Format: ${fLbl}\n- Niche: ${gLbl}\n- Gaya Visual: ${sLbl}\n- Rasio & Durasi: ${r.ratio} • ${durTxt}\n- Gerak Kamera: ${mLbl}\n- Grafik Data: ${r.dataOverlayEnabled ? "ON" : "OFF"} | Subtitle: ${r.subtitleEnabled ? "ON" : "OFF (Bersih)"}\n- Roadmap:\n${(r.roadmap || []).join("\n")}`;
+            recBox = el("div", { className: "idea-rec-box" },
+              el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" },
+                el("strong", { style: "font-size:13px;color:var(--primary)", text: "🎯 Paket Rekomendasi Rangkaian Produksi" }),
+                el("span", { className: "badge", text: r.ratio + " • " + durTxt })
+              ),
+              el("div", { className: "idea-rec-grid" },
+                el("div", { className: "idea-rec-item" }, el("small", { text: "Rumah Produksi" }), el("strong", { text: hLbl })),
+                el("div", { className: "idea-rec-item" }, el("small", { text: "Format Video" }), el("strong", { text: fLbl })),
+                el("div", { className: "idea-rec-item" }, el("small", { text: "Niche / Genre" }), el("strong", { text: gLbl })),
+                el("div", { className: "idea-rec-item" }, el("small", { text: "Gaya Visual" }), el("strong", { text: sLbl })),
+                el("div", { className: "idea-rec-item" }, el("small", { text: "Gerak Render" }), el("strong", { text: mLbl })),
+                el("div", { className: "idea-rec-item" }, el("small", { text: "Teks & Grafik" }), el("strong", { text: `Sub ${r.subtitleEnabled ? "ON" : "OFF"} • Data ${r.dataOverlayEnabled ? "ON" : "OFF"}` }))
+              ),
+              r.renderTip ? el("div", { style: "font-size:11.5px;color:#92400E;font-weight:600;line-height:1.4", text: `💡 ${r.renderTip}` }) : null,
+              Array.isArray(r.roadmap) && r.roadmap.length
+                ? el("div", { className: "idea-roadmap" }, ...r.roadmap.map(st => el("div", { text: st })))
+                : null,
+              el("div", { className: "row", style: "gap:8px;flex-wrap:wrap" },
+                el("button", {
+                  type: "button",
+                  className: "btn-primary",
+                  id: "btnApplyIdeaRec",
+                  style: "width:auto;min-height:40px;padding:8px 16px",
+                  text: "🚀 Terapkan Rekomendasi Preset ke Studio",
+                  onClick: () => applyIdeaBoardRecommendation(r)
+                }),
+                el("button", {
+                  type: "button",
+                  className: "btn-outline",
+                  style: "min-height:40px;padding:6px 12px;font-size:12px",
+                  text: "📋 Salin Rencana",
+                  onClick: () => copyText(recSummary)
+                })
+              )
+            );
+          }
+
+          card.replaceChildren(...[
+            head,
+            quickRow,
+            chatBox,
+            recBox,
+            el("div", { className: "row", style: "gap:8px;align-items:flex-end;flex-wrap:wrap" },
+              el("div", { style: "flex:1;min-width:220px" }, inputEl),
+              el("button", {
+                type: "button",
+                className: "btn-primary",
+                id: "btnSendIdeaBoard",
+                disabled: ideaBoardBusy,
+                style: "width:auto;min-height:42px;padding:8px 16px",
+                text: ideaBoardBusy ? "⏳ Menganalisis..." : "💬 Diskusi & Rekomendasikan",
+                onClick: () => consultIdeaBoardAI(inputEl.value)
+              }),
+              ideaBoardState.messages.length ? el("button", {
+                type: "button",
+                className: "btn-outline",
+                style: "min-height:42px;padding:6px 12px;font-size:12px",
+                text: "↺ Reset",
+                onClick: () => {
+                  ideaBoardState = { open: true, messages: [], rec: null };
+                  saveIdeaBoardState(ideaBoardState);
+                  renderIdeaBoardPanel();
+                }
+              }) : null
+            )
+          ].filter(Boolean));
+        }
+
+        renderIdeaBoardPanel();
         renderWhiteboardStudioPanel();
         renderBroadcastStudioPanel();
         renderDalilVerifyPanel();
