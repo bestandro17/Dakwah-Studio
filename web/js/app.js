@@ -210,9 +210,11 @@
             customOpenAi: {
               ...DEFAULT_TEXT_FALLBACK.customOpenAi,
               ...(saved?.customOpenAi || {}),
-              slots: Array.isArray(saved?.customOpenAi?.slots) && saved.customOpenAi.slots.length === 5
-                ? saved.customOpenAi.slots.map((sl, idx) => ({ ...DEFAULT_CUSTOM_SLOTS[idx], ...sl }))
-                : DEFAULT_CUSTOM_SLOTS.map(s => ({ ...s }))
+              slots: DEFAULT_CUSTOM_SLOTS.map((def, idx) => {
+                const rawSl = Array.isArray(saved?.customOpenAi?.slots) ? saved.customOpenAi.slots[idx] : null;
+                const sl = (rawSl && typeof rawSl === "object") ? rawSl : {};
+                return { ...def, ...sl, key: String(sl.key || sl.apiKey || "").trim(), enabled: sl.enabled !== false };
+              })
             }
           };
         })(),
@@ -821,9 +823,18 @@
 
       function openModal(id) {
         document.getElementById(id).classList.add("open");
-        if (id === "apiModal" && typeof renderCredentialVaultPanel === "function") renderCredentialVaultPanel();
+        if (id === "apiModal") {
+          if (typeof window.__syncFallbackModalUI === "function") window.__syncFallbackModalUI();
+          if (typeof renderCredentialVaultPanel === "function") renderCredentialVaultPanel();
+        }
       }
-      function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+      function closeModal(id) {
+        if (id === "apiModal" && typeof window.__flushFallbackAutoSave === "function") {
+          try { window.__flushFallbackAutoSave(); } catch (_) {}
+        }
+        const m = document.getElementById(id);
+        if (m) m.classList.remove("open");
+      }
 
       function maskKey(k) {
         if (!k || k.length < 10) return "••••";
@@ -837,7 +848,7 @@
       function isCustomOpenAiReady() {
         const cu = state.textFallback?.customOpenAi;
         if (!cu || !cu.enabled || !String(cu.model || "").trim()) return false;
-        const slotReady = Array.isArray(cu.slots) && cu.slots.some(s => s && s.enabled !== false && String(s.key || "").trim() && String(s.baseUrl || cu.baseUrl || "").trim());
+        const slotReady = Array.isArray(cu.slots) && cu.slots.some(s => s && s.enabled !== false && String(s.key || s.apiKey || "").trim() && String(s.baseUrl || cu.baseUrl || "").trim());
         const baseReady = !!String(cu.baseUrl || "").trim();
         return slotReady || baseReady;
       }
@@ -874,6 +885,8 @@
         if (tabG) tabG.textContent = `(${count}/${MAX_API_KEYS})`;
         const tabCf = document.getElementById("apiTabBadgeCf");
         if (tabCf) tabCf.textContent = `(${cfCount}/10)`;
+        const tabFb = document.getElementById("apiTabBadgeFallback");
+        if (tabFb) tabFb.textContent = `(${fbCount})`;
         const sumEl = document.getElementById("apiModalSummaryText");
         if (sumEl) {
           const cloudOk = (typeof isGdriveTokenFresh === "function" && isGdriveTokenFresh()) ? "✓ Aktif" : (state.gdriveUser?.email ? "Perlu Sambung" : "○");
@@ -4261,11 +4274,115 @@
         return n;
       }
 
+      function normalizeTextFallback(raw) {
+        const src = (raw && typeof raw === "object") ? raw : {};
+        const orSrc = (src.openRouter && typeof src.openRouter === "object") ? src.openRouter : {};
+        const cuSrc = (src.customOpenAi && typeof src.customOpenAi === "object") ? src.customOpenAi : {};
+        const inferredMode = src.routerMode && ["SMART", "GEMINI_FIRST", "FALLBACK_FIRST"].includes(src.routerMode)
+          ? src.routerMode
+          : (src.preferFallbackFirst ? "FALLBACK_FIRST" : "SMART");
+        const rawSlots = Array.isArray(cuSrc.slots) ? cuSrc.slots : [];
+        const slots = DEFAULT_CUSTOM_SLOTS.map((def, idx) => {
+          const sl = (rawSlots[idx] && typeof rawSlots[idx] === "object") ? rawSlots[idx] : {};
+          return {
+            label: String(sl.label || "").trim() || def.label,
+            baseUrl: String(sl.baseUrl || "").trim() || (def.baseUrl || ""),
+            key: String(sl.key || sl.apiKey || "").trim(),
+            model: String(sl.model || "").trim() || (def.model || ""),
+            enabled: sl.enabled !== false
+          };
+        });
+        return {
+          routerMode: inferredMode,
+          parallelSafe: src.parallelSafe !== false,
+          preferFallbackFirst: inferredMode === "FALLBACK_FIRST",
+          openRouter: {
+            enabled: !!orSrc.enabled,
+            apiKey: String(orSrc.apiKey || "").trim(),
+            model: String(orSrc.model || "").trim() || "openrouter/free",
+            fallbackModels: String(orSrc.fallbackModels || "").trim()
+          },
+          customOpenAi: {
+            enabled: !!cuSrc.enabled,
+            baseUrl: String(cuSrc.baseUrl || "").trim(),
+            apiKey: String(cuSrc.apiKey || "").trim(),
+            model: String(cuSrc.model || "").trim() || "openai/gpt-oss-120b",
+            slots
+          }
+        };
+      }
+
+      function mergeTextFallback(baseRaw, incomingRaw, opts = {}) {
+        const overwrite = !!opts.overwrite;
+        const base = normalizeTextFallback(baseRaw);
+        const inc = normalizeTextFallback(incomingRaw);
+        const pickStr = (b, i) => {
+          const bs = String(b || "").trim();
+          const is = String(i || "").trim();
+          if (overwrite) return is || bs;
+          return bs || is;
+        };
+        const mergedOrKey = pickStr(base.openRouter.apiKey, inc.openRouter.apiKey);
+        const mergedCuBase = pickStr(base.customOpenAi.baseUrl, inc.customOpenAi.baseUrl);
+        const mergedCuKey = pickStr(base.customOpenAi.apiKey, inc.customOpenAi.apiKey);
+        const slots = DEFAULT_CUSTOM_SLOTS.map((def, idx) => {
+          const b = base.customOpenAi.slots[idx];
+          const i = inc.customOpenAi.slots[idx];
+          const mergedKey = pickStr(b.key, i.key);
+          const useIncEnabled = overwrite ? (!!i.key || !!i.baseUrl) : (!b.key && !!i.key);
+          return {
+            label: pickStr(b.label === def.label ? "" : b.label, i.label === def.label ? "" : i.label) || def.label,
+            baseUrl: pickStr(b.baseUrl === def.baseUrl ? "" : b.baseUrl, i.baseUrl === def.baseUrl ? "" : i.baseUrl) || (def.baseUrl || ""),
+            key: mergedKey,
+            model: pickStr(b.model === def.model ? "" : b.model, i.model === def.model ? "" : i.model) || (def.model || ""),
+            enabled: useIncEnabled ? i.enabled !== false : b.enabled !== false
+          };
+        });
+        const anySlotKey = slots.some(s => s && s.key);
+        const mergedRouter = overwrite ? (inc.routerMode || base.routerMode) : (base.routerMode || inc.routerMode);
+        return {
+          routerMode: mergedRouter,
+          parallelSafe: overwrite ? inc.parallelSafe : base.parallelSafe,
+          preferFallbackFirst: mergedRouter === "FALLBACK_FIRST",
+          openRouter: {
+            enabled: overwrite ? (inc.openRouter.enabled || (base.openRouter.enabled && !inc.openRouter.apiKey)) : (base.openRouter.enabled || (inc.openRouter.enabled && !!mergedOrKey)),
+            apiKey: mergedOrKey,
+            model: pickStr(base.openRouter.model === "openrouter/free" ? "" : base.openRouter.model, inc.openRouter.model === "openrouter/free" ? "" : inc.openRouter.model) || "openrouter/free",
+            fallbackModels: pickStr(base.openRouter.fallbackModels, inc.openRouter.fallbackModels)
+          },
+          customOpenAi: {
+            enabled: overwrite ? (inc.customOpenAi.enabled || (base.customOpenAi.enabled && !inc.customOpenAi.baseUrl && !inc.customOpenAi.slots.some(s => s.key))) : (base.customOpenAi.enabled || (inc.customOpenAi.enabled && (!!mergedCuBase || !!mergedCuKey || anySlotKey))),
+            baseUrl: mergedCuBase,
+            apiKey: mergedCuKey,
+            model: pickStr(base.customOpenAi.model === "openai/gpt-oss-120b" ? "" : base.customOpenAi.model, inc.customOpenAi.model === "openai/gpt-oss-120b" ? "" : inc.customOpenAi.model) || "openai/gpt-oss-120b",
+            slots
+          }
+        };
+      }
+
+      function hasMissingFallbackParts(localRaw, savedRaw) {
+        if (!savedRaw || typeof savedRaw !== "object") return false;
+        const l = normalizeTextFallback(localRaw);
+        const s = normalizeTextFallback(savedRaw);
+        if (s.openRouter.apiKey && !l.openRouter.apiKey) return true;
+        if (s.openRouter.fallbackModels && !l.openRouter.fallbackModels) return true;
+        if (s.openRouter.enabled && !l.openRouter.enabled && (l.openRouter.apiKey || s.openRouter.apiKey)) return true;
+        if (s.customOpenAi.baseUrl && !l.customOpenAi.baseUrl) return true;
+        if (s.customOpenAi.apiKey && !l.customOpenAi.apiKey) return true;
+        if (s.customOpenAi.enabled && !l.customOpenAi.enabled && (l.customOpenAi.baseUrl || s.customOpenAi.baseUrl || l.customOpenAi.slots.some(x => x.key) || s.customOpenAi.slots.some(x => x.key))) return true;
+        for (let i = 0; i < 5; i++) {
+          if (s.customOpenAi.slots[i].key && !l.customOpenAi.slots[i].key) return true;
+          if (s.customOpenAi.slots[i].baseUrl && !l.customOpenAi.slots[i].baseUrl) return true;
+        }
+        return false;
+      }
+
       function hasAnySavedCredentials(snap) {
         if (!snap || typeof snap !== "object") return false;
         if (Array.isArray(snap.apiKeys) && snap.apiKeys.some(k => k && String(k.key || "").trim())) return true;
         if (String(snap.cfWorkersText || "").trim()) return true;
         if (countFallbackProviderKeys(snap.textFallback) > 0) return true;
+        if (String(snap.textFallback?.customOpenAi?.baseUrl || "").trim()) return true;
         if (String(snap.gdriveClientId || "").trim()) return true;
         return false;
       }
@@ -4338,15 +4455,13 @@
           state.imageEngine = snap.imageEngine;
           window.TKS_STORAGE?.set(STORAGE_KEYS.IMAGE_ENGINE, snap.imageEngine);
         }
-        if (snap.textFallback && typeof snap.textFallback === "object" && (overwrite ? countFallbackProviderKeys(snap.textFallback) > 0 : countFallbackProviderKeys(state.textFallback) === 0)) {
-          state.textFallback = {
-            ...DEFAULT_TEXT_FALLBACK,
-            ...snap.textFallback,
-            openRouter: { ...(DEFAULT_TEXT_FALLBACK.openRouter || {}), ...(snap.textFallback.openRouter || {}) },
-            customOpenAi: { ...(DEFAULT_TEXT_FALLBACK.customOpenAi || {}), ...(snap.textFallback.customOpenAi || {}) }
-          };
-          window.TKS_STORAGE?.setJson(STORAGE_KEYS.TEXT_FALLBACK, state.textFallback);
-          restored++;
+        if (snap.textFallback && typeof snap.textFallback === "object") {
+          const needFb = overwrite ? (hasAnySavedCredentials({ textFallback: snap.textFallback }) || hasMissingFallbackParts(state.textFallback, snap.textFallback)) : hasMissingFallbackParts(state.textFallback, snap.textFallback);
+          if (needFb) {
+            state.textFallback = mergeTextFallback(state.textFallback, snap.textFallback, { overwrite });
+            window.TKS_STORAGE?.setJson(STORAGE_KEYS.TEXT_FALLBACK, state.textFallback);
+            restored++;
+          }
         }
         if (typeof snap.gdriveClientId === "string" && snap.gdriveClientId.trim() && (overwrite || !String(state.gdriveClientId || "").trim())) {
           state.gdriveClientId = snap.gdriveClientId.trim();
@@ -4410,7 +4525,8 @@
         try { persistCredentialVaultNow(); } catch {}
         try {
           if (typeof renderApiKeyPool === "function") renderApiKeyPool();
-          if (typeof syncFallbackModalUI === "function") syncFallbackModalUI();
+          if (typeof window.__syncFallbackModalUI === "function") window.__syncFallbackModalUI();
+          else if (typeof syncFallbackModalUI === "function") syncFallbackModalUI();
           if (typeof updateCfValidatorUI === "function") updateCfValidatorUI();
           if (typeof updateApiStatusUI === "function") updateApiStatusUI();
           if (typeof updateModeBadgesUI === "function") updateModeBadgesUI();
@@ -4604,10 +4720,17 @@
         } catch {}
       }
 
-      async function persistCredentialVaultNow() {
+      async function persistCredentialVaultNow(opts = {}) {
         try {
           const snap = buildCredentialVaultSnapshot();
           if (!hasAnySavedCredentials(snap)) return false;
+          // Anti-regression guard: jangan menimpa OpenRouter/Groq/BaseURL yang masih ada di IndexedDB dengan string kosong saat auto-save latar
+          if (!opts.explicitFallbackSave) {
+            const prev = await tksKvGet(TKS_VAULT_IDB_KEY);
+            if (prev && prev.textFallback && hasMissingFallbackParts(snap.textFallback, prev.textFallback)) {
+              snap.textFallback = mergeTextFallback(snap.textFallback, prev.textFallback, { overwrite: false });
+            }
+          }
           const ok = await tksKvSet(TKS_VAULT_IDB_KEY, snap);
           _credVaultMirrorActive = !!ok;
           return ok;
@@ -4637,11 +4760,21 @@
           if (saved && hasAnySavedCredentials(saved)) {
             _credVaultMirrorActive = true;
             const localNow = buildCredentialVaultSnapshot();
-            if (!hasAnySavedCredentials(localNow)) {
+            const missingGemini = state.apiKeys.length === 0 && Array.isArray(saved.apiKeys) && saved.apiKeys.length > 0;
+            const missingCf = !String(state.cfWorkersText || "").trim() && String(saved.cfWorkersText || "").trim().length > 0;
+            const missingFb = hasMissingFallbackParts(localNow.textFallback, saved.textFallback);
+            const missingCid = !String(state.gdriveClientId || "").trim() && String(saved.gdriveClientId || "").trim().length > 0;
+            if (!hasAnySavedCredentials(localNow) || missingGemini || missingCf || missingFb || missingCid) {
               const cnt = applyCredentialVaultSnapshot(saved, { overwrite: false });
               if (cnt > 0) {
-                logDiag(`Auto-Heal Brankas IndexedDB: ${state.apiKeys.length} Gemini Key & kredensial dipulihkan otomatis!`, "ok");
-                showToast(`🔐 Auto-Heal: ${state.apiKeys.length} Key & pengaturan dipulihkan otomatis dari IndexedDB!`);
+                const parts = [];
+                if (missingGemini) parts.push(`${state.apiKeys.length} Gemini`);
+                if (missingCf) parts.push(`${parseCfWorkers().length} CF`);
+                if (missingFb) parts.push("OpenRouter/Groq");
+                if (missingCid) parts.push("OAuth ID");
+                const detail = parts.length ? parts.join(", ") : `${state.apiKeys.length} Key & pengaturan`;
+                logDiag(`Auto-Heal Brankas IndexedDB: ${detail} dipulihkan otomatis!`, "ok");
+                showToast(`🔐 Auto-Heal: ${detail} dipulihkan otomatis dari IndexedDB!`);
                 return true;
               }
             }
@@ -5147,7 +5280,8 @@
         ["keyFormatWarn", "cfWorkerWarn", "cfTestResult", "orWarn", "orTestResult", "customAiWarn", "customAiTestResult"].forEach(id => {
           document.getElementById(id)?.classList.remove("show");
         });
-        if (typeof syncFallbackModalUI === "function") syncFallbackModalUI();
+        if (typeof window.__syncFallbackModalUI === "function") window.__syncFallbackModalUI();
+        else if (typeof syncFallbackModalUI === "function") syncFallbackModalUI();
         updateCfValidatorUI();
         renderApiKeyPool();
         openModal("apiModal");
@@ -18657,7 +18791,7 @@ INSTRUKSI KELUARAN:
 
         // Modals
         document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(b.dataset.close)));
-        document.querySelectorAll(".modal-backdrop").forEach(m => m.addEventListener("click", (e) => { if (e.target === m) m.classList.remove("open"); }));
+        document.querySelectorAll(".modal-backdrop").forEach(m => m.addEventListener("click", (e) => { if (e.target === m) closeModal(m.id); }));
         document.getElementById("btnOpenModeModal").addEventListener("click", () => { renderModeModalLists(); openModal("modeModal"); });
         const renderChannelSwitcher = async () => {
           const box = document.getElementById("channelSwitcherBox");
@@ -18698,25 +18832,26 @@ INSTRUKSI KELUARAN:
           if (!box) return;
           const list = Array.isArray(slots) && slots.length === 5 ? slots : DEFAULT_CUSTOM_SLOTS.map(s => ({ ...s }));
           box.replaceChildren(
-            el("div", { style: "font-size:11.5px;font-weight:700;color:var(--primary)", text: "5 Slot Provider Cepat (Groq / Cerebras / SambaNova — Model ID otomatis per slot & rotasi saat 429):" }),
+            el("div", { style: "font-size:11.5px;font-weight:700;color:var(--primary)", text: "5 Slot Provider Cepat (Groq / Cerebras / SambaNova — tersimpan otomatis saat diketik):" }),
             ...list.map((sl, idx) => {
               const defSlot = DEFAULT_CUSTOM_SLOTS[idx];
               const row = el("div", { className: `fast-slot-row ${sl.enabled === false ? "disabled" : ""}`, "data-slot-idx": String(idx) });
               const chk = el("input", {
                 type: "checkbox", checked: sl.enabled !== false, id: `customSlotEn_${idx}`,
                 title: `Aktifkan slot ${idx + 1}`,
-                onChange: () => row.classList.toggle("disabled", !chk.checked)
+                onChange: () => { row.classList.toggle("disabled", !chk.checked); scheduleFallbackAutoSave(true); }
               });
               const statusEl = el("div", { id: `customSlotStatus_${idx}`, style: "font-size:10.5px;color:var(--muted);min-height:0" });
               const modelPh = defSlot.model ? `Model (default: ${defSlot.model})` : "Model ID opsional (kosong = pakai global)";
+              const onSlotInput = () => scheduleFallbackAutoSave(false);
               const mid = el("div", { style: "display:flex;flex-direction:column;gap:4px;min-width:0" },
                 el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
-                  el("input", { type: "text", id: `customSlotLbl_${idx}`, value: sl.label || defSlot.label, placeholder: `Label Slot ${idx + 1}`, style: "width:125px;min-height:28px;padding:2px 6px;font-size:11.5px;font-weight:700" }),
-                  el("input", { type: "text", id: `customSlotUrl_${idx}`, value: sl.baseUrl || "", placeholder: "URL opsional (kosong = pakai Base URL default)", style: "flex:1;min-width:150px;min-height:28px;padding:2px 6px;font-size:11px" })
+                  el("input", { type: "text", id: `customSlotLbl_${idx}`, value: sl.label || defSlot.label, placeholder: `Label Slot ${idx + 1}`, style: "width:125px;min-height:28px;padding:2px 6px;font-size:11.5px;font-weight:700", onInput: onSlotInput }),
+                  el("input", { type: "text", id: `customSlotUrl_${idx}`, value: sl.baseUrl || "", placeholder: "URL opsional (kosong = pakai Base URL default)", style: "flex:1;min-width:150px;min-height:28px;padding:2px 6px;font-size:11px", onInput: onSlotInput })
                 ),
                 el("div", { className: "row", style: "gap:5px;flex-wrap:wrap" },
-                  el("input", { type: "password", id: `customSlotKey_${idx}`, value: sl.key || "", placeholder: `API Key ${sl.label || `Slot #${idx + 1}`}`, autocomplete: "off", style: "flex:1.2;min-width:140px;min-height:30px;padding:3px 7px;font-size:11.5px" }),
-                  el("input", { type: "text", id: `customSlotModel_${idx}`, value: sl.model || "", placeholder: modelPh, style: "flex:1;min-width:130px;min-height:30px;padding:3px 7px;font-size:11px" })
+                  el("input", { type: "password", id: `customSlotKey_${idx}`, value: sl.key || sl.apiKey || "", placeholder: `API Key ${sl.label || `Slot #${idx + 1}`}`, autocomplete: "off", style: "flex:1.2;min-width:140px;min-height:30px;padding:3px 7px;font-size:11.5px", onInput: onSlotInput }),
+                  el("input", { type: "text", id: `customSlotModel_${idx}`, value: sl.model || "", placeholder: modelPh, style: "flex:1;min-width:130px;min-height:30px;padding:3px 7px;font-size:11px", onInput: onSlotInput })
                 ),
                 statusEl
               );
@@ -18724,13 +18859,13 @@ INSTRUKSI KELUARAN:
                 className: "chip", type: "button", style: "min-height:28px;padding:2px 7px;font-size:11px",
                 text: "⚡", title: `Tes koneksi ${sl.label || `Slot #${idx + 1}`}`,
                 onClick: async () => {
-                  saveFallbackFromModal();
+                  saveFallbackFromModal({ explicitFallbackSave: true });
                   const curSl = state.textFallback?.customOpenAi?.slots?.[idx];
                   const k = String(curSl?.key || "").trim();
                   const ep = normalizeChatEndpoint(curSl?.baseUrl || state.textFallback?.customOpenAi?.baseUrl);
                   const st = document.getElementById(`customSlotStatus_${idx}`);
                   if (!k) { if (st) { st.style.color = "var(--error)"; st.textContent = "Isi API Key dulu."; } return; }
-                  if (!ep) { if (st) { st.style.color = "var(--error)"; st.textContent = "URL endpoint kosong."; } return; }
+                  if (!ep) { if (st) { st.style.color = "var(--error)"; st.textContent = "URL endpoint kosong — isi Base URL default/slot."; } return; }
                   const m = resolveSlotModel(curSl, state.textFallback?.customOpenAi?.model, ep);
                   testBtn.disabled = true;
                   if (st) { st.style.color = "var(--muted)"; st.textContent = `Menguji ${m}...`; }
@@ -18770,10 +18905,43 @@ INSTRUKSI KELUARAN:
             enabled: document.getElementById(`customSlotEn_${idx}`) ? !!document.getElementById(`customSlotEn_${idx}`).checked : true
           }));
         }
-        function syncFallbackModalUI() {
+        let _fallbackSaveTimer = null;
+        let _fallbackDirty = false;
+        function updateFallbackBadgesOnly() {
           const tf = state.textFallback || DEFAULT_TEXT_FALLBACK;
           const or = tf.openRouter || DEFAULT_TEXT_FALLBACK.openRouter;
           const cu = tf.customOpenAi || DEFAULT_TEXT_FALLBACK.customOpenAi;
+          const orBadge = document.getElementById("orStatusBadge");
+          if (orBadge) {
+            const hasOrKey = !!String(or.apiKey || "").trim();
+            orBadge.textContent = isOpenRouterReady() ? "✓ ON" : (hasOrKey ? "⚠ Key ada — centang Aktifkan" : "OFF");
+          }
+          const cxBadge = document.getElementById("customAiStatusBadge");
+          if (cxBadge) {
+            const activeSlotCount = collectCustomSlotTargets().length;
+            const filledSlotCount = Array.isArray(cu.slots) ? cu.slots.filter(s => s && s.enabled !== false && String(s.key || s.apiKey || "").trim()).length : 0;
+            const hasBase = !!String(cu.baseUrl || "").trim() || (Array.isArray(cu.slots) && cu.slots.some(s => s && s.enabled !== false && String(s.key || s.apiKey || "").trim() && String(s.baseUrl || "").trim()));
+            if (isCustomOpenAiReady()) {
+              cxBadge.textContent = activeSlotCount > 0 ? `✓ ON (${activeSlotCount} slot)` : "✓ ON";
+            } else if (filledSlotCount > 0 && !hasBase) {
+              cxBadge.textContent = `⚠ ${filledSlotCount} slot — isi Base URL`;
+            } else if ((filledSlotCount > 0 || String(cu.apiKey || "").trim()) && !cu.enabled) {
+              cxBadge.textContent = `⚠ ${filledSlotCount || 1} slot — centang Aktifkan`;
+            } else {
+              cxBadge.textContent = "OFF";
+            }
+          }
+          const saveLbl = document.getElementById("fallbackAutoSaveStatus");
+          if (saveLbl && !_fallbackDirty) {
+            const cnt = countFallbackProviderKeys(state.textFallback);
+            saveLbl.textContent = cnt > 0 ? `✓ ${cnt} key cadangan tersimpan otomatis di Browser & IndexedDB` : "Auto-save aktif — ketik/tempel key lalu otomatis tersimpan.";
+          }
+        }
+        function syncFallbackModalUI() {
+          const tf = normalizeTextFallback(state.textFallback || DEFAULT_TEXT_FALLBACK);
+          state.textFallback = tf;
+          const or = tf.openRouter;
+          const cu = tf.customOpenAi;
           document.getElementById("orEnabledToggle").checked = !!or.enabled;
           document.getElementById("orApiKeyInput").value = or.apiKey || "";
           document.getElementById("orModelInput").value = or.model || "openrouter/free";
@@ -18790,45 +18958,81 @@ INSTRUKSI KELUARAN:
           if (psChk) psChk.checked = tf.parallelSafe !== false;
           const hmSel = document.getElementById("hollywoodModeSelect");
           if (hmSel) hmSel.value = state.hollywoodMode || "AUTO";
-          const orBadge = document.getElementById("orStatusBadge");
-          if (orBadge) orBadge.textContent = isOpenRouterReady() ? "✓ ON" : "OFF";
-          const cxBadge = document.getElementById("customAiStatusBadge");
-          if (cxBadge) {
-            const activeSlotCount = collectCustomSlotTargets().length;
-            cxBadge.textContent = isCustomOpenAiReady() ? (activeSlotCount > 0 ? `✓ ON (${activeSlotCount} slot)` : "✓ ON") : "OFF";
-          }
+          updateFallbackBadgesOnly();
         }
-        function saveFallbackFromModal() {
-          const rmVal = document.getElementById("aiRouterModeSelect")?.value || (document.getElementById("preferFallbackFirstToggle").checked ? "FALLBACK_FIRST" : "SMART");
-          const slots = document.getElementById("customSlotLbl_0") ? collectCustomAiSlotsFromDOM() : (state.textFallback?.customOpenAi?.slots || DEFAULT_CUSTOM_SLOTS.map(s => ({ ...s })));
-          state.textFallback = {
+        window.__syncFallbackModalUI = syncFallbackModalUI;
+        function saveFallbackFromModal(opts = {}) {
+          if (!document.getElementById("orApiKeyInput")) return;
+          const rmVal = document.getElementById("aiRouterModeSelect")?.value || (document.getElementById("preferFallbackFirstToggle")?.checked ? "FALLBACK_FIRST" : "SMART");
+          const slots = document.getElementById("customSlotLbl_0") ? collectCustomAiSlotsFromDOM() : normalizeTextFallback(state.textFallback).customOpenAi.slots;
+          state.textFallback = normalizeTextFallback({
             routerMode: rmVal,
             parallelSafe: document.getElementById("parallelSafeToggle") ? !!document.getElementById("parallelSafeToggle").checked : true,
             preferFallbackFirst: rmVal === "FALLBACK_FIRST",
             openRouter: {
-              enabled: document.getElementById("orEnabledToggle").checked,
-              apiKey: document.getElementById("orApiKeyInput").value.trim(),
-              model: document.getElementById("orModelInput").value.trim() || "openrouter/free",
-              fallbackModels: document.getElementById("orFallbackModelsInput").value.trim()
+              enabled: !!document.getElementById("orEnabledToggle")?.checked,
+              apiKey: (document.getElementById("orApiKeyInput")?.value || "").trim(),
+              model: (document.getElementById("orModelInput")?.value || "").trim() || "openrouter/free",
+              fallbackModels: (document.getElementById("orFallbackModelsInput")?.value || "").trim()
             },
             customOpenAi: {
-              enabled: document.getElementById("customAiEnabledToggle").checked,
-              baseUrl: document.getElementById("customAiBaseUrlInput").value.trim(),
-              apiKey: document.getElementById("customAiApiKeyInput").value.trim(),
-              model: document.getElementById("customAiModelInput").value.trim() || "openai/gpt-oss-120b",
+              enabled: !!document.getElementById("customAiEnabledToggle")?.checked,
+              baseUrl: (document.getElementById("customAiBaseUrlInput")?.value || "").trim(),
+              apiKey: (document.getElementById("customAiApiKeyInput")?.value || "").trim(),
+              model: (document.getElementById("customAiModelInput")?.value || "").trim() || "openai/gpt-oss-120b",
               slots
             }
-          };
-          saveJson(STORAGE_KEYS.TEXT_FALLBACK, state.textFallback);
-          syncFallbackModalUI();
+          });
+          _fallbackDirty = false;
+          clearTimeout(_fallbackSaveTimer);
+          window.TKS_STORAGE?.setJson(STORAGE_KEYS.TEXT_FALLBACK, state.textFallback);
+          try { persistCredentialVaultNow({ explicitFallbackSave: true }); } catch {}
+          if (typeof scheduleAutoVaultDriveSync === "function") scheduleAutoVaultDriveSync();
+          if (!opts.skipReRenderSlots) syncFallbackModalUI();
+          else updateFallbackBadgesOnly();
           updateApiStatusUI();
         }
-        document.getElementById("btnOrPresetFree").addEventListener("click", () => { document.getElementById("orModelInput").value = "openrouter/free"; });
-        document.getElementById("btnOrPresetGpt").addEventListener("click", () => { document.getElementById("orModelInput").value = "openai/gpt-4o-mini"; });
-        document.getElementById("btnOrPresetDeepSeek").addEventListener("click", () => { document.getElementById("orModelInput").value = "deepseek/deepseek-chat"; });
-        document.getElementById("btnGroqPreset120b").addEventListener("click", () => { document.getElementById("customAiModelInput").value = "openai/gpt-oss-120b"; });
-        document.getElementById("btnGroqPreset20b").addEventListener("click", () => { document.getElementById("customAiModelInput").value = "openai/gpt-oss-20b"; });
-        document.getElementById("btnGroqPresetQwen").addEventListener("click", () => { document.getElementById("customAiModelInput").value = "qwen/qwen3.8-27b"; });
+        function scheduleFallbackAutoSave(immediate = false) {
+          _fallbackDirty = true;
+          clearTimeout(_fallbackSaveTimer);
+          const saveLbl = document.getElementById("fallbackAutoSaveStatus");
+          if (saveLbl && !immediate) saveLbl.textContent = "⏳ Menyimpan otomatis...";
+          if (immediate) {
+            saveFallbackFromModal({ skipReRenderSlots: true, explicitFallbackSave: true });
+          } else {
+            _fallbackSaveTimer = setTimeout(() => {
+              saveFallbackFromModal({ skipReRenderSlots: true, explicitFallbackSave: true });
+            }, 250);
+          }
+        }
+        window.__flushFallbackAutoSave = () => {
+          if (_fallbackDirty) saveFallbackFromModal({ skipReRenderSlots: true, explicitFallbackSave: true });
+        };
+        [
+          ["orEnabledToggle", "change"],
+          ["orApiKeyInput", "input"],
+          ["orModelInput", "input"],
+          ["orFallbackModelsInput", "input"],
+          ["customAiEnabledToggle", "change"],
+          ["customAiBaseUrlInput", "input"],
+          ["customAiApiKeyInput", "input"],
+          ["customAiModelInput", "input"],
+          ["aiRouterModeSelect", "change"],
+          ["parallelSafeToggle", "change"],
+          ["preferFallbackFirstToggle", "change"]
+        ].forEach(([id, evt]) => {
+          document.getElementById(id)?.addEventListener(evt, () => scheduleFallbackAutoSave(evt === "change"));
+        });
+        document.getElementById("btnSaveFallbackNow")?.addEventListener("click", () => {
+          saveFallbackFromModal({ explicitFallbackSave: true });
+          showToast("✓ OpenRouter, Groq & Router tersimpan ke Browser & IndexedDB!");
+        });
+        document.getElementById("btnOrPresetFree").addEventListener("click", () => { document.getElementById("orModelInput").value = "openrouter/free"; scheduleFallbackAutoSave(true); });
+        document.getElementById("btnOrPresetGpt").addEventListener("click", () => { document.getElementById("orModelInput").value = "openai/gpt-4o-mini"; scheduleFallbackAutoSave(true); });
+        document.getElementById("btnOrPresetDeepSeek").addEventListener("click", () => { document.getElementById("orModelInput").value = "deepseek/deepseek-chat"; scheduleFallbackAutoSave(true); });
+        document.getElementById("btnGroqPreset120b").addEventListener("click", () => { document.getElementById("customAiModelInput").value = "openai/gpt-oss-120b"; scheduleFallbackAutoSave(true); });
+        document.getElementById("btnGroqPreset20b").addEventListener("click", () => { document.getElementById("customAiModelInput").value = "openai/gpt-oss-20b"; scheduleFallbackAutoSave(true); });
+        document.getElementById("btnGroqPresetQwen").addEventListener("click", () => { document.getElementById("customAiModelInput").value = "qwen/qwen3.8-27b"; scheduleFallbackAutoSave(true); });
         document.getElementById("btnCopyGroqProxyTemplate").addEventListener("click", () => copyText(GROQ_PROXY_WORKER_TEMPLATE, "Kode Cloudflare Worker Proxy Groq disalin!"));
         document.getElementById("btnTestOpenRouter").addEventListener("click", async (e) => {
           saveFallbackFromModal();
@@ -19311,6 +19515,7 @@ INSTRUKSI KELUARAN:
         }
         document.addEventListener("visibilitychange", () => {
           if (document.visibilityState === "hidden") {
+            try { window.__flushFallbackAutoSave?.(); } catch (_) {}
             saveActiveWorkspaceNow();
           } else if (document.visibilityState === "visible" && state.gdriveUser?.email) {
             const nearExpiry = !state.gdriveTokenExpiresAt || Date.now() > (state.gdriveTokenExpiresAt - 5 * 60 * 1000);
@@ -19320,6 +19525,10 @@ INSTRUKSI KELUARAN:
               flushPendingDriveSyncQueue();
             }
           }
+        });
+        window.addEventListener("pagehide", () => {
+          try { window.__flushFallbackAutoSave?.(); } catch (_) {}
+          try { saveActiveWorkspaceNow(); } catch (_) {}
         });
         if (IS_BETA_CHANNEL) { const vp = document.getElementById("btnVersionInfo"); if (vp) vp.textContent = `BETA ${APP_VERSION}`; }
         if (typeof renderCredentialVaultPanel === "function") renderCredentialVaultPanel();
