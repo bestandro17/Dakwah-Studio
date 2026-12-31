@@ -1,8 +1,8 @@
-/* TKS Studio v2.63.0 — Production Governance & Serial Engine (ORPS Ready, 100% Free, Zero Backend) */
+/* TKS Studio v2.64.0 — Production Governance & Serial Engine (AI Draft + Video Studio Bridge, 100% Free, Zero Backend) */
 (() => {
   "use strict";
 
-  const GOV_VERSION = "v2.63.0";
+  const getGovVersion = () => (typeof window !== "undefined" && window.TKS_GOV_BRIDGE?.appVersion) || "v2.64.0";
   const IS_BETA = /\/beta(\/|$)/i.test((typeof location !== "undefined" && location.pathname) || "");
   const DB_NAME = IS_BETA ? "tks_studio_beta_gov_db" : "tks_studio_stable_gov_db";
   const DB_VERSION = 1;
@@ -10,9 +10,10 @@
   const META_LS_KEY = IS_BETA ? "tks_gov_beta_active_meta" : "tks_gov_stable_active_meta";
 
   const STATUS_META = Object.freeze({
-    DRAFT: { label: "DRAFT", color: "muted", desc: "Sedang disusun" },
+    DRAFT: { label: "DRAFT", color: "muted", desc: "Belum selesai / sedang disusun" },
+    IN_PROGRESS: { label: "IN PROGRESS", color: "progress", desc: "Sebagian tahap terisi atau disetujui — lanjutkan sampai 4/5–5/5" },
     AWAITING_APPROVAL: { label: "AWAITING APPROVAL", color: "warn", desc: "Menunggu persetujuan Bos/Pengguna" },
-    APPROVED: { label: "APPROVED", color: "ok", desc: "Disetujui pengguna" },
+    APPROVED: { label: "APPROVED", color: "ok", desc: "Tahap inti (1–4) telah disetujui pengguna" },
     LOCKED: { label: "LOCKED", color: "lock", desc: "Terkunci — butuh konfirmasi buka kunci" },
     REVISION_REQUIRED: { label: "REVISION REQUIRED", color: "bad", desc: "Perlu revisi bagian tertentu" },
     COMPLETED: { label: "COMPLETED", color: "done", desc: "Selesai & siap tayang" }
@@ -71,6 +72,9 @@
   let masterFilterStatus = "ALL";
   let masterSearch = "";
   let selectedVersionCompare = null;
+  let aiBusyStage = "";
+  let aiBusyMsg = "";
+  let autoGenOnLaunch = true;
 
   const state = {
     initialized: false,
@@ -214,7 +218,7 @@
   function serializeState() {
     return {
       schema: 1,
-      govVersion: GOV_VERSION,
+      govVersion: getGovVersion(),
       activeProjectId: state.activeProjectId,
       activeEpisodeCode: state.activeEpisodeCode,
       projects: state.projects,
@@ -345,14 +349,44 @@
     return proj.epWork[code];
   }
 
+  function isStageFilled(st) {
+    return !!(st && String(st.content || "").trim().length >= 5);
+  }
+
+  function countFilledApprovedStages(work) {
+    const core = ["concept", "script", "storyboard", "prompt"];
+    const approvedFilled = core.filter((id) => {
+      const st = work.stages?.[id];
+      return isStageFilled(st) && ["APPROVED", "LOCKED", "COMPLETED"].includes(st.status);
+    }).length;
+    const anyFilled = STAGES.filter((s) => isStageFilled(work.stages?.[s.id])).length;
+    const approvedAll = STAGES.filter((s) => {
+      const st = work.stages?.[s.id];
+      return isStageFilled(st) && ["APPROVED", "LOCKED", "COMPLETED"].includes(st.status);
+    }).length;
+    return { approvedFilled, anyFilled, approvedAll };
+  }
+
   function computeOverallStatus(work) {
     const stageIds = STAGES.map((s) => s.id);
     const statuses = stageIds.map((id) => work.stages[id]?.status || "DRAFT");
-    if (statuses.every((s) => s === "COMPLETED")) return "COMPLETED";
+    const coreIds = ["concept", "script", "storyboard", "prompt"];
+    if (work.stages.qc?.status === "COMPLETED" && coreIds.every((id) => isStageFilled(work.stages[id]))) {
+      return "COMPLETED";
+    }
     if (statuses.some((s) => s === "REVISION_REQUIRED")) return "REVISION_REQUIRED";
-    if (statuses.some((s) => s === "AWAITING_APPROVAL")) return "AWAITING_APPROVAL";
-    if (statuses.every((s) => s === "LOCKED" || s === "APPROVED")) return "APPROVED";
-    if (statuses.some((s) => s === "APPROVED" || s === "LOCKED")) return "APPROVED";
+    if (stageIds.some((id) => work.stages[id]?.status === "AWAITING_APPROVAL" && isStageFilled(work.stages[id]))) {
+      return "AWAITING_APPROVAL";
+    }
+    // Episode is APPROVED only when all 4 core stages have real content AND are approved/locked/completed
+    const coreApproved = coreIds.every((id) => {
+      const st = work.stages[id];
+      return isStageFilled(st) && ["APPROVED", "LOCKED", "COMPLETED"].includes(st.status);
+    });
+    if (coreApproved) return "APPROVED";
+    // Any stage filled or partially approved => IN_PROGRESS
+    const anyProgress = stageIds.some((id) => isStageFilled(work.stages[id]));
+    if (anyProgress) return "IN_PROGRESS";
     return "DRAFT";
   }
 
@@ -603,18 +637,25 @@
     return out;
   }
 
-  // ===== Gatekeeper Rules (AI Never Self-Approves, Never Skips Checkpoint) =====
+  // ===== Gatekeeper Rules (AI Never Self-Approves, Never Skips Checkpoint, Never Approves Empty) =====
   function canEnterStage(work, stageId) {
     const idx = STAGES.findIndex((s) => s.id === stageId);
     if (idx <= 0) return { ok: true, reason: "" };
     const prev = STAGES[idx - 1];
-    const prevStatus = work.stages[prev.id]?.status || "DRAFT";
-    if (prevStatus === "APPROVED" || prevStatus === "LOCKED" || prevStatus === "COMPLETED") {
+    const prevStage = work.stages[prev.id];
+    const prevStatus = prevStage?.status || "DRAFT";
+    if (["APPROVED", "LOCKED", "COMPLETED"].includes(prevStatus) && isStageFilled(prevStage)) {
       return { ok: true, reason: "" };
+    }
+    if (["APPROVED", "LOCKED", "COMPLETED"].includes(prevStatus) && !isStageFilled(prevStage)) {
+      return {
+        ok: false,
+        reason: `Tahap "${prev.label}" masih kosong (status lama tanpa isi). Isi dulu dengan '✨ Buat dengan AI' atau '📋 Template Starter'.`
+      };
     }
     return {
       ok: false,
-      reason: `Tahap "${prev.label}" masih ${STATUS_META[prevStatus]?.label || prevStatus}. Setujui dulu sebelum lanjut ke "${STAGES[idx].label}".`
+      reason: `Tahap "${prev.label}" masih ${STATUS_META[prevStatus]?.label || prevStatus}. Isi, simpan, lalu setujui dulu sebelum lanjut ke "${STAGES[idx].label}".`
     };
   }
 
@@ -652,7 +693,21 @@
   function setStageStatus(proj, work, stageId, nextStatus, note = "") {
     const st = work.stages[stageId];
     if (!st) return false;
+    // Guard anti-kosong: blokir Ajukan / Setujui / Kunci / Completed jika isi tahap masih kosong!
+    if (["AWAITING_APPROVAL", "APPROVED", "LOCKED", "COMPLETED"].includes(nextStatus)) {
+      const minLen = stageId === "qc" ? 0 : 5;
+      if (minLen > 0 && String(st.content || "").trim().length < minLen) {
+        toast("⚠ Isi tahap masih kosong! Klik '✨ Buat dengan AI' atau '📋 Template Starter' dulu sebelum menyetujui.");
+        return false;
+      }
+    }
     if (nextStatus === "COMPLETED") {
+      const coreIds = ["concept", "script", "storyboard", "prompt"];
+      const missingCore = coreIds.filter((id) => !isStageFilled(work.stages[id]));
+      if (missingCore.length) {
+        toast(`Tidak bisa COMPLETED: tahap belum terisi (${missingCore.join(", ")}).`);
+        return false;
+      }
       if (work.dalilStatus === "NEEDS_CHECK") {
         toast("Tidak bisa COMPLETED: status Dalil masih 'Perlu Cek Sumber'!");
         return false;
@@ -676,6 +731,155 @@
     return true;
   }
 
+  // ===== 0-Token Starter Template & AI Drafting Helpers =====
+  function buildStarterTemplate(proj, ep, work, stageId) {
+    const ch1 = proj.characters?.[0];
+    const ch2 = proj.characters?.[1];
+    const n1 = ch1 ? ch1.name : "Hasan";
+    const n2 = ch2 ? ch2.name : "Fikri";
+    const c1 = ch1 ? `${ch1.code} ${ch1.name} (${ch1.wardrobeLock || "koko olive"})` : "Tokoh 1";
+    const c2 = ch2 ? `${ch2.code} ${ch2.name} (${ch2.wardrobeLock || "koko navy"})` : "Tokoh 2";
+    const loc = proj.worldBible?.locations?.[0] || "teras kayu sederhana / warung kopi pagi";
+    const dur = proj.productionSpec?.durationSec || 10;
+    const ratio = proj.productionSpec?.aspectRatio || "9:16";
+
+    if (stageId === "concept") {
+      return [
+        `Premis (${ep.code} — ${ep.title}):`,
+        `Di ${loc}, ${n1} dengan semangat polos membenarkan kebiasaan kecilnya terkait "${ep.title}". ${n2} menanggapi tenang (deadpan) dengan satu pengingat tajam yang langsung kena.`,
+        `Hook 0–2 dtk: Close-up ${n1} melempar alasan lucu yang relate dengan penonton.`,
+        `Payoff: Penonton tersenyum lalu tersadar pesan inti: "${ep.message}".`
+      ].join("\n");
+    }
+    if (stageId === "script") {
+      return [
+        `${n1.toUpperCase()}: "Niatku sudah mantap berubah, cuma ya… mulai besok saja biar tenang."`,
+        `${n2.toUpperCase()}: "Kalau niat tanpa mulai hari ini, itu bukan rencana—cuma wacana."`,
+        `[Pesan inti: ${ep.message} • Edit kalimat agar pas 14–26 kata untuk ${dur} dtk]`
+      ].join("\n");
+    }
+    if (stageId === "storyboard") {
+      return [
+        `Format: ${ratio} Vertikal • Durasi: ${dur} detik • Lokasi: ${loc}`,
+        `0–2s (Hook): Medium close-up ${n1} tersenyum polos, gerak tangan spontan.`,
+        `2–5s (Setup): Two-shot ${n1} & ${n2}, ${n1} antusias menjelaskan alasannya.`,
+        `5–8s (Punchline): Cut ke ${n2} ekspresi tenang deadpan, jeda 0.3s lalu membalas.`,
+        `8–10s (Closing): Reaksi ${n1} terdiam lalu nyengir sadar. Ruang bawah bersih untuk subtitle.`
+      ].join("\n");
+    }
+    if (stageId === "prompt") {
+      return [
+        `Vertical ${ratio}, 1080x1920, ${dur}-second natural cinematic Indonesian comedy.`,
+        `Setting: ${loc}, warm morning soft daylight, shallow depth of field.`,
+        `Characters: ${c1} speaking spontaneously with naive smile; ${c2} calm deadpan face speaking steady medium-low.`,
+        `Action (0–${dur}s): ${ep.title}. Natural lip-sync to Indonesian dialogue. Clean lower-third space for subtitles. No outfit changes, no watermarks, no slapstick.`,
+        `Core Message: ${ep.message}`
+      ].join("\n");
+    }
+    return `Catatan QC ${ep.code}: Cek konsistensi kostum, lip-sync ~${dur} dtk, dalil/adab aman, dan pesan "${ep.message}" tersampaikan natural.`;
+  }
+
+  function buildAiPromptForStage(proj, ep, work, stageId) {
+    const canon = (proj.characters || []).map((c) => `- ${c.code} ${c.name} (${c.age}, ${c.role}): ${c.traits}. Kostum terkunci: ${c.wardrobeLock}. Suara: ${c.voiceProfile}. Larangan: ${c.doNotRules}`).join("\n");
+    const wb = proj.worldBible || {};
+    const dur = proj.productionSpec?.durationSec || 10;
+    const ratio = proj.productionSpec?.aspectRatio || "9:16";
+    const rules = (proj.masterPromptRules || []).map((r) => `- ${r}`).join("\n");
+    const sysText = [
+      `Anda adalah Showrunner & Penulis Skenario Senior TKS Studio untuk serial "${proj.name}" (${proj.code}).`,
+      `Patuhi penuh Master List, Character Bible, dan World Bible berikut tanpa mengubah pesan utama atau mengarang dalil/ayat/hadis.`,
+      `Tulis langsung hasil siap pakai dalam format rapi tanpa pembukaan basa-basi ("Berikut adalah..." dilarang).`,
+      rules ? `Prinsip Master Prompt:\n${rules}` : ""
+    ].filter(Boolean).join("\n\n");
+
+    const ctx = [
+      `EPISODE: ${ep.code} — ${ep.title}`,
+      `PESAN UTAMA (WAJIB DIJAGA VERBATIM): ${ep.message}`,
+      `SPESIFIKASI: Durasi ${dur} detik, Rasio ${ratio}`,
+      canon ? `CHARACTER BIBLE TERKUNCI:\n${canon}` : "",
+      wb.locations?.length ? `LOKASI TETAP: ${wb.locations.join("; ")}` : "",
+      wb.comedyRules ? `ATURAN KOMEDI: ${wb.comedyRules}` : "",
+      wb.forbiddenRules?.length ? `LARANGAN: ${wb.forbiddenRules.join("; ")}` : "",
+      work.stages.concept?.content ? `KONSEP (v${work.stages.concept.version}):\n${work.stages.concept.content}` : "",
+      work.stages.script?.content ? `NASKAH DIALOG (v${work.stages.script.version}):\n${work.stages.script.content}` : "",
+      work.stages.storyboard?.content ? `STORYBOARD (v${work.stages.storyboard.version}):\n${work.stages.storyboard.content}` : ""
+    ].filter(Boolean).join("\n\n");
+
+    const tasks = {
+      concept: `Susun TAHAP 1: KONSEP & HOOK untuk ${ep.code} (Bahasa Indonesia, singkat tajam): 1) Situasi sehari-hari yang sangat relatable, 2) Hook 0–2 detik, 3) Alur setup → twist/punchline → pesan inti "${ep.message}". Maks 120 kata.`,
+      script: `Susun TAHAP 2: NASKAH DIALOG untuk ${ep.code} (Bahasa Indonesia natural seperti obrolan dua sahabat). WAJIB total 14–26 kata dialog saja agar pas lip-sync ${dur} detik! Format per baris: NAMA: "dialog". Akhiri dengan 1 baris singkat arahan jeda/ekspresi.`,
+      storyboard: `Susun TAHAP 3: STORYBOARD ${ratio} (${dur} detik) untuk ${ep.code} dibagi 4 beat: 0–2s (Hook), 2–5s (Setup), 5–8s (Punchline), 8–${dur}s (Closing). Cantumkan framing vertikal, ekspresi, gestur, lokasi, dan ruang aman subtitle bawah.`,
+      prompt: `Susun TAHAP 4: PROMPT VIDEO SIAP PAKAI (Bahasa Inggris untuk Google Flow Omni Flash, lalu 2 baris Arahan Suara Bahasa Indonesia di bawah). WAJIB sebut rasio ${ratio}/vertical, durasi ${dur}-second, kode karakter & kata kunci kostum persis dari Character Bible, lip-sync dialog Indonesia, tanpa teks watermark, tanpa ganti kostum.`,
+      qc: `Susun catatan ringkas TAHAP 5: EVALUASI QC untuk ${ep.code}. Nilai kekuatan hook, naturalitas humor, kesesuaian pesan utama "${ep.message}", risiko lip-sync ${dur}s, dan saran final 1–2 kalimat. Jangan mengarang dalil.`
+    };
+
+    return { sysText, userPrompt: `${ctx}\n\nTUGAS ANDA:\n${tasks[stageId] || tasks.concept}` };
+  }
+
+  async function generateStageWithAI(proj, ep, work, stageId, opts = {}) {
+    const bridge = window.TKS_GOV_BRIDGE;
+    if (!bridge || typeof bridge.generateText !== "function") {
+      toast("Bridge AI belum siap. Muat ulang halaman (Ctrl+Shift+R).");
+      return false;
+    }
+    if (work.stages[stageId]?.status === "LOCKED") {
+      toast("Tahap ini LOCKED. Buka kunci dulu untuk membuat draf AI baru.");
+      return false;
+    }
+    const t0 = Date.now();
+    aiBusyStage = stageId;
+    aiBusyMsg = `Menyusun ${STAGES.find((s) => s.id === stageId)?.label || stageId} dengan AI...`;
+    if (!opts.silentRender) renderModalContent();
+    try {
+      const { sysText, userPrompt } = buildAiPromptForStage(proj, ep, work, stageId);
+      const res = await bridge.generateText({ sysText, userPrompt, taskTier: "AUTO" });
+      const text = String(res?.text || "").trim();
+      if (!text) throw new Error("Respons AI kosong.");
+      const prov = res?.provider || "AI";
+      recordUsage(prov, res?.usedModel || "", true, Date.now() - t0, `${ep.code}/${stageId}`);
+      saveStageVersion(proj, work, stageId, text, `Draf AI (${prov})`);
+      // Set to AWAITING_APPROVAL (AI NEVER self-approves!)
+      work.stages[stageId].status = "AWAITING_APPROVAL";
+      work.overallStatus = computeOverallStatus(work);
+      saveNow();
+      if (!opts.silentToast) toast(`✓ Draf AI (${prov}) siap di "${STAGES.find((s) => s.id === stageId)?.label}" — tinjau lalu klik Setujui!`);
+      return true;
+    } catch (err) {
+      recordUsage("AI_ERROR", "", false, Date.now() - t0, String(err?.message || err));
+      toast(`⚠ Gagal buat dengan AI: ${String(err?.message || err).slice(0, 90)}`);
+      return false;
+    } finally {
+      if (!opts.keepBusy) {
+        aiBusyStage = "";
+        aiBusyMsg = "";
+      }
+      if (!opts.silentRender) renderModalContent();
+    }
+  }
+
+  async function generateAllCoreStagesWithAI(proj, ep, work) {
+    const core = ["concept", "script", "storyboard", "prompt"];
+    let done = 0;
+    for (const sid of core) {
+      const st = work.stages[sid];
+      if (st?.status === "LOCKED" || isStageFilled(st)) continue;
+      aiBusyStage = "ALL";
+      aiBusyMsg = `Paket AI: menyusun ${STAGES.find((s) => s.id === sid)?.num}/4 (${STAGES.find((s) => s.id === sid)?.label})...`;
+      renderModalContent();
+      const ok = await generateStageWithAI(proj, ep, work, sid, { silentRender: true, silentToast: true, keepBusy: true });
+      if (!ok) break;
+      done++;
+    }
+    aiBusyStage = "";
+    aiBusyMsg = "";
+    renderModalContent();
+    if (done > 0) {
+      toast(`🎉 ${done} tahap berhasil dibuat AI (status AWAITING APPROVAL). Silakan tinjau & Setujui!`);
+    } else {
+      toast("Semua tahap 1–4 sudah terisi (atau terkunci). Gunakan tombol AI per tahap untuk membuat versi baru.");
+    }
+  }
+
   // ===== 11-Part Production Report Generator =====
   function buildProductionReport(proj, ep, work) {
     const cont = runContinuityCheck(proj, ep, work);
@@ -683,7 +887,7 @@
     const catName = proj.categories?.[ep.categoryCode] || ep.categoryCode || "-";
     return [
       `# LAPORAN PRODUKSI — ${proj.code} (${proj.name})`,
-      `Versi Engine: ${GOV_VERSION} | Status Episode: ${work.overallStatus}`,
+      `Versi Engine: ${getGovVersion()} | Status Episode: ${work.overallStatus}`,
       ``,
       `## 1. Kode & Judul Episode`,
       `${ep.code} — ${ep.title}`,
@@ -750,7 +954,20 @@
     }
   }
 
+  function sendEpisodeToVideoStudio(proj, ep, work, mode = "SINGLE", autoGenerate = false) {
+    const bridge = window.TKS_GOV_BRIDGE;
+    if (bridge && typeof bridge.launchToVideoStudio === "function") {
+      bridge.launchToVideoStudio({ project: proj, episode: ep, work, mode, autoGenerate, syncPreset: true });
+      return;
+    }
+    toast("Bridge Video Studio belum siap. Tekan Ctrl+Shift+R lalu coba lagi.");
+  }
+
   function sendEpisodeToMainStudio(proj, ep, work, targetTab = "script") {
+    if (targetTab === "video") {
+      sendEpisodeToVideoStudio(proj, ep, work, "SINGLE", autoGenOnLaunch);
+      return;
+    }
     const canon = (proj.characters || []).map((c) => `${c.code} ${c.name} (${c.age}, ${c.role}): ${c.wardrobeLock}; suara: ${c.voiceProfile}`).join("\n");
     const brief = [
       `[${proj.code} • ${ep.code}] ${ep.title}`,
@@ -761,6 +978,11 @@
       work.stages.script?.content ? `Naskah:\n${work.stages.script.content}` : ""
     ].filter(Boolean).join("\n\n");
 
+    const bridge = window.TKS_GOV_BRIDGE;
+    if (targetTab === "script" && bridge && typeof bridge.launchToNarasi === "function") {
+      bridge.launchToNarasi(brief);
+      return;
+    }
     const scriptTopic = document.getElementById("scriptTopic") || document.getElementById("ideaTopic");
     if (targetTab === "idea") {
       const ideaTopic = document.getElementById("ideaTopic");
@@ -773,7 +995,7 @@
     if (modal) modal.classList.remove("open");
     const tabBtn = document.querySelector(`.tab-btn[data-tab="${targetTab}"]`);
     if (tabBtn) tabBtn.click();
-    toast(`${ep.code} dikirim ke tab ${targetTab === "idea" ? "Ide" : "Narasi"}!`);
+    toast(`${ep.code} dikirim ke tab ${targetTab === "idea" ? "Ide" : "Narasi (Carousel)"}!`);
   }
 
   // ===== UI Helpers =====
@@ -782,10 +1004,33 @@
     return el("span", { className: `gov-badge gov-st-${m.color}`, title: m.desc, text: m.label });
   }
 
+  function stageDotsEl(work) {
+    return el("span", { className: "gov-dots", title: "Progres 5 tahap: Konsep • Naskah • Storyboard • Prompt • QC" },
+      ...STAGES.map((s) => {
+        const st = work.stages?.[s.id];
+        const filled = isStageFilled(st);
+        let cls = "";
+        if (filled) {
+          cls = st.status === "COMPLETED" ? "done"
+            : st.status === "LOCKED" ? "lock"
+            : st.status === "APPROVED" ? "ok"
+            : st.status === "AWAITING_APPROVAL" ? "warn"
+            : st.status === "REVISION_REQUIRED" ? "bad"
+            : "draft";
+        } else if (st?.status === "APPROVED" || st?.status === "LOCKED") {
+          cls = "warn";
+        }
+        return el("span", { className: `gov-dot ${cls}`, title: `${s.num}. ${s.label}: ${filled ? (st?.status || "DRAFT") : "KOSONG"}` });
+      })
+    );
+  }
+
   function renderModalContent() {
     const body = document.getElementById("govModalBody");
     const projSel = document.getElementById("govProjectSelect");
     const lockPill = document.getElementById("govHeaderStats");
+    const verBadge = document.getElementById("govVersionBadge");
+    if (verBadge) verBadge.textContent = `TKS Governance • ${getGovVersion()}`;
     if (!body) return;
 
     const proj = getActiveProject();
@@ -798,8 +1043,9 @@
     }
 
     if (lockPill && proj) {
-      const doneCnt = (proj.episodes || []).filter((e) => proj.epWork?.[e.code]?.overallStatus === "COMPLETED").length;
-      lockPill.textContent = `${proj.masterListLocked ? "🔒 Master Locked" : "⏳ Menunggu Acc"} • ${doneCnt}/${proj.episodes?.length || 0} Selesai`;
+      const doneCnt = (proj.episodes || []).filter((e) => computeOverallStatus(ensureEpWork(proj, e.code)) === "COMPLETED").length;
+      const inProgCnt = (proj.episodes || []).filter((e) => ["IN_PROGRESS", "AWAITING_APPROVAL", "APPROVED"].includes(computeOverallStatus(ensureEpWork(proj, e.code)))).length;
+      lockPill.textContent = `${proj.masterListLocked ? "🔒 Master Locked" : "⏳ Menunggu Acc"} • ${doneCnt}/${proj.episodes?.length || 0} Selesai${inProgCnt ? ` • ${inProgCnt} Aktif` : ""}`;
     }
 
     document.querySelectorAll(".gov-tab-btn").forEach((b) => {
@@ -999,12 +1245,17 @@
 
     container.replaceChildren(...rows.map((ep) => {
       const work = ensureEpWork(proj, ep.code);
+      const effStatus = computeOverallStatus(work);
+      work.overallStatus = effStatus;
+      const prog = countFilledApprovedStages(work);
       return el("div", { className: `gov-ep-row ${state.activeEpisodeCode === ep.code ? "selected" : ""}` },
         el("div", { className: "gov-ep-main" },
           el("div", { className: "gov-row-wrap", style: "gap:6px;align-items:center" },
             el("span", { className: "gov-code-pill", text: ep.code }),
             el("span", { className: "gov-cat-pill", text: ep.categoryCode || "-" }),
-            statusBadge(work.overallStatus)
+            statusBadge(effStatus),
+            stageDotsEl(work),
+            el("span", { className: "gov-sub", style: "font-size:11px", text: `${prog.anyFilled}/5 isi` })
           ),
           el("div", { className: "gov-ep-title", text: ep.title }),
           el("div", { className: "gov-ep-msg", text: ep.message })
@@ -1154,7 +1405,7 @@
     const stData = work.stages[stageObj.id];
     const cont = runContinuityCheck(proj, ep, work);
 
-    // Episode selector + overall status + quick send
+    // Episode selector + overall status + direct Video Studio launcher
     const epPicker = el("select", {
       className: "gov-input",
       style: "flex:1;min-width:210px",
@@ -1166,16 +1417,20 @@
       return o;
     }));
 
+    work.overallStatus = computeOverallStatus(work);
+    const prog = countFilledApprovedStages(work);
+    const autoGenChk = el("input", {
+      type: "checkbox",
+      checked: autoGenOnLaunch,
+      onChange: (e) => { autoGenOnLaunch = !!e.target.checked; }
+    });
+
     wrap.appendChild(el("div", { className: "gov-card" },
       el("div", { className: "gov-row-wrap", style: "align-items:center" },
         epPicker,
         statusBadge(work.overallStatus),
-        el("button", {
-          className: "btn-outline gov-btn-sm",
-          type: "button",
-          text: "→ Kirim ke Narasi",
-          onClick: () => sendEpisodeToMainStudio(proj, ep, work, "script")
-        })
+        stageDotsEl(work),
+        el("span", { className: "gov-sub", text: `${prog.approvedFilled}/4 inti disetujui • ${prog.anyFilled}/5 terisi` })
       ),
       el("div", { className: "gov-ep-msg", style: "margin-top:6px" },
         el("b", { text: "Pesan Utama (Locked Verbatim): " }),
@@ -1183,14 +1438,57 @@
       )
     ));
 
+    // Prominent Video Studio Production Bridge (replaces confusing Narasi dead-end!)
+    wrap.appendChild(el("div", { className: "gov-launch-card" },
+      el("div", { className: "gov-row-between" },
+        el("div", null,
+          el("strong", { style: "font-size:13px;color:var(--on-surface)", text: "🚀 Lanjut Produksi ke Video Studio" }),
+          el("div", { className: "gov-sub", text: "Otomatis menyinkronkan Preset Drama/Berdialog (9:16 • 10 dtk), DNA karakter (Hasan & Fikri), serta brief & naskah episode ini." })
+        ),
+        el("label", { className: "gov-check-inline" }, autoGenChk, el("span", { text: "Langsung klik Generate" }))
+      ),
+      el("div", { className: "gov-row-wrap" },
+        el("button", {
+          className: "gov-btn-launch",
+          type: "button",
+          text: "🎬 Video Tunggal",
+          title: "Kirim 1 episode ini ke Video Studio mode Tunggal",
+          onClick: () => sendEpisodeToVideoStudio(proj, ep, work, "SINGLE", autoGenOnLaunch)
+        }),
+        el("button", {
+          className: "btn-outline gov-btn-sm",
+          type: "button",
+          text: "📺 Video Berseri",
+          title: "Kirim ke Video Studio mode Berseri",
+          onClick: () => sendEpisodeToVideoStudio(proj, ep, work, "SERIES", autoGenOnLaunch)
+        }),
+        el("button", {
+          className: "btn-outline gov-btn-sm",
+          type: "button",
+          text: "⚡ Auto-Dracin",
+          title: "Kirim ke Video Studio mode Auto-Dracin",
+          onClick: () => sendEpisodeToVideoStudio(proj, ep, work, "AUTO_DRACIN", autoGenOnLaunch)
+        }),
+        el("button", {
+          className: "btn-outline gov-btn-sm",
+          type: "button",
+          text: "📝 Carousel (Narasi)",
+          title: "Hanya jika ingin membuat naskah slide carousel Instagram/TikTok",
+          onClick: () => sendEpisodeToMainStudio(proj, ep, work, "script")
+        })
+      )
+    ));
+
     // 5-Stage Pipeline Stepper (Gatekeeper!)
     const stepper = el("div", { className: "gov-stepper" }, ...STAGES.map((s) => {
       const gate = canEnterStage(work, s.id);
-      const st = work.stages[s.id]?.status || "DRAFT";
+      const stObj = work.stages[s.id];
+      const st = stObj?.status || "DRAFT";
+      const emptyApproved = !isStageFilled(stObj) && ["APPROVED", "LOCKED", "COMPLETED"].includes(st);
       return el("button", {
         type: "button",
-        className: `gov-step-btn ${state.activeStage === s.id ? "active" : ""} ${!gate.ok ? "gated" : ""} st-${(STATUS_META[st]?.color || "muted")}`,
-        title: gate.ok ? `${s.label} (${st})` : gate.reason,
+        className: `gov-step-btn ${state.activeStage === s.id ? "active" : ""} ${!gate.ok ? "gated" : ""} st-${emptyApproved ? "warn" : (STATUS_META[st]?.color || "muted")}`,
+        title: gate.ok ? `${s.label} (${st}${isStageFilled(stObj) ? "" : " • KOSONG"})` : gate.reason,
         onClick: () => {
           if (!gate.ok) { toast("🔒 " + gate.reason); return; }
           state.activeStage = s.id;
@@ -1198,18 +1496,20 @@
           renderModalContent();
         }
       },
-        el("span", { className: "gov-step-num", text: gate.ok ? String(s.num) : "🔒" }),
+        el("span", { className: "gov-step-num", text: gate.ok ? (emptyApproved ? "!" : String(s.num)) : "🔒" }),
         el("span", { text: s.label })
       );
     }));
     wrap.appendChild(stepper);
 
     // Stage Editor Card
+    const isEmptyNow = !isStageFilled(stData);
+    const isEmptyApprovedWarn = isEmptyNow && ["APPROVED", "LOCKED", "COMPLETED"].includes(stData.status);
     const editor = el("textarea", {
       className: "gov-textarea",
       rows: stageObj.id === "qc" ? 3 : 6,
-      disabled: stData.status === "LOCKED",
-      placeholder: stageObj.hint,
+      disabled: stData.status === "LOCKED" || !!aiBusyStage,
+      placeholder: `${stageObj.hint}\n\nTip: Klik "✨ Buat dengan AI" di atas agar langsung terisi otomatis sesuai Master List & Character Bible!`,
       value: stData.content || ""
     });
 
@@ -1230,6 +1530,43 @@
       placeholder: "Catatan versi / alasan revisi (opsional)..."
     });
 
+    const aiBar = el("div", { className: "gov-ai-bar" },
+      el("button", {
+        className: "gov-btn-ai",
+        type: "button",
+        disabled: stData.status === "LOCKED" || !!aiBusyStage,
+        text: aiBusyStage === stageObj.id ? "⏳ AI menyusun..." : `✨ Buat dengan AI (${stageObj.label})`,
+        onClick: async () => {
+          await generateStageWithAI(proj, ep, work, stageObj.id);
+        }
+      }),
+      el("button", {
+        className: "btn-outline gov-btn-sm",
+        type: "button",
+        disabled: !!aiBusyStage,
+        text: aiBusyStage === "ALL" ? "⏳ Paket AI berjalan..." : "⚡ Buat Paket AI (Tahap 1–4)",
+        title: "Mengisi otomatis tahap 1–4 yang masih kosong (tetap wajib Anda tinjau & Setujui)",
+        onClick: async () => {
+          await generateAllCoreStagesWithAI(proj, ep, work);
+        }
+      }),
+      el("button", {
+        className: "btn-outline gov-btn-sm",
+        type: "button",
+        disabled: stData.status === "LOCKED" || !!aiBusyStage,
+        text: "📋 Template Starter (0 Token)",
+        title: "Isi cepat contoh draf lokal sesuai judul, pesan & karakter terkunci (offline/hemat kuota)",
+        onClick: () => {
+          const tpl = buildStarterTemplate(proj, ep, work, stageObj.id);
+          if (editor.value.trim() && !confirm("Ganti isi editor dengan Template Starter? Versi lama tetap aman di Riwayat Versi.")) return;
+          saveStageVersion(proj, work, stageObj.id, tpl, "Template Starter 0-Token");
+          renderModalContent();
+          toast("✓ Template Starter diisi — silakan edit atau langsung klik Setujui!");
+        }
+      }),
+      aiBusyMsg ? el("span", { className: "gov-sub", style: "font-weight:600;color:var(--primary)", text: aiBusyMsg }) : null
+    );
+
     const stageCard = el("div", { className: "gov-card" },
       el("div", { className: "gov-row-between" },
         el("div", { className: "gov-row-wrap", style: "gap:6px;align-items:center" },
@@ -1240,7 +1577,17 @@
           ? el("span", { className: "gov-sub gov-warn-txt", text: "Revisi: " + stData.revisionNote })
           : null
       ),
+      isEmptyApprovedWarn
+        ? el("div", { className: "gov-empty-warn" },
+            el("span", { text: "⚠ Tahap ini berstatus disetujui dari versi lama tetapi isinya masih KOSONG. Klik tombol " }),
+            el("strong", { text: "✨ Buat dengan AI" }),
+            el("span", { text: " atau " }),
+            el("strong", { text: "📋 Template Starter" }),
+            el("span", { text: " untuk mengisinya!" })
+          )
+        : null,
       el("div", { className: "gov-sub", text: stageObj.hint }),
+      aiBar,
       editor,
       stageObj.id === "script" ? timingBox : null,
       noteInp,
@@ -1249,9 +1596,10 @@
           className: "btn-primary gov-btn-sm",
           style: "width:auto",
           type: "button",
-          disabled: stData.status === "LOCKED",
+          disabled: stData.status === "LOCKED" || !!aiBusyStage,
           text: `💾 Simpan Versi Baru (v${(stData.version || 0) + 1})`,
           onClick: () => {
+            if (!editor.value.trim()) { toast("⚠ Isi editor kosong — ketik dulu atau klik '✨ Buat dengan AI'."); return; }
             if (saveStageVersion(proj, work, stageObj.id, editor.value, noteInp.value.trim())) {
               renderModalContent();
               toast(`✓ Tersimpan sebagai v${work.stages[stageObj.id].version}!`);
@@ -1261,7 +1609,7 @@
         el("button", {
           className: "btn-outline gov-btn-sm",
           type: "button",
-          disabled: stData.status === "LOCKED",
+          disabled: stData.status === "LOCKED" || !!aiBusyStage,
           text: "📨 Ajukan Persetujuan",
           onClick: () => {
             if (editor.value.trim() && editor.value !== stData.content) saveStageVersion(proj, work, stageObj.id, editor.value, "Auto-save saat diajukan");
@@ -1271,12 +1619,19 @@
         el("button", {
           className: "btn-outline gov-btn-sm",
           type: "button",
+          disabled: !!aiBusyStage,
           text: "✓ Setujui (APPROVED)",
           onClick: () => {
             if (editor.value.trim() && editor.value !== stData.content) saveStageVersion(proj, work, stageObj.id, editor.value, "Auto-save saat disetujui");
             if (setStageStatus(proj, work, stageObj.id, "APPROVED", noteInp.value.trim())) {
+              const curIdx = STAGES.findIndex((s) => s.id === stageObj.id);
+              if (curIdx >= 0 && curIdx < STAGES.length - 1) {
+                state.activeStage = STAGES[curIdx + 1].id;
+                toast(`✓ Disetujui! Otomatis lanjut ke ${STAGES[curIdx + 1].num}. ${STAGES[curIdx + 1].label}.`);
+              } else {
+                toast("✓ QC disetujui! Anda siap klik '🏁 Tandai COMPLETED' atau '🎬 Video Tunggal'.");
+              }
               renderModalContent();
-              toast("✓ Disetujui! Tahap berikutnya terbuka.");
             }
           }
         }),
@@ -1531,7 +1886,7 @@
           className: "btn-outline gov-btn-sm",
           type: "button",
           text: "⬇ Ekspor JSON Governance",
-          onClick: () => downloadText(`tks_governance_${GOV_VERSION}.json`, JSON.stringify(serializeState(), null, 2), "application/json")
+          onClick: () => downloadText(`tks_governance_${getGovVersion()}.json`, JSON.stringify(serializeState(), null, 2), "application/json")
         }),
         el("label", { className: "btn-outline gov-btn-sm", style: "display:inline-flex;align-items:center;cursor:pointer" },
           "⬆ Impor JSON Governance",
@@ -1572,24 +1927,47 @@
     return wrap;
   }
 
-  // ---- TAB 6: PANDUAN SINGKAT (AWAM FRIENDLY) ----
+  // ---- TAB 6: MANUAL LENGKAP MODUL SERIAL & QC (10 LANGKAH SESUAI URUTAN AI) ----
   function renderGuideTab() {
+    const step = (title, desc) => el("div", { className: "gov-manual-step" },
+      el("h4", { text: title }),
+      el("p", { text: desc })
+    );
     return el("div", { className: "gov-stack" },
       el("div", { className: "gov-card" },
-        el("h3", { text: "🧭 Cara Pakai Super Mudah (4 Langkah)" }),
-        el("ol", { className: "gov-ol" },
-          el("li", null, el("b", { text: "1. Periksa & Kunci Master List (Tab 1): " }), "Seluruh 100 episode ORPS (ORPS001–ORPS100) sudah terpasang persis sesuai dokumen Anda. Jika judul & pesannya sudah cocok, klik tombol ", el("b", { text: "🔒 Setujui & Kunci Master List" }), " agar tidak sengaja berubah."),
-          el("li", null, el("b", { text: "2. Pilih Episode & Klik 'Kerjakan →': " }), "Mulai dari ORPS001. Anda diarahkan berurutan: Konsep → Naskah → Storyboard → Prompt → QC."),
-          el("li", null, el("b", { text: "3. Klik 'Setujui' di Setiap Tahap: " }), "AI tidak pernah menyetujui sendiri. Anda selalu memegang kendali penuh — jika kurang pas, cukup klik ", el("b", { text: "Minta Revisi" }), " dan riwayat versi lama tetap aman."),
-          el("li", null, el("b", { text: "4. Cek Lip-Sync 10 Detik & Kirim ke Studio: " }), "Gunakan penghitung kata otomatis supaya dialog pas 10 detik, lalu klik ", el("b", { text: "→ Kirim ke Narasi" }), " atau ", el("b", { text: "Unduh Laporan 11-Bagian" }), " untuk ditempel ke Google Flow.")
+        el("h3", { text: "📘 Manual Lengkap Modul Serial, Master List Lock & QC (v2.64.0)" }),
+        el("div", { className: "gov-sub", style: "margin-top:4px", text: "Ikuti urutan 10 langkah ini agar hasil AI konsisten 100%, tidak pernah kosong, dan langsung masuk ke alur produksi Video Studio (Tunggal / Berseri / Auto-Dracin)." }),
+        el("div", { style: "margin-top:10px" },
+          step("Langkah 1 — Pastikan API AI Aktif (Gratis)", "Cek tombol atas '10/10 Key' (Gemini), OpenRouter, atau Groq (wajib isi Base URL Worker Proxy). Tanpa API aktif, Anda tetap bisa memakai tombol '📋 Template Starter (0 Token)' untuk belajar/uji alur."),
+          step("Langkah 2 — Tinjau & Kunci Master List (Tab 1)", "Seluruh 100 episode ORPS (ORPS001–ORPS100) sudah dimuat verbatim. Pastikan judul & pesan inti cocok, lalu klik '🔒 Setujui & Kunci Master List'. Setelah terkunci, tidak bisa diubah tanpa mengetik 'BUKA KUNCI'."),
+          step("Langkah 3 — Cek Character Bible & World Bible (Tab 2)", "Pastikan karakter utama (ORPS-CH01 Hasan koko olive & ORPS-CH02 Fikri koko navy), lokasi tetap, dan daftar larangan sudah LOCKED. Data ini otomatis dikirim ke AI setiap kali Anda klik Buat dengan AI atau Lanjut ke Video Studio."),
+          step("Langkah 4 — Pilih Episode & Klik 'Kerjakan →'", "Masuk ke Tab 3 'Kerja Episode'. Perhatikan 5 titik progres (• • • • •): abu-abu = kosong/draft, kuning = menunggu acc, hijau = disetujui, biru = terkunci."),
+          step("Langkah 5 — Isi Draf dengan AI (BUKAN Ketik Manual!)", "Di kotak kerja tahap, Anda punya 3 pilihan cepat: (a) '✨ Buat dengan AI' untuk mengisi tahap aktif saja, (b) '⚡ Buat Paket AI (Tahap 1–4)' untuk mengisi otomatis Konsep → Naskah → Storyboard → Prompt sekaligus, atau (c) '📋 Template Starter (0 Token)' untuk contoh offline."),
+          step("Langkah 6 — Review, Edit & Save Versi (AI Tidak Pernah Self-Approve)", "Hasil AI selalu berstatus AWAITING APPROVAL. Anda boleh mengedit teks lalu klik '💾 Simpan Versi Baru' (versi lama aman & bisa dibandingkan dengan tombol 'Diff' atau dipulihkan)."),
+          step("Langkah 7 — Cek Lip-Sync 10 Detik & Verifikasi Dalil", "Di Tahap 2 (Naskah Dialog), pastikan kotak estimator berwarna hijau (14–26 kata ≈ 10 detik). Jika memakai ayat/hadis, pilih 'Dalil Terverifikasi' dan isi sumbernya (QS./HR.). Jika pesan moral umum, pilih 'Tanpa Dalil Eksplisit'. Jangan pernah mengarang dalil."),
+          step("Langkah 8 — Setujui Bertahap (Gatekeeper 1 → 5)", "Klik '✓ Setujui (APPROVED)' — sistem otomatis menolak jika kotak masih kosong! Setelah disetujui, aplikasi otomatis melompat ke tahap berikutnya. Pada Tahap 5 (QC & Final), centang seluruh 10 poin QC lalu klik '🏁 Tandai COMPLETED'."),
+          step("Langkah 9 — Lanjut Produksi ke Video Studio (BUKAN Carousel)", "Di bagian atas 'Kerja Episode', gunakan kotak hijau '🚀 Lanjut Produksi ke Video Studio': pilih '🎬 Video Tunggal' (1 episode ini), '📺 Video Berseri', atau '⚡ Auto-Dracin'. Centang 'Langsung klik Generate' agar Preset Drama/Berdialog (9:16 • 10 dtk), DNA karakter, dan brief langsung dijalankan otomatis! (Gunakan '📝 Carousel (Narasi)' hanya untuk post slide IG/TikTok.)"),
+          step("Langkah 10 — Ekspor Laporan, Render & Backup Drive", "Setelah jadi di Video Studio, lanjutkan generate gambar (CF FLUX / Gemini / Google Flow), Audio VO, & Render MP4. Kembali ke Tab 5 'Audit & Kuota' untuk ekspor JSON Governance atau tekan Backup Google Drive agar 100 episode ikut aman lintas perangkat.")
         )
       ),
       el("div", { className: "gov-card" },
-        el("h3", { text: "💡 Kenapa Tetap 100% Gratis & Cepat?" }),
+        el("h3", { text: "🚦 Arti Status & Titik Progres" }),
+        el("div", { className: "gov-manual-grid", style: "margin-top:8px" },
+          el("div", { className: "gov-mini-card" }, el("strong", { text: "DRAFT (Abu-abu)" }), el("div", { className: "gov-sub", text: "Episode/tahap masih kosong atau belum selesai disusun." })),
+          el("div", { className: "gov-mini-card" }, el("strong", { text: "IN PROGRESS (Biru Muda)" }), el("div", { className: "gov-sub", text: "Sebagian tahap (1–3 dari 4 inti) sudah terisi/disetujui — lanjutkan." })),
+          el("div", { className: "gov-mini-card" }, el("strong", { text: "AWAITING APPROVAL (Kuning)" }), el("div", { className: "gov-sub", text: "Draf AI sudah siap & menunggu Anda review lalu klik Setujui." })),
+          el("div", { className: "gov-mini-card" }, el("strong", { text: "APPROVED (Hijau)" }), el("div", { className: "gov-sub", text: "Tahap 1–4 inti sudah terisi lengkap & disetujui Anda." })),
+          el("div", { className: "gov-mini-card" }, el("strong", { text: "LOCKED (Biru Tua)" }), el("div", { className: "gov-sub", text: "Terkunci aman dari salah edit. Butuh ketik 'BUKA KUNCI' untuk revisi." })),
+          el("div", { className: "gov-mini-card" }, el("strong", { text: "COMPLETED (Warna Utama)" }), el("div", { className: "gov-sub", text: "Tahap 1–4 terisi, dalil aman, & 10/10 checklist QC tercentang." }))
+        )
+      ),
+      el("div", { className: "gov-card" },
+        el("h3", { text: "🛠 Troubleshooting Cepat" }),
         el("ul", { className: "gov-ul" },
-          el("li", { text: "Semua data serial disimpan langsung di IndexedDB browser (bukan server berbayar yang bisa tidur/kadaluwarsa 30 hari)." }),
-          el("li", { text: "Pengecekan Continuity, Lip-Sync 10 detik, Diff Versi, dan Validator 100 Episode berjalan lokal (0 token AI & instan)." }),
-          el("li", { text: "Saat Anda menekan Backup Google Drive di TKS Studio, seluruh data Serial & Governance ikut tercadangkan otomatis ke Drive pribadi Anda (tetap tanpa API Key polos)." })
+          el("li", null, el("b", { text: "Kenapa kotak kosong padahal status APPROVED? " }), "Di versi lama (v2.63.0), tombol Setujui belum memblokir kotak kosong. Kini (v2.64.0) akan muncul peringatan kuning — cukup klik '✨ Buat dengan AI' atau '⚡ Buat Paket AI (Tahap 1–4)' untuk langsung mengisinya."),
+          el("li", null, el("b", { text: "Kenapa tombol produksi dulu lari ke Narasi kosong? " }), "Tab 'Narasi' adalah Copywriter Carousel (slide IG), bukan Video Studio. Kini tersedia tombol hijau '🎬 Video Tunggal', '📺 Video Berseri', dan '⚡ Auto-Dracin' yang otomatis membawa DNA Hasan/Fikri & langsung membuka/menjalankan Video Studio."),
+          el("li", null, el("b", { text: "Preset saya sedang 'Nature & Desa', apakah ORPS ikut jadi alam tanpa dialog? " }), "Tidak! Saat Anda klik '🎬 Video Tunggal/Berseri/Auto-Dracin' dari ORPS, sistem otomatis mengganti ke Preset Drama / Video Berdialog (9:16 • 10 dtk) & mengaktifkan DNA Hasan/Fikri tanpa merusak Kunci Modesty Anda."),
+          el("li", null, el("b", { text: "Apakah modul ini tetap 100% gratis? " }), "Ya! Penyimpanan memakai IndexedDB lokal browser (gratis, bebas limit 5 MB), dan continuity check/lip-sync/template starter bekerja 0 token AI.")
         )
       )
     );
@@ -1730,7 +2108,7 @@
   }
 
   window.TKS_GOVERNANCE = Object.freeze({
-    version: GOV_VERSION,
+    get version() { return getGovVersion(); },
     STATUS_META,
     STAGES,
     QC_ITEMS,
@@ -1743,6 +2121,10 @@
     runContinuityCheck,
     diffLines,
     buildProductionReport,
+    buildStarterTemplate,
+    buildAiPromptForStage,
+    computeOverallStatus,
+    isStageFilled,
     getState: () => serializeState(),
     init
   });

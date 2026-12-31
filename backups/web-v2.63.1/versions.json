@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-31",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.63.1",
+      "path": "../web/",
+      "note": "TKS Studio v2.63.1 — Fix OpenRouter & Groq/Custom AI hilang setelah loading: auto-save real-time, Auto-Heal parsial per provider, anti-regression merge IndexedDB & badge status jelas."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.63.1",
+      "path": "../beta/",
+      "note": "TKS Studio v2.63.1 — Fix OpenRouter & Groq/Custom AI hilang setelah loading: auto-save real-time, Auto-Heal parsial per provider, anti-regression merge IndexedDB & badge status jelas."
+    }
+  ]
+}

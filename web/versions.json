@@ -4,16 +4,16 @@
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.63.1",
+      "version": "v2.64.0",
       "path": "../web/",
-      "note": "TKS Studio v2.63.1 — Fix OpenRouter & Groq/Custom AI hilang setelah loading: auto-save real-time, Auto-Heal parsial per provider, anti-regression merge IndexedDB & badge status jelas."
+      "note": "TKS Studio v2.64.0 — Upgrade Studio Serial & QC: Buat dengan AI (per tahap & paket 1–4), Template Starter 0-token, blokir Approve kosong, status IN PROGRESS akurat + dot progres 0/5..5/5, lanjut langsung ke Video Studio (Tunggal/Berseri/Auto-Dracin + DNA terkunci), & Manual Lengkap 10 langkah."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.63.1",
+      "version": "v2.64.0",
       "path": "../beta/",
-      "note": "TKS Studio v2.63.1 — Fix OpenRouter & Groq/Custom AI hilang setelah loading: auto-save real-time, Auto-Heal parsial per provider, anti-regression merge IndexedDB & badge status jelas."
+      "note": "TKS Studio v2.64.0 — Upgrade Studio Serial & QC: Buat dengan AI (per tahap & paket 1–4), Template Starter 0-token, blokir Approve kosong, status IN PROGRESS akurat + dot progres 0/5..5/5, lanjut langsung ke Video Studio (Tunggal/Berseri/Auto-Dracin + DNA terkunci), & Manual Lengkap 10 langkah."
     }
   ]
 }

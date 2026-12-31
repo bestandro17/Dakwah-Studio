@@ -19530,6 +19530,134 @@ INSTRUKSI KELUARAN:
           try { window.__flushFallbackAutoSave?.(); } catch (_) {}
           try { saveActiveWorkspaceNow(); } catch (_) {}
         });
+        window.TKS_GOV_BRIDGE = {
+          get appVersion() { return APP_VERSION; },
+          hasAiProvider() {
+            return (state.apiKeys.length > 0) || isOpenRouterReady() || isCustomOpenAiReady();
+          },
+          async generateText({ sysText = "", userPrompt = "", taskTier = "AUTO" } = {}) {
+            return callTextAiUnified({ sysText, userPrompt, responseSchema: null, taskTier });
+          },
+          syncCharactersToDna(proj) {
+            if (!proj || !Array.isArray(proj.characters) || !proj.characters.length) return 0;
+            const tag = String(proj.code || "SERIES").toUpperCase().replace(/[^A-Z0-9_]/g, "") || "SERIES";
+            const existing = Array.isArray(state.characterDna) ? [...state.characterDna] : [];
+            let synced = 0;
+            proj.characters.forEach((ch, idx) => {
+              const nm = String(ch.name || "").trim();
+              if (!nm) return;
+              const desc = [
+                ch.traits ? `Sifat: ${ch.traits}` : "",
+                ch.wardrobeLock ? `Kostum terkunci: ${ch.wardrobeLock}` : "",
+                ch.voiceProfile ? `Suara: ${ch.voiceProfile}` : "",
+                ch.doNotRules ? `Larangan: ${ch.doNotRules}` : ""
+              ].filter(Boolean).join(". ");
+              const defaultVoice = /tenang|low|berat|pria dewasa|fikri/i.test(`${ch.voiceProfile || ""} ${nm}`) ? "Charon" : "Puck";
+              const voiceId = VOICE_PERSONAS.some(v => v.id === defaultVoice) ? defaultVoice : VOICE_PERSONAS[0].id;
+              const entry = {
+                id: `gov_${tag}_${String(ch.code || idx).replace(/[^A-Za-z0-9]/g, "")}`,
+                name: nm,
+                role: String(ch.role || "Karakter Utama"),
+                voiceId,
+                desc,
+                seriesTag: tag,
+                active: true,
+                seriesTitle: String(proj.name || tag)
+              };
+              const hitIdx = existing.findIndex(d => d.id === entry.id || (String(d.seriesTag || "").toUpperCase() === tag && String(d.name || "").trim().toLowerCase() === nm.toLowerCase()));
+              if (hitIdx >= 0) existing[hitIdx] = { ...existing[hitIdx], ...entry, id: existing[hitIdx].id, active: true };
+              else existing.push(entry);
+              synced++;
+            });
+            state.characterDna = existing;
+            state.useDnaInGenerate = true;
+            state.dnaSeriesFilter = tag;
+            safeSetStorage(STORAGE_KEYS.USE_DNA, "true");
+            saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+            if (typeof renderDnaList === "function") renderDnaList();
+            return synced;
+          },
+          launchToVideoStudio({ project, episode, work, mode = "SINGLE", autoGenerate = false, syncPreset = true } = {}) {
+            if (!project || !episode) return false;
+            const normMode = ["SINGLE", "SERIES", "AUTO_DRACIN"].includes(mode) ? mode : "SINGLE";
+            // 1. Tutup modal Governance & pindah ke tab Visual & Video -> subtab Video
+            const modal = document.getElementById("govStudioModal");
+            if (modal) modal.classList.remove("open");
+            switchTab("visual");
+            switchVisualSub("video");
+            // 2. Terapkan mode produksi (Tunggal / Berseri / Auto-Dracin)
+            state.workflowMode = normMode;
+            // 3. Sinkronkan Preset Rumah Produksi & format jika aktif (tanpa menimpa Modesty Lock)
+            if (syncPreset) {
+              const targetHouse = /ORPS|DRAMA|KOMEDI/i.test(`${project.code || ""} ${project.name || ""}`) ? "DRAMA" : (state.activeHouse === "NATURE" ? "DRAMA" : state.activeHouse);
+              if (typeof switchProductionHouse === "function" && targetHouse !== state.activeHouse) {
+                switchProductionHouse(targetHouse, true);
+              } else if (state.videoFormat === "PURE_AMBIENT" || state.directorProfile === "NATURE_SLOW") {
+                state.videoFormat = "DIALOGUE";
+                state.directorProfile = "AUTO";
+              }
+              const durSec = Math.min(120, Math.max(5, Number(project.productionSpec?.durationSec) || 10));
+              state.videoFormat = (project.characters && project.characters.length >= 2) ? "DIALOGUE" : (state.videoFormat || "DIALOGUE");
+              state.videoRatio = project.productionSpec?.aspectRatio || "9:16";
+              state.defaultSceneDurationSec = durSec;
+              if (normMode === "SINGLE") state.customEpisodeDurationSec = durSec;
+              else state.customEpisodeDurationSec = null;
+            }
+            // 4. Sinkronkan karakter Character Bible ke Studio Kunci DNA Konsistensi
+            this.syncCharactersToDna(project);
+            // 5. Susun brief & konteks hook dari tahap Governance yang sudah ada
+            const canon = (project.characters || []).map(c => `${c.code} ${c.name}: ${c.wardrobeLock || c.traits || ""}`).join(" | ");
+            const epNumMatch = String(episode.code || "").match(/(\d+)$/);
+            const epNum = epNumMatch ? parseInt(epNumMatch[1], 10) : null;
+            const briefTitle = `${project.code} — ${episode.code}: ${episode.title}`;
+            const hookCtx = [
+              `Pesan utama (wajib dijaga verbatim): ${episode.message}`,
+              canon ? `Karakter terkunci: ${canon}` : "",
+              project.worldBible?.visualRules ? `Aturan visual: ${project.worldBible.visualRules}` : "",
+              work?.stages?.concept?.content ? `Konsep & Hook disetujui:\n${work.stages.concept.content}` : "",
+              work?.stages?.script?.content ? `Naskah Dialog disetujui:\n${work.stages.script.content}` : "",
+              work?.stages?.storyboard?.content ? `Storyboard 9:16:\n${work.stages.storyboard.content}` : "",
+              work?.stages?.prompt?.content ? `Referensi Prompt Visual:\n${work.stages.prompt.content}` : "",
+              work?.dalilStatus === "VERIFIED" && work?.dalilCitation ? `Dalil terverifikasi: ${work.dalilCitation}` : "Tanpa dalil eksplisit (jangan mengarang ayat/hadis)."
+            ].filter(Boolean).join("\n\n");
+            const titleEl = document.getElementById("videoTitle");
+            if (titleEl) {
+              titleEl.value = normMode === "SINGLE"
+                ? `${briefTitle} — ${episode.message}`
+                : `${project.name} (${project.code}) — Mulai dari ${episode.code}: ${episode.title}. Pesan inti: ${episode.message}`;
+            }
+            // 6. Refresh semua kontrol Video Studio
+            if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+            if (typeof window.__syncWorkflowUI === "function") window.__syncWorkflowUI();
+            if (typeof updateModeBadgesUI === "function") updateModeBadgesUI();
+            const genBtn = document.getElementById("btnGenStoryboard");
+            if (genBtn) genBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+            showToast(`🎬 ${episode.code} dimuat ke Video Studio (${normMode === "SINGLE" ? "Tunggal" : normMode === "SERIES" ? "Berseri" : "Auto-Dracin"}) + DNA terkunci!`);
+            // 7. Jika diminta langsung produksi, jalankan generator sesuai mode
+            if (autoGenerate) {
+              setTimeout(() => {
+                if (normMode === "SINGLE") {
+                  handleGenerateStoryboard(briefTitle, epNum, hookCtx);
+                } else if (normMode === "SERIES") {
+                  handleGenerateSeriesBible();
+                } else {
+                  handleGenerateDracinFullAuto();
+                }
+              }, 160);
+            }
+            return true;
+          },
+          launchToNarasi(briefText = "") {
+            const scriptTopic = document.getElementById("scriptTopic");
+            if (scriptTopic) scriptTopic.value = String(briefText || "");
+            const modal = document.getElementById("govStudioModal");
+            if (modal) modal.classList.remove("open");
+            switchTab("script");
+            if (scriptTopic) scriptTopic.focus();
+            showToast("📝 Brief dikirim ke Copywriter Narasi (Carousel) — klik 'Tulis Naskah Carousel' untuk menghasilkan output.");
+            return true;
+          }
+        };
         if (IS_BETA_CHANNEL) { const vp = document.getElementById("btnVersionInfo"); if (vp) vp.textContent = `BETA ${APP_VERSION}`; }
         if (typeof renderCredentialVaultPanel === "function") renderCredentialVaultPanel();
         logDiag(`TKS Studio ${IS_BETA_CHANNEL ? "BETA " : ""}${APP_VERSION} siap. Brankas Kredensial 3 Lapis (IndexedDB + AES-256-GCM + Drive Terenkripsi) aktif.`);
