@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B4232" />
-  <meta name="description" content="TKS Studio — studio produksi konten video, narasi, storyboard, dan suara AI (mode BYOK) dengan preset rumah produksi, DNA konsistensi, export MP4 WebCodecs, dan PWA offline." />
+  <meta name="description" content="TKS Studio — studio produksi konten video, narasi, storyboard, dan suara AI (mode BYOK) dengan preset rumah produksi, DNA konsistensi, dan PWA offline." />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://accounts.google.com; frame-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:* blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self';" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B4232'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23F6DFAB'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
   <link rel="manifest" href="manifest.json" />
-  <title>TKS Studio v2.61.0 — 12 Rumah Produksi, 60 Niche &amp; Brankas Kredensial</title>
+  <title>TKS Studio v2.62.0 — Sinkron Cloud 1-Klik, Auto-Heal &amp; UI 4 Tab</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -26,12 +26,15 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.61.0</button>
+          <button class="ver-pill" id="btnVersionInfo" type="button" title="Riwayat Versi &amp; Pindah Channel">v2.62.0</button>
           <button class="icon-btn" id="btnOpenTutorial" type="button" title="Tutorial 6 Tab &amp; Tips Kuota Gratis Gemini">❓</button>
           <button class="icon-btn" id="btnOpenAdminDash" type="button" title="Dashboard Admin &amp; Sakelar License Gate (Default: OPEN ALL)">🛡️</button>
           <button class="icon-btn" id="btnInstallPwa" type="button" style="display:none;background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)" title="Install sebagai Aplikasi">📲 Install</button>
-          <button class="icon-btn" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini &amp; 10 Cloudflare Worker">
+          <button class="icon-btn quick-hdr-pill" id="apiSettingsBtn" type="button" title="Kelola 10 API Key Gemini">
             <span id="apiKeyDot">🔑</span> <span class="key-status" id="apiKeyLabel">0/10 Key</span>
+          </button>
+          <button class="icon-btn quick-hdr-pill" id="cfSettingsBtn" type="button" title="Kelola 10 Akun Cloudflare Workers AI (FLUX)">
+            <span id="cfKeyDot">⚡</span> <span id="cfKeyLabel">0/10 CF</span>
           </button>
           <button class="icon-btn" id="themeToggleBtn" type="button" title="Ganti Tema">◐</button>
         </div>
@@ -46,9 +49,11 @@
       </div>
       <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap">
         <div class="g-account-bar" id="topGoogleAccountBar"></div>
+        <button class="btn-outline" id="btnTopProjects" type="button" style="min-height:34px;padding:5px 11px;font-size:12px" title="Lihat Proyek, Draf &amp; Riwayat Produksi">📁 Proyek <span id="topProjectsCount">(0)</span></button>
         <button class="btn-outline" id="btnOpenModeModal" type="button" style="min-height:34px;padding:5px 12px">⚙ Mode, Engine &amp; Wajah</button>
       </div>
     </div>
+    <div class="cloud-recovery-banner" id="cloudRecoveryBanner" style="display:none"></div>
 
     <nav class="desktop-tabs" aria-label="Navigasi Studio">
       <button class="tab-btn active" data-tab="idea" type="button">✨ Ide</button>
@@ -153,7 +158,7 @@
         <!-- SUB 1: VIDEO STORYBOARD STUDIO -->
         <div id="viewVideoStudio" style="display:flex;flex-direction:column;gap:16px">
           <div class="hero video-hero">
-            <span class="hero-badge" id="videoHeroBadge">🎬 v2.61.0 • 12 Studio • 60 Niche • Brankas Aman</span>
+            <span class="hero-badge" id="videoHeroBadge">🎬 v2.62.0 • 12 Studio • 60 Niche • Cloud Sync</span>
             <h1>Studio Prompt Produksi &amp; Google Flow</h1>
             <p>Sutradara Multi-Genre ala Hollywood, Login Google Persisten (tanpa pop-up berulang), Storyboard 4-Shot, Master Prompt Google Flow All-in-One, serta kunci durasi 5 / 8 / 10 dtk + bebas.</p>
           </div>
@@ -603,184 +608,245 @@
     </nav>
   </div>
 
-  <!-- MODAL: MULTI API KEY POOL (UP TO 10 KEYS) -->
-  <div class="modal-backdrop" id="apiModal" role="dialog" aria-modal="true">
-    <div class="modal">
+  <!-- MODAL: MULTI API KEY POOL, CLOUDFLARE, CADANGAN & BRANKAS CLOUD (v2.62.0: 4 TAB) -->
+  <div class="modal-backdrop" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal" style="max-width:720px">
       <div class="modal-head">
-        <h2>Pool API Key Gemini (Hingga 10 Key)</h2>
-        <button class="icon-btn" type="button" data-close="apiModal">✕</button>
-      </div>
-      <p class="helper">
-        Simpan hingga <strong>10 Gemini API Key</strong> di browser ini (<code>localStorage</code>). Format resmi: berawalan <code>AQ.</code> (baru) atau <code>AIza</code> (lama).<br/>
-        <strong>Penting (Anti Limit):</strong> Kuota gratis Google dihitung <strong>per Project</strong>, bukan per Key — saat membuat key baru di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>, pilih <strong>“Create API key in new project”</strong> (atau akun Gmail berbeda). Hindari memasukkan key yang sama dua kali.
-      </p>
-      <div class="cred-guard-bar" id="credGuardBar">
-        <label class="row" style="cursor:pointer;gap:7px;align-items:center;margin:0;flex:1;min-width:200px">
-          <input type="checkbox" id="credDeleteLockToggle" checked style="width:18px;height:18px" />
-          <span id="credDeleteLockLabel"><strong>🔒 Kunci Hapus Kredensial: ON</strong> — tombol hapus Key &amp; Cloudflare aman dari salah klik.</span>
-        </label>
-        <button class="btn-outline" id="btnOpenDeleteTrash" type="button" style="min-height:36px;padding:4px 10px;font-size:11.5px;white-space:nowrap">🗑 Sampah Pemulihan (0)</button>
-      </div>
-      <!-- v2.61.0 Brankas Kredensial Anti-Hilang 3 Lapis (IndexedDB + File AES-256-GCM + Drive Terenkripsi) -->
-      <div id="credVaultBox" style="display:flex;flex-direction:column;gap:8px;background:var(--surface-low);border:1.5px solid #0B4232;border-radius:14px;padding:12px"></div>
-      <div class="row" style="align-items:flex-end">
-        <div style="flex:1;min-width:130px">
-          <label class="label" for="newKeyLabel">Label Key</label>
-          <input type="text" id="newKeyLabel" placeholder="Mis. Akun Utama / Keluarga" maxlength="30" />
+        <div>
+          <h2 id="apiModalTitle">Pengaturan API Key &amp; Brankas Cloud</h2>
+          <div class="section-sub" style="font-size:11.5px">100% Gratis • Rotasi Otomatis • Anti-Hilang 3 Lapis (IndexedDB + File AES-256 + Google Drive)</div>
         </div>
-        <div style="flex:2;min-width:190px">
-          <label class="label" for="newKeyInput">API Key Baru</label>
-          <input type="password" id="newKeyInput" placeholder="Tempel API key Gemini (AQ. / AIza)..." autocomplete="off" />
-        </div>
-        <button class="btn-primary" id="btnAddApiKey" type="button" style="width:auto;min-width:100px">+ Tambah</button>
+        <button class="icon-btn" type="button" data-close="apiModal" aria-label="Tutup">✕</button>
       </div>
-      <div class="inline-warn" id="keyFormatWarn"></div>
-      <div id="apiKeyList" style="display:flex;flex-direction:column;gap:8px"></div>
-      <div class="divider"></div>
-      <div>
-        <div class="section-head" style="margin-bottom:6px">
+
+      <div class="api-modal-tabs" role="tablist" aria-label="Kategori Pengaturan API">
+        <button class="api-tab-btn active" type="button" role="tab" aria-selected="true" data-api-tab="gemini" id="apiTabBtnGemini">🔑 Gemini <span id="apiTabBadgeGemini">(0/10)</span></button>
+        <button class="api-tab-btn" type="button" role="tab" aria-selected="false" data-api-tab="cloudflare" id="apiTabBtnCloudflare">⚡ Cloudflare <span id="apiTabBadgeCf">(0/10)</span></button>
+        <button class="api-tab-btn" type="button" role="tab" aria-selected="false" data-api-tab="fallback" id="apiTabBtnFallback">🛟 Cadangan &amp; Router</button>
+        <button class="api-tab-btn" type="button" role="tab" aria-selected="false" data-api-tab="vault" id="apiTabBtnVault">🔐 Brankas &amp; Cloud</button>
+      </div>
+
+      <!-- TAB 1: GEMINI -->
+      <div class="api-tab-panel active" id="apiTabPanelGemini" role="tabpanel">
+        <div style="background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--muted)">
+          <div class="row" style="justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px">
+            <strong style="color:var(--on-surface)">📖 Cara Ambil &amp; Pasang API Key Gemini (Gratis)</strong>
+            <a class="btn-outline" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="min-height:30px;padding:3px 10px;font-size:11.5px;text-decoration:none">Buka Google AI Studio ↗</a>
+          </div>
+          <div>1. Pilih <strong>“Create API key in new project”</strong> (kuota gratis dihitung <strong>per Project</strong>, bukan per Key).</div>
+          <div>2. Format resmi berawalan <code>AQ.</code> (baru) atau <code>AIza</code> (lama). Hindari memasukkan key duplikat.</div>
+        </div>
+        <div class="row" style="align-items:flex-end">
+          <div style="flex:1;min-width:130px">
+            <label class="label" for="newKeyLabel">Label Key</label>
+            <input type="text" id="newKeyLabel" placeholder="Mis. Akun Utama / Keluarga" maxlength="30" />
+          </div>
+          <div style="flex:2;min-width:190px">
+            <label class="label" for="newKeyInput">API Key Baru</label>
+            <input type="password" id="newKeyInput" placeholder="Tempel API key Gemini (AQ. / AIza)..." autocomplete="off" />
+          </div>
+          <button class="btn-primary" id="btnAddApiKey" type="button" style="width:auto;min-width:105px">+ Tambah</button>
+        </div>
+        <div class="inline-warn" id="keyFormatWarn"></div>
+        <div id="apiKeyList" style="display:flex;flex-direction:column;gap:8px"></div>
+        <details class="quota-details">
+          <summary>📊 Estimasi Kuota Harian Gratis &amp; Rekomendasi Jumlah API Key</summary>
+          <div style="overflow-x:auto">
+            <table class="quota-table">
+              <thead>
+                <tr><th>Jumlah Key (Project Beda)</th><th>Kapasitas Harian Perkiraan*</th><th>Cocok Untuk</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>1 Key</strong></td><td>±20–50 req/hari (model Flash)</td><td>Coba-coba / 1–2 video pendek</td></tr>
+                <tr><td><strong>3–5 Key</strong></td><td>±60–250 req/hari</td><td>Produksi harian konsisten</td></tr>
+                <tr><td><strong>8–10 Key</strong></td><td>±160–500+ req/hari</td><td>Serial 30 episode &amp; batch padat</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px">*Kuota gratis Google berubah sewaktu-waktu &amp; dihitung per Project/Akun. Rotasi otomatis meloncat saat HTTP 429/503.</div>
+        </details>
+      </div>
+
+      <!-- TAB 2: CLOUDFLARE -->
+      <div class="api-tab-panel" id="apiTabPanelCloudflare" role="tabpanel">
+        <div class="section-head" style="margin-bottom:2px">
           <div class="section-title">⚡ Cloudflare Workers AI — FLUX.1/2 (s/d 10 Akun)</div>
           <span class="badge accent" id="cfPoolCountLbl">0/10 Akun</span>
         </div>
-        <div style="background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;line-height:1.5;color:var(--muted)">
+        <div style="background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--muted)">
           <div style="font-weight:700;color:var(--on-surface);margin-bottom:5px">📖 Cara Ambil Account ID &amp; API Token Cloudflare (Gratis)</div>
-          <div class="row" style="gap:6px;margin-bottom:6px">
-            <a class="btn-outline" href="https://dash.cloudflare.com" target="_blank" rel="noopener" style="min-height:28px;padding:2px 9px;font-size:11.5px;text-decoration:none">🌐 Dashboard ↗</a>
-            <a class="btn-outline" href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener" style="min-height:28px;padding:2px 9px;font-size:11.5px;text-decoration:none">🔑 Buat API Token ↗</a>
-            <button class="btn-outline" id="btnCopyCfTemplate" type="button" style="min-height:28px;padding:2px 9px;font-size:11.5px">📋 Salin Kode Worker</button>
+          <div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:wrap">
+            <a class="btn-outline" href="https://dash.cloudflare.com" target="_blank" rel="noopener noreferrer" style="min-height:30px;padding:3px 10px;font-size:11.5px;text-decoration:none">🌐 Dashboard ↗</a>
+            <a class="btn-outline" href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener noreferrer" style="min-height:30px;padding:3px 10px;font-size:11.5px;text-decoration:none">🔑 Buat API Token ↗</a>
+            <button class="btn-outline" id="btnCopyCfTemplate" type="button" style="min-height:30px;padding:3px 10px;font-size:11.5px">📋 Salin Kode Worker v3.1</button>
           </div>
           <div>1. Buka Dashboard → <strong>AI → Workers AI → REST API</strong>.</div>
           <div>2. Salin <strong>Account ID</strong> (32 karakter hex) &amp; buat <strong>Workers AI API Token</strong>.</div>
-          <div>3. <strong>Android APK:</strong> langsung jalan memakai <em>Account ID + Token</em> (anti blokir <code>workers.dev</code>).</div>
-          <div>4. <strong>Web statis:</strong> Cloudflare REST API membatasi CORS browser — isi <em>URL Worker/Proxy Custom</em> jika tidak memakai APK Android.</div>
+          <div>3. <strong>Web statis:</strong> cukup 1 URL Worker v3.1 di Akun #1, lalu Akun #2–#10 cukup Account ID + Token (otomatis relay bebas CORS!).</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:7px">
           <input type="password" id="cfApiTokenInput" placeholder="Cloudflare API Token (Workers AI)" autocomplete="off" />
           <input type="text" id="cfAccountIdInput" placeholder="Cloudflare Account ID (32 karakter hex)" autocomplete="off" />
           <input type="text" id="cfCustomUrlInput" placeholder="URL Cloudflare Worker / Proxy Custom (opsional untuk Web)" autocomplete="off" />
           <div class="row" style="gap:8px">
-            <button class="btn-outline" id="btnTestCfWorker" type="button" style="flex:1;min-height:36px;font-size:12.5px">⚡ Tes Koneksi</button>
-            <button class="btn-primary" id="btnAddCfAccount" type="button" style="flex:1.25;min-height:36px;font-size:12.5px">+ Verifikasi &amp; Simpan Akun</button>
+            <button class="btn-outline" id="btnTestCfWorker" type="button" style="flex:1;min-height:38px;font-size:12.5px">⚡ Tes Koneksi</button>
+            <button class="btn-primary" id="btnAddCfAccount" type="button" style="flex:1.25;min-height:38px;font-size:12.5px">+ Verifikasi &amp; Simpan Akun</button>
           </div>
         </div>
-        <div class="inline-warn" id="cfWorkerWarn" style="margin-top:6px"></div>
-        <div class="inline-ok" id="cfTestResult" style="margin-top:6px"></div>
-        <div id="cfAccountsList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
-      </div>
-      <div class="divider"></div>
-      <!-- v2.15.0 Tahap 1: OpenRouter Auto-Fallback (Zero-CORS di Web) -->
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <div class="section-head" style="margin-bottom:2px">
-          <div class="section-title">🛟 Cadangan AI Teks #1: OpenRouter (Bebas CORS)</div>
-          <span class="badge accent" id="orStatusBadge">OFF</span>
-        </div>
-        <div style="background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--muted)">
-          <div class="row" style="gap:6px;margin-bottom:5px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-            <strong style="color:var(--on-surface)">Solusi Anti-Macet Saat Gemini 503</strong>
-            <a class="btn-outline" href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" style="min-height:28px;padding:2px 9px;font-size:11.5px;text-decoration:none">🔑 Ambil Key OpenRouter ↗</a>
+        <div class="inline-warn" id="cfWorkerWarn"></div>
+        <div class="inline-ok" id="cfTestResult"></div>
+        <div id="cfAccountsList" style="display:flex;flex-direction:column;gap:6px"></div>
+        <details class="quota-details">
+          <summary>📊 Estimasi Kuota Harian Gratis Cloudflare (FLUX)</summary>
+          <div style="overflow-x:auto">
+            <table class="quota-table">
+              <thead>
+                <tr><th>Jumlah Akun</th><th>Neurons / Hari</th><th>Est. Gambar FLUX.1 Schnell</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>1 Akun</strong></td><td>10.000 neurons</td><td>±150–250 gambar/hari</td></tr>
+                <tr><td><strong>5 Akun</strong></td><td>50.000 neurons</td><td>±750–1.250 gambar/hari</td></tr>
+                <tr><td><strong>10 Akun</strong></td><td>100.000 neurons</td><td>±1.500–2.500 gambar/hari</td></tr>
+              </tbody>
+            </table>
           </div>
-          <div>1 API key untuk puluhan model sekaligus (termasuk <code>openrouter/free</code> gratis 50 req/hari atau 1.000/hari setelah 1× top-up $10). Langsung jalan di browser <strong>tanpa proxy</strong>.</div>
-        </div>
-        <label class="row" style="cursor:pointer;font-size:12.5px">
-          <input type="checkbox" id="orEnabledToggle" />
-          <span>Aktifkan Auto-Fallback OpenRouter (otomatis jalan saat Gemini sibuk/limit)</span>
-        </label>
-        <input type="password" id="orApiKeyInput" placeholder="OpenRouter API Key (sk-or-v1-...)" autocomplete="off" />
-        <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
-          <input type="text" id="orModelInput" placeholder="Model utama (mis. openrouter/free)" value="openrouter/free" style="flex:1;min-width:190px" autocomplete="off" />
-          <button class="chip" type="button" id="btnOrPresetFree">openrouter/free</button>
-          <button class="chip" type="button" id="btnOrPresetGpt">gpt-4o-mini</button>
-          <button class="chip" type="button" id="btnOrPresetDeepSeek">deepseek-chat</button>
-        </div>
-        <input type="text" id="orFallbackModelsInput" placeholder="Model cadangan opsional (pisah koma, mis. openai/gpt-4o-mini,deepseek/deepseek-chat)" autocomplete="off" />
-        <div class="row" style="gap:8px">
-          <button class="btn-outline" id="btnTestOpenRouter" type="button" style="flex:1;min-height:36px;font-size:12.5px">⚡ Tes OpenRouter</button>
-        </div>
-        <div class="inline-warn" id="orWarn"></div>
-        <div class="inline-ok" id="orTestResult"></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px">Akun yang terkena batas harian (error 4006) otomatis dilewati selama 6 jam agar rotasi tidak macet.</div>
+        </details>
       </div>
 
-      <div class="divider"></div>
-      <!-- v2.15.0 Tahap 2: Custom OpenAI-Compatible (Groq via Cloudflare Worker Proxy) -->
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <div class="section-head" style="margin-bottom:2px">
-          <div class="section-title">⚡ Cadangan AI Teks #2: Custom OpenAI-Compatible (Groq / Proxy)</div>
-          <span class="badge accent" id="customAiStatusBadge">OFF</span>
-        </div>
-        <div style="background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--muted)">
-          <div class="row" style="gap:6px;margin-bottom:5px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-            <strong style="color:var(--on-surface)">Khusus Groq / DeepSeek / OpenAI lewat Worker Proxy</strong>
-            <button class="btn-outline" id="btnCopyGroqProxyTemplate" type="button" style="min-height:28px;padding:2px 9px;font-size:11.5px">📋 Salin Kode Proxy Groq</button>
+      <!-- TAB 3: CADANGAN & ROUTER -->
+      <div class="api-tab-panel" id="apiTabPanelFallback" role="tabpanel">
+        <!-- OpenRouter Auto-Fallback (Zero-CORS di Web) -->
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="section-head" style="margin-bottom:2px">
+            <div class="section-title">🛟 Cadangan AI Teks #1: OpenRouter (Bebas CORS)</div>
+            <span class="badge accent" id="orStatusBadge">OFF</span>
           </div>
-          <div>Groq &amp; Mistral dibatasi CORS jika dipanggil langsung dari browser statis. Deploy gratis proxy di <strong>Cloudflare Workers</strong> (pakai template di atas), lalu tempel URL Worker ke kolom Base URL.</div>
+          <div style="background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--muted)">
+            <div class="row" style="gap:6px;margin-bottom:5px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+              <strong style="color:var(--on-surface)">Solusi Anti-Macet Saat Gemini 503</strong>
+              <a class="btn-outline" href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" style="min-height:28px;padding:2px 9px;font-size:11.5px;text-decoration:none">🔑 Ambil Key OpenRouter ↗</a>
+            </div>
+            <div>1 API key untuk puluhan model sekaligus (termasuk <code>openrouter/free</code> gratis 50 req/hari atau 1.000/hari setelah 1× top-up $10). Langsung jalan di browser <strong>tanpa proxy</strong>.</div>
+          </div>
+          <label class="row" style="cursor:pointer;font-size:12.5px">
+            <input type="checkbox" id="orEnabledToggle" />
+            <span>Aktifkan Auto-Fallback OpenRouter (otomatis jalan saat Gemini sibuk/limit)</span>
+          </label>
+          <input type="password" id="orApiKeyInput" placeholder="OpenRouter API Key (sk-or-v1-...)" autocomplete="off" />
+          <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
+            <input type="text" id="orModelInput" placeholder="Model utama (mis. openrouter/free)" value="openrouter/free" style="flex:1;min-width:190px" autocomplete="off" />
+            <button class="chip" type="button" id="btnOrPresetFree">openrouter/free</button>
+            <button class="chip" type="button" id="btnOrPresetGpt">gpt-4o-mini</button>
+            <button class="chip" type="button" id="btnOrPresetDeepSeek">deepseek-chat</button>
+          </div>
+          <input type="text" id="orFallbackModelsInput" placeholder="Model cadangan opsional (pisah koma, mis. openai/gpt-4o-mini,deepseek/deepseek-chat)" autocomplete="off" />
+          <div class="row" style="gap:8px">
+            <button class="btn-outline" id="btnTestOpenRouter" type="button" style="flex:1;min-height:36px;font-size:12.5px">⚡ Tes OpenRouter</button>
+          </div>
+          <div class="inline-warn" id="orWarn"></div>
+          <div class="inline-ok" id="orTestResult"></div>
         </div>
-        <label class="row" style="cursor:pointer;font-size:12.5px">
-          <input type="checkbox" id="customAiEnabledToggle" />
-          <span>Aktifkan Custom OpenAI-Compatible sebagai cadangan terakhir</span>
+
+        <div class="divider"></div>
+        <!-- Custom OpenAI-Compatible (Groq / Cerebras / SambaNova 5 Slot) -->
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="section-head" style="margin-bottom:2px">
+            <div class="section-title">⚡ Cadangan AI Teks #2: Custom OpenAI-Compatible (Groq / Proxy)</div>
+            <span class="badge accent" id="customAiStatusBadge">OFF</span>
+          </div>
+          <div style="background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--muted)">
+            <div class="row" style="gap:6px;margin-bottom:5px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+              <strong style="color:var(--on-surface)">Khusus Groq / DeepSeek / OpenAI lewat Worker Proxy</strong>
+              <button class="btn-outline" id="btnCopyGroqProxyTemplate" type="button" style="min-height:28px;padding:2px 9px;font-size:11.5px">📋 Salin Kode Proxy Groq</button>
+            </div>
+            <div>Groq &amp; Mistral dibatasi CORS jika dipanggil langsung dari browser statis. Deploy gratis proxy di <strong>Cloudflare Workers</strong> (pakai template di atas), lalu tempel URL Worker ke kolom Base URL.</div>
+          </div>
+          <label class="row" style="cursor:pointer;font-size:12.5px">
+            <input type="checkbox" id="customAiEnabledToggle" />
+            <span>Aktifkan Custom OpenAI-Compatible sebagai cadangan terakhir</span>
+          </label>
+          <input type="text" id="customAiBaseUrlInput" placeholder="Base URL default (mis. https://groq-proxy.namamu.workers.dev/v1)" autocomplete="off" />
+          <input type="password" id="customAiApiKeyInput" placeholder="API Key utama (opsional jika memakai 5 Slot di bawah)" autocomplete="off" />
+          <div id="customAiSlotsBox" style="display:flex;flex-direction:column;gap:6px"></div>
+          <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
+            <input type="text" id="customAiModelInput" placeholder="Model ID (mis. openai/gpt-oss-120b)" value="openai/gpt-oss-120b" style="flex:1;min-width:190px" autocomplete="off" />
+            <button class="chip" type="button" id="btnGroqPreset120b">gpt-oss-120b</button>
+            <button class="chip" type="button" id="btnGroqPreset20b">gpt-oss-20b</button>
+            <button class="chip" type="button" id="btnGroqPresetQwen">qwen3.8-27b</button>
+          </div>
+          <div style="font-size:11.5px;color:#92400E;background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:7px 10px;line-height:1.45">
+            <strong>Info Jujur Kuota Gratis:</strong> Limit <strong>GroqCloud</strong> (±30 req/mnt • 1.000 req/hari) dihitung <strong>per Organisasi/Akun, BUKAN per API key</strong>. Mengisi 5 key dari akun/provider berbeda (mis. Groq Akun 1 + Akun 2 + Cerebras + SambaNova) baru benar-benar memperluas kuota paralel.
+          </div>
+          <div class="row" style="gap:8px">
+            <button class="btn-outline" id="btnTestCustomAi" type="button" style="flex:1;min-height:36px;font-size:12.5px">⚡ Tes Custom Endpoint</button>
+          </div>
+          <div class="inline-warn" id="customAiWarn"></div>
+          <div class="inline-ok" id="customAiTestResult"></div>
+        </div>
+
+        <div class="divider"></div>
+        <div>
+          <label class="label" for="hollywoodModeSelect">Mode Sutradara Hollywood (Feature Flag)</label>
+          <select id="hollywoodModeSelect">
+            <option value="AUTO">Otomatis / Auto-Degrade (Direkomendasikan — turun ke Ringan jika sibuk)</option>
+            <option value="ON">ON — Selalu Hollywood Penuh (6 kolom sinematografi lengkap)</option>
+            <option value="OFF">OFF — Mode Ringan (Cepat &amp; hemat kuota saat jam sibuk)</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="modelSelect">Model Teks Utama (Gemini)</label>
+          <select id="modelSelect">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Direkomendasikan — Cepat &amp; Gratis)</option>
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen (Kualitas Tinggi)</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Alternatif Seimbang)</option>
+          </select>
+        </div>
+        <label class="row" style="cursor:pointer;font-size:13px">
+          <input type="checkbox" id="autoRotateToggle" checked />
+          <span>Rotasi otomatis ke key berikutnya jika kuota habis (429 / Quota)</span>
         </label>
-        <input type="text" id="customAiBaseUrlInput" placeholder="Base URL default (mis. https://groq-proxy.namamu.workers.dev/v1)" autocomplete="off" />
-        <input type="password" id="customAiApiKeyInput" placeholder="API Key utama (opsional jika memakai 5 Slot di bawah)" autocomplete="off" />
-        <div id="customAiSlotsBox" style="display:flex;flex-direction:column;gap:6px"></div>
-        <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
-          <input type="text" id="customAiModelInput" placeholder="Model ID (mis. openai/gpt-oss-120b)" value="openai/gpt-oss-120b" style="flex:1;min-width:190px" autocomplete="off" />
-          <button class="chip" type="button" id="btnGroqPreset120b">gpt-oss-120b</button>
-          <button class="chip" type="button" id="btnGroqPreset20b">gpt-oss-20b</button>
-          <button class="chip" type="button" id="btnGroqPresetQwen">qwen3.8-27b</button>
+        <div>
+          <label class="label" for="aiRouterModeSelect">Smart AI Router (Bagi Tugas Otomatis — v2.27.0)</label>
+          <select id="aiRouterModeSelect">
+            <option value="SMART">SMART Otomatis (Direkomendasikan): Tugas ringan → Groq/Custom • Berat → Gemini Flash</option>
+            <option value="GEMINI_FIRST">Utamakan Gemini Flash dulu (cadangan OpenRouter / Groq)</option>
+            <option value="FALLBACK_FIRST">Utamakan Cadangan dulu (OpenRouter / Groq → Gemini)</option>
+          </select>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">Tetap auto-fallback 2 arah jika salah satu kena 429/503. Mode SMART menghemat kuota Gemini &amp; mempercepat tugas singkat.</div>
         </div>
-        <div style="font-size:11.5px;color:#92400E;background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:7px 10px;line-height:1.45">
-          <strong>Info Jujur Kuota Gratis:</strong> Limit <strong>GroqCloud</strong> (±30 req/mnt • 1.000 req/hari) dihitung <strong>per Organisasi/Akun, BUKAN per API key</strong>. Mengisi 5 key dari akun/provider berbeda (mis. Groq Akun 1 + Akun 2 + Cerebras + SambaNova) baru benar-benar memperluas kuota paralel.
-        </div>
-        <div class="row" style="gap:8px">
-          <button class="btn-outline" id="btnTestCustomAi" type="button" style="flex:1;min-height:36px;font-size:12.5px">⚡ Tes Custom Endpoint</button>
-        </div>
-        <div class="inline-warn" id="customAiWarn"></div>
-        <div class="inline-ok" id="customAiTestResult"></div>
+        <label class="row" style="cursor:pointer;font-size:13px;align-items:flex-start">
+          <input type="checkbox" id="parallelSafeToggle" style="margin-top:3px" checked />
+          <span>
+            Parallel Aman (SEO, Hook &amp; Lower-Third berjalan bersamaan)
+            <span style="display:block;font-size:11px;color:var(--muted);margin-top:2px">Batch adegan tetap berurutan agar kontinuitas tokoh 100% aman. Hanya tugas independen yang diparalelkan (lebih cepat ±40%).</span>
+          </span>
+        </label>
+        <label class="row" style="cursor:pointer;font-size:12px;align-items:flex-start;opacity:0.8">
+          <input type="checkbox" id="preferFallbackFirstToggle" style="margin-top:3px" />
+          <span>Sinkron opsi lama: Utamakan Cadangan (OpenRouter / Custom) lebih dulu</span>
+        </label>
       </div>
 
-      <div class="divider"></div>
-      <div>
-        <label class="label" for="hollywoodModeSelect">Mode Sutradara Hollywood (Feature Flag)</label>
-        <select id="hollywoodModeSelect">
-          <option value="AUTO">Otomatis / Auto-Degrade (Direkomendasikan — turun ke Ringan jika sibuk)</option>
-          <option value="ON">ON — Selalu Hollywood Penuh (6 kolom sinematografi lengkap)</option>
-          <option value="OFF">OFF — Mode Ringan (Cepat &amp; hemat kuota saat jam sibuk)</option>
-        </select>
+      <!-- TAB 4: BRANKAS & CLOUD SYNC -->
+      <div class="api-tab-panel" id="apiTabPanelVault" role="tabpanel">
+        <!-- v2.62.0 Brankas Kredensial & Sync Cloud 1-Klik -->
+        <div id="credVaultBox" style="display:flex;flex-direction:column;gap:8px;background:var(--surface-low);border:1.5px solid var(--primary);border-radius:14px;padding:12px"></div>
+        <div class="cred-guard-bar" id="credGuardBar">
+          <label class="row" style="cursor:pointer;gap:7px;align-items:center;margin:0;flex:1;min-width:200px">
+            <input type="checkbox" id="credDeleteLockToggle" checked style="width:18px;height:18px" />
+            <span id="credDeleteLockLabel"><strong>🔒 Kunci Hapus Kredensial: ON</strong> — tombol hapus Key &amp; Cloudflare aman dari salah klik.</span>
+          </label>
+          <button class="btn-outline" id="btnOpenDeleteTrash" type="button" style="min-height:36px;padding:4px 10px;font-size:11.5px;white-space:nowrap">🗑 Sampah Pemulihan (0)</button>
+        </div>
+        <div class="row" style="justify-content:flex-start">
+          <button class="btn-danger" id="btnClearAllKeys" type="button">Hapus Semua Key Gemini</button>
+        </div>
       </div>
-      <div>
-        <label class="label" for="modelSelect">Model Teks Utama (Gemini)</label>
-        <select id="modelSelect">
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Direkomendasikan — Cepat &amp; Gratis)</option>
-          <option value="gemini-4-hydrogen">gemini-4-hydrogen (Kualitas Tinggi)</option>
-          <option value="gemini-3.8-flash">gemini-3.8-flash (Alternatif Seimbang)</option>
-        </select>
-      </div>
-      <label class="row" style="cursor:pointer;font-size:13px">
-        <input type="checkbox" id="autoRotateToggle" checked />
-        <span>Rotasi otomatis ke key berikutnya jika kuota habis (429 / Quota)</span>
-      </label>
-      <div>
-        <label class="label" for="aiRouterModeSelect">Smart AI Router (Bagi Tugas Otomatis — v2.27.0)</label>
-        <select id="aiRouterModeSelect">
-          <option value="SMART">SMART Otomatis (Direkomendasikan): Tugas ringan → Groq/Custom • Berat → Gemini Flash</option>
-          <option value="GEMINI_FIRST">Utamakan Gemini Flash dulu (cadangan OpenRouter / Groq)</option>
-          <option value="FALLBACK_FIRST">Utamakan Cadangan dulu (OpenRouter / Groq → Gemini)</option>
-        </select>
-        <div style="font-size:11px;color:var(--muted);margin-top:3px">Tetap auto-fallback 2 arah jika salah satu kena 429/503. Mode SMART menghemat kuota Gemini &amp; mempercepat tugas singkat.</div>
-      </div>
-      <label class="row" style="cursor:pointer;font-size:13px;align-items:flex-start">
-        <input type="checkbox" id="parallelSafeToggle" style="margin-top:3px" checked />
-        <span>
-          Parallel Aman (SEO, Hook &amp; Lower-Third berjalan bersamaan)
-          <span style="display:block;font-size:11px;color:var(--muted);margin-top:2px">Batch adegan tetap berurutan agar kontinuitas tokoh 100% aman. Hanya tugas independen yang diparalelkan (lebih cepat ±40%).</span>
-        </span>
-      </label>
-      <label class="row" style="cursor:pointer;font-size:12px;align-items:flex-start;opacity:0.8">
-        <input type="checkbox" id="preferFallbackFirstToggle" style="margin-top:3px" />
-        <span>Sinkron opsi lama: Utamakan Cadangan (OpenRouter / Custom) lebih dulu</span>
-      </label>
-      <div class="row" style="justify-content:flex-end">
-        <button class="btn-danger" id="btnClearAllKeys" type="button">Hapus Semua Key</button>
-        <button class="btn-primary" id="btnSaveApiSettings" type="button" style="width:auto;min-width:140px">Selesai</button>
+
+      <div class="api-modal-summary" id="apiModalSummaryStrip">
+        <span id="apiModalSummaryText">Gemini: <strong>0/10</strong> • CF: <strong>0/10</strong> • Cadangan: <strong>0</strong> • Cloud: <strong>○</strong></span>
+        <button class="btn-primary" id="btnSaveApiSettings" type="button" style="width:auto;min-width:130px;min-height:40px">Selesai &amp; Simpan</button>
       </div>
     </div>
   </div>
@@ -843,7 +909,28 @@
       <div class="helper">Lacak setiap pembaruan seri <strong>TKS Studio</strong> &amp; pindah antara jalur <strong>Stabil</strong> dan <strong>Beta</strong> bila diperlukan.</div>
       <div id="channelSwitcherBox" style="background:var(--surface-low);border:1px solid var(--outline-var);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px"></div>
       <div id="changelogList" style="display:flex;flex-direction:column;gap:8px"></div>
-      <button class="btn-primary" type="button" data-close="versionModal">Tutup</button>
+      <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <button class="btn-outline" type="button" id="btnOpenWhatsNewFromVer" style="min-height:42px">✨ Lihat Fitur Baru</button>
+        <button class="btn-primary" type="button" data-close="versionModal" style="width:auto;min-width:120px">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FITUR BARU & PENINGKATAN STUDIO KINI AKTIF (v2.62.0) -->
+  <div class="modal-backdrop" id="whatsNewModal" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
+    <div class="modal" style="max-width:560px">
+      <div class="modal-head">
+        <div>
+          <span class="badge accent" id="whatsNewVersionBadge" style="margin-bottom:4px">TKS Studio • v2.62.0</span>
+          <h2 id="whatsNewTitle">Fitur Baru &amp; Peningkatan Studio Kini Aktif</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close="whatsNewModal" aria-label="Tutup">✕</button>
+      </div>
+      <div id="whatsNewList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px">
+        <button class="btn-outline" type="button" data-close="whatsNewModal" style="min-height:42px">Tutup</button>
+        <button class="btn-primary" type="button" id="btnDismissWhatsNew" style="width:auto;min-width:210px;min-height:42px">Mengerti &amp; Jangan Tampilkan Lagi</button>
+      </div>
     </div>
   </div>
 

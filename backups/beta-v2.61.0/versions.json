@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-29",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.61.0",
+      "path": "../web/",
+      "note": "TKS Studio v2.61.0 — Brankas Kredensial Anti-Hilang 3 Lapis (IndexedDB auto-mirror + navigator.storage.persist + Auto-Heal boot, File Brankas AES-256-GCM offline, dan Sync Brankas Terenkripsi ke Google Drive pribadi). Backup penuh Google Drive juga kini mencakup semua preferensi studio termasuk Whiteboard Studio & Guard Visual."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.61.0",
+      "path": "../beta/",
+      "note": "TKS Studio v2.61.0 — Brankas Kredensial Anti-Hilang 3 Lapis (IndexedDB auto-mirror + navigator.storage.persist + Auto-Heal boot, File Brankas AES-256-GCM offline, dan Sync Brankas Terenkripsi ke Google Drive pribadi). Backup penuh Google Drive juga kini mencakup semua preferensi studio termasuk Whiteboard Studio & Guard Visual."
+    }
+  ]
+}
