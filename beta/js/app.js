@@ -2017,18 +2017,28 @@
         return [];
       }
 
-      async function callOpenAiCompatibleChat({ endpoint, headers, model, modelsArray, sysText, userPrompt, responseSchema, providerLabel, timeoutMs = 45000, reasoningConfig = null }) {
+      async function callOpenAiCompatibleChat({ endpoint, headers, model, modelsArray, sysText, userPrompt, responseSchema, providerLabel, timeoutMs = 45000, reasoningConfig = null, mediaParts = null }) {
         const stdSchema = responseSchema ? convertGeminiSchemaToJsonSchema(responseSchema) : null;
         const sysFull = stdSchema
           ? `${sysText || "Anda asisten kreatif profesional."}\n\nWAJIB balas HANYA dalam format JSON valid (tanpa teks pengantar, tanpa markdown fence) mengikuti schema ini:\n${JSON.stringify(stdSchema)}`
           : (sysText || "Anda asisten kreatif profesional Indonesia.");
+        const validMedia = Array.isArray(mediaParts) ? mediaParts.filter(m => m && m.data && m.mimeType) : [];
+        const userContent = validMedia.length
+          ? [
+              { type: "text", text: userPrompt },
+              ...validMedia.slice(0, 6).map(m => ({
+                type: "image_url",
+                image_url: { url: `data:${m.mimeType};base64,${m.data}` }
+              }))
+            ]
+          : userPrompt;
 
         const makeBody = (useJsonMode, useReasoning) => {
           const b = {
             model,
             messages: [
               { role: "system", content: sysFull },
-              { role: "user", content: userPrompt }
+              { role: "user", content: userContent }
             ]
           };
           if (Array.isArray(modelsArray) && modelsArray.length > 1) b.models = modelsArray;
@@ -2084,7 +2094,7 @@
         return { text, usedModel, provider: providerLabel };
       }
 
-      async function callOpenRouterChat({ sysText, userPrompt, responseSchema, timeoutMs = 22000 }) {
+      async function callOpenRouterChat({ sysText, userPrompt, responseSchema, timeoutMs = 22000, mediaParts = null }) {
         const or = state.textFallback.openRouter || {};
         const key = String(or.apiKey || "").trim();
         if (!key) throw new Error("OpenRouter API Key belum diisi.");
@@ -2107,7 +2117,8 @@
           responseSchema,
           providerLabel: "OpenRouter",
           timeoutMs,
-          reasoningConfig: isReasoningRisk ? { effort: "low", exclude: true } : null
+          reasoningConfig: isReasoningRisk ? { effort: "low", exclude: true } : null,
+          mediaParts
         });
       }
 
@@ -2237,7 +2248,7 @@
           : ["GEMINI", "CUSTOM", "OPENROUTER"];
       }
 
-      async function callTextAiUnified({ sysText = "", userPrompt, responseSchema = null, taskTier = "AUTO", excludeProviders = [] }) {
+      async function callTextAiUnified({ sysText = "", userPrompt, responseSchema = null, taskTier = "AUTO", excludeProviders = [], mediaParts = null }) {
         const hasGemini = state.apiKeys.length > 0;
         const hasOr = isOpenRouterReady();
         const hasCx = isCustomOpenAiReady();
@@ -2245,8 +2256,12 @@
           openModal("apiModal");
           throw new Error("Tambahkan minimal 1 Gemini API Key, atau aktifkan cadangan OpenRouter / Custom AI di menu Pool Key.");
         }
+        const validMedia = Array.isArray(mediaParts) ? mediaParts.filter(m => m && m.data && m.mimeType).slice(0, 6) : [];
         const excluded = new Set((excludeProviders || []).map(p => String(p || "").toUpperCase()));
-        const order = resolveAiRouteOrder(taskTier, { responseSchema, userPrompt });
+        // Multimodal Vision: selalu utamakan Gemini Free (inlineData native), lalu OpenRouter multimodal
+        const order = validMedia.length
+          ? ["GEMINI", "OPENROUTER", "CUSTOM"]
+          : resolveAiRouteOrder(taskTier, { responseSchema, userPrompt });
         const availChain = order.filter(p => (p === "GEMINI" && hasGemini) || (p === "OPENROUTER" && hasOr) || (p === "CUSTOM" && hasCx));
         const filteredChain = availChain.filter(p => !excluded.has(p));
         const chain = filteredChain.length ? filteredChain : availChain;
@@ -2263,17 +2278,21 @@
                 lastErr = new Error("Semua model Gemini masih jeda sibuk (503).");
                 continue;
               }
-              const payload = { contents: [{ role: "user", parts: [{ text: userPrompt }] }] };
+              const parts = [{ text: userPrompt }];
+              validMedia.forEach(m => {
+                parts.push({ inlineData: { mimeType: m.mimeType, data: m.data } });
+              });
+              const payload = { contents: [{ role: "user", parts }] };
               if (sysText) payload.system_instruction = { parts: [{ text: sysText }] };
               if (responseSchema) payload.generationConfig = { responseMimeType: "application/json", responseSchema };
               const data = await fetchGeminiWithRotation(getModel(), payload, { hasExternalFallback: hasNext });
               const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
               if (!text.trim()) throw new Error("Respons Gemini kosong.");
-              return { text, provider: "Gemini" };
+              return { text, provider: validMedia.length ? "Gemini Vision" : "Gemini" };
             }
             if (prov === "OPENROUTER") {
-              updateActiveLoadingStatus("Menyusun via OpenRouter...");
-              return await callOpenRouterChat({ sysText, userPrompt, responseSchema });
+              updateActiveLoadingStatus(validMedia.length ? "Menganalisis visual via OpenRouter..." : "Menyusun via OpenRouter...");
+              return await callOpenRouterChat({ sysText, userPrompt, responseSchema, mediaParts: validMedia.length ? validMedia : null, timeoutMs: validMedia.length ? 35000 : 22000 });
             }
             if (prov === "CUSTOM") {
               if (hasNext && customAiCooldownUntil > Date.now()) {
@@ -2283,7 +2302,11 @@
                 continue;
               }
               updateActiveLoadingStatus("Menyusun via Custom AI...");
-              return await callCustomOpenAiChat({ sysText, userPrompt, responseSchema });
+              // Custom OpenAI-compatible (mis. Groq text-only) tetap dapat metadata teks bila vision tidak tersedia
+              const cxPrompt = validMedia.length
+                ? `${userPrompt}\n\n[Catatan: provider teks cadangan tidak menerima gambar langsung; analisis berbasis metadata, teks lampiran & konteks yang tersedia.]`
+                : userPrompt;
+              return await callCustomOpenAiChat({ sysText, userPrompt: cxPrompt, responseSchema });
             }
           } catch (err) {
             if (isUserCancelError(err)) throw err;
@@ -2306,6 +2329,7 @@
       async function callGeminiJson(prompt, responseSchema, options = {}) {
         const sysText = buildDirectorSystemInstruction(options.genreName || "", !!options.lightMode);
         const validateFn = typeof options.validate === "function" ? options.validate : null;
+        const mediaParts = Array.isArray(options.mediaParts) && options.mediaParts.length ? options.mediaParts : null;
         const parseAndCheck = (res) => {
           const parsed = extractJsonObject(res.text);
           if (isEchoedSchemaObject(parsed)) {
@@ -2319,7 +2343,7 @@
           }
           return parsed;
         };
-        const res = await callTextAiUnified({ sysText, userPrompt: prompt, responseSchema, taskTier: options.taskTier || "AUTO" });
+        const res = await callTextAiUnified({ sysText, userPrompt: prompt, responseSchema, taskTier: options.taskTier || "AUTO", mediaParts });
         try {
           const ok = parseAndCheck(res);
           if (typeof options.onProvider === "function") options.onProvider(res.provider || "AI");
@@ -2336,7 +2360,8 @@
             userPrompt: prompt,
             responseSchema,
             taskTier: failKey ? "HEAVY" : (options.taskTier || "AUTO"),
-            excludeProviders: retryExclude
+            excludeProviders: retryExclude,
+            mediaParts
           });
           const ok2 = parseAndCheck(retryRes);
           if (typeof options.onProvider === "function") options.onProvider(retryRes.provider || "AI");
@@ -20002,13 +20027,410 @@ INSTRUKSI KELUARAN:
         renderNjQueuePanel();
         renderViralCreatorPanel();
         renderNatureStudioPanel();
-        // ===== v2.66.0: Papan Cerita & Diskusi Ide AI (Beginner Consultation Board — FREE Hybrid AI + 0-Token Offline) =====
+        // ===== v2.67.0: Papan Cerita Multimodal (Link, Gambar, Video, Transkrip, Audio) & Bedah ATM Viral =====
         const IDEA_BOARD_QUICK_SAMPLES = [
           { label: "🗺️ Sejarah & Data 12 mnt", text: "Saya mau bikin video sejarah Perang Diponegoro lengkap dengan analisa data korban, jalur peta & kronologi tahun 1825-1830, durasi 12 menit untuk YouTube, render internal bergerak 100% dinamis." },
           { label: "✍️ Whiteboard Edukasi 3 mnt", text: "Video whiteboard spidol ala VideoScribe menjelaskan cara kerja inflasi dan dampaknya ke gaji bulanan dengan analogi sederhana, durasi 3 menit." },
           { label: "😂 Komedi Suami Istri 15 dtk", text: "Obrolan kocak suami istri tentang uang belanja bulanan habis gara-gara promo tanggal kembar, 15 detik vertikal Reels/TikTok." },
           { label: "🕵️ Misteri Investigasi 10 mnt", text: "Dokumenter misteri sejarah hilangnya kapal kuno di Selat Malaka lengkap dengan teori dan peta rute, 10 menit landscape." }
         ];
+        const IDEA_BOARD_ATM_SAMPLES = [
+          { label: "🔥 ATM Komedi Viral → Twist Baru", text: "Bedah video sampel saya ini (hook, ritme, alasan viral) lalu buat 3 ide twist baru yang lebih kocak, lebih ngena, dan tidak menjiplak!" },
+          { label: "🎬 Upgrade Sejarah / Dokumenter", text: "Analisa referensi ini untuk dijadikan dokumenter sejarah + data yang bergerak dinamis dan retensi tinggi di 30 detik pertama." },
+          { label: "⚡ Remake ke Reels 9:16", text: "Adaptasi materi referensi ini ke format vertikal 9:16 berdurasi 15–30 detik dengan hook 2 detik pertama yang kuat." }
+        ];
+
+        // Lampiran media berat (base64 gambar/keyframe) disimpan HANYA di RAM agar localStorage tidak penuh!
+        let ideaBoardAttachments = [];
+        let ideaBoardAttachBusy = false;
+        let ideaBoardAttachNote = "";
+        let ideaBoardDraft = "";
+        let ideaBoardLinkDraft = "";
+
+        function parseExternalVideoUrl(rawUrl) {
+          const clean = String(rawUrl || "").trim();
+          if (!clean) return { ok: false, error: "Link kosong." };
+          if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(clean) && !/^https?:\/\//i.test(clean)) {
+            return { ok: false, error: "Hanya link http:// atau https:// yang diizinkan." };
+          }
+          let u;
+          try {
+            u = new URL(/^https?:\/\//i.test(clean) ? clean : `https://${clean}`);
+          } catch {
+            return { ok: false, error: "Format link tidak valid." };
+          }
+          if (!["http:", "https:"].includes(u.protocol)) {
+            return { ok: false, error: "Hanya link http:// atau https:// yang diizinkan." };
+          }
+          const host = u.hostname.toLowerCase();
+          if (host === "localhost" || host.endsWith(".local") || host === "::1" || host.startsWith("[") || /^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)) {
+            return { ok: false, error: "Link alamat lokal/privat tidak diizinkan." };
+          }
+          let platform = "WEB";
+          let platformLabel = "Artikel / Web";
+          let videoId = "";
+          let thumbnailUrl = "";
+          let corsLimited = false;
+          if (/(?:youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(host) || host.includes("youtube.com")) {
+            platform = "YOUTUBE";
+            platformLabel = "YouTube";
+            if (host.includes("youtu.be")) videoId = u.pathname.replace(/^\/+/, "").split("/")[0];
+            else if (u.pathname.startsWith("/shorts/")) videoId = u.pathname.split("/")[2] || "";
+            else if (u.pathname.startsWith("/live/")) videoId = u.pathname.split("/")[2] || "";
+            else videoId = u.searchParams.get("v") || "";
+            videoId = videoId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16);
+            if (videoId) thumbnailUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+          } else if (/(?:facebook\.com|fb\.watch|fb\.com|m\.facebook\.com)$/.test(host) || host.includes("facebook.com")) {
+            platform = "FACEBOOK";
+            platformLabel = "Facebook / Reels";
+            corsLimited = true;
+          } else if (host.includes("instagram.com")) {
+            platform = "INSTAGRAM";
+            platformLabel = "Instagram / Reels";
+            corsLimited = true;
+          } else if (host.includes("tiktok.com")) {
+            platform = "TIKTOK";
+            platformLabel = "TikTok";
+          } else if (host === "x.com" || host.includes("twitter.com")) {
+            platform = "X";
+            platformLabel = "X / Twitter";
+            corsLimited = true;
+          }
+          const slugHint = decodeURIComponent((u.pathname || "").replace(/[/_-]+/g, " ")).replace(/\s+/g, " ").trim().slice(0, 120);
+          return {
+            ok: true,
+            url: u.toString(),
+            host,
+            platform,
+            platformLabel,
+            videoId,
+            thumbnailUrl,
+            corsLimited,
+            slugHint
+          };
+        }
+
+        function stripSubtitleTimestamps(rawText) {
+          return String(rawText || "")
+            .replace(/^WEBVTT.*$/gim, "")
+            .replace(/^\d+\s*$/gm, "")
+            .replace(/\d{1,2}:\d{2}:\d{2}[.,]\d{1,3}\s*-->\s*\d{1,2}:\d{2}:\d{2}[.,]\d{1,3}.*/g, "")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+        }
+
+        function summarizeAttachmentsForPrompt(atts) {
+          if (!Array.isArray(atts) || !atts.length) return "";
+          const lines = [];
+          atts.forEach((a, idx) => {
+            const n = idx + 1;
+            if (a.kind === "link") {
+              lines.push(`[SUMBER #${n} — LINK ${a.platformLabel}] URL: ${a.url}`);
+              if (a.title) lines.push(`  Judul: ${a.title}`);
+              if (a.author) lines.push(`  Channel/Pembuat: ${a.author}`);
+              if (a.textSnippet) lines.push(`  Isi/Ringkasan: ${a.textSnippet.slice(0, 2600)}`);
+              if (a.warning) lines.push(`  Catatan Akses: ${a.warning}`);
+            } else if (a.kind === "image") {
+              lines.push(`[SUMBER #${n} — GAMBAR] Nama: ${a.name} (${a.width}x${a.height}, rasio ≈ ${a.ratio || "-"}). Gambar dikirim via Vision.`);
+            } else if (a.kind === "video") {
+              lines.push(`[SUMBER #${n} — VIDEO SAMPEL] Nama: ${a.name} | Durasi: ${Math.round(a.durationSec || 0)} dtk | Resolusi: ${a.width}x${a.height} (rasio ${a.ratio}) | ${(a.frames || []).length} keyframe berurutan dikirim via Vision (awal → tengah → akhir).`);
+            } else if (a.kind === "doc") {
+              lines.push(`[SUMBER #${n} — DOKUMEN/TRANSKRIP] Nama: ${a.name} (${a.wordCount || 0} kata, estimasi baca ±${a.estSec || 0} dtk)`);
+              if (a.textSnippet) lines.push(`  Cuplikan Isi: ${a.textSnippet.slice(0, 3200)}`);
+            } else if (a.kind === "audio") {
+              lines.push(`[SUMBER #${n} — AUDIO REFERENSI] Nama: ${a.name} | Durasi: ${Math.round(a.durationSec || 0)} dtk | ${(a.sizeKb || 0)} KB (info ritme/durasi).`);
+            }
+          });
+          return lines.join("\n");
+        }
+
+        function collectIdeaBoardMediaParts(atts) {
+          const out = [];
+          (atts || []).forEach(a => {
+            if (a.kind === "image" && a.base64) {
+              out.push({ mimeType: a.mimeType || "image/jpeg", data: a.base64 });
+            } else if (a.kind === "video" && Array.isArray(a.frames)) {
+              a.frames.forEach(f => {
+                if (f && f.base64) out.push({ mimeType: "image/jpeg", data: f.base64 });
+              });
+            } else if (a.kind === "link" && a.base64) {
+              out.push({ mimeType: a.mimeType || "image/jpeg", data: a.base64 });
+            }
+          });
+          return out.slice(0, 6);
+        }
+
+        function inferRatioFromDims(w, h) {
+          if (!w || !h) return "16:9";
+          const r = w / h;
+          if (r <= 0.82) return "9:16";
+          if (r >= 1.22) return "16:9";
+          return "1:1";
+        }
+
+        function blobToBase64NoPrefix(blob) {
+          return new Promise((resolve, reject) => {
+            const fr = new FileReader();
+            fr.onload = () => {
+              const s = String(fr.result || "");
+              const idx = s.indexOf(",");
+              resolve(idx >= 0 ? s.slice(idx + 1) : s);
+            };
+            fr.onerror = () => reject(fr.error || new Error("Gagal membaca file."));
+            fr.readAsDataURL(blob);
+          });
+        }
+
+        async function compressImageFileToMediaPart(file, maxSide = 768, quality = 0.72) {
+          const objUrl = URL.createObjectURL(file);
+          try {
+            const img = await new Promise((resolve, reject) => {
+              const im = new Image();
+              im.onload = () => resolve(im);
+              im.onerror = () => reject(new Error("Gambar tidak bisa dibaca."));
+              im.src = objUrl;
+            });
+            const nw = img.naturalWidth || img.width || 1;
+            const nh = img.naturalHeight || img.height || 1;
+            const scale = Math.min(1, maxSide / Math.max(nw, nh));
+            const cw = Math.max(1, Math.round(nw * scale));
+            const ch = Math.max(1, Math.round(nh * scale));
+            const cv = document.createElement("canvas");
+            cv.width = cw; cv.height = ch;
+            cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
+            const dataUrl = cv.toDataURL("image/jpeg", quality);
+            const base64 = dataUrl.split(",")[1] || "";
+            return {
+              id: `img_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              kind: "image",
+              name: file.name || "gambar-tempel.jpg",
+              width: nw,
+              height: nh,
+              ratio: inferRatioFromDims(nw, nh),
+              mimeType: "image/jpeg",
+              base64,
+              previewUrl: dataUrl,
+              sizeKb: Math.round((base64.length * 0.75) / 1024)
+            };
+          } finally {
+            URL.revokeObjectURL(objUrl);
+          }
+        }
+
+        async function extractVideoSampleData(file, maxFrames = 6) {
+          if (file.size > 260 * 1024 * 1024) {
+            throw new Error("File video terlalu besar (>260 MB). Gunakan potongan klip sampel agar cepat.");
+          }
+          const objUrl = URL.createObjectURL(file);
+          const video = document.createElement("video");
+          video.muted = true;
+          video.playsInline = true;
+          video.preload = "auto";
+          video.crossOrigin = "anonymous";
+          try {
+            await new Promise((resolve, reject) => {
+              const timer = setTimeout(() => reject(new Error("Gagal memuat metadata video (timeout).")), 15000);
+              video.onloadedmetadata = () => { clearTimeout(timer); resolve(); };
+              video.onerror = () => { clearTimeout(timer); reject(new Error("Format video tidak didukung browser.")); };
+              video.src = objUrl;
+            });
+            const durationSec = Number(video.duration) || 0;
+            const width = video.videoWidth || 0;
+            const height = video.videoHeight || 0;
+            if (!width || !height) throw new Error("Dimensi video tidak terbaca.");
+            const ratio = inferRatioFromDims(width, height);
+            const count = durationSec >= 6 ? Math.min(maxFrames, 6) : Math.max(2, Math.min(4, Math.ceil(durationSec)));
+            const stops = [];
+            for (let i = 0; i < count; i++) {
+              const frac = count === 1 ? 0.2 : (0.04 + (i / (count - 1)) * 0.9);
+              stops.push(Math.max(0.15, Math.min(Math.max(0.15, durationSec - 0.25), durationSec * frac)));
+            }
+            const scale = Math.min(1, 560 / Math.max(width, height));
+            const cw = Math.max(1, Math.round(width * scale));
+            const ch = Math.max(1, Math.round(height * scale));
+            const cv = document.createElement("canvas");
+            cv.width = cw; cv.height = ch;
+            const ctx = cv.getContext("2d");
+            const frames = [];
+            for (const t of stops) {
+              await new Promise((resolve) => {
+                let done = false;
+                const finish = () => { if (!done) { done = true; resolve(); } };
+                const tm = setTimeout(finish, 2600);
+                video.onseeked = () => { clearTimeout(tm); finish(); };
+                try { video.currentTime = t; } catch { clearTimeout(tm); finish(); }
+              });
+              try {
+                ctx.drawImage(video, 0, 0, cw, ch);
+                const dataUrl = cv.toDataURL("image/jpeg", 0.66);
+                frames.push({ sec: Math.round(t * 10) / 10, previewUrl: dataUrl, base64: dataUrl.split(",")[1] || "" });
+              } catch {}
+            }
+            return {
+              id: `vid_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              kind: "video",
+              name: file.name || "sample-video.mp4",
+              durationSec,
+              width,
+              height,
+              ratio,
+              sizeKb: Math.round(file.size / 1024),
+              frames
+            };
+          } finally {
+            try { video.pause(); video.removeAttribute("src"); video.load(); } catch {}
+            URL.revokeObjectURL(objUrl);
+          }
+        }
+
+        async function readTextSourceFile(file) {
+          const raw = await file.text();
+          const isSub = /\.(srt|vtt)$/i.test(file.name || "");
+          const clean = (isSub ? stripSubtitleTimestamps(raw) : raw).replace(/\r\n/g, "\n").trim();
+          const wordCount = clean ? clean.split(/\s+/).filter(Boolean).length : 0;
+          const estSec = Math.round(wordCount / 2.4);
+          return {
+            id: `doc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            kind: "doc",
+            name: file.name || "referensi.txt",
+            sizeKb: Math.max(1, Math.round(file.size / 1024)),
+            wordCount,
+            estSec,
+            textSnippet: clean.slice(0, 4500)
+          };
+        }
+
+        async function readAudioSourceMeta(file) {
+          const objUrl = URL.createObjectURL(file);
+          const audio = document.createElement("audio");
+          audio.preload = "metadata";
+          let durationSec = 0;
+          try {
+            durationSec = await new Promise((resolve) => {
+              const tm = setTimeout(() => resolve(0), 6000);
+              audio.onloadedmetadata = () => { clearTimeout(tm); resolve(Number(audio.duration) || 0); };
+              audio.onerror = () => { clearTimeout(tm); resolve(0); };
+              audio.src = objUrl;
+            });
+          } finally {
+            try { audio.removeAttribute("src"); } catch {}
+            URL.revokeObjectURL(objUrl);
+          }
+          return {
+            id: `aud_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            kind: "audio",
+            name: file.name || "audio.mp3",
+            durationSec,
+            sizeKb: Math.max(1, Math.round(file.size / 1024))
+          };
+        }
+
+        async function fetchTimeoutText(url, timeoutMs = 8500) {
+          const ctrl = new AbortController();
+          const tm = setTimeout(() => ctrl.abort(), timeoutMs);
+          try {
+            const res = await fetch(url, { signal: ctrl.signal, credentials: "omit" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.text();
+          } finally {
+            clearTimeout(tm);
+          }
+        }
+
+        async function tryFetchUrlThumbBase64(thumbUrl) {
+          if (!thumbUrl) return "";
+          try {
+            const ctrl = new AbortController();
+            const tm = setTimeout(() => ctrl.abort(), 5000);
+            const res = await fetch(thumbUrl, { signal: ctrl.signal, credentials: "omit" });
+            clearTimeout(tm);
+            if (!res.ok) return "";
+            const blob = await res.blob();
+            if (blob.size > 450 * 1024) return "";
+            return await blobToBase64NoPrefix(blob);
+          } catch {
+            return "";
+          }
+        }
+
+        async function analyzeExternalUrlSource(rawUrl) {
+          const info = parseExternalVideoUrl(rawUrl);
+          if (!info.ok) throw new Error(info.error);
+          const item = {
+            id: `lnk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            kind: "link",
+            url: info.url,
+            platform: info.platform,
+            platformLabel: info.platformLabel,
+            previewUrl: info.thumbnailUrl || "",
+            title: "",
+            author: "",
+            textSnippet: "",
+            warning: "",
+            base64: "",
+            mimeType: "image/jpeg"
+          };
+
+          if (info.platform === "YOUTUBE") {
+            try {
+              const rawJson = await fetchTimeoutText(`https://www.youtube.com/oembed?url=${encodeURIComponent(info.url)}&format=json`, 7000);
+              const d = JSON.parse(rawJson);
+              if (d.title) item.title = String(d.title).trim();
+              if (d.author_name) item.author = String(d.author_name).trim();
+              if (d.thumbnail_url && !item.previewUrl) item.previewUrl = String(d.thumbnail_url);
+            } catch {
+              try {
+                const rawJson = await fetchTimeoutText(`https://noembed.com/embed?url=${encodeURIComponent(info.url)}`, 7000);
+                const d = JSON.parse(rawJson);
+                if (d.title) item.title = String(d.title).trim();
+                if (d.author_name) item.author = String(d.author_name).trim();
+              } catch {}
+            }
+            if (item.previewUrl) {
+              item.base64 = await tryFetchUrlThumbBase64(item.previewUrl);
+            }
+            if (!item.title) {
+              item.warning = "Judul YouTube belum terbaca otomatis (koneksi/CORS). Tempel judul/transkrip agar analisa makin tajam.";
+            }
+            return item;
+          }
+
+          if (info.platform === "TIKTOK") {
+            try {
+              const rawJson = await fetchTimeoutText(`https://noembed.com/embed?url=${encodeURIComponent(info.url)}`, 7000);
+              const d = JSON.parse(rawJson);
+              if (d.title) item.title = String(d.title).trim();
+              if (d.author_name) item.author = String(d.author_name).trim();
+              if (d.thumbnail_url) item.previewUrl = String(d.thumbnail_url);
+            } catch {}
+            if (!item.title) {
+              item.warning = "TikTok membatasi baca otomatis di browser. Tempel caption, upload screenshot, atau upload video sampel agar AI bisa membedah penuh!";
+            }
+            return item;
+          }
+
+          if (info.corsLimited) {
+            item.warning = `${info.platformLabel} memblokir baca otomatis dari browser (CORS/login). Cara paling akurat: upload video sampel (.mp4), tempel screenshot (Ctrl+V), atau paste caption/transkrip di kotak pesan!`;
+            if (info.slugHint) item.title = info.slugHint;
+            return item;
+          }
+
+          // General article / web URL via free public CORS reader (r.jina.ai)
+          try {
+            const md = await fetchTimeoutText(`https://r.jina.ai/${info.url}`, 9500);
+            const clean = String(md || "").trim();
+            if (clean) {
+              const mTitle = clean.match(/^Title:\s*(.+)$/m);
+              if (mTitle) item.title = mTitle[1].trim().slice(0, 180);
+              item.textSnippet = clean.slice(0, 4200);
+            }
+          } catch {
+            item.warning = "Situs membatasi baca otomatis (CORS). Anda bisa copy-paste teks artikelnya ke kotak chat atau lampirkan file .txt/.md.";
+          }
+          if (!item.title && info.slugHint) item.title = info.slugHint;
+          return item;
+        }
 
         function loadIdeaBoardState() {
           try {
@@ -20018,18 +20440,20 @@ INSTRUKSI KELUARAN:
               if (p && typeof p === "object") {
                 return {
                   open: p.open !== false,
+                  mode: p.mode === "ATM_VIRAL" ? "ATM_VIRAL" : "CONSULT",
                   messages: Array.isArray(p.messages) ? p.messages.slice(-12) : [],
                   rec: p.rec && typeof p.rec === "object" ? p.rec : null
                 };
               }
             }
           } catch {}
-          return { open: true, messages: [], rec: null };
+          return { open: true, mode: "CONSULT", messages: [], rec: null };
         }
         function saveIdeaBoardState(st) {
           try {
             const compact = {
               open: !!st.open,
+              mode: st.mode === "ATM_VIRAL" ? "ATM_VIRAL" : "CONSULT",
               messages: (st.messages || []).slice(-12),
               rec: st.rec || null
             };
@@ -20039,26 +20463,69 @@ INSTRUKSI KELUARAN:
         let ideaBoardState = loadIdeaBoardState();
         let ideaBoardBusy = false;
 
-        function buildLocalIdeaBoardRecommendation(allText, prevRec = null) {
+        function buildLocalViralAtmAnalysis(rec, sourceSummary) {
+          const baseHook = rec.ratio === "9:16"
+            ? "Buka langsung dengan konflik/pertanyaan tajam di 0–2 detik tanpa intro."
+            : "Buka dengan angka mengejutkan / misteri utama dalam 5 detik pertama.";
+          const durTxt = rec.customSec ? `${rec.customSec} dtk` : `${rec.durationMin} menit`;
+          const hasMedia = !!String(sourceSummary || "").trim();
+          return {
+            viralHook: hasMedia ? "Analisis cepat lokal mendeteksi referensi terlampir — aktifkan Gemini Key agar AI Vision membedah hook visual detik demi detik." : baseHook,
+            visualPacing: rec.houseId === "WHITEBOARD"
+              ? "Goresan tangan Ink→Warna dengan Virtual Camera pan/zoom tiap 2–4 detik."
+              : (rec.cameraMotion === "DYNAMIC_DOCU" ? "Pergerakan kamera 4 arah + perubahan visual tiap 6–10 detik." : "Potongan cepat antar ekspresi & punchline (tektokan rapi)."),
+            whyItWorks: "Pola berhasil karena menggabungkan situasi dekat dengan penonton + rasa penasaran di awal + penutup yang memicu komentar/share.",
+            upgradeGap: "Bisa dinaikkan nilainya dengan hook 2 detik lebih tegas, kualitas audio/ambience jernih, visual lebih konsisten, dan pesan penutup yang menancap.",
+            twists: [
+              {
+                label: "Twist 1: Balik Sudut Pandang (POV Baru)",
+                title: `Versi Segar: ${rec.titleSuggestion || "Ide Upgrade"} (Sudut Pandang Tak Terduga)`,
+                hook: "Bagaimana kalau ternyata yang salah bukan seperti yang kita kira selama ini?",
+                angle: "Ubah siapa yang bercerita atau membalik asumsi awal agar terasa 100% orisinal namun tetap relevan."
+              },
+              {
+                label: "Twist 2: Escalation / Taruhan Lebih Tinggi",
+                title: `Versi Tajam: ${rec.titleSuggestion || "Ide Upgrade"} (Fakta & Dampak Nyata)`,
+                hook: "Ini detail kecil yang jarang dibahas — tapi dampaknya jauh lebih besar!",
+                angle: "Tambahkan kontras sebelum vs sesudah atau angka fakta konkret di tengah alur."
+              },
+              {
+                label: "Twist 3: Versi Ringkas Viral (" + durTxt + ")",
+                title: `Versi Cepat: ${rec.titleSuggestion || "Ide Upgrade"} (Punchline Kuat)`,
+                hook: "Cuma butuh beberapa detik untuk sadar kenapa hal ini sering terjadi...",
+                angle: "Buang basa-basi pembuka, langsung masuk ke klimaks/twist dan akhiri dengan pertanyaan pemicu komentar."
+              }
+            ],
+            selectedTwistIdx: 0
+          };
+        }
+
+        function buildLocalIdeaBoardRecommendation(allText, prevRec = null, opts = {}) {
           const t = String(allText || "").toLowerCase();
           const has = (re) => re.test(t);
+          const atmMode = opts.mode === "ATM_VIRAL" || prevRec?.mode === "ATM_VIRAL";
 
-          // Detect target duration in minutes/seconds
+          // Detect target duration in minutes/seconds (or sample video attachment!)
           let totalMin = null;
           let customSec = null;
           const mMin = t.match(/(\d{1,2})\s*(?:menit|mnt|min)/);
           const mSec = t.match(/(\d{1,3})\s*(?:detik|dtk|sec)/);
           if (mMin) totalMin = Math.max(1, Math.min(30, parseInt(mMin[1], 10)));
           else if (mSec) customSec = Math.max(10, Math.min(600, parseInt(mSec[1], 10)));
+          else if (opts.detectedDurationSec && opts.detectedDurationSec >= 10) {
+            if (opts.detectedDurationSec <= 90) customSec = Math.min(600, Math.round(opts.detectedDurationSec));
+            else totalMin = Math.max(1, Math.min(30, Math.round(opts.detectedDurationSec / 60)));
+          }
 
-          // Detect aspect ratio
-          let ratio = prevRec?.ratio || "16:9";
+          // Detect aspect ratio (text overrides detected video/image ratio)
+          let ratio = opts.detectedRatio || prevRec?.ratio || "16:9";
           if (has(/\b(9:16|vertikal|reels|tiktok|shorts|hp|portrait)\b/)) ratio = "9:16";
           else if (has(/\b(1:1|kotak|square|feed)\b/)) ratio = "1:1";
           else if (has(/\b(16:9|landscape|youtube|yt|lebar|dokumenter|panjang)\b/)) ratio = "16:9";
 
           // Detect production house & exact matching catalogs
           let rec = {
+            mode: atmMode ? "ATM_VIRAL" : "CONSULT",
             houseId: "DAKWAH",
             format: "MOVIE_STORYTELLING",
             genreId: "islamic",
@@ -20079,7 +20546,8 @@ INSTRUKSI KELUARAN:
             titleSuggestion: "",
             reason: "",
             renderTip: "",
-            roadmap: []
+            roadmap: [],
+            atm: null
           };
 
           if (has(/\b(sejarah|peristiwa|kerajaan|perang|kolonial|diponegoro|majapahit|sriwijaya|atlas|peta|jalur rempah|kronologi|data|grafik|statistik|analisa|analisis)\b/)) {
@@ -20091,7 +20559,7 @@ INSTRUKSI KELUARAN:
               genreId: isData && !has(/\b(peta|perang|kerajaan|jalur|diponegoro)\b/) ? "data_storytelling" : "history_map",
               styleId: isData && !has(/\b(peta|atlas|kerajaan|jalur)\b/) ? "data_storytelling" : "historical_map",
               directorId: "MAP_HISTORY",
-              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : "16:9",
+              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : (opts.detectedRatio || "16:9"),
               durationMin: totalMin || (has(/\b(panjang|10|12|15|20)\b/) ? 10 : 5),
               cameraMotion: "DYNAMIC_DOCU",
               wbTheme: "PARCHMENT_MAP",
@@ -20109,7 +20577,7 @@ INSTRUKSI KELUARAN:
               genreId: isChalk ? "chalkboard" : (has(/\b(inflasi|uang|gaji|finansial|investasi)\b/) ? "explainer_concept" : "whiteboard_animation"),
               styleId: isChalk ? "blackboard_chalk" : (isPencil ? "pencil_speedpaint" : "whiteboard_marker"),
               directorId: "WHITEBOARD_SCRIBE",
-              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : "16:9",
+              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : (opts.detectedRatio || "16:9"),
               durationMin: totalMin || 3,
               cameraMotion: isChalk ? "CHALK_BLACKBOARD_DRAW" : (isPencil ? "PENCIL_SKETCH_DRAW" : "WHITEBOARD_DRAW"),
               wbTheme: isChalk ? "BLACKBOARD" : (isPencil ? "CREAM_SKETCH" : "WHITEBOARD"),
@@ -20126,7 +20594,7 @@ INSTRUKSI KELUARAN:
               genreId: "drama_slice_comedy",
               styleId: "cinematic",
               directorId: "VIRAL_HOOK",
-              ratio: "9:16",
+              ratio: has(/\b(16:9|landscape|youtube)\b/) ? "16:9" : "9:16",
               durationMin: 1,
               customSec: customSec || 15,
               cameraMotion: "AUTO",
@@ -20140,7 +20608,7 @@ INSTRUKSI KELUARAN:
               genreId: "mystery",
               styleId: "noir_comic",
               directorId: "INTIMATE",
-              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : "16:9",
+              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : (opts.detectedRatio || "16:9"),
               durationMin: totalMin || 10,
               cameraMotion: "DYNAMIC_DOCU",
               reason: "Kisah misteri/investigasi panjang paling kuat dengan Rumah 'Misteri & Kisah Malam' + gaya 'Komik Noir B&W' + gerak 'Dokumenter Dinamis' yang membangun ketegangan perlahan."
@@ -20153,7 +20621,7 @@ INSTRUKSI KELUARAN:
               genreId: "personal_finance",
               styleId: "editorial_explainer",
               directorId: "EXPLAINER_DATA",
-              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : "16:9",
+              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : (opts.detectedRatio || "16:9"),
               durationMin: totalMin || 5,
               cameraMotion: "DYNAMIC_DOCU",
               dataOverlayEnabled: true,
@@ -20167,7 +20635,7 @@ INSTRUKSI KELUARAN:
               genreId: "relaxation_meditation",
               styleId: "cinematic",
               directorId: "AUTO",
-              ratio: ratio,
+              ratio,
               durationMin: totalMin || 5,
               cameraMotion: "DYNAMIC_DOCU",
               reason: "Mode 'Nature & Desa' + 'Pure Ambient / Zero-VO' cocok untuk visual tenang tanpa narator dengan ambience suara alam seamless."
@@ -20175,14 +20643,15 @@ INSTRUKSI KELUARAN:
           } else {
             rec = {
               ...rec,
-              houseId: prevRec?.houseId || "DAKWAH",
-              format: prevRec?.format || "MOVIE_STORYTELLING",
-              genreId: prevRec?.genreId || "islamic",
+              houseId: prevRec?.houseId || (ratio === "9:16" ? "VIRAL" : "DAKWAH"),
+              format: prevRec?.format || (ratio === "9:16" ? "DIALOGUE" : "MOVIE_STORYTELLING"),
+              genreId: prevRec?.genreId || (ratio === "9:16" ? "drama_slice_comedy" : "islamic"),
               styleId: prevRec?.styleId || "cinematic",
-              ratio: ratio,
+              ratio,
               durationMin: totalMin || prevRec?.durationMin || 3,
+              customSec: customSec || prevRec?.customSec || null,
               cameraMotion: has(/\b(dinamis|bergerak)\b/) ? "DYNAMIC_DOCU" : (prevRec?.cameraMotion || "DYNAMIC_DOCU"),
-              reason: "Setelan aman serbaguna dipilih otomatis — ceritakan lebih detail (mis. durasi, gaya whiteboard/sejarah/komedi, rasio 16:9/9:16) agar rekomendasi makin presisi!"
+              reason: "Setelan aman serbaguna dipilih otomatis — lampirkan video sampel/gambar/link atau ceritakan detail gaya & durasi agar rekomendasi makin tajam!"
             };
           }
 
@@ -20201,28 +20670,47 @@ INSTRUKSI KELUARAN:
               : `Durasi ringan (±${effSec} dtk): aman langsung Export MP4 HD Tajam di browser!`;
 
           const lastUserMsg = String((ideaBoardState.messages || []).filter(m => m.role === "user").slice(-1)[0]?.text || allText).trim();
-          rec.titleSuggestion = lastUserMsg.slice(0, 140);
+          rec.titleSuggestion = lastUserMsg.replace(/\s+/g, " ").slice(0, 140);
           rec.roadmap = [
-            "1. Terapkan rekomendasi preset di bawah (semua opsi manual tetap bebas diubah).",
-            `2. Isi/poles Judul & Generate Storyboard (${rec.customSec ? rec.customSec + " dtk" : rec.durationMin + " mnt • " + Math.ceil((rec.durationMin * 60) / 10) + " scene"}).`,
+            "1. Pilih twist ide terbaik (bila mode Bedah & ATM Viral) lalu klik Terapkan.",
+            `2. Generate Storyboard (${rec.customSec ? rec.customSec + " dtk" : rec.durationMin + " mnt • " + Math.ceil((rec.durationMin * 60) / 10) + " scene"}).`,
             rec.houseId === "WHITEBOARD"
               ? "3. Generate gambar sketsa via FLUX/Gemini (Guard otomatis mode ilustrasi, bukan foto)."
-              : "3. Generate visual per bab (atau upload peta/infografis milik sendiri).",
+              : "3. Generate visual per scene/bab (bisa pakai referensi gaya sampel).",
             "4. Generate Audio VO / TTS & aktifkan Ambience/SFX ringan di tab Audio.",
             "5. Cek Live Preview → Export MP4 internal browser (default bersih tanpa Subtitle/Overlay)."
           ];
+          if (atmMode) rec.atm = buildLocalViralAtmAnalysis(rec, opts.sourceSummary || "");
           return rec;
         }
 
         async function consultIdeaBoardAI(userText) {
           const clean = String(userText || "").trim();
-          if (!clean || ideaBoardBusy) return;
-          ideaBoardState.messages.push({ role: "user", text: clean });
+          const hasAtt = ideaBoardAttachments.length > 0;
+          if ((!clean && !hasAtt) || ideaBoardBusy) return;
+
+          const attSummary = summarizeAttachmentsForPrompt(ideaBoardAttachments);
+          const mediaParts = collectIdeaBoardMediaParts(ideaBoardAttachments);
+          const firstVid = ideaBoardAttachments.find(a => a.kind === "video");
+          const firstImg = ideaBoardAttachments.find(a => a.kind === "image");
+          const detectedRatio = firstVid?.ratio || firstImg?.ratio || null;
+          const detectedDurationSec = firstVid?.durationSec || null;
+          const userLabel = clean || (ideaBoardState.mode === "ATM_VIRAL" ? "Bedah & buatkan 3 ide ATM Viral dari lampiran ini!" : "Analisis lampiran ini & rekomendasikan paket produksi terbaik!");
+          const attBadgeTxt = hasAtt ? ` [${ideaBoardAttachments.length} lampiran: ${ideaBoardAttachments.map(a => a.kind === "video" ? `🎬${a.name}` : a.kind === "image" ? `🖼${a.name}` : a.kind === "link" ? `🔗${a.platformLabel}` : a.kind === "doc" ? `📄${a.name}` : `🎙${a.name}`).join(", ")}]` : "";
+
+          ideaBoardState.messages.push({ role: "user", text: `${userLabel}${attBadgeTxt}` });
+          ideaBoardDraft = "";
           ideaBoardBusy = true;
           renderIdeaBoardPanel();
 
           const allConv = ideaBoardState.messages.map(m => `${m.role === "user" ? "USER" : "AI"}: ${m.text}`).join("\n");
-          const fallbackRec = buildLocalIdeaBoardRecommendation(allConv, ideaBoardState.rec);
+          const isAtm = ideaBoardState.mode === "ATM_VIRAL";
+          const fallbackRec = buildLocalIdeaBoardRecommendation(`${allConv}\n${attSummary}`, ideaBoardState.rec, {
+            mode: isAtm ? "ATM_VIRAL" : "CONSULT",
+            detectedRatio,
+            detectedDurationSec,
+            sourceSummary: attSummary
+          });
 
           let finalReply = fallbackRec.reason;
           let finalRec = fallbackRec;
@@ -20238,10 +20726,23 @@ INSTRUKSI KELUARAN:
               const validFormats = VIDEO_FORMATS.map(f => f.id).join(", ");
               const validStyles = VISUAL_STYLES_16.map(s => s.id).join(", ");
               const validGenres = VIDEO_GENRES.map(g => g.id).slice(0, 60).join(", ");
-              const prompt = `Anda adalah Produser & Sutradara AI ramah pemula untuk aplikasi TKS Studio (Web Statis GRATIS).
-Analisis percakapan ide video pengguna di bawah, lalu berikan saran ringkas bahasa Indonesia + konfigurasi preset JSON paling tepat.
+              const atmBlock = isAtm
+                ? `\nMODE KHUSUS: BEDAH & ATM VIRAL (Amati, Tiru, Modifikasi — DILARANG menjiplak mentah!).
+Wajib isi objek "atm" berisi:
+- "viralHook": bedah hook 0–3 detik pertama dari sampel/ide (apa yang bikin berhenti scroll).
+- "visualPacing": gaya visual, warna, framing, ritme cut/gerak kamera yang terlihat dari gambar/keyframe/deskripsi.
+- "whyItWorks": alasan psikologis/emosi mengapa format ini mudah viral.
+- "upgradeGap": 1–2 kelemahan sampel yang bisa kita perbaiki agar hasil TKS Studio LEBIH BAGUS dari aslinya.
+- "twists": TEPAT 3 ide baru berbeda (ATM) dengan sudut unik: [{ "label": "Twist 1: ...", "title": "Judul menarik", "hook": "Hook 0–3 dtk baru", "angle": "Kenapa ini berbeda & lebih viral" }, ...].`
+                : `\nJika pengguna melampirkan gambar/video/link, jelaskan juga pengamatan visual/isi yang Anda baca di field "reply".`;
+              const prompt = `Anda adalah Produser Kreatif, Ahli Retensi Viral & Sutradara AI untuk aplikasi TKS Studio (Web Statis GRATIS).
+Analisis percakapan ide video${hasAtt ? " + SELURUH SUMBER LAMPIRAN (link, dokumen, gambar, dan/atau urutan keyframe video sampel dari awal→akhir)" : ""} di bawah, lalu berikan saran bahasa Indonesia ramah pemula + konfigurasi preset JSON paling tepat.
+
 Percakapan:
 ${allConv}
+${attSummary ? `\nData Sumber Lampiran:\n${attSummary}` : ""}
+${mediaParts.length ? `\n${mediaParts.length} gambar/keyframe visual ikut dilampirkan — amati warna, pencahayaan, komposisi, karakter, teks di layar, dan ritme antar-frame secara nyata!` : ""}
+${atmBlock}
 
 Nilai valid:
 - houseId: [${validHouses}]
@@ -20254,21 +20755,26 @@ Nilai valid:
 
 Kembalikan HANYA JSON valid:
 {
-  "reply": "Penjelasan ramah pemula 2-4 kalimat mengapa setelan ini terbaik & tips produksi praktis.",
+  "reply": "Penjelasan ramah pemula 2-5 kalimat berisi temuan dari lampiran/ide & mengapa setelan ini terbaik.",
   "houseId": "...",
   "format": "...",
   "genreId": "...",
   "styleId": "...",
-  "ratio": "16:9",
+  "ratio": "${detectedRatio || "16:9"}",
   "durationMin": 10,
   "customSec": 0,
   "cameraMotion": "DYNAMIC_DOCU",
-  "dataOverlayEnabled": true,
+  "dataOverlayEnabled": false,
   "subtitleEnabled": false,
   "titleSuggestion": "Judul video ringkas & menarik",
-  "roadmap": ["1. ...", "2. ...", "3. ...", "4. ...", "5. ..."]
+  "roadmap": ["1. ...", "2. ...", "3. ...", "4. ...", "5. ..."]${isAtm ? `,\n  "atm": { "viralHook": "...", "visualPacing": "...", "whyItWorks": "...", "upgradeGap": "...", "twists": [{ "label": "Twist 1: ...", "title": "...", "hook": "...", "angle": "..." }] }` : ""}
 }`;
-              const parsed = await callGeminiJson(prompt, null, { lightMode: true, taskTier: "LIGHT", onProvider: (p) => { usedProvider = p || "AI"; } });
+              const parsed = await callGeminiJson(prompt, null, {
+                lightMode: true,
+                taskTier: mediaParts.length ? "HEAVY" : "LIGHT",
+                mediaParts: mediaParts.length ? mediaParts : null,
+                onProvider: (p) => { usedProvider = p || "AI"; }
+              });
               if (parsed && typeof parsed === "object") {
                 if (parsed.reply) finalReply = String(parsed.reply).trim();
                 const okHouse = PRODUCTION_HOUSES.some(h => h.id === parsed.houseId) ? parsed.houseId : fallbackRec.houseId;
@@ -20277,10 +20783,32 @@ Kembalikan HANYA JSON valid:
                 const okStyle = VISUAL_STYLES_16.some(s => s.id === parsed.styleId) ? parsed.styleId : fallbackRec.styleId;
                 const okRatio = ["16:9", "9:16", "1:1"].includes(parsed.ratio) ? parsed.ratio : fallbackRec.ratio;
                 const okMot = CAMERA_MOTIONS.some(m => m.id === parsed.cameraMotion) ? parsed.cameraMotion : fallbackRec.cameraMotion;
-                const cSec = Number(parsed.customSec) >= 10 ? Math.min(600, Math.round(Number(parsed.customSec))) : null;
+                const cSec = Number(parsed.customSec) >= 10 ? Math.min(600, Math.round(Number(parsed.customSec))) : (fallbackRec.customSec || null);
                 const dMin = Math.max(1, Math.min(30, Number(parsed.durationMin) || fallbackRec.durationMin));
+                let atmData = null;
+                if (isAtm) {
+                  const pAtm = parsed.atm && typeof parsed.atm === "object" ? parsed.atm : null;
+                  const fbAtm = fallbackRec.atm || buildLocalViralAtmAnalysis(fallbackRec, attSummary);
+                  const twists = pAtm && Array.isArray(pAtm.twists) && pAtm.twists.length
+                    ? pAtm.twists.slice(0, 3).map((tw, i) => ({
+                        label: String(tw?.label || `Twist ${i + 1}`).slice(0, 70),
+                        title: String(tw?.title || parsed.titleSuggestion || fallbackRec.titleSuggestion).slice(0, 140),
+                        hook: String(tw?.hook || "").slice(0, 220),
+                        angle: String(tw?.angle || "").slice(0, 280)
+                      }))
+                    : fbAtm.twists;
+                  atmData = {
+                    viralHook: String(pAtm?.viralHook || fbAtm.viralHook).slice(0, 320),
+                    visualPacing: String(pAtm?.visualPacing || fbAtm.visualPacing).slice(0, 320),
+                    whyItWorks: String(pAtm?.whyItWorks || fbAtm.whyItWorks).slice(0, 320),
+                    upgradeGap: String(pAtm?.upgradeGap || fbAtm.upgradeGap).slice(0, 320),
+                    twists,
+                    selectedTwistIdx: 0
+                  };
+                }
                 finalRec = {
                   ...fallbackRec,
+                  mode: isAtm ? "ATM_VIRAL" : "CONSULT",
                   houseId: okHouse,
                   format: okFmt,
                   genreId: okGenre,
@@ -20291,9 +20819,10 @@ Kembalikan HANYA JSON valid:
                   cameraMotion: okMot,
                   dataOverlayEnabled: typeof parsed.dataOverlayEnabled === "boolean" ? parsed.dataOverlayEnabled : fallbackRec.dataOverlayEnabled,
                   subtitleEnabled: parsed.subtitleEnabled === true,
-                  titleSuggestion: String(parsed.titleSuggestion || fallbackRec.titleSuggestion).slice(0, 140),
+                  titleSuggestion: String((atmData?.twists?.[0]?.title) || parsed.titleSuggestion || fallbackRec.titleSuggestion).slice(0, 140),
                   reason: finalReply,
-                  roadmap: Array.isArray(parsed.roadmap) && parsed.roadmap.length ? parsed.roadmap.slice(0, 6).map(String) : fallbackRec.roadmap
+                  roadmap: Array.isArray(parsed.roadmap) && parsed.roadmap.length ? parsed.roadmap.slice(0, 6).map(String) : fallbackRec.roadmap,
+                  atm: atmData
                 };
                 const effSec = finalRec.customSec || finalRec.durationMin * 60;
                 finalRec.renderTip = effSec >= 600
@@ -20316,9 +20845,7 @@ Kembalikan HANYA JSON valid:
 
         function applyIdeaBoardRecommendation(rec) {
           if (!rec) return;
-          // 1. Apply Production House baseline (never locks manual options!)
           switchProductionHouse(rec.houseId || "DAKWAH", true);
-          // 2. Apply recommended Format / Genre / Visual Style / Director / Ratio / Duration
           if (VIDEO_FORMATS.some(f => f.id === rec.format)) state.videoFormat = rec.format;
           const g = VIDEO_GENRES.find(x => x.id === rec.genreId);
           if (g) { state.videoGenre = g; state.genreGroup = g.group || "ALL"; }
@@ -20337,7 +20864,6 @@ Kembalikan HANYA JSON valid:
               || DURATION_OPTIONS.reduce((best, cur) => Math.abs(cur.minutes - rec.durationMin) < Math.abs(best.minutes - rec.durationMin) ? cur : best, DURATION_OPTIONS[0]);
             if (dm) state.videoDuration = { ...dm, sceneCount: Math.ceil((dm.minutes * 60) / (state.defaultSceneDurationSec || 10)) };
           }
-          // 3. Apply Whiteboard V2 & Render Motion settings (Clean default preserved!)
           const wb = getWhiteboardStudio();
           if (rec.wbTheme) wb.themeId = rec.wbTheme;
           if (rec.wbTool) wb.toolId = rec.wbTool;
@@ -20356,10 +20882,16 @@ Kembalikan HANYA JSON valid:
             state.defaultSceneOptions.kineticTypography = !!rec.kineticTypography;
           }
 
-          // 4. Prefill Topic/Title textarea cleanly
+          // Prefill Judul/Topik + Hook + DNA Upgrade (bila mode Bedah & ATM Viral)
           const titleEl = document.getElementById("videoTitle");
-          if (titleEl && rec.titleSuggestion) {
-            titleEl.value = rec.titleSuggestion;
+          if (titleEl) {
+            const selTwist = rec.atm?.twists?.[rec.atm.selectedTwistIdx || 0];
+            if (selTwist) {
+              const brief = `${selTwist.title}\nHook 0–3 dtk: ${selTwist.hook}\nSudut Baru (ATM): ${selTwist.angle}${rec.atm?.upgradeGap ? `\nUpgrade dari sampel: ${rec.atm.upgradeGap}` : ""}`;
+              titleEl.value = brief.slice(0, 700);
+            } else if (rec.titleSuggestion) {
+              titleEl.value = rec.titleSuggestion;
+            }
             titleEl.dispatchEvent(new Event("input", { bubbles: true }));
           }
 
@@ -20368,14 +20900,105 @@ Kembalikan HANYA JSON valid:
           renderWhiteboardStudioPanel();
           if (typeof renderPresetSummaryBox === "function") renderPresetSummaryBox();
           if (state.currentStoryboard) drawRenderPreview(state.currentStoryboard);
-          showToast("✓ Rekomendasi diterapkan! Semua preset & opsi manual di bawah tetap bebas Anda ubah.");
+          showToast(rec.atm ? "🔥 Preset + Brief Twist ATM diterapkan! Klik Generate untuk mulai produksi." : "✓ Rekomendasi diterapkan! Semua preset & opsi manual di bawah tetap bebas Anda ubah.");
           const targetBox = document.getElementById("productionHouseBar");
           if (targetBox && targetBox.scrollIntoView) targetBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        async function handleIdeaBoardFiles(fileList) {
+          const files = Array.from(fileList || []);
+          if (!files.length || ideaBoardAttachBusy) return;
+          ideaBoardAttachBusy = true;
+          ideaBoardAttachNote = "Memproses lampiran di browser (gratis & privat, tidak diunggah ke server)...";
+          renderIdeaBoardPanel();
+          const errs = [];
+          try {
+            for (const f of files) {
+              if (ideaBoardAttachments.length >= 6) {
+                errs.push("Maksimal 6 lampiran sekaligus agar AI cepat.");
+                break;
+              }
+              const type = String(f.type || "").toLowerCase();
+              const name = String(f.name || "").toLowerCase();
+              try {
+                if (type.startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp)$/.test(name)) {
+                  const imgItem = await compressImageFileToMediaPart(f);
+                  ideaBoardAttachments.push(imgItem);
+                } else if (type.startsWith("video/") || /\.(mp4|webm|mov|m4v)$/.test(name)) {
+                  ideaBoardAttachNote = `Mengambil keyframe dari "${f.name}"...`;
+                  renderIdeaBoardPanel();
+                  const vidItem = await extractVideoSampleData(f, 6);
+                  ideaBoardAttachments.push(vidItem);
+                  // Otomatis sarankan mode ATM Viral saat user unggah video sampel
+                  if (ideaBoardState.mode !== "ATM_VIRAL") {
+                    ideaBoardState.mode = "ATM_VIRAL";
+                    saveIdeaBoardState(ideaBoardState);
+                  }
+                } else if (type.startsWith("audio/") || /\.(mp3|wav|m4a|ogg|aac)$/.test(name)) {
+                  const audItem = await readAudioSourceMeta(f);
+                  ideaBoardAttachments.push(audItem);
+                } else if (type.startsWith("text/") || /\.(txt|md|srt|vtt|csv|json)$/.test(name)) {
+                  const docItem = await readTextSourceFile(f);
+                  ideaBoardAttachments.push(docItem);
+                } else {
+                  errs.push(`Format "${f.name}" belum didukung.`);
+                }
+              } catch (err) {
+                errs.push(`${f.name}: ${err?.message || err}`);
+              }
+            }
+          } finally {
+            ideaBoardAttachBusy = false;
+            ideaBoardAttachNote = errs.length ? errs.join(" • ") : "";
+            renderIdeaBoardPanel();
+          }
+          if (!errs.length) showToast("✓ Lampiran siap dianalisis AI!");
+        }
+
+        async function handleIdeaBoardAddLink(rawUrl) {
+          const clean = String(rawUrl || "").trim();
+          if (!clean || ideaBoardAttachBusy) return;
+          if (ideaBoardAttachments.length >= 6) {
+            showToast("Maksimal 6 lampiran sekaligus.");
+            return;
+          }
+          ideaBoardAttachBusy = true;
+          ideaBoardAttachNote = "Membaca info link publik...";
+          renderIdeaBoardPanel();
+          try {
+            const linkItem = await analyzeExternalUrlSource(clean);
+            ideaBoardAttachments.push(linkItem);
+            ideaBoardLinkDraft = "";
+            ideaBoardAttachNote = linkItem.warning || "";
+            if (linkItem.platform === "YOUTUBE" || linkItem.platform === "TIKTOK" || linkItem.platform === "FACEBOOK" || linkItem.platform === "INSTAGRAM") {
+              ideaBoardState.mode = "ATM_VIRAL";
+              saveIdeaBoardState(ideaBoardState);
+            }
+            showToast(`✓ Link ${linkItem.platformLabel} ditambahkan!`);
+          } catch (err) {
+            ideaBoardAttachNote = `Gagal membaca link: ${err?.message || err}`;
+            showToast(ideaBoardAttachNote);
+          } finally {
+            ideaBoardAttachBusy = false;
+            renderIdeaBoardPanel();
+          }
         }
 
         function renderIdeaBoardPanel() {
           const card = document.getElementById("ideaBoardCard");
           if (!card) return;
+          // Bind drag-and-drop once per element lifecycle
+          if (!card.dataset.dropBound) {
+            card.dataset.dropBound = "1";
+            card.addEventListener("dragover", (ev) => { ev.preventDefault(); card.classList.add("drag-over"); });
+            card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+            card.addEventListener("drop", (ev) => {
+              ev.preventDefault();
+              card.classList.remove("drag-over");
+              if (ev.dataTransfer?.files?.length) handleIdeaBoardFiles(ev.dataTransfer.files);
+            });
+          }
+
           const head = el("button", {
             type: "button",
             className: "idea-board-head",
@@ -20386,11 +21009,12 @@ Kembalikan HANYA JSON valid:
             }
           },
             el("div", { style: "min-width:0;flex:1" },
-              el("div", { className: "section-title", style: "font-size:14px;color:var(--primary)", text: "🧭 Papan Cerita & Diskusi Ide AI (Konsultasi Awal Pemula)" }),
-              el("div", { className: "section-sub", style: "font-size:11.5px", text: "Bingung pilih niche, model video, atau durasi? Tulis ide Anda → AI menyarankan seluruh paket preset & langkah produksinya (100% gratis, semua opsi manual tetap ada!)." })
+              el("div", { className: "section-title", style: "font-size:14px;color:var(--primary)", text: "🧭 Papan Cerita, Riset Multimodal & ATM Viral AI" }),
+              el("div", { className: "section-sub", style: "font-size:11.5px", text: "Kirim ide, link YouTube/Web/Sosmed, gambar/screenshot (Ctrl+V), video sampel (.mp4), atau transkrip (.txt/.srt) → AI membedah & menyarankan paket produksi lengkap (100% gratis!)." })
             ),
             el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:nowrap" },
-              ideaBoardState.rec ? el("span", { className: "badge accent", style: "white-space:nowrap", text: "✓ Ada Saran" }) : el("span", { className: "badge", style: "white-space:nowrap", text: "Opsional" }),
+              ideaBoardAttachments.length ? el("span", { className: "badge", style: "white-space:nowrap", text: `📎 ${ideaBoardAttachments.length}` }) : null,
+              ideaBoardState.rec ? el("span", { className: "badge accent", style: "white-space:nowrap", text: ideaBoardState.rec.atm ? "🔥 ATM Siap" : "✓ Ada Saran" }) : el("span", { className: "badge", style: "white-space:nowrap", text: "Opsional" }),
               el("span", { style: "font-size:12px;font-weight:700", text: ideaBoardState.open ? "▲" : "▼" })
             )
           );
@@ -20399,20 +21023,134 @@ Kembalikan HANYA JSON valid:
             return;
           }
 
+          const isAtm = ideaBoardState.mode === "ATM_VIRAL";
+          const modeBar = el("div", { className: "idea-mode-bar" },
+            el("button", {
+              type: "button",
+              className: `idea-mode-btn${!isAtm ? " active" : ""}`,
+              onClick: () => { ideaBoardState.mode = "CONSULT"; saveIdeaBoardState(ideaBoardState); renderIdeaBoardPanel(); }
+            }, "💡 Konsultasi Ide Baru"),
+            el("button", {
+              type: "button",
+              className: `idea-mode-btn atm${isAtm ? " active" : ""}`,
+              onClick: () => { ideaBoardState.mode = "ATM_VIRAL"; saveIdeaBoardState(ideaBoardState); renderIdeaBoardPanel(); }
+            }, "🔥 Bedah & ATM Viral (Remake + Upgrade)")
+          );
+
+          // Hidden file pickers
+          const imgPicker = el("input", { type: "file", accept: "image/*", multiple: true, style: "display:none" });
+          imgPicker.addEventListener("change", () => { handleIdeaBoardFiles(imgPicker.files); imgPicker.value = ""; });
+          const vidPicker = el("input", { type: "file", accept: "video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v", style: "display:none" });
+          vidPicker.addEventListener("change", () => { handleIdeaBoardFiles(vidPicker.files); vidPicker.value = ""; });
+          const docPicker = el("input", { type: "file", accept: ".txt,.md,.srt,.vtt,.csv,.json,text/plain", multiple: true, style: "display:none" });
+          docPicker.addEventListener("change", () => { handleIdeaBoardFiles(docPicker.files); docPicker.value = ""; });
+          const audPicker = el("input", { type: "file", accept: "audio/*,.mp3,.wav,.m4a,.ogg", style: "display:none" });
+          audPicker.addEventListener("change", () => { handleIdeaBoardFiles(audPicker.files); audPicker.value = ""; });
+
+          const linkInput = el("input", {
+            type: "url",
+            id: "ideaBoardLinkInput",
+            value: ideaBoardLinkDraft,
+            placeholder: "Tempel link YouTube, artikel web, TikTok, atau Facebook lalu klik + Link..."
+          });
+          linkInput.addEventListener("input", () => { ideaBoardLinkDraft = linkInput.value; });
+          linkInput.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter") { ev.preventDefault(); handleIdeaBoardAddLink(linkInput.value); }
+          });
+
+          const isSafeImgSrc = (s) => /^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(String(s || ""));
+          const attChips = ideaBoardAttachments.length
+            ? el("div", { className: "idea-attach-list" },
+                ...ideaBoardAttachments.map((a, idx) => {
+                  const rawThumb = a.previewUrl || (a.kind === "video" ? a.frames?.[0]?.previewUrl : "");
+                  const thumb = isSafeImgSrc(rawThumb)
+                    ? el("img", { src: rawThumb, alt: a.name || a.title || "preview", referrerPolicy: "no-referrer" })
+                    : null;
+                  const mainTitle = a.kind === "link"
+                    ? `${a.platformLabel}: ${a.title || a.url}`
+                    : a.name;
+                  const subMeta = a.kind === "video"
+                    ? `${Math.round(a.durationSec || 0)} dtk • ${a.width}×${a.height} (${a.ratio}) • ${(a.frames || []).length} frame`
+                    : a.kind === "image"
+                      ? `${a.width}×${a.height} (${a.ratio}) • ${a.sizeKb} KB`
+                      : a.kind === "doc"
+                        ? `${a.wordCount} kata • ±${a.estSec} dtk baca`
+                        : a.kind === "audio"
+                          ? `${Math.round(a.durationSec || 0)} dtk • ${a.sizeKb} KB`
+                          : (a.author || a.url);
+                  return el("div", { className: "idea-att-chip" },
+                    thumb,
+                    el("div", { className: "idea-att-meta" },
+                      el("strong", { text: mainTitle }),
+                      el("small", { text: subMeta }),
+                      a.kind === "video" && a.frames?.length > 1
+                        ? el("div", { className: "idea-att-frames" }, ...a.frames.map(fr => el("img", { src: fr.previewUrl, alt: `${fr.sec}s`, title: `${fr.sec}s` })))
+                        : null,
+                      a.warning ? el("div", { className: "idea-att-warn", text: a.warning }) : null
+                    ),
+                    el("button", {
+                      type: "button",
+                      className: "idea-att-del",
+                      title: "Hapus lampiran",
+                      text: "×",
+                      onClick: () => { ideaBoardAttachments.splice(idx, 1); renderIdeaBoardPanel(); }
+                    })
+                  );
+                })
+              )
+            : null;
+
+          const srcBar = el("div", { className: "idea-src-bar" },
+            imgPicker, vidPicker, docPicker, audPicker,
+            el("div", { className: "idea-link-row" },
+              linkInput,
+              el("button", {
+                type: "button",
+                className: "idea-attach-btn",
+                id: "btnIdeaAddLink",
+                disabled: ideaBoardAttachBusy || ideaBoardBusy,
+                text: "🔗 + Link",
+                onClick: () => handleIdeaBoardAddLink(linkInput.value)
+              })
+            ),
+            el("div", { className: "idea-attach-actions" },
+              el("button", { type: "button", className: "idea-attach-btn", id: "btnIdeaPickImg", disabled: ideaBoardAttachBusy || ideaBoardBusy, text: "🖼 Gambar", onClick: () => imgPicker.click() }),
+              el("button", { type: "button", className: "idea-attach-btn", id: "btnIdeaPickVid", disabled: ideaBoardAttachBusy || ideaBoardBusy, text: "🎬 Video Sampel", onClick: () => vidPicker.click() }),
+              el("button", { type: "button", className: "idea-attach-btn", id: "btnIdeaPickDoc", disabled: ideaBoardAttachBusy || ideaBoardBusy, text: "📄 Transkrip / .txt / .srt", onClick: () => docPicker.click() }),
+              el("button", { type: "button", className: "idea-attach-btn", id: "btnIdeaPickAud", disabled: ideaBoardAttachBusy || ideaBoardBusy, text: "🎙 Audio", onClick: () => audPicker.click() }),
+              el("span", { style: "font-size:10.5px;color:var(--muted)", text: "Tips: bisa Drag & Drop file atau Paste screenshot (Ctrl+V)!" })
+            ),
+            ideaBoardAttachNote ? el("div", { className: "idea-att-warn", text: ideaBoardAttachNote }) : null,
+            attChips
+          );
+
           const inputEl = el("textarea", {
             id: "ideaBoardInput",
             rows: 2,
-            placeholder: "Contoh: Saya mau buat video sejarah Perang Diponegoro 12 menit dengan analisa data & peta bergerak dinamis untuk YouTube..."
+            value: ideaBoardDraft,
+            placeholder: isAtm
+              ? "Tulis apa yang ingin ditingkatkan atau tempel caption/transkrip video sampel (Facebook/TikTok/YouTube)..."
+              : "Contoh: Saya mau buat video sejarah Perang Diponegoro 12 menit dengan analisa data & peta bergerak dinamis..."
           });
+          inputEl.addEventListener("input", () => { ideaBoardDraft = inputEl.value; });
           inputEl.addEventListener("keydown", (ev) => {
             if (ev.key === "Enter" && !ev.shiftKey) {
               ev.preventDefault();
               consultIdeaBoardAI(inputEl.value);
             }
           });
+          inputEl.addEventListener("paste", (ev) => {
+            const items = Array.from(ev.clipboardData?.items || []);
+            const imgFiles = items.filter(it => it.type && it.type.startsWith("image/")).map(it => it.getAsFile()).filter(Boolean);
+            if (imgFiles.length) {
+              ev.preventDefault();
+              handleIdeaBoardFiles(imgFiles);
+            }
+          });
 
+          const quickList = isAtm ? IDEA_BOARD_ATM_SAMPLES : IDEA_BOARD_QUICK_SAMPLES;
           const quickRow = el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
-            ...IDEA_BOARD_QUICK_SAMPLES.map(q => el("button", {
+            ...quickList.map(q => el("button", {
               type: "button",
               className: "chip",
               style: "font-size:11px;min-height:32px;padding:4px 10px",
@@ -20432,16 +21170,52 @@ Kembalikan HANYA JSON valid:
             : null;
           if (chatBox) requestAnimationFrame(() => { chatBox.scrollTop = chatBox.scrollHeight; });
 
+          let dnaBox = null;
           let recBox = null;
           if (ideaBoardState.rec) {
             const r = ideaBoardState.rec;
+            if (r.atm) {
+              const selIdx = Math.max(0, Math.min((r.atm.twists || []).length - 1, r.atm.selectedTwistIdx || 0));
+              dnaBox = el("div", { className: "idea-dna-box" },
+                el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" },
+                  el("strong", { style: "font-size:13px;color:#92400E", text: "🧬 Bedah DNA Viral & 3 Twist Ide Baru (ATM)" }),
+                  el("span", { className: "badge", text: "Klik 1 Twist untuk Dipakai" })
+                ),
+                el("div", { className: "idea-dna-grid" },
+                  el("div", { className: "idea-dna-cell" }, el("small", { text: "Hook 0–3 Detik" }), el("div", { text: r.atm.viralHook })),
+                  el("div", { className: "idea-dna-cell" }, el("small", { text: "Visual & Pacing" }), el("div", { text: r.atm.visualPacing })),
+                  el("div", { className: "idea-dna-cell" }, el("small", { text: "Alasan Viral" }), el("div", { text: r.atm.whyItWorks })),
+                  el("div", { className: "idea-dna-cell" }, el("small", { text: "Celah Upgrade" }), el("div", { text: r.atm.upgradeGap }))
+                ),
+                Array.isArray(r.atm.twists) && r.atm.twists.length
+                  ? el("div", { className: "idea-twist-grid" },
+                      ...r.atm.twists.map((tw, idx) => el("button", {
+                        type: "button",
+                        className: `idea-twist-card${idx === selIdx ? " selected" : ""}`,
+                        onClick: () => {
+                          r.atm.selectedTwistIdx = idx;
+                          r.titleSuggestion = tw.title;
+                          saveIdeaBoardState(ideaBoardState);
+                          renderIdeaBoardPanel();
+                        }
+                      },
+                        el("strong", { text: `${idx === selIdx ? "✓ " : ""}${tw.label}` }),
+                        el("div", { style: "font-weight:600", text: tw.title }),
+                        tw.hook ? el("div", { className: "idea-twist-hook", text: `Hook: "${tw.hook}"` }) : null,
+                        tw.angle ? el("div", { text: tw.angle }) : null
+                      ))
+                    )
+                  : null
+              );
+            }
             const hLbl = (PRODUCTION_HOUSES.find(x => x.id === r.houseId)?.label) || r.houseId;
             const fLbl = (VIDEO_FORMATS.find(x => x.id === r.format)?.label) || r.format;
             const gLbl = (VIDEO_GENRES.find(x => x.id === r.genreId)?.name) || r.genreId;
             const sLbl = (VISUAL_STYLES_16.find(x => x.id === r.styleId)?.name) || r.styleId;
             const mLbl = (CAMERA_MOTIONS.find(x => x.id === r.cameraMotion)?.label) || r.cameraMotion;
             const durTxt = r.customSec ? `${r.customSec} dtk` : `${r.durationMin} menit (±${Math.ceil((r.durationMin * 60) / 10)} sc)`;
-            const recSummary = `Rekomendasi TKS Studio:\n- Rumah Produksi: ${hLbl}\n- Format: ${fLbl}\n- Niche: ${gLbl}\n- Gaya Visual: ${sLbl}\n- Rasio & Durasi: ${r.ratio} • ${durTxt}\n- Gerak Kamera: ${mLbl}\n- Grafik Data: ${r.dataOverlayEnabled ? "ON" : "OFF"} | Subtitle: ${r.subtitleEnabled ? "ON" : "OFF (Bersih)"}\n- Roadmap:\n${(r.roadmap || []).join("\n")}`;
+            const twistTxt = r.atm?.twists?.length ? `\n- Twist Terpilih: ${r.atm.twists[r.atm.selectedTwistIdx || 0]?.title}\n- Hook: ${r.atm.twists[r.atm.selectedTwistIdx || 0]?.hook}` : "";
+            const recSummary = `Rekomendasi TKS Studio:\n- Rumah Produksi: ${hLbl}\n- Format: ${fLbl}\n- Niche: ${gLbl}\n- Gaya Visual: ${sLbl}\n- Rasio & Durasi: ${r.ratio} • ${durTxt}\n- Gerak Kamera: ${mLbl}\n- Grafik Data: ${r.dataOverlayEnabled ? "ON" : "OFF"} | Subtitle: ${r.subtitleEnabled ? "ON" : "OFF (Bersih)"}${twistTxt}\n- Roadmap:\n${(r.roadmap || []).join("\n")}`;
             recBox = el("div", { className: "idea-rec-box" },
               el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" },
                 el("strong", { style: "font-size:13px;color:var(--primary)", text: "🎯 Paket Rekomendasi Rangkaian Produksi" }),
@@ -20465,14 +21239,14 @@ Kembalikan HANYA JSON valid:
                   className: "btn-primary",
                   id: "btnApplyIdeaRec",
                   style: "width:auto;min-height:40px;padding:8px 16px",
-                  text: "🚀 Terapkan Rekomendasi Preset ke Studio",
+                  text: r.atm ? "🚀 Terapkan Preset + Brief Twist ke Studio" : "🚀 Terapkan Rekomendasi Preset ke Studio",
                   onClick: () => applyIdeaBoardRecommendation(r)
                 }),
                 el("button", {
                   type: "button",
                   className: "btn-outline",
                   style: "min-height:40px;padding:6px 12px;font-size:12px",
-                  text: "📋 Salin Rencana",
+                  text: "📋 Salin Blueprint",
                   onClick: () => copyText(recSummary)
                 })
               )
@@ -20481,8 +21255,11 @@ Kembalikan HANYA JSON valid:
 
           card.replaceChildren(...[
             head,
+            modeBar,
+            srcBar,
             quickRow,
             chatBox,
+            dnaBox,
             recBox,
             el("div", { className: "row", style: "gap:8px;align-items:flex-end;flex-wrap:wrap" },
               el("div", { style: "flex:1;min-width:220px" }, inputEl),
@@ -20490,18 +21267,20 @@ Kembalikan HANYA JSON valid:
                 type: "button",
                 className: "btn-primary",
                 id: "btnSendIdeaBoard",
-                disabled: ideaBoardBusy,
+                disabled: ideaBoardBusy || ideaBoardAttachBusy,
                 style: "width:auto;min-height:42px;padding:8px 16px",
-                text: ideaBoardBusy ? "⏳ Menganalisis..." : "💬 Diskusi & Rekomendasikan",
+                text: ideaBoardBusy ? "⏳ Menganalisis..." : (isAtm ? "🔥 Bedah & Buat 3 Twist ATM" : "💬 Diskusi & Rekomendasikan"),
                 onClick: () => consultIdeaBoardAI(inputEl.value)
               }),
-              ideaBoardState.messages.length ? el("button", {
+              (ideaBoardState.messages.length || ideaBoardAttachments.length) ? el("button", {
                 type: "button",
                 className: "btn-outline",
                 style: "min-height:42px;padding:6px 12px;font-size:12px",
                 text: "↺ Reset",
                 onClick: () => {
-                  ideaBoardState = { open: true, messages: [], rec: null };
+                  ideaBoardAttachments = [];
+                  ideaBoardAttachNote = "";
+                  ideaBoardState = { open: true, mode: ideaBoardState.mode, messages: [], rec: null };
                   saveIdeaBoardState(ideaBoardState);
                   renderIdeaBoardPanel();
                 }
