@@ -1385,5 +1385,9 @@ summary:focus-visible,
 .gov-check-inline input { width: 16px; height: 16px; }
 .gov-st-progress { background: color-mix(in srgb, #0284C7 14%, transparent); color: #0369A1; border-color: rgba(2,132,199,0.35); }
 [data-theme="dark"] .gov-st-progress { color: #7DD3FC; }
-
-
+.gov-btn-punch { background: #C2410C; color: #FFFFFF; border: none; border-radius: 9px; min-height: 38px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.gov-btn-punch:hover { filter: brightness(1.07); }
+.gov-btn-punch:disabled { opacity: 0.6; cursor: wait; }
+.gov-preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.gov-preset-card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); }
+.gov-preset-card:hover { border-color: var(--primary); }

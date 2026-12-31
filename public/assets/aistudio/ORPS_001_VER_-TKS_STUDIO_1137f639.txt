@@ -1,0 +1,40 @@
+=== GOOGLE FLOW ALL-IN-ONE MASTER PROMPT — SCENE 1/1 (10s) ===
+Format Mode: MULTI-CHARACTER DIALOGUE (Shot-Reverse-Shot)
+Specs: Exact duration 10 seconds | Aspect ratio 9:16 | Style: Sinematik Realistis (photorealistic cinematic film still, 35mm lens, shallow depth of field, atmospheric lighting, color graded) | 24fps cinematic motion, crisp focus, natural color grading.
+Continuity Link: Opening establishing scene for episode "Niat Berubah, Bangun Masih Susah — Ep 1: Alarm Ke-10". Closing hold frame suitable for ending CTA.
+Modesty & Safety: ISLAMIC MODEST DRAMATIC RULE (HERO SYAR'I): Every main/hero female character (from teenager to elderly grandmother) MUST wear a loose modest syar'i hijab/khimar covering hair, neck, and chest with loose abaya/gamis/modest long dress. Supporting/minor background characters or crowd may wear realistic modest everyday Indonesian social clothing fitting the story context (unless marked syar'i in Character DNA or after their Hijrah Arc episode). Male characters dress neatly and modestly. Respectful expressive faces are allowed.
+
+[CHARACTER & WARDROBE LOCK]
+- Hasan (Pemuda / Pegawai Swasta (penghuni rumah utama)): Usia 28 tahun, berwajah ekspresif, lugu, selalu mengenakan baju koko warna olive yang konsisten di setiap episode, sering panik sendiri. Maintain identical outfit, colors, accessories, and appearance/silhouette across all shots.
+- Fikri (Content Creator / Freelancer (penghuni rumah utama)): Usia 30 tahun, tenang, berkacamata, cerdas, selalu mengenakan baju koko warna navy yang konsisten di setiap episode, pengamat ulung. Maintain identical outfit, colors, accessories, and appearance/silhouette across all shots.
+
+[LOCATION, SET & LIGHTING]
+- Setting: Consistent episode environment matching "Niat Berubah, Bangun Masih Susah — Ep 1: Alarm Ke-10" (Slice of Life / Comedy) atmosphere. Keep architectural details, props, time of day, weather, and lighting temperature consistent across shots.
+- Master Still Reference: Photorealistic cinematic medium shot inside a dim Indonesian bedroom at dawn, Hasan sleeping deeply wrapped in thick blanket on a simple mattress, Fikri standing beside him wearing a neat navy koko shirt looking exasperated while holding a buzzing smartphone showing alarm screen, warm soft morning light through the window, 35mm lens, shallow depth of field, highly detailed skin texture, emotional realistic acting
+
+[DIRECTOR CINEMATOGRAPHY & CONTINUITY SHEET — OTOMATIS GENRE (Adaptif 60 Genre)]
+- Direction: Automatically adapt cinematography grammar, focal length, pacing, lighting, and sound design to match the active genre's highest theatrical benchmark.
+- Continuity Guard: Respect 180-degree rule, eye-line match, directional motion continuity, IDENTICAL face/hair/age across all cuts, and consistent wardrobe.
+
+[BLOCKING, 180° AXIS & PROP STATE LOCK — ANTI-ERROR]
+- Key Prop State: START = "Ponsel berdering di atas meja samping tempat tidur dengan sepuluh notifikasi alarm" -> END = "unchanged unless visibly acted on camera". NO magic instant prop jumps!
+- Face & Identity Lock: Keep exact facial features, hairstyle, age, and skin tone identical from first frame to last frame.
+
+[VISUAL TIMELINE & CAMERA CHOREOGRAPHY (0s–10s)]
+- [0s–3s] Shot 1 (Medium Shot): Fikri standing next to sleeping Hasan in dim bedroom at dawn, holding buzzing phone | Camera & Motion: Slow push-in shot of Fikri looking down at sleeping Hasan with an annoyed expression in a dim bedroom
+- [3s–6s] Shot 2 (Over-The-Shoulder): Over Fikri's shoulder showing Hasan sleeping soundly wrapped in a blanket | Camera & Motion: Over-the-shoulder pan capturing Hasan's heavy breathing while multiple phone alarms ring loudly on the bedside table
+- [6s–8s] Shot 3 (Close-Up): Close up of the smartphone screen displaying ten missed alarm notifications at dawn | Camera & Motion: Macro insert shot of the smartphone screen blinking with alarm notifications before being tapped by a hand
+- [8s–10s] Shot 4 (Reaction Shot): Close-up reaction of Fikri sighing deeply and shaking his head in frustration | Camera & Motion: Reaction close-up of Fikri rubbing his forehead in utter disbelief as ambient morning light brightens the room
+
+[VOICE OVER / SPOKEN DIALOG — ON]
+- Fikri (Voice Orus, nggerutu kocak, spontaneous lively Indonesia conversational comedy timing, expressive human intonation (NOT flat, stiff, or robotic), quick 150ms reaction pause): "Astaga, Hasan! Ini alarm kesepuluh bunyi kencang banget, tapi kamu malah mangap nyenyak begitu!"
+- Hasan (Voice Charon, pasrah santai, spontaneous lively Indonesia conversational comedy timing, expressive human intonation (NOT flat, stiff, or robotic), quick 150ms reaction pause): "Eh... sebentar... lima menit lagi ya, Fikri..."
+
+[OVERLAY TEXT — ON]
+- Display clean, high-contrast minimal Indonesia overlay text: "Astaga, Hasan! Ini alarm kesepuluh bunyi nyaring…" (positioned in upper/lower safe zone, crisp modern sans-serif, subtle fade-in/out).
+[KINETIC TYPOGRAPHY — ON]
+- Animate key emphasis words from "Astaga, Hasan! Ini alarm kesepuluh bunyi nyaring…" with smooth spring kinetic typography synced to audio rhythm, clean contrast, tasteful motion without clutter.
+[AUDIO, AMBIENCE & SFX — ON]
+- Add natural room tone matching location, subtle realistic foley SFX synced to visual movement, and soft emotional background score under voice level (-18dB).
+
+[NEGATIVE / AVOID]: deformed, extra limbs, blurry, low resolution, futuristic clothes, robotic movement, text overlay, bad anatomy, flicker, morphing face, inconsistent wardrobe, deformed hands, watermark, jittery camera

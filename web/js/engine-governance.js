@@ -1,8 +1,8 @@
-/* TKS Studio v2.64.0 — Production Governance & Serial Engine (AI Draft + Video Studio Bridge, 100% Free, Zero Backend) */
+/* TKS Studio v2.65.0 — Production Governance, Viral Comedy Presets & Script Critic Engine (100% Free, Zero Backend) */
 (() => {
   "use strict";
 
-  const getGovVersion = () => (typeof window !== "undefined" && window.TKS_GOV_BRIDGE?.appVersion) || "v2.64.0";
+  const getGovVersion = () => (typeof window !== "undefined" && window.TKS_GOV_BRIDGE?.appVersion) || "v2.65.0";
   const IS_BETA = /\/beta(\/|$)/i.test((typeof location !== "undefined" && location.pathname) || "");
   const DB_NAME = IS_BETA ? "tks_studio_beta_gov_db" : "tks_studio_stable_gov_db";
   const DB_VERSION = 1;
@@ -20,11 +20,11 @@
   });
 
   const STAGES = Object.freeze([
-    { id: "concept", num: 1, label: "Konsep & Hook", hint: "Premis lucu singkat, situasi sehari-hari, hook 0–2 detik." },
-    { id: "script", num: 2, label: "Naskah Dialog", hint: "Dialog Indonesia natural (ideal 14–26 kata untuk pas 10 detik!)." },
-    { id: "storyboard", num: 3, label: "Storyboard 9:16", hint: "Pembagian visual 0–2s, 2–5s, 5–8s, 8–10s (framing vertikal)." },
-    { id: "prompt", num: 4, label: "Prompt Video", hint: "Prompt visual EN (Google Flow Omni Flash) + arahan suara ID." },
-    { id: "qc", num: 5, label: "QC & Final", hint: "Cek continuity, lip-sync 10 dtk, dalil/adab & 10 poin QC." }
+    { id: "concept", num: 1, label: "Konsep & Hook", hint: "Premis lucu relatable, konflik 0–2 dtk, eskalasi → twist → pesan inti." },
+    { id: "script", num: 2, label: "Naskah Dialog", hint: "Tektokan cepat 4–6 giliran (10s) / 6–9 giliran (15–20s), ada punchline + pesan!" },
+    { id: "storyboard", num: 3, label: "Storyboard", hint: "Pembagian shot vertikal/custom + blocking terang + gestur reaksi akhir." },
+    { id: "prompt", num: 4, label: "Prompt Video", hint: "Google Flow TIMED DIALOGUE bersih (Default: Tanpa Subtitle/Overlay/Kinetic)." },
+    { id: "qc", num: 5, label: "QC & Final", hint: "Cek Skor Naskah, continuity, suara DNA, lip-sync & 10 poin QC." }
   ]);
 
   const QC_ITEMS = Object.freeze([
@@ -63,6 +63,153 @@
       content: "HASAN (ORPS-CH01): Pitch medium, tempo sedikit cepat, spontan, ekspresif, intonasi akrab sehari-hari.\nFIKRI (ORPS-CH02): Pitch medium-low, tempo tenang & stabil, deadpan halus, beri jeda 0.3s sebelum punchline.\nHindari nada menggurui/ceramah kaku."
     }
   ]);
+
+  const VIRAL_SERIES_PRESETS = Object.freeze([
+    {
+      id: "CN",
+      code: "CN",
+      name: "Obrolan Kocak Cucu & Nenek",
+      slogan: "Beda Generasi, Satu Tawa & Nasihat Hangat.",
+      badge: "🔥 Jutaan Views",
+      desc: "Humor lintas generasi Gen-Z vs Nenek bijak-nyeletuk — relate di semua umur!",
+      durationSec: 15,
+      sceneCount: 1,
+      aspectRatio: "9:16",
+      format: "DIALOGUE",
+      categories: { A: "A. Tekno & Gadget", B: "B. Kebiasaan & Rezeki", C: "C. Jodoh & Keluarga" },
+      characters: [
+        { code: "CN-CH01", name: "Raka", role: "Cucu (Gen-Z)", age: 20, voiceId: "Puck", locked: true, traits: "Ekspresif, sok modern, spontan, polos saat kena skakmat Nenek.", wardrobeLock: "Kaos polo hijau sage santai, rambut pendek rapi", wardrobeKeywords: ["sage", "polo"], voiceProfile: "Medium, cepat, ekspresif, akrab", doNotRules: "Jangan kurang ajar; tetap sayang & hormat kepada Nenek." },
+        { code: "CN-CH02", name: "Nenek Sari", role: "Nenek (Bijak Nyeletuk)", age: 68, voiceId: "Vindemiatrix", locked: true, traits: "Tenang, polos tapi celetukannya menohok & kocak (deadpan hangat).", wardrobeLock: "Daster batik cokelat rapi & jilbab instan krem longgar", wardrobeKeywords: ["batik", "krem"], voiceProfile: "Hangat, santai, jeda tegas sebelum punchline", doNotRules: "Jangan digambarkan pikun yang direndahkan; Nenek selalu menang akal." }
+      ],
+      worldBible: {
+        version: "V1.0",
+        locked: false,
+        locations: ["Teras rumah kayu pagi hari dengan kursi rotan & teh hangat", "Meja makan sederhana dengan toples kerupuk", "Ruang tamu rumah Indonesia hangat"],
+        recurringProps: ["Gelas teh hangat", "HP pintar", "Toples kerupuk", "Kacamata baca Nenek"],
+        visualRules: "Warm sunlit Indonesian home terrace, natural cinematic comedy, clean shot-reverse-shot MCU, NO baked-in subtitles/overlay/kinetic text by default.",
+        comedyRules: "Cucu pamer alasan modern / keluhan sepele → Nenek tanya polos → Cucu keceplosan → Nenek balas 1 kalimat menohok tapi hangat.",
+        forbiddenRules: ["Tidak boleh merendahkan orang tua", "Tanpa ejekan fisik", "Jangan mengarang dalil"]
+      },
+      episodes: [
+        { code: "CN001", title: "WiFi Lemot, Iman Kuat", message: "Sabar diuji hal kecil lebih dulu.", categoryCode: "A" },
+        { code: "CN002", title: "Healing Mahal vs Teras Belakang", message: "Tenang itu soal hati, bukan harga tiket.", categoryCode: "A" },
+        { code: "CN003", title: "Diet Mulai Besok", message: "Disiplin kalah kalau terus ditunda besok.", categoryCode: "B" },
+        { code: "CN004", title: "Gaji Numpang Lewat", message: "Yang bikin cukup bukan besar gaji, tapi cara ngatur.", categoryCode: "B" },
+        { code: "CN005", title: "Nanya Kapan Nikah", message: "Persiapan lebih penting daripada terburu-buru.", categoryCode: "C" },
+        { code: "CN006", title: "Beli Kopi 50 Ribu", message: "Bedakan kebutuhan dan gaya hidup.", categoryCode: "B" },
+        { code: "CN007", title: "Tidur Pagi, Ngeluh Capek", message: "Rezeki pagi tak menunggu yang betah rebahan.", categoryCode: "B" },
+        { code: "CN008", title: "Foto Makanan Sebelum Doa", message: "Bersyukur dulu sebelum pamer.", categoryCode: "A" }
+      ]
+    },
+    {
+      id: "SI",
+      code: "SI",
+      name: "Rumah Tangga Kocak Suami & Istri",
+      slogan: "Receh di Rumah, Hangat di Hati.",
+      badge: "🔥 Paling Relate",
+      desc: "Tektokan suami-istri sehari-hari: belanja, lupa pesan, salah paham lucu yang berakhir manis.",
+      durationSec: 15,
+      sceneCount: 1,
+      aspectRatio: "9:16",
+      format: "DIALOGUE",
+      categories: { A: "A. Belanja & Dompet", B: "B. Tugas Rumah", C: "C. Komunikasi Lucu" },
+      characters: [
+        { code: "SI-CH01", name: "Bima", role: "Suami", age: 32, voiceId: "Puck", locked: true, traits: "Suka panik kecil, sok tenang padahal kepepet, penyayang & kocak.", wardrobeLock: "Kaos kerah biru abu-abu rapi", wardrobeKeywords: ["biru", "kerah"], voiceProfile: "Medium, agak cepat saat panik, ekspresif", doNotRules: "Tetap hormat & sayang istri; tanpa kasar/teriak merendahkan." },
+        { code: "SI-CH02", name: "Rani", role: "Istri", age: 29, voiceId: "Callirrhoe", locked: true, traits: "Cerdas, tenang, ingatan tajam, respon deadpan & jitu.", wardrobeLock: "Gamis rumahan olive longgar & jilbab syar'i krem", wardrobeKeywords: ["olive", "gamis"], voiceProfile: "Medium-calm, jelas, timing punchline tajam", doNotRules: "Bukan istri galak kasar; humornya cerdas & penuh kasih." }
+      ],
+      worldBible: {
+        version: "V1.0",
+        locked: false,
+        locations: ["Dapur/meja makan rumah minimalis terang", "Ruang tamu sofa santai sore hari", "Teras depan rumah saat paket datang"],
+        recurringProps: ["Dompet tipis", "Kardus paket kurir", "Daftar belanja kertas", "Cangkir kopi/teh"],
+        visualRules: "Bright cozy Indonesian home lighting, natural cinematic comedy, clean MCU shot-reverse-shot, NO baked-in subtitles/overlay/kinetic text by default.",
+        comedyRules: "Logika kocak suami/istri → tanya balik tenang → fakta tak terbantahkan → punchline manis yang relate.",
+        forbiddenRules: ["Tanpa KDRT verbal", "Tanpa menghina pasangan", "Tidak mengarang dalil rumah tangga"]
+      },
+      episodes: [
+        { code: "SI001", title: "Paket Kurir Misterius", message: "Jujur kecil menyelamatkan ketenangan rumah.", categoryCode: "A" },
+        { code: "SI002", title: "Terserah Mau Makan Apa", message: "Komunikasi jelas lebih hemat energi daripada nebak.", categoryCode: "C" },
+        { code: "SI003", title: "Beli Bawang, Pulang Bawa Panci", message: "Fokus pada tujuan awal biar tak boros.", categoryCode: "A" },
+        { code: "SI004", title: "Cuma Lima Menit Main Game", message: "Waktu berharga tak terganti untuk keluarga.", categoryCode: "B" },
+        { code: "SI005", title: "Flash Sale Tengah Malam", message: "Diskon bukan untung kalau barangnya tak butuh.", categoryCode: "A" },
+        { code: "SI006", title: "Nyari Barang Pakai Mata vs Tangan", message: "Jangan menyalahkan sebelum benar-benar mencari.", categoryCode: "B" },
+        { code: "SI007", title: "Suami Bantu Cuci Piring", message: "Rumah tangga itu kerja tim, bukan beban satu pihak.", categoryCode: "B" },
+        { code: "SI008", title: "Siapa yang Lupa Matikan Kompor", message: "Saling mengingatkan lebih baik daripada saling tunjuk.", categoryCode: "C" }
+      ]
+    },
+    {
+      id: "WR",
+      code: "WR",
+      name: "Obrolan Warung Salah Pesan",
+      slogan: "Salah Dengar Dikit, Ngakak Banyak.",
+      badge: "🔥 FYP Cepat",
+      desc: "Komedi cepat di warung kopi/makan lokal — salah pesan, harga receh, & filosofi bapak warung.",
+      durationSec: 12,
+      sceneCount: 1,
+      aspectRatio: "9:16",
+      format: "DIALOGUE",
+      categories: { A: "A. Salah Pesan", B: "B. Bon & Harga", C: "C. Obrolan Kopi" },
+      characters: [
+        { code: "WR-CH01", name: "Dodi", role: "Pembeli", age: 26, voiceId: "Puck", locked: true, traits: "Pede, buru-buru, ngomong setengah-setengah lalu bingung sendiri.", wardrobeLock: "Kemeja flanel kotak merah gelap lengan gulung", wardrobeKeywords: ["flanel", "merah"], voiceProfile: "Medium, cepat, ekspresif bingung", doNotRules: "Jangan menghina penjual kecil." },
+        { code: "WR-CH02", name: "Pak Tono", role: "Penjaga Warung", age: 48, voiceId: "Charon", locked: true, traits: "Super santai, polos-cerdas, logika lurus yang bikin pembeli melongo.", wardrobeLock: "Kaos hitam polos & celemek cokelat warung", wardrobeKeywords: ["hitam", "celemek"], voiceProfile: "Medium-low, tenang santai, deadpan alami", doNotRules: "Tetap ramah khas warung Indonesia." }
+      ],
+      worldBible: {
+        version: "V1.0",
+        locked: false,
+        locations: ["Warung kopi/sembako pinggir jalan Indonesia pagi cerah", "Etalase kaca sederhana dengan toples gorengan & kopi saset"],
+        recurringProps: ["Gelas kopi panas", "Buku catatan bon", "Sendok aluminium", "Gorengan di piring"],
+        visualRules: "Authentic sunlit Indonesian roadside warung, vibrant realistic textures, MCU shot-reverse-shot, NO baked-in subtitles/overlay/kinetic text by default.",
+        comedyRules: "Pembeli pesan ribet/salah fokus → penjual jawab harfiah/super logis → eskalasi 2–3s → skakmat deadpan Pak Tono.",
+        forbiddenRules: ["Tanpa merendahkan pedagang kecil", "Tanpa kata kasar", "Tanpa mengarang dalil"]
+      },
+      episodes: [
+        { code: "WR001", title: "Kopi Tanpa Gula, Manis Senyumnya", message: "Kurangi gengsi, perjelas kebutuhan.", categoryCode: "A" },
+        { code: "WR002", title: "Nasi Goreng Tanpa Nasi", message: "Yang penting jelas tujuan sebelum bertindak.", categoryCode: "A" },
+        { code: "WR003", title: "Bon Bulan Lalu Masih Utuh", message: "Utang kecil tetap wajib diingat dan dibayar.", categoryCode: "B" },
+        { code: "WR004", title: "Es Teh Hangat", message: "Jangan kebanyakan keinginan yang saling bertabrakan.", categoryCode: "A" },
+        { code: "WR005", title: "Kembalian Permen Tiga", message: "Jujur soal receh membangun kepercayaan besar.", categoryCode: "B" },
+        { code: "WR006", title: "Minta Diskon Harga Teman", message: "Hargai usaha teman dengan bayar yang pantas.", categoryCode: "B" },
+        { code: "WR007", title: "WiFi Gratis, Pesan Air Putih", message: "Punya malu itu tanda akhlak baik.", categoryCode: "C" },
+        { code: "WR008", title: "Gorengan Lima, Ngambil Tujuh", message: "Kejujuran terlihat saat tak ada yang melihat.", categoryCode: "C" }
+      ]
+    },
+    {
+      id: "TK",
+      code: "TK",
+      name: "Basa-Basi Tetangga Komplek",
+      slogan: "Ketemu di Pagar, Pesannya Kena.",
+      badge: "✨ Bonus Viral",
+      desc: "Obrolan singkat di pagar rumah soal pamer halus, gosip halus, & jawaban adem cerdas.",
+      durationSec: 15,
+      sceneCount: 1,
+      aspectRatio: "9:16",
+      format: "DIALOGUE",
+      categories: { A: "A. Pamer Halus", B: "B. Gosip & Empati" },
+      characters: [
+        { code: "TK-CH01", name: "Bu Susi", role: "Tetangga Antusias", age: 38, voiceId: "Sadachbia", locked: true, traits: "Ramah, heboh, suka penasaran/merendah untuk pamer halus.", wardrobeLock: "Gamis motif biru muda & jilbab navy longgar", wardrobeKeywords: ["biru", "navy"], voiceProfile: "Medium-lively, cepat, ekspresif", doNotRules: "Bukan antagonis jahat; tetap lucu & manusiawi." },
+        { code: "TK-CH02", name: "Bu Rina", role: "Tetangga Adem", age: 35, voiceId: "Callirrhoe", locked: true, traits: "Tenang, sopan, senyum tipis, jawaban cerdas penyejuk suasana.", wardrobeLock: "Gamis dusty pink longgar & jilbab krem syar'i", wardrobeKeywords: ["pink", "krem"], voiceProfile: "Calm, hangat, jelas, deadpan halus", doNotRules: "Jangan membalas nyinyir dengan menghina balik." }
+      ],
+      worldBible: {
+        version: "V1.0",
+        locked: false,
+        locations: ["Depan pagar rumah komplek Indonesia pagi hari", "Teras kecil dengan pot tanaman hijau"],
+        recurringProps: ["Tas belanja pasar", "Sapu lidi", "Botol minum"],
+        visualRules: "Bright morning Indonesian neighborhood, warm natural skin tones, MCU shot-reverse-shot, NO baked-in subtitles/overlay/kinetic text by default.",
+        comedyRules: "Basa-basi nyindir/pamer halus → tanggapan polos logis → tamparan lembut yang bikin mikir & senyum.",
+        forbiddenRules: ["Tanpa ghibah kejam/fitnah", "Tanpa body shaming", "Jangan mengarang dalil"]
+      },
+      episodes: [
+        { code: "TK001", title: "Cuma Beli Mobil Biasa", message: "Bersyukur tanpa membuat orang lain merasa kecil.", categoryCode: "A" },
+        { code: "TK002", title: "Dengar-Dengar Si Anu...", message: "Hentikan gosip sebelum jadi dosa.", categoryCode: "B" },
+        { code: "TK003", title: "Anakku Rangking Satu", message: "Setiap anak punya jalan tumbuh yang berbeda.", categoryCode: "A" },
+        { code: "TK004", title: "Pinjam Sebentar, Lupa Balikin", message: "Amanah kecil menjaga rukun tetangga.", categoryCode: "B" },
+        { code: "TK005", title: "Nanya Harga Baju Terus", message: "Sopan santun lebih mahal dari merek barang.", categoryCode: "A" }
+      ]
+    }
+  ]);
+
+  const DURATION_PRESETS = Object.freeze([10, 12, 15, 20, 30, 60]);
+  const SCENE_COUNT_PRESETS = Object.freeze([1, 2, 3, 4, 6]);
 
   let dbInstance = null;
   let saveTimer = null;
@@ -493,29 +640,96 @@
     return cleaned.split(/\s+/).filter(Boolean).length;
   }
 
-  function estimateDialogueTiming(scriptText, durationSec = 10) {
+  function estimateDialogueTiming(scriptText, durationSec = 10, isComedy = true) {
     const words = countWords(scriptText);
     const dur = Math.max(3, Number(durationSec) || 10);
     const minWords = Math.round(dur * 1.4);
-    const idealMax = Math.round(dur * 2.6);
-    const hardMax = Math.round(dur * 3.0);
-    const estSec = words === 0 ? 0 : +(words / 2.35).toFixed(1);
+    const idealMax = Math.round(dur * (isComedy ? 3.2 : 2.6));
+    const hardMax = Math.round(dur * (isComedy ? 3.6 : 3.0));
+    const wps = isComedy ? 2.85 : 2.35;
+    const estSec = words === 0 ? 0 : +(words / wps).toFixed(1);
     let level = "ok";
-    let message = `Pas untuk ${dur} detik (${words} kata ≈ ${estSec} dtk bicara natural + jeda komedi).`;
+    let message = `Pas untuk ${dur} detik (${words} kata ≈ ${estSec} dtk bicara ${isComedy ? "tektokan cepat" : "natural"} + jeda reaksi).`;
     if (words === 0) {
       level = "muted";
       message = "Belum ada dialog untuk dihitung durasinya.";
     } else if (words < minWords) {
       level = "warn";
-      message = `Agak pendek (${words} kata ≈ ${estSec} dtk). Pastikan jeda visual cukup untuk mengisi ${dur} detik.`;
+      message = `Agak pendek (${words} kata ≈ ${estSec} dtk). Tambahkan tektokan singkat agar ${dur} detik terasa hidup.`;
     } else if (words > hardMax) {
       level = "bad";
       message = `Terlalu panjang! (${words} kata ≈ ${estSec} dtk). Risiko cepat/terpotong di video ${dur} dtk — pangkas ke ≤ ${idealMax} kata.`;
     } else if (words > idealMax) {
       level = "warn";
-      message = `Cukup padat (${words} kata ≈ ${estSec} dtk). Hati-hati lip-sync & jeda punchline ${dur} detik.`;
+      message = `Cukup padat (${words} kata ≈ ${estSec} dtk). Pastikan jeda punchline ${dur} detik tetap lega.`;
     }
     return { words, estSec, durationSec: dur, minWords, idealMax, hardMax, level, message };
+  }
+
+  function scoreScriptQuality(proj, ep, scriptText) {
+    const raw = String(scriptText || "").trim();
+    const dur = Math.max(5, Number(proj?.productionSpec?.durationSec) || 10);
+    const sceneCount = Math.max(1, Number(proj?.productionSpec?.sceneCount) || 1);
+    const totalDur = dur * sceneCount;
+    const isComedy = (proj?.productionSpec?.format || "DIALOGUE") === "DIALOGUE";
+    if (!raw) {
+      return { score: 0, grade: "-", level: "muted", turns: 0, issues: ["Naskah masih kosong."], tips: ["Klik ✨ Buat dengan AI atau 📋 Template Starter."] };
+    }
+    const lineRows = raw.split(/\r?\n/).map((l) => l.trim()).filter((l) => {
+      if (!l || /^\[.*\]$/.test(l) || /^\([^)]*\)$/.test(l)) return false;
+      if (/^(catatan|arahan|pesan\s*inti|durasi|total|scene\s*\d+\s*$)/i.test(l)) return false;
+      const cleaned = l
+        .replace(/^[-•*]\s+/, "")
+        .replace(/^[\[(]?\d+(?:\.\d+)?\s*[–\-]\s*\d+(?:\.\d+)?\s*(?:s|dtk|detik|seconds?)?[\])]?\s*:?\s*/i, "");
+      return /^[A-Za-zÀ-ÖØ-öø-ÿ][^:]{0,36}:\s*.+/.test(cleaned);
+    });
+    const turns = lineRows.length;
+    const timing = estimateDialogueTiming(raw, totalDur, isComedy);
+    let score = 0;
+    const issues = [];
+    const tips = [];
+
+    // 1. Turn count / ping-pong energy (30 pts)
+    const minGoodTurns = isComedy ? (totalDur <= 12 ? 4 : (totalDur <= 22 ? 5 : Math.max(4, sceneCount * 3))) : 2;
+    if (turns >= minGoodTurns) score += 30;
+    else if (turns >= 3) { score += 18; issues.push(`Giliran dialog kurang rapat (${turns} baris, ideal ≥${minGoodTurns}).`); tips.push("Pecah kalimat panjang menjadi tektokan pendek 2–7 kata."); }
+    else { score += 6; issues.push(`Dialog terlalu datar (hanya ${turns} baris).`); tips.push("Klik '🔥 Poles Dialog (Punch-Up Pass)' untuk mengubah jadi setup–twist–punchline!"); }
+
+    // 2. Hook / escalation / twist punctuation (20 pts)
+    const hasQ = /\?/.test(raw);
+    const hasBangOrPause = /!|\.\.\.|…/.test(raw);
+    if (hasQ && hasBangOrPause) score += 20;
+    else if (hasQ || hasBangOrPause) { score += 12; issues.push("Kurang variasi intonasi tanya (?) & punchline (! / ...)."); }
+    else { score += 4; issues.push("Intonasi datar (tanpa ?, !, atau jeda ...)."); }
+
+    // 3. Word timing fit (20 pts)
+    if (timing.level === "ok") score += 20;
+    else if (timing.level === "warn") { score += 12; issues.push(timing.message); }
+    else { score += 4; issues.push(timing.message); }
+
+    // 4. Core message connection (20 pts)
+    const stopWords = new Set(["yang", "dan", "dari", "tidak", "bukan", "bisa", "harus", "dengan", "untuk", "akan", "pada", "dalam", "kita", "kamu", "mereka", "lebih", "hanya", "juga", "atau", "kalau", "tapi", "cuma", "bikin", "jadi", "agar", "saat", "bila", "tanpa", "selalu", "sudah", "belum", "masih"]);
+    const msgWords = String(ep?.message || "").toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, " ").split(/\s+/).filter((w) => w.length >= 4 && !stopWords.has(w));
+    const lowScript = raw.toLowerCase();
+    const hitMsg = msgWords.filter((w) => lowScript.includes(w.slice(0, Math.max(4, w.length - 1))));
+    if (!msgWords.length || hitMsg.length >= Math.min(2, msgWords.length)) score += 20;
+    else if (hitMsg.length === 1) { score += 13; tips.push(`Perkuat hubungan punchline dengan pesan inti: "${ep.message}".`); }
+    else { score += 5; issues.push(`Pesan inti belum terasa di dialog ("${ep?.message || ""}").`); tips.push("Pastikan kalimat punchline penutup menyentuh inti pesan utama."); }
+
+    // 5. Character bible presence (10 pts)
+    const chars = proj?.characters || [];
+    if (!chars.length) score += 10;
+    else {
+      const present = chars.filter((c) => lowScript.includes(String(c.name || "").toLowerCase())).length;
+      if (present >= chars.length) score += 10;
+      else if (present >= 1) { score += 6; issues.push(`Belum semua karakter utama tampil (${present}/${chars.length}).`); }
+      else { score += 0; issues.push("Nama karakter dari Character Bible belum muncul."); }
+    }
+
+    score = Math.min(100, Math.max(0, score));
+    const grade = score >= 88 ? "A" : score >= 75 ? "B" : score >= 60 ? "C" : "D";
+    const level = score >= 78 ? "ok" : score >= 58 ? "warn" : "bad";
+    return { score, grade, level, turns, timing, issues, tips };
   }
 
   function runContinuityCheck(proj, ep, work) {
@@ -552,13 +766,20 @@
       }
     });
 
-    // 2. Duration / Lip-Sync
-    const timing = estimateDialogueTiming(scriptText, proj.productionSpec?.durationSec || 10);
+    // 2. Duration / Lip-Sync + Script Critic Score (0-Token)
+    const totalDur = (Number(proj.productionSpec?.durationSec) || 10) * Math.max(1, Number(proj.productionSpec?.sceneCount) || 1);
+    const timing = estimateDialogueTiming(scriptText, totalDur, (proj.productionSpec?.format || "DIALOGUE") === "DIALOGUE");
+    const critic = scoreScriptQuality(proj, ep, scriptText);
     if (scriptText.trim()) {
       checks.push({
         level: timing.level === "bad" ? "bad" : timing.level === "warn" ? "warn" : "ok",
-        label: `Timing Lip-Sync (${timing.durationSec}s)`,
+        label: `Timing Lip-Sync (${totalDur}s)`,
         detail: timing.message
+      });
+      checks.push({
+        level: critic.level,
+        label: `Skor Mutu Naskah (${critic.score}/100 • Grade ${critic.grade})`,
+        detail: critic.issues.length ? critic.issues.join(" ") : `Tektokan kuat (${critic.turns} baris), ritme hidup & pesan inti nyambung!`
       });
     }
 
@@ -731,7 +952,51 @@
     return true;
   }
 
-  // ===== 0-Token Starter Template & AI Drafting Helpers =====
+  // ===== 0-Token Starter Template & Viral AI Drafting Helpers =====
+  function getGoldFewShotForProject(proj) {
+    const code = String(proj?.code || "").toUpperCase();
+    const dur = Number(proj?.productionSpec?.durationSec) || 10;
+    const sc = Math.max(1, Number(proj?.productionSpec?.sceneCount) || 1);
+    if (code === "CN") {
+      return `CONTOH EMAS CUCU & NENEK (${dur}s, tektokan lintas generasi):
+0.0–2.4s | RAKA (mengeluh manja): "Nek, WiFi rumah kok lemot banget sih!?"
+2.4–4.8s | NENEK SARI (tenang menyeruput teh): "Oh, itu memang disuruh sabar."
+4.8–7.2s | RAKA (bingung polos): "Hah? WiFi ada hubungannya sama sabar?"
+7.2–9.4s | NENEK SARI (polos tajam): "Tuh, baru muter dua detik aja kamu udah ngomel."
+9.4–12.0s | RAKA (nyengir malu): "Ya ampun... kalah telak lagi."
+12.0–14.5s | NENEK SARI (deadpan hangat): "Sabar itu diuji hal kecil dulu, baru hal besar."
+14.5–15.0s | Hold reaksi Raka garuk kepala.`;
+    }
+    if (code === "SI") {
+      return `CONTOH EMAS SUAMI & ISTRI (${dur}s, tektokan rumah tangga):
+0.0–2.5s | BIMA (kaget pelan lihat kardus): "Yang, ini paket siapa lagi? Kok ada tiga?"
+2.5–5.0s | RANI (tenang melipat baju): "Itu kebutuhan darurat, Mas."
+5.0–7.5s | BIMA (mengintip resi): "Isinya panci... padahal di dapur udah ada lima!"
+7.5–9.8s | RANI (senyum polos): "Yang lima warna hitam. Ini warna sage!"
+9.8–12.5s | BIMA (pasrah kocak): "Oalah... panci aja punya mood warna."
+12.5–14.6s | RANI (deadpan manis): "Iya, biar jujur sama kebutuhan dulu sebelum checkout lagi."
+14.6–15.0s | Hold reaksi Bima melongo tipis.`;
+    }
+    if (code === "WR") {
+      return `CONTOH EMAS WARUNG SALAH PESAN (${dur}s, tektokan cepat):
+0.0–2.0s | DODI (buru-buru): "Pak, kopi hitam tanpa gula, tapi manis ya!"
+2.0–4.0s | PAK TONO (datar): "Manis dari mana, Mas?"
+4.0–6.0s | DODI (percaya diri): "Ya dari senyum Bapak!"
+6.0–8.0s | PAK TONO (serius deadpan): "Wah, itu nambah biaya lima ribu."
+8.0–9.8s | DODI (kaget): "Lho, kok mahal banget?!"
+9.8–11.7s | PAK TONO (santai): "Biar jelas kebutuhannya dulu, jangan ngomong gengsi."
+11.7–12.0s | Hold reaksi Dodi salah tingkah.`;
+    }
+    return `CONTOH EMAS TEKTOKAN VIRAL (${dur}s${sc > 1 ? ` × ${sc} scene` : ""}, 6 giliran cepat):
+0.0–2.0s | HASAN (percaya diri polos): "Fik, mulai besok aku mau bangun subuh!"
+2.0–4.0s | FIKRI (tenang): "Alhamdulillah. Alarm sudah dipasang?"
+4.0–5.7s | HASAN (angkat 5 jari): "Sudah! Lima alarm!"
+5.7–6.8s | FIKRI (datar): "Terus berhasil bangun?"
+6.8–7.8s | HASAN (polos): "Berhasil... bangunin tetangga!"
+7.8–9.7s | FIKRI (deadpan): "Wah, kamu belum disiplin. Tapi sudah bermanfaat buat lingkungan."
+9.7–10.0s | Hold reaksi Hasan malu-polos.`;
+  }
+
   function buildStarterTemplate(proj, ep, work, stageId) {
     const ch1 = proj.characters?.[0];
     const ch2 = proj.characters?.[1];
@@ -739,65 +1004,83 @@
     const n2 = ch2 ? ch2.name : "Fikri";
     const c1 = ch1 ? `${ch1.code} ${ch1.name} (${ch1.wardrobeLock || "koko olive"})` : "Tokoh 1";
     const c2 = ch2 ? `${ch2.code} ${ch2.name} (${ch2.wardrobeLock || "koko navy"})` : "Tokoh 2";
-    const loc = proj.worldBible?.locations?.[0] || "teras kayu sederhana / warung kopi pagi";
-    const dur = proj.productionSpec?.durationSec || 10;
+    const loc = proj.worldBible?.locations?.[0] || "teras rumah sederhana dengan cahaya pagi hangat";
+    const dur = Number(proj.productionSpec?.durationSec) || 10;
+    const scCount = Math.max(1, Number(proj.productionSpec?.sceneCount) || 1);
     const ratio = proj.productionSpec?.aspectRatio || "9:16";
+    const t1 = +(dur * 0.2).toFixed(1);
+    const t2 = +(dur * 0.4).toFixed(1);
+    const t3 = +(dur * 0.58).toFixed(1);
+    const t4 = +(dur * 0.72).toFixed(1);
+    const t5 = +(dur * 0.96).toFixed(1);
 
     if (stageId === "concept") {
       return [
-        `Premis (${ep.code} — ${ep.title}):`,
-        `Di ${loc}, ${n1} dengan semangat polos membenarkan kebiasaan kecilnya terkait "${ep.title}". ${n2} menanggapi tenang (deadpan) dengan satu pengingat tajam yang langsung kena.`,
-        `Hook 0–2 dtk: Close-up ${n1} melempar alasan lucu yang relate dengan penonton.`,
-        `Payoff: Penonton tersenyum lalu tersadar pesan inti: "${ep.message}".`
+        `Premis (${ep.code} — ${ep.title} • ${scCount} scene × ${dur}s):`,
+        `Di ${loc}, ${n1} percaya diri soal "${ep.title}". ${n2} memancing dengan pertanyaan tenang lalu membalikkan ekspektasi lewat twist lucu.`,
+        `Hook 0–2s: Klaim/keluhan spontan ${n1} yang langsung relate.`,
+        `Twist & Payoff: Penonton tertawa dulu, lalu tersadar pesan inti: "${ep.message}".`
       ].join("\n");
     }
     if (stageId === "script") {
       return [
-        `${n1.toUpperCase()}: "Niatku sudah mantap berubah, cuma ya… mulai besok saja biar tenang."`,
-        `${n2.toUpperCase()}: "Kalau niat tanpa mulai hari ini, itu bukan rencana—cuma wacana."`,
-        `[Pesan inti: ${ep.message} • Edit kalimat agar pas 14–26 kata untuk ${dur} dtk]`
+        `0.0–${t1}s | ${n1.toUpperCase()} (percaya diri polos): "Serius nih, soal ${ep.title.toLowerCase()}, aku sudah siap!"`,
+        `${t1}–${t2}s | ${n2.toUpperCase()} (tenang): "Bagus. Sudah mulai dari langkah pertama?"`,
+        `${t2}–${t3}s | ${n1.toUpperCase()} (bangga lucu): "Sudah! Aku sudah bikin rencananya di kepala!"`,
+        `${t3}–${t4}s | ${n2.toUpperCase()} (datar): "Terus hasilnya mana?"`,
+        `${t4}–${t5}s | ${n1.toUpperCase()} (polos): "Masih... nunggu mood bagus."`,
+        `${t5}–${dur}.0s | ${n2.toUpperCase()} (deadpan hangat): "${ep.message}"`
       ].join("\n");
     }
     if (stageId === "storyboard") {
       return [
-        `Format: ${ratio} Vertikal • Durasi: ${dur} detik • Lokasi: ${loc}`,
-        `0–2s (Hook): Medium close-up ${n1} tersenyum polos, gerak tangan spontan.`,
-        `2–5s (Setup): Two-shot ${n1} & ${n2}, ${n1} antusias menjelaskan alasannya.`,
-        `5–8s (Punchline): Cut ke ${n2} ekspresi tenang deadpan, jeda 0.3s lalu membalas.`,
-        `8–10s (Closing): Reaksi ${n1} terdiam lalu nyengir sadar. Ruang bawah bersih untuk subtitle.`
+        `Format: ${ratio} • ${scCount} Scene × ${dur} detik • Lokasi: ${loc}`,
+        `0.0–${t1}s (Hook): MCU ${n1} antusias bicara sambil gestur tangan spontan.`,
+        `${t1}–${t2}s (Setup): Reverse-shot MCU ${n2} tenang menanggapi.`,
+        `${t2}–${t3}s (Eskalasi): Cut ke ${n1} makin bangga dengan alasan lucunya.`,
+        `${t3}–${t4}s (Twist): Shot cepat ${n2} menatap datar lalu ${n1} keceplosan polos.`,
+        `${t4}–${dur}.0s (Punchline & Hold): ${n2} melempar pesan "${ep.message}", tahan reaksi malu ${n1} 0.3s. Video bersih tanpa teks/subtitle.`
       ].join("\n");
     }
     if (stageId === "prompt") {
       return [
-        `Vertical ${ratio}, 1080x1920, ${dur}-second natural cinematic Indonesian comedy.`,
-        `Setting: ${loc}, warm morning soft daylight, shallow depth of field.`,
-        `Characters: ${c1} speaking spontaneously with naive smile; ${c2} calm deadpan face speaking steady medium-low.`,
-        `Action (0–${dur}s): ${ep.title}. Natural lip-sync to Indonesian dialogue. Clean lower-third space for subtitles. No outfit changes, no watermarks, no slapstick.`,
-        `Core Message: ${ep.message}`
+        `Create a ${dur}-second vertical ${ratio} (${ratio === "9:16" ? "1080x1920" : "1920x1080"}) cinematic realistic Indonesian comedy video.`,
+        `PROJECT: ${ep.code} — ${ep.title}.`,
+        `CHARACTER CONTINUITY: ${c1}; ${c2}. Preserve exact facial identities, ages, hairstyles and wardrobe throughout.`,
+        `LOCATION: ${loc}. Natural warm morning light, clean shot-reverse-shot MCUs.`,
+        `TIMED DIALOGUE — KEEP EXACTLY AS WRITTEN:`,
+        (work.stages.script?.content || `${n1}: "..."\n${n2}: "..."`),
+        `TEXT / SUBTITLES: OFF (clean video — NO subtitles, NO overlay text, NO kinetic typography).`,
+        `NEGATIVE CONSTRAINTS: No character identity changes, no wardrobe changes, no extra speaking characters, no random dialogue, no subtitles generated with incorrect spelling, no artificial laughter, no background music overpowering dialogue, no abrupt ending.`
       ].join("\n");
     }
-    return `Catatan QC ${ep.code}: Cek konsistensi kostum, lip-sync ~${dur} dtk, dalil/adab aman, dan pesan "${ep.message}" tersampaikan natural.`;
+    return `Catatan QC ${ep.code}: Cek Skor Naskah ≥78, konsistensi kostum, lip-sync ${scCount}×${dur}s, tanpa subtitle/overlay default, dalil aman, & pesan "${ep.message}" kena di punchline.`;
   }
 
   function buildAiPromptForStage(proj, ep, work, stageId) {
-    const canon = (proj.characters || []).map((c) => `- ${c.code} ${c.name} (${c.age}, ${c.role}): ${c.traits}. Kostum terkunci: ${c.wardrobeLock}. Suara: ${c.voiceProfile}. Larangan: ${c.doNotRules}`).join("\n");
+    const canon = (proj.characters || []).map((c) => `- ${c.code} ${c.name} (${c.age}, ${c.role}, voiceId:${c.voiceId || "auto"}): ${c.traits}. Kostum terkunci: ${c.wardrobeLock}. Suara: ${c.voiceProfile}. Larangan: ${c.doNotRules}`).join("\n");
     const wb = proj.worldBible || {};
-    const dur = proj.productionSpec?.durationSec || 10;
+    const dur = Number(proj.productionSpec?.durationSec) || 10;
+    const scCount = Math.max(1, Number(proj.productionSpec?.sceneCount) || 1);
+    const totalDur = dur * scCount;
     const ratio = proj.productionSpec?.aspectRatio || "9:16";
+    const turnsGuide = totalDur <= 12 ? "5–6 giliran cepat" : (totalDur <= 22 ? "6–9 giliran cepat" : `4–6 giliran per scene (${scCount} scene)`);
     const rules = (proj.masterPromptRules || []).map((r) => `- ${r}`).join("\n");
     const sysText = [
-      `Anda adalah Showrunner & Penulis Skenario Senior TKS Studio untuk serial "${proj.name}" (${proj.code}).`,
-      `Patuhi penuh Master List, Character Bible, dan World Bible berikut tanpa mengubah pesan utama atau mengarang dalil/ayat/hadis.`,
-      `Tulis langsung hasil siap pakai dalam format rapi tanpa pembukaan basa-basi ("Berikut adalah..." dilarang).`,
+      `Anda adalah Showrunner & Penulis Komedi Mikro Viral Indonesia untuk serial "${proj.name}" (${proj.code}).`,
+      `Gaya wajib: Hook 0–2s → Setup → Eskalasi/Gestur → Pivot → Twist → Punchline + Pesan Inti → Hold Reaksi 0.3s.`,
+      `Patuhi penuh Character Bible, World Bible, dan jangan pernah mengarang ayat/hadis/dalil.`,
+      `Tulis langsung hasil siap pakai tanpa basa-basi pembuka ("Berikut adalah..." dilarang).`,
+      getGoldFewShotForProject(proj),
       rules ? `Prinsip Master Prompt:\n${rules}` : ""
     ].filter(Boolean).join("\n\n");
 
     const ctx = [
       `EPISODE: ${ep.code} — ${ep.title}`,
-      `PESAN UTAMA (WAJIB DIJAGA VERBATIM): ${ep.message}`,
-      `SPESIFIKASI: Durasi ${dur} detik, Rasio ${ratio}`,
+      `PESAN UTAMA (WAJIB MENDARAT ALAMI DI PUNCHLINE PENUTUP): ${ep.message}`,
+      `SPESIFIKASI: ${scCount} scene × ${dur} detik (Total ${totalDur} detik), Rasio ${ratio}, Default Video = TANPA Subtitle/Overlay/Kinetic Typography`,
       canon ? `CHARACTER BIBLE TERKUNCI:\n${canon}` : "",
-      wb.locations?.length ? `LOKASI TETAP: ${wb.locations.join("; ")}` : "",
+      wb.locations?.length ? `LOKASI TETAP (pilih yang terang & aktif untuk obrolan tatap muka!): ${wb.locations.join("; ")}` : "",
       wb.comedyRules ? `ATURAN KOMEDI: ${wb.comedyRules}` : "",
       wb.forbiddenRules?.length ? `LARANGAN: ${wb.forbiddenRules.join("; ")}` : "",
       work.stages.concept?.content ? `KONSEP (v${work.stages.concept.version}):\n${work.stages.concept.content}` : "",
@@ -806,14 +1089,73 @@
     ].filter(Boolean).join("\n\n");
 
     const tasks = {
-      concept: `Susun TAHAP 1: KONSEP & HOOK untuk ${ep.code} (Bahasa Indonesia, singkat tajam): 1) Situasi sehari-hari yang sangat relatable, 2) Hook 0–2 detik, 3) Alur setup → twist/punchline → pesan inti "${ep.message}". Maks 120 kata.`,
-      script: `Susun TAHAP 2: NASKAH DIALOG untuk ${ep.code} (Bahasa Indonesia natural seperti obrolan dua sahabat). WAJIB total 14–26 kata dialog saja agar pas lip-sync ${dur} detik! Format per baris: NAMA: "dialog". Akhiri dengan 1 baris singkat arahan jeda/ekspresi.`,
-      storyboard: `Susun TAHAP 3: STORYBOARD ${ratio} (${dur} detik) untuk ${ep.code} dibagi 4 beat: 0–2s (Hook), 2–5s (Setup), 5–8s (Punchline), 8–${dur}s (Closing). Cantumkan framing vertikal, ekspresi, gestur, lokasi, dan ruang aman subtitle bawah.`,
-      prompt: `Susun TAHAP 4: PROMPT VIDEO SIAP PAKAI (Bahasa Inggris untuk Google Flow Omni Flash, lalu 2 baris Arahan Suara Bahasa Indonesia di bawah). WAJIB sebut rasio ${ratio}/vertical, durasi ${dur}-second, kode karakter & kata kunci kostum persis dari Character Bible, lip-sync dialog Indonesia, tanpa teks watermark, tanpa ganti kostum.`,
-      qc: `Susun catatan ringkas TAHAP 5: EVALUASI QC untuk ${ep.code}. Nilai kekuatan hook, naturalitas humor, kesesuaian pesan utama "${ep.message}", risiko lip-sync ${dur}s, dan saran final 1–2 kalimat. Jangan mengarang dalil.`
+      concept: `Susun TAHAP 1: KONSEP & HOOK untuk ${ep.code} (singkat tajam, maks 120 kata): 1) Lokasi terang yang mendukung tatap muka, 2) Hook 0–2 dtk, 3) Eskalasi → Twist → Punchline yang langsung melahirkan pesan inti "${ep.message}".`,
+      script: `Susun TAHAP 2: NASKAH DIALOG TEKTOKAN untuk ${ep.code} (${turnsGuide}, total ±${Math.round(totalDur * 2.1)}–${Math.round(totalDur * 3.1)} kata spoken!). DILARANG menulis hanya 2 baris panjang datar! WAJIB format timestamp tiap baris seperti Contoh Emas:\n0.0–2.0s | NAMA (emosi/gestur mikro): "dialog"\nAkhiri dengan Hold Reaksi 0.3s. Pesan "${ep.message}" wajib terasa jelas di punchline penutup (bukan ceramah kaku!).`,
+      storyboard: `Susun TAHAP 3: STORYBOARD ${ratio} (${scCount} scene × ${dur} dtk) selaras persis dengan timestamp Naskah Dialog. Cantumkan clean shot-reverse-shot MCU, gestur mikro, lokasi terang konsisten, dan penutup reaksi 0.3s. Catat: Video bersih tanpa subtitle/overlay/kinetic default.`,
+      prompt: `Susun TAHAP 4: PROMPT VIDEO GOOGLE FLOW SIAP PAKAI (Bahasa Inggris, ringkas fokus seperti benchmark profesional): PROJECT, CHARACTER CONTINUITY (sebut kode karakter & kata kunci kostum persis), LOCATION, VISUAL & PERFORMANCE, blok "TIMED DIALOGUE — KEEP EXACTLY AS WRITTEN" (salin verbatim dari Tahap 2 dengan timestamp persis!), AUDIO (karakter suara asli tiap tokoh sesuai Character Bible — JANGAN ditukar!), CAMERA, NEGATIVE CONSTRAINTS (no character identity changes, no wardrobe changes, no extra speaking characters, no random dialogue, no subtitles generated with incorrect spelling, no artificial laughter, no background music overpowering dialogue, no abrupt ending), dan IMPORTANT: Preserve the approved dialogue verbatim.`,
+      qc: `Susun evaluasi TAHAP 5 (ringkas): nilai kekuatan hook 0–2s, kelucuan twist, hubungan awal-akhir ke pesan "${ep.message}", akurasi suara Character Bible, timing lip-sync ${totalDur}s, dan saran final 1–2 kalimat.`
     };
 
     return { sysText, userPrompt: `${ctx}\n\nTUGAS ANDA:\n${tasks[stageId] || tasks.concept}` };
+  }
+
+  async function polishScriptWithAI(proj, ep, work, currentText = "") {
+    const bridge = window.TKS_GOV_BRIDGE;
+    if (!bridge || typeof bridge.generateText !== "function") {
+      toast("Bridge AI belum siap. Muat ulang halaman (Ctrl+Shift+R).");
+      return false;
+    }
+    const baseScript = String(currentText || work.stages.script?.content || "").trim();
+    if (!baseScript) {
+      toast("Isi atau buat draf Naskah Dialog dulu sebelum dipoles.");
+      return false;
+    }
+    if (work.stages.script?.status === "LOCKED") {
+      toast("Tahap Naskah sedang LOCKED. Buka kunci dulu untuk memoles.");
+      return false;
+    }
+    const dur = Number(proj.productionSpec?.durationSec) || 10;
+    const scCount = Math.max(1, Number(proj.productionSpec?.sceneCount) || 1);
+    const totalDur = dur * scCount;
+    const canon = (proj.characters || []).map((c) => `${c.name} (${c.role}): ${c.traits}; suara: ${c.voiceProfile}`).join("\n");
+    const t0 = Date.now();
+    aiBusyStage = "script";
+    aiBusyMsg = "🔥 Script Doctor sedang memoles punchline & ritme dialog...";
+    renderModalContent();
+    try {
+      const sysText = [
+        `Anda adalah Script Doctor Komedi Mikro Indonesia kelas atas. Tugas Anda: poles dialog datar menjadi tektokan viral (${totalDur <= 12 ? "5–6 giliran" : "6–9 giliran"}) yang tajam, lucu, dan langsung menyentuh pesan inti tanpa terdengar menggurui.`,
+        `Jangan ganti watak/suara tokoh! Balas HANYA naskah hasil polesan dalam format: "0.0–2.0s | NAMA (emosi/gestur): \"dialog\"" + baris akhir Hold Reaksi 0.3s.`,
+        getGoldFewShotForProject(proj)
+      ].join("\n\n");
+      const userPrompt = [
+        `EPISODE: ${ep.code} — ${ep.title}`,
+        `PESAN UTAMA (WAJIB TERASA DI PUNCHLINE PENUTUP): ${ep.message}`,
+        `DURASI TOTAL: ${totalDur} detik (${scCount} scene × ${dur} dtk, ideal ${Math.round(totalDur * 2.1)}–${Math.round(totalDur * 3.1)} kata spoken)`,
+        canon ? `KARAKTER:\n${canon}` : "",
+        `NASKAH LAMA YANG HARUS DIPOLES:\n${baseScript}`,
+        `Perbaiki kelemahan: ubah kalimat panjang datar jadi celetukan cepat 2–8 kata, bangun Setup → Eskalasi → Pivot → Twist → Punchline + Pesan Inti → Hold Reaksi!`
+      ].filter(Boolean).join("\n\n");
+      const res = await bridge.generateText({ sysText, userPrompt, taskTier: "AUTO" });
+      const polished = String(res?.text || "").trim();
+      if (!polished) throw new Error("Respons AI kosong.");
+      const prov = res?.provider || "AI";
+      recordUsage(prov, res?.usedModel || "", true, Date.now() - t0, `${ep.code}/punchup`);
+      saveStageVersion(proj, work, "script", polished, `🔥 Poles Dialog Punch-Up (${prov})`);
+      work.stages.script.status = "AWAITING_APPROVAL";
+      work.overallStatus = computeOverallStatus(work);
+      saveNow();
+      toast(`🔥 Dialog dipoles (${prov})! Bandingkan di 'Diff' & tinjau sebelum Setujui.`);
+      return true;
+    } catch (err) {
+      recordUsage("AI_ERROR", "", false, Date.now() - t0, String(err?.message || err));
+      toast(`⚠ Gagal memoles dialog: ${String(err?.message || err).slice(0, 90)}`);
+      return false;
+    } finally {
+      aiBusyStage = "";
+      aiBusyMsg = "";
+      renderModalContent();
+    }
   }
 
   async function generateStageWithAI(proj, ep, work, stageId, opts = {}) {
@@ -1116,6 +1458,54 @@
           })
     );
     wrap.appendChild(banner);
+
+    // Inline Flexible Duration & Multi-Scene Spec Editor (10s/12s/15s/20s/30s/60s + 1–12 scenes!)
+    const spec = proj.productionSpec || (proj.productionSpec = { durationSec: 10, sceneCount: 1, aspectRatio: "9:16", format: "DIALOGUE" });
+    const curDur = Number(spec.durationSec) || 10;
+    const curScenes = Math.max(1, Number(spec.sceneCount) || 1);
+    const specCard = el("div", { className: "gov-card" },
+      el("div", { className: "gov-row-between" },
+        el("strong", { style: "font-size:12.5px", text: `⚙ Spesifikasi Durasi & Multi-Scene (${proj.code})` }),
+        el("span", { className: "gov-sub", text: `Total per Ep: ${curScenes} × ${curDur}s = ${curScenes * curDur} dtk • ${spec.aspectRatio || "9:16"} • Video Bersih (No Subtitle/Overlay Default)` })
+      ),
+      el("div", { className: "gov-row-wrap", style: "margin-top:6px;align-items:center;gap:6px" },
+        el("span", { className: "gov-sub", style: "font-weight:700", text: "Durasi/Scene:" }),
+        ...DURATION_PRESETS.map((s) => el("button", {
+          type: "button",
+          className: `chip ${curDur === s ? "active" : ""}`,
+          style: "min-height:30px;padding:3px 9px;font-size:11.5px",
+          text: `${s}s`,
+          onClick: () => { spec.durationSec = s; proj.updatedAt = nowIso(); scheduleSave(); renderModalContent(); }
+        })),
+        el("input", {
+          type: "number", min: 5, max: 120, value: String(curDur), className: "gov-input",
+          style: "width:70px;min-height:30px;padding:3px 6px;font-size:12px",
+          title: "Durasi kustom per scene (5–120 detik)",
+          onChange: (e) => {
+            const v = Math.min(120, Math.max(5, parseInt(e.target.value, 10) || 10));
+            spec.durationSec = v; proj.updatedAt = nowIso(); scheduleSave(); renderModalContent();
+          }
+        }),
+        el("span", { className: "gov-sub", style: "font-weight:700;margin-left:6px", text: "Scene:" }),
+        ...SCENE_COUNT_PRESETS.map((sc) => el("button", {
+          type: "button",
+          className: `chip ${curScenes === sc ? "active" : ""}`,
+          style: "min-height:30px;padding:3px 9px;font-size:11.5px",
+          text: `${sc}`,
+          onClick: () => { spec.sceneCount = sc; proj.updatedAt = nowIso(); scheduleSave(); renderModalContent(); }
+        })),
+        el("input", {
+          type: "number", min: 1, max: 12, value: String(curScenes), className: "gov-input",
+          style: "width:60px;min-height:30px;padding:3px 6px;font-size:12px",
+          title: "Jumlah scene per episode (1–12)",
+          onChange: (e) => {
+            const v = Math.min(12, Math.max(1, parseInt(e.target.value, 10) || 1));
+            spec.sceneCount = v; proj.updatedAt = nowIso(); scheduleSave(); renderModalContent();
+          }
+        })
+      )
+    );
+    wrap.appendChild(specCard);
 
     // Search & filter bar
     const catSelect = el("select", {
@@ -1443,7 +1833,7 @@
       el("div", { className: "gov-row-between" },
         el("div", null,
           el("strong", { style: "font-size:13px;color:var(--on-surface)", text: "🚀 Lanjut Produksi ke Video Studio" }),
-          el("div", { className: "gov-sub", text: "Otomatis menyinkronkan Preset Drama/Berdialog (9:16 • 10 dtk), DNA karakter (Hasan & Fikri), serta brief & naskah episode ini." })
+          el("div", { className: "gov-sub", text: `Kirim ${proj.productionSpec?.sceneCount || 1} scene × ${proj.productionSpec?.durationSec || 10}s (${proj.productionSpec?.aspectRatio || "9:16"}) + DNA karakter terkunci + Naskah Verbatim (tidak ditulis ulang AI!). Default: Tanpa Subtitle/Overlay/Kinetic.` })
         ),
         el("label", { className: "gov-check-inline" }, autoGenChk, el("span", { text: "Langsung klik Generate" }))
       ),
@@ -1514,11 +1904,16 @@
     });
 
     const timingBox = el("div", { className: "gov-sub" });
+    const scoreBox = el("div", { className: "gov-sub" });
     if (stageObj.id === "script") {
+      const totalDur = (Number(proj.productionSpec?.durationSec) || 10) * Math.max(1, Number(proj.productionSpec?.sceneCount) || 1);
       const upd = () => {
-        const tm = estimateDialogueTiming(editor.value, proj.productionSpec?.durationSec || 10);
+        const tm = estimateDialogueTiming(editor.value, totalDur, (proj.productionSpec?.format || "DIALOGUE") === "DIALOGUE");
         timingBox.className = `gov-inline-alert gov-st-${tm.level}`;
         timingBox.textContent = `⏱ ${tm.message}`;
+        const cr = scoreScriptQuality(proj, ep, editor.value);
+        scoreBox.className = `gov-inline-alert gov-st-${cr.level}`;
+        scoreBox.textContent = `🎯 Skor Mutu Naskah: ${cr.score}/100 (Grade ${cr.grade} • ${cr.turns} baris)${cr.issues.length ? " — " + cr.issues[0] : " — Tektokan tajam & pesan inti kena!"}`;
       };
       upd();
       editor.addEventListener("input", upd);
@@ -1540,6 +1935,18 @@
           await generateStageWithAI(proj, ep, work, stageObj.id);
         }
       }),
+      stageObj.id === "script"
+        ? el("button", {
+            className: "gov-btn-punch",
+            type: "button",
+            disabled: stData.status === "LOCKED" || !!aiBusyStage,
+            title: "Poles dialog datar menjadi tektokan viral (Setup → Eskalasi → Twist → Punchline + Pesan Inti)",
+            text: "🔥 Poles Dialog (Punch-Up)",
+            onClick: async () => {
+              await polishScriptWithAI(proj, ep, work, editor.value);
+            }
+          })
+        : null,
       el("button", {
         className: "btn-outline gov-btn-sm",
         type: "button",
@@ -1555,13 +1962,13 @@
         type: "button",
         disabled: stData.status === "LOCKED" || !!aiBusyStage,
         text: "📋 Template Starter (0 Token)",
-        title: "Isi cepat contoh draf lokal sesuai judul, pesan & karakter terkunci (offline/hemat kuota)",
+        title: "Isi cepat contoh tektokan lokal sesuai judul, pesan & karakter terkunci (offline/hemat kuota)",
         onClick: () => {
           const tpl = buildStarterTemplate(proj, ep, work, stageObj.id);
           if (editor.value.trim() && !confirm("Ganti isi editor dengan Template Starter? Versi lama tetap aman di Riwayat Versi.")) return;
           saveStageVersion(proj, work, stageObj.id, tpl, "Template Starter 0-Token");
           renderModalContent();
-          toast("✓ Template Starter diisi — silakan edit atau langsung klik Setujui!");
+          toast("✓ Template Starter diisi — silakan edit, poles, atau klik Setujui!");
         }
       }),
       aiBusyMsg ? el("span", { className: "gov-sub", style: "font-weight:600;color:var(--primary)", text: aiBusyMsg }) : null
@@ -1590,6 +1997,7 @@
       aiBar,
       editor,
       stageObj.id === "script" ? timingBox : null,
+      stageObj.id === "script" ? scoreBox : null,
       noteInp,
       el("div", { className: "gov-row-wrap" },
         el("button", {
@@ -1935,19 +2343,19 @@
     );
     return el("div", { className: "gov-stack" },
       el("div", { className: "gov-card" },
-        el("h3", { text: "📘 Manual Lengkap Modul Serial, Master List Lock & QC (v2.64.0)" }),
-        el("div", { className: "gov-sub", style: "margin-top:4px", text: "Ikuti urutan 10 langkah ini agar hasil AI konsisten 100%, tidak pernah kosong, dan langsung masuk ke alur produksi Video Studio (Tunggal / Berseri / Auto-Dracin)." }),
+        el("h3", { text: "📘 Manual Lengkap Modul Serial, Master List Lock & QC (v2.65.0)" }),
+        el("div", { className: "gov-sub", style: "margin-top:4px", text: "Baru di v2.65.0: Preset Viral (Cucu & Nenek, Suami Istri, Warung Salah Pesan, Tetangga Kepo), Multi-Scene & Durasi Bebas (10–60s × 1–12 scene), Poles Dialog (Punch-Up), Skor Mutu Naskah 0–100, Kunci Dialog Verbatim, & Default Video Bersih (Tanpa Subtitle/Overlay/Kinetic)." }),
         el("div", { style: "margin-top:10px" },
           step("Langkah 1 — Pastikan API AI Aktif (Gratis)", "Cek tombol atas '10/10 Key' (Gemini), OpenRouter, atau Groq (wajib isi Base URL Worker Proxy). Tanpa API aktif, Anda tetap bisa memakai tombol '📋 Template Starter (0 Token)' untuk belajar/uji alur."),
-          step("Langkah 2 — Tinjau & Kunci Master List (Tab 1)", "Seluruh 100 episode ORPS (ORPS001–ORPS100) sudah dimuat verbatim. Pastikan judul & pesan inti cocok, lalu klik '🔒 Setujui & Kunci Master List'. Setelah terkunci, tidak bisa diubah tanpa mengetik 'BUKA KUNCI'."),
-          step("Langkah 3 — Cek Character Bible & World Bible (Tab 2)", "Pastikan karakter utama (ORPS-CH01 Hasan koko olive & ORPS-CH02 Fikri koko navy), lokasi tetap, dan daftar larangan sudah LOCKED. Data ini otomatis dikirim ke AI setiap kali Anda klik Buat dengan AI atau Lanjut ke Video Studio."),
+          step("Langkah 2 — Tinjau Master List atau Pilih Template Viral (Tab 1)", "Seluruh 100 episode ORPS (ORPS001–ORPS100) sudah dimuat verbatim. Untuk tema lain, klik '+ Proyek Baru' lalu pilih Template Viral (Cucu & Nenek, Suami Istri, Warung Salah Pesan, Tetangga Kepo) atau Custom. Atur durasi (10–60 dtk) & jumlah scene (1–12 scene) di kartu Spesifikasi Produksi, lalu klik '🔒 Setujui & Kunci Master List'."),
+          step("Langkah 3 — Cek Character Bible & World Bible (Tab 2)", "Pastikan karakter utama (mis. ORPS-CH01 Hasan koko olive & ORPS-CH02 Fikri koko navy), lokasi tetap, dan daftar larangan sudah LOCKED. Data ini otomatis dikirim ke AI setiap kali Anda klik Buat dengan AI atau Lanjut ke Video Studio."),
           step("Langkah 4 — Pilih Episode & Klik 'Kerjakan →'", "Masuk ke Tab 3 'Kerja Episode'. Perhatikan 5 titik progres (• • • • •): abu-abu = kosong/draft, kuning = menunggu acc, hijau = disetujui, biru = terkunci."),
-          step("Langkah 5 — Isi Draf dengan AI (BUKAN Ketik Manual!)", "Di kotak kerja tahap, Anda punya 3 pilihan cepat: (a) '✨ Buat dengan AI' untuk mengisi tahap aktif saja, (b) '⚡ Buat Paket AI (Tahap 1–4)' untuk mengisi otomatis Konsep → Naskah → Storyboard → Prompt sekaligus, atau (c) '📋 Template Starter (0 Token)' untuk contoh offline."),
+          step("Langkah 5 — Isi Draf & Poles Dialog dengan AI (BUKAN Ketik Manual!)", "Di kotak kerja tahap, gunakan: (a) '✨ Buat dengan AI' per tahap, (b) '⚡ Buat Paket AI (Tahap 1–4)' sekaligus, (c) '🔥 Poles Dialog (Punch-Up)' di Tahap 2 agar tektokan datar naik level (Hook → Eskalasi → Twist → Punchline + Pesan Inti), atau (d) '📋 Template Starter (0 Token)'."),
           step("Langkah 6 — Review, Edit & Save Versi (AI Tidak Pernah Self-Approve)", "Hasil AI selalu berstatus AWAITING APPROVAL. Anda boleh mengedit teks lalu klik '💾 Simpan Versi Baru' (versi lama aman & bisa dibandingkan dengan tombol 'Diff' atau dipulihkan)."),
-          step("Langkah 7 — Cek Lip-Sync 10 Detik & Verifikasi Dalil", "Di Tahap 2 (Naskah Dialog), pastikan kotak estimator berwarna hijau (14–26 kata ≈ 10 detik). Jika memakai ayat/hadis, pilih 'Dalil Terverifikasi' dan isi sumbernya (QS./HR.). Jika pesan moral umum, pilih 'Tanpa Dalil Eksplisit'. Jangan pernah mengarang dalil."),
+          step("Langkah 7 — Cek Lip-Sync, Skor Mutu & Verifikasi Dalil", "Di Tahap 2 (Naskah Dialog), cek kotak Timing (hijau ±1.9–3.2 kata/detik, fleksibel untuk durasi 10–60 dtk & multi-scene) dan Skor Mutu Naskah (0–100, target Grade A/B). Jika memakai ayat/hadis, pilih 'Dalil Terverifikasi' dan isi sumbernya (QS./HR.); jika moral umum, pilih 'Tanpa Dalil Eksplisit'."),
           step("Langkah 8 — Setujui Bertahap (Gatekeeper 1 → 5)", "Klik '✓ Setujui (APPROVED)' — sistem otomatis menolak jika kotak masih kosong! Setelah disetujui, aplikasi otomatis melompat ke tahap berikutnya. Pada Tahap 5 (QC & Final), centang seluruh 10 poin QC lalu klik '🏁 Tandai COMPLETED'."),
-          step("Langkah 9 — Lanjut Produksi ke Video Studio (BUKAN Carousel)", "Di bagian atas 'Kerja Episode', gunakan kotak hijau '🚀 Lanjut Produksi ke Video Studio': pilih '🎬 Video Tunggal' (1 episode ini), '📺 Video Berseri', atau '⚡ Auto-Dracin'. Centang 'Langsung klik Generate' agar Preset Drama/Berdialog (9:16 • 10 dtk), DNA karakter, dan brief langsung dijalankan otomatis! (Gunakan '📝 Carousel (Narasi)' hanya untuk post slide IG/TikTok.)"),
-          step("Langkah 10 — Ekspor Laporan, Render & Backup Drive", "Setelah jadi di Video Studio, lanjutkan generate gambar (CF FLUX / Gemini / Google Flow), Audio VO, & Render MP4. Kembali ke Tab 5 'Audit & Kuota' untuk ekspor JSON Governance atau tekan Backup Google Drive agar 100 episode ikut aman lintas perangkat.")
+          step("Langkah 9 — Lanjut Produksi ke Video Studio (Default Video Bersih)", "Di kotak hijau '🚀 Lanjut Produksi ke Video Studio': pilih '🎬 Video Tunggal', '📺 Video Berseri', atau '⚡ Auto-Dracin'. Dialog Tahap 2 otomatis dikunci VERBATIM (TIMED DIALOGUE), karakter & durasi/jumlah scene tersinkron, dan default video bersih (No Subtitle, No Overlay, No Kinetic Typography — tetap bisa Anda nyalakan manual kapan saja!)."),
+          step("Langkah 10 — Ekspor Laporan, Render & Backup Drive", "Setelah jadi di Video Studio, lanjutkan generate gambar (CF FLUX / Gemini / Google Flow), Audio VO, & Render MP4. Kembali ke Tab 5 'Audit & Kuota' untuk ekspor JSON Governance atau tekan Backup Google Drive agar seluruh serial ikut aman lintas perangkat.")
         )
       ),
       el("div", { className: "gov-card" },
@@ -1964,10 +2372,11 @@
       el("div", { className: "gov-card" },
         el("h3", { text: "🛠 Troubleshooting Cepat" }),
         el("ul", { className: "gov-ul" },
-          el("li", null, el("b", { text: "Kenapa kotak kosong padahal status APPROVED? " }), "Di versi lama (v2.63.0), tombol Setujui belum memblokir kotak kosong. Kini (v2.64.0) akan muncul peringatan kuning — cukup klik '✨ Buat dengan AI' atau '⚡ Buat Paket AI (Tahap 1–4)' untuk langsung mengisinya."),
-          el("li", null, el("b", { text: "Kenapa tombol produksi dulu lari ke Narasi kosong? " }), "Tab 'Narasi' adalah Copywriter Carousel (slide IG), bukan Video Studio. Kini tersedia tombol hijau '🎬 Video Tunggal', '📺 Video Berseri', dan '⚡ Auto-Dracin' yang otomatis membawa DNA Hasan/Fikri & langsung membuka/menjalankan Video Studio."),
-          el("li", null, el("b", { text: "Preset saya sedang 'Nature & Desa', apakah ORPS ikut jadi alam tanpa dialog? " }), "Tidak! Saat Anda klik '🎬 Video Tunggal/Berseri/Auto-Dracin' dari ORPS, sistem otomatis mengganti ke Preset Drama / Video Berdialog (9:16 • 10 dtk) & mengaktifkan DNA Hasan/Fikri tanpa merusak Kunci Modesty Anda."),
-          el("li", null, el("b", { text: "Apakah modul ini tetap 100% gratis? " }), "Ya! Penyimpanan memakai IndexedDB lokal browser (gratis, bebas limit 5 MB), dan continuity check/lip-sync/template starter bekerja 0 token AI.")
+          el("li", null, el("b", { text: "Kenapa kotak kosong padahal status APPROVED? " }), "Di versi lama (v2.63.0), tombol Setujui belum memblokir kotak kosong. Kini (v2.64.0+) akan muncul peringatan kuning — cukup klik '✨ Buat dengan AI' atau '⚡ Buat Paket AI (Tahap 1–4)' untuk langsung mengisinya."),
+          el("li", null, el("b", { text: "Kenapa dialog Google Flow sekarang jauh lebih tajam? " }), "Mulai v2.65.0, dialog dari Tahap 2 dikirim dengan kunci verbatim ke blok [TIMED DIALOGUE — KEEP EXACTLY AS WRITTEN], voiceId tidak tertukar, dan negative prompt otomatis menyesuaikan status manual Subtitle/Overlay/Kinetic."),
+          el("li", null, el("b", { text: "Mau subtitle atau teks overlay muncul di prompt video? " }), "Default v2.65.0 adalah bersih (No Subtitle, No Overlay, No Kinetic Typography). Nyalakan toggle manual Overlay / Kinetic Typography / Subtitle di Video Studio jika diperlukan — larangan text overlay otomatis dicabut saat Anda mengaktifkannya."),
+          el("li", null, el("b", { text: "Preset saya sedang 'Nature & Desa', apakah ORPS ikut jadi alam tanpa dialog? " }), "Tidak! Saat Anda klik '🎬 Video Tunggal/Berseri/Auto-Dracin' dari Serial/QC, sistem otomatis mengganti ke Preset Drama / Video Berdialog & mengaktifkan DNA karakter serial tanpa merusak Kunci Modesty Anda."),
+          el("li", null, el("b", { text: "Apakah modul ini tetap 100% gratis? " }), "Ya! Penyimpanan memakai IndexedDB lokal browser (gratis, bebas limit 5 MB), dan continuity check/skor mutu/lip-sync/template starter bekerja 0 token AI.")
         )
       )
     );
@@ -2030,38 +2439,7 @@
     const newProjBtn = document.getElementById("btnGovNewProject");
     if (newProjBtn) {
       newProjBtn.addEventListener("click", () => {
-        const name = prompt("Nama proyek / serial baru:");
-        if (!name || !name.trim()) return;
-        const rawCode = (prompt("Kode singkat proyek (2–6 huruf, mis. DAKWAH / JAWA / EDU):", "SERI") || "SERI").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "SERI";
-        const newProj = {
-          id: uid("proj"),
-          code: rawCode,
-          name: name.trim(),
-          slogan: "Kreativitas Tanpa Batas, Cerita Penuh Makna.",
-          createdAt: nowIso(),
-          updatedAt: nowIso(),
-          masterPromptVersion: "V1.0",
-          masterPromptStatus: "DRAFT",
-          masterPromptRules: ["Jaga konsistensi karakter & pesan utama.", "Pengguna adalah otoritas persetujuan tertinggi."],
-          masterListVersion: "V1.0",
-          masterListStatus: "DRAFT",
-          masterListLocked: false,
-          productionSpec: { durationSec: 10, aspectRatio: "9:16", resolution: "1080x1920", visualStyle: "natural cinematic" },
-          categories: { A: "A. Utama" },
-          characters: [],
-          worldBible: { version: "V1.0", locked: false, locations: [], recurringProps: [], visualRules: "", comedyRules: "", forbiddenRules: [] },
-          episodes: [],
-          epWork: {}
-        };
-        state.projects.push(newProj);
-        state.activeProjectId = newProj.id;
-        state.activeEpisodeCode = "";
-        activeTab = "master";
-        addAudit("NEW_PROJECT", `${rawCode} — ${name.trim()}`);
-        saveNow();
-        renderModalContent();
-        updateBadgeCount();
-        toast(`✓ Proyek "${name.trim()}" dibuat terpisah!`);
+        openNewProjectWizard();
       });
     }
 
@@ -2107,22 +2485,169 @@
     updateBadgeCount();
   }
 
+  function createProjectFromPreset(preset) {
+    const epWork = {};
+    const episodes = (preset.episodes || []).map((e) => {
+      epWork[e.code] = {
+        code: e.code, overallStatus: "DRAFT", dalilStatus: "NONE", dalilCitation: "", voiceNotes: "",
+        publishPack: { ytTitle: "", ytDesc: "", tags: "", pinnedComment: "", url: "" }, qcChecks: {},
+        stages: {
+          concept: { status: "DRAFT", content: "", version: 0, revisionNote: "", updatedAt: "" },
+          script: { status: "DRAFT", content: "", version: 0, revisionNote: "", updatedAt: "" },
+          storyboard: { status: "DRAFT", content: "", version: 0, revisionNote: "", updatedAt: "" },
+          prompt: { status: "DRAFT", content: "", version: 0, revisionNote: "", updatedAt: "" },
+          qc: { status: "DRAFT", content: "", version: 0, revisionNote: "", updatedAt: "" }
+        },
+        versions: []
+      };
+      return clone(e);
+    });
+    const newProj = {
+      id: uid("proj"),
+      code: preset.code,
+      name: preset.name,
+      slogan: preset.slogan || "Cerita Lucu, Pesan Kena.",
+      createdAt: nowIso(),
+      updatedAt: nowIso(),
+      masterPromptVersion: "V2.0",
+      masterPromptStatus: "DRAFT",
+      masterPromptRules: [
+        "Wajib struktur Hook 0–2s → Setup → Eskalasi → Twist → Punchline + Pesan Inti → Hold Reaksi 0.3s.",
+        "Default video bersih tanpa Subtitle / Overlay / Kinetic Typography.",
+        "Jaga konsistensi Character Bible & suara (voiceId) di semua episode.",
+        "Pengguna adalah otoritas persetujuan tertinggi (AI tidak pernah self-approve)."
+      ],
+      masterListVersion: "V1.0 (Template Viral)",
+      masterListStatus: "DRAFT",
+      masterListLocked: false,
+      productionSpec: {
+        durationSec: preset.durationSec || 15,
+        sceneCount: preset.sceneCount || 1,
+        aspectRatio: preset.aspectRatio || "9:16",
+        format: preset.format || "DIALOGUE",
+        resolution: preset.aspectRatio === "16:9" ? "1920x1080" : "1080x1920",
+        visualStyle: "natural cinematic Indonesian comedy"
+      },
+      categories: clone(preset.categories || { A: "A. Utama" }),
+      characters: clone(preset.characters || []),
+      worldBible: clone(preset.worldBible || { version: "V1.0", locked: false, locations: [], recurringProps: [], visualRules: "", comedyRules: "", forbiddenRules: [] }),
+      episodes,
+      epWork
+    };
+    state.projects.push(newProj);
+    state.activeProjectId = newProj.id;
+    state.activeEpisodeCode = episodes[0]?.code || "";
+    activeTab = "master";
+    addAudit("NEW_PROJECT_PRESET", `${newProj.code} — ${newProj.name} (${episodes.length} Ep)`);
+    saveNow();
+    renderModalContent();
+    updateBadgeCount();
+    toast(`✓ Proyek "${newProj.name}" dibuat (${episodes.length} episode siap pakai)!`);
+    return newProj;
+  }
+
+  function openNewProjectWizard() {
+    const body = document.getElementById("govModalBody");
+    if (!body) return;
+    const nameInp = el("input", { type: "text", className: "gov-input", placeholder: "Nama serial custom (mis. Kisah Pak RT Kocak)..." });
+    const codeInp = el("input", { type: "text", className: "gov-input", style: "max-width:120px", placeholder: "Kode (RT)", value: "SERI" });
+    const durSel = el("select", { className: "gov-input", style: "max-width:120px" },
+      ...DURATION_PRESETS.map((s) => el("option", { value: String(s), text: `${s} detik/scene`, selected: s === 15 }))
+    );
+    const scSel = el("select", { className: "gov-input", style: "max-width:120px" },
+      ...SCENE_COUNT_PRESETS.map((n) => el("option", { value: String(n), text: `${n} scene`, selected: n === 1 }))
+    );
+    const ratioSel = el("select", { className: "gov-input", style: "max-width:110px" },
+      el("option", { value: "9:16", text: "9:16 Vertikal" }),
+      el("option", { value: "16:9", text: "16:9 Landscape" }),
+      el("option", { value: "1:1", text: "1:1 Kotak" })
+    );
+    const fmtSel = el("select", { className: "gov-input", style: "max-width:170px" },
+      el("option", { value: "DIALOGUE", text: "Komedi / Dialog Tektokan" }),
+      el("option", { value: "MOVIE_STORYTELLING", text: "Drama / Storytelling" }),
+      el("option", { value: "EXPLAINER_MOTION", text: "Edukasi / Explainer" })
+    );
+
+    const presetGrid = el("div", { className: "gov-preset-grid" },
+      ...VIRAL_SERIES_PRESETS.map((p) => el("div", { className: "gov-preset-card" },
+        el("div", { className: "gov-row-between" },
+          el("span", { className: "gov-code-pill", text: `${p.code} • ${p.sceneCount}×${p.durationSec}s` }),
+          el("span", { className: "gov-badge gov-st-ok", text: p.badge })
+        ),
+        el("strong", { style: "font-size:13.5px;color:var(--on-surface)", text: p.name }),
+        el("div", { className: "gov-sub", text: p.desc }),
+        el("div", { className: "gov-sub", style: "font-size:11px", text: `Tokoh: ${p.characters.map((c) => c.name).join(" & ")} • ${p.episodes.length} Ep starter` }),
+        el("button", {
+          type: "button",
+          className: "gov-btn-launch",
+          style: "width:100%;margin-top:4px",
+          text: `⚡ Pakai Template ${p.code}`,
+          onClick: () => createProjectFromPreset(p)
+        })
+      ))
+    );
+
+    body.replaceChildren(
+      el("div", { className: "gov-stack" },
+        el("div", { className: "gov-row-between" },
+          el("h3", { style: "margin:0", text: "✨ Pilih Template Serial Viral (1 Klik Siap Pakai)" }),
+          el("button", { type: "button", className: "btn-outline gov-btn-sm", text: "← Kembali", onClick: () => renderModalContent() })
+        ),
+        el("div", { className: "gov-sub", text: "Semua template sudah dilengkapi Character Bible terkunci, suara akurat (voiceId), lokasi terang, aturan komedi tektokan viral, default video bersih (tanpa subtitle/overlay/kinetic), & episode starter!" }),
+        presetGrid,
+        el("div", { className: "gov-card" },
+          el("h3", { text: "🛠 Atau Buat Proyek Serial Custom Bebas (10–60s • 1–12 Scene)" }),
+          el("div", { className: "gov-row-wrap", style: "margin-top:6px" }, nameInp, codeInp, durSel, scSel, ratioSel, fmtSel),
+          el("button", {
+            type: "button",
+            className: "btn-primary gov-btn-sm",
+            style: "width:auto;margin-top:6px",
+            text: "+ Buat Proyek Custom",
+            onClick: () => {
+              const nm = nameInp.value.trim();
+              if (!nm) { toast("Isi nama proyek custom terlebih dahulu."); return; }
+              const rawCode = (codeInp.value || "SERI").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "SERI";
+              createProjectFromPreset({
+                code: rawCode,
+                name: nm,
+                durationSec: parseInt(durSel.value, 10) || 15,
+                sceneCount: parseInt(scSel.value, 10) || 1,
+                aspectRatio: ratioSel.value || "9:16",
+                format: fmtSel.value || "DIALOGUE",
+                categories: { A: "A. Utama" },
+                characters: [],
+                episodes: [{ code: `${rawCode}001`, title: "Episode Perdana", message: "Isi pesan inti episode ini.", categoryCode: "A" }]
+              });
+            }
+          })
+        )
+      )
+    );
+  }
+
   window.TKS_GOVERNANCE = Object.freeze({
     get version() { return getGovVersion(); },
     STATUS_META,
     STAGES,
     QC_ITEMS,
+    VIRAL_SERIES_PRESETS,
+    DURATION_PRESETS,
+    SCENE_COUNT_PRESETS,
     openModal,
+    openNewProjectWizard,
+    createProjectFromPreset,
     exportSnapshot,
     importSnapshot,
     recordUsage,
     parseMasterListText,
     estimateDialogueTiming,
+    scoreScriptQuality,
     runContinuityCheck,
     diffLines,
     buildProductionReport,
     buildStarterTemplate,
     buildAiPromptForStage,
+    polishScriptWithAI,
     computeOverallStatus,
     isStageFilled,
     getState: () => serializeState(),

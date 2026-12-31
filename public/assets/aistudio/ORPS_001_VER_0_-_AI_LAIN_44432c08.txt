@@ -1,0 +1,56 @@
+Create a 10-second vertical 9:16 cinematic realistic Indonesian comedy video, 1080x1920.
+
+PROJECT: ORPS001 — NIAT BERUBAH, BANGUN MASIH SUSAH.
+
+CHARACTER CONTINUITY:
+Use the approved ORPS character reference images for Hasan (ORPS-CH01) and Fikri (ORPS-CH02). Preserve their exact facial identities, age appearance, hairstyles, body proportions and wardrobe from the references.
+
+Hasan: 28-year-old Indonesian Muslim man, olive green koko shirt, spontaneous, expressive, innocent and enthusiastic.
+Fikri: 30-year-old Indonesian Muslim man, navy blue koko shirt, intelligent, calm, subtle deadpan humor.
+
+LOCATION:
+A modest Indonesian house terrace in the morning. Natural warm morning light, authentic Indonesian neighborhood atmosphere, realistic background, cinematic composition.
+
+VISUAL AND PERFORMANCE:
+Two friends sitting casually and talking. Natural body language, realistic facial expressions, accurate Indonesian lip synchronization, consistent characters throughout. Use clean shot-reverse-shot framing with medium close-ups. No unnecessary camera movement.
+
+TIMED DIALOGUE — KEEP EXACTLY AS WRITTEN:
+
+0.0–2.0 seconds:
+Hasan, excited and confident:
+"Fik, mulai besok aku mau bangun subuh!"
+
+2.0–4.0 seconds:
+Fikri, calmly:
+"Alhamdulillah. Alarm sudah dipasang?"
+
+4.0–5.7 seconds:
+Hasan proudly raises five fingers:
+"Sudah! Lima alarm!"
+
+5.7–6.8 seconds:
+Fikri asks with a straight face:
+"Terus berhasil bangun?"
+
+6.8–7.8 seconds:
+Hasan answers innocently:
+"Berhasil... bangunin tetangga!"
+
+7.8–9.7 seconds:
+Fikri delivers the punchline with a calm deadpan expression:
+"Wah, kamu belum disiplin. Tapi sudah bermanfaat buat lingkungan."
+
+9.7–10.0 seconds:
+Hold on Hasan's embarrassed, innocent reaction. End cleanly.
+
+AUDIO:
+Natural Indonesian male voices. Hasan has a medium-pitched expressive voice and slightly faster delivery. Fikri has a medium-low calm voice and controlled comedic timing. Clear dialogue, natural pauses, subtle morning ambience. Dialogue must remain intelligible.
+
+CAMERA:
+Cinematic realistic photography, natural skin texture, soft morning lighting, professional composition, stable framing, smooth natural cuts.
+
+NEGATIVE CONSTRAINTS:
+No character identity changes, no wardrobe changes, no extra speaking characters, no random dialogue, no subtitles generated with incorrect spelling, no distorted hands, no extra fingers, no exaggerated cartoon expressions, no artificial laughter, no background music overpowering dialogue, no abrupt ending.
+
+IMPORTANT:
+Preserve the approved dialogue verbatim. Do not paraphrase, reorder or omit any line.

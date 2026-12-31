@@ -255,12 +255,13 @@
         defaultSceneDurationSec: 10,
         defaultSceneOptions: {
           voiceOver: true,
-          overlayText: true,
-          kineticTypography: true,
+          overlayText: false,
+          kineticTypography: false,
           wardrobeLock: true,
           ambienceSfx: true,
           subtitleSafeZone: false
         },
+        pendingApprovedScriptLock: null,
         posterRatio: "2:3",
         posterTagline: "",
         posterDirector: "",
@@ -2911,6 +2912,119 @@
 
       function getDialoguePauseMs(sb = null) {
         return isComedyDialogueContext(sb) ? 150 : 350;
+      }
+
+      function inferCharacterVoiceId(name = "", profile = "", explicitVoice = "") {
+        if (explicitVoice && VOICE_PERSONAS.some(v => v.id === explicitVoice)) return explicitVoice;
+        const hay = `${name} ${profile}`.toLowerCase();
+        const isFemale = /\b(nenek|mbah\s*putri|eyang\s*putri|ibu|mak|emak|mama|bunda|istri|bini|mbak|kakak\s*perempuan|tante|bibi|perempuan|wanita|cewek|gadis|putri|siti|aisyah|fatimah|zahra|dewi|rina|sari|maya|hani|nabila|cucu\s*perempuan|penjaga\s*warung\s*bu|bu\s)\b/.test(hay);
+        const isCalmLow = /\b(tenang|deadpan|medium-low|low\b|berat|wibawa|stabil|fikri|rasional|dingin|serius)\b/.test(hay);
+        const isElderly = /\b(nenek|eyang|mbah|kakek|oma|opa|lansia|sepuh|tua)\b/.test(hay);
+        if (isFemale) {
+          if (isElderly) return VOICE_PERSONAS.some(v => v.id === "Vindemiatrix") ? "Vindemiatrix" : "Leda";
+          if (isCalmLow) return VOICE_PERSONAS.some(v => v.id === "Callirrhoe") ? "Callirrhoe" : "Aoede";
+          return VOICE_PERSONAS.some(v => v.id === "Sadachbia") ? "Sadachbia" : "Zephyr";
+        }
+        if (isCalmLow || /\bfikri\b/.test(hay)) return VOICE_PERSONAS.some(v => v.id === "Charon") ? "Charon" : "Puck";
+        if (/\bhasan\b/.test(hay) || /\b(lugu|cepat|ekspresif|spontan|antusias|cucu|kocak|polos)\b/.test(hay)) {
+          return VOICE_PERSONAS.some(v => v.id === "Puck") ? "Puck" : VOICE_PERSONAS[0].id;
+        }
+        return VOICE_PERSONAS.some(v => v.id === "Puck") ? "Puck" : VOICE_PERSONAS[0].id;
+      }
+
+      function parseApprovedDialogueLines(scriptText = "", dnaList = []) {
+        const rawLines = String(scriptText || "").split(/\r?\n/);
+        const parsed = [];
+        for (const raw of rawLines) {
+          const line = raw.trim();
+          if (!line || /^\[.*\]$/.test(line) || /^(catatan|arahan|pesan\s*inti|durasi|total|scene\s*\d+\s*$)/i.test(line)) continue;
+          // Ignore stage direction-only lines in parentheses
+          if (/^\([^)]*\)$/.test(line)) continue;
+          // Match optional bullet + bracketed/plain timestamp prefix + SPEAKER (optional action): "dialogue"
+          const cleaned = line
+            .replace(/^[-•*]\s+/, "")
+            .replace(/^[\[(]?\d+(?:\.\d+)?\s*[–\-]\s*\d+(?:\.\d+)?\s*(?:s|dtk|detik|seconds?)?[\])]?\s*:?\s*/i, "");
+          const m = cleaned.match(/^([A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ\s'.-]{0,24})(?:\s*\(([^)]{0,80})\))?\s*:\s*["“”]?(.+?)["“”]?$/);
+          if (!m) continue;
+          const spkRaw = m[1].trim().replace(/\s+/g, " ");
+          const emotionRaw = String(m[2] || "").trim();
+          const spoken = String(m[3] || "").trim().replace(/^["“]+|["”]+$/g, "").trim();
+          if (!spoken || /^(format|setting|lokasi|visual|audio|kamera|camera|core message|pesan|judul|hook|setup|twist|punchline|closing|hold|scene|beat)/i.test(spkRaw)) continue;
+          const normSpk = spkRaw === spkRaw.toUpperCase() && spkRaw.length > 2
+            ? spkRaw.toLowerCase().replace(/\b\w/g, c => c.toUpperCase())
+            : spkRaw;
+          const dnaHit = findDnaCharForSpeaker(normSpk, dnaList);
+          const voiceId = (dnaHit && dnaHit.voiceId) ? dnaHit.voiceId : inferCharacterVoiceId(normSpk, emotionRaw);
+          parsed.push({
+            speaker: dnaHit ? dnaHit.name : normSpk,
+            voiceId,
+            emotion: emotionRaw || "natural expressive delivery",
+            line: spoken
+          });
+        }
+        return parsed;
+      }
+
+      function buildTimedDialogueSchedule(lines = [], durationSec = 10, isComedy = false) {
+        if (!Array.isArray(lines) || !lines.length) return [];
+        const dur = Math.max(3, Number(durationSec) || 10);
+        const holdSec = isComedy ? Math.min(0.5, Math.max(0.3, +(dur * 0.03).toFixed(1))) : 0.2;
+        const usable = Math.max(2, +(dur - holdSec).toFixed(1));
+        const weights = lines.map(dl => {
+          const w = String(dl?.line || "").trim().split(/\s+/).filter(Boolean).length;
+          return Math.max(1.2, Math.min(12, w + 0.8));
+        });
+        const totalW = weights.reduce((a, b) => a + b, 0) || 1;
+        let cursor = 0;
+        return lines.map((dl, idx) => {
+          const rawSeg = idx === lines.length - 1 ? (usable - cursor) : (usable * (weights[idx] / totalW));
+          const seg = Math.max(0.7, +rawSeg.toFixed(1));
+          const start = +cursor.toFixed(1);
+          const end = idx === lines.length - 1 ? usable : Math.min(usable, +(cursor + seg).toFixed(1));
+          cursor = end;
+          return {
+            ...dl,
+            startSec: start,
+            endSec: end > start ? end : +(Math.min(dur, start + 0.6)).toFixed(1),
+            rangeLabel: `${start.toFixed(1)}–${(end > start ? end : Math.min(dur, start + 0.6)).toFixed(1)}s`
+          };
+        });
+      }
+
+      function isAllMaleCastScene(sb = null, scene = null, dnaList = []) {
+        const namesAndDescs = [];
+        if (Array.isArray(dnaList) && dnaList.length) {
+          dnaList.forEach(c => namesAndDescs.push(`${c.name || ""} ${c.role || ""} ${c.desc || ""}`));
+        }
+        if (scene) {
+          if (scene.speaker) namesAndDescs.push(scene.speaker);
+          if (Array.isArray(scene.dialogueLines)) scene.dialogueLines.forEach(dl => { if (dl?.speaker) namesAndDescs.push(dl.speaker); });
+        }
+        if (!namesAndDescs.length) return false;
+        const hay = namesAndDescs.join(" ").toLowerCase();
+        const femaleRx = /\b(female|woman|women|girl|mother|wife|grandmother|sister|aunt|daughter|hijab|khimar|gamis|abaya|syar'?i|wanita|perempuan|ibu|istri|bini|nenek|mbah\s*putri|eyang\s*putri|mak|emak|mama|bunda|tante|bibi|mbak|gadis|putri|cewek|siti|aisyah|fatimah|zahra|dewi|rina|sari|maya|hani|nabila|bu\s|ny\.)\b/;
+        if (femaleRx.test(hay)) return false;
+        const maleRx = /\b(male|man|men|boy|husband|father|brother|grandfather|hasan|fikri|budi|slamet|raka|dimas|pak\s|mas\s|koko|ustadz|kakek|cucu\s*laki|pria|laki|pemuda|bapak|ayah|suami)\b/;
+        return maleRx.test(hay);
+      }
+
+      function buildComedyMicroArcFewShotBlock(lockedDur = 10, coreMsg = "") {
+        const isShort = lockedDur <= 12;
+        const msgHint = coreMsg ? `\n- PESAN UTAMA WAJIB MENDARAT DI PUNCHLINE PENUTUP: "${coreMsg}" (jangan cuma jadi tempelan judul, jadikan alasan lucunya!)` : "";
+        return `CONTOH EMAS STRUKTUR TEKTOKAN VIRAL (JANGAN COPY TOPIK — TIRU IRAMA, KECEPATAN & TWIST-NYA!):
+[Contoh 1 — 10s, 6 giliran, Hasan (ekspresif) & Fikri (tenang deadpan), Teras pagi]
+- 0.0–2.0s Hasan: "Fik, mulai besok aku mau bangun subuh!" (Hook klaim percaya diri)
+- 2.0–4.0s Fikri: "Alhamdulillah. Alarm sudah dipasang?" (Setup tenang)
+- 4.0–5.7s Hasan (angkat 5 jari): "Sudah! Lima alarm!" (Eskalasi lucu)
+- 5.7–6.8s Fikri (datar): "Terus berhasil bangun?" (Pivot)
+- 6.8–7.8s Hasan (polos): "Berhasil... bangunin tetangga!" (Twist tak terduga)
+- 7.8–9.7s Fikri (deadpan): "Wah, kamu belum disiplin. Tapi sudah bermanfaat buat lingkungan." (Punchline + Pesan inti!)
+- 9.7–10.0s: Tahan reaksi Hasan malu-polos.
+
+[Contoh 2 — ${isShort ? "10–15s" : "15–20s"}, Pola Generasi / Keluarga — Warung / Cucu-Nenek / Suami-Istri]
+- Hook (0–2s) langsung masuk konflik relatable ("Nek, WiFi rumah kok lemot?" / "Yang, uang belanja habis?" / "Bang, kopi tanpa gula!").
+- Eskalasi (2–${isShort ? "6" : "11"}s) salah paham / alasan terlalu jujur yang makin parah.
+- Twist & Punchline (${isShort ? "6–9.5" : "11–18"}s) 1 kalimat skakmat tajam dari tokoh tenang → potong cepat dengan ekspresi melongo/nyengir sadar!${msgHint}`;
       }
 
       function getTurnPauseMs(dl = null, nextDl = null, sb = null) {
@@ -6887,16 +7001,26 @@
         const styleSpec = state.videoVisualStyle;
         const langLabel = state.selectedLanguage.label;
         const voiceNames = VOICE_PERSONAS.map(v => `${v.id}(${v.genderLabel})`).join(", ");
+        const approvedLock = (state.pendingApprovedScriptLock && Array.isArray(state.pendingApprovedScriptLock.lines) && state.pendingApprovedScriptLock.lines.length > 0)
+          ? state.pendingApprovedScriptLock
+          : null;
+        const isComedyRun = isComedyDialogueContext({ title, synopsis: hookContext });
+        const coreMsgMatch = String(hookContext || "").match(/Pesan utama[^:]*:\s*([^\n]+)/i);
+        const coreMsgText = approvedLock?.coreMessage || (coreMsgMatch ? coreMsgMatch[1].trim() : "");
+        const approvedLockPromptBlock = approvedLock
+          ? `\nKUNCI NASKAH DIALOG VERBATIM (WAJIB DIPATUHI 100% — DILARANG MENGUBAH, MEMANGKAS, ATAU MENULIS ULANG KALIMAT!):\n${approvedLock.lines.map((dl, i) => `${i + 1}. ${dl.speaker} (${dl.emotion || "natural"}): "${dl.line}"`).join("\n")}\nTUGAS ANDA HANYA merancang visual, setting teras/ruang terang yang cocok untuk percakapan aktif, blocking 180°, properti, 4 shot kamera, dan ekspresi yang menempel persis pada dialog di atas. Salin ulang dialogueLines PERSIS KATA DEMI KATA!`
+          : "";
+        const targetTurnsText = lockedDur <= 12 ? "4–6 giliran" : (lockedDur <= 22 ? "6–9 giliran" : "4–6 giliran per scene");
         const fmtRule = isAmbientRun
           ? `Format PURE AMBIENT SLOW-CINEMA (ZERO-VO / TANPA DIALOG): DILARANG menulis dialog manusia, narasi VO, atau lip-sync! Fokus 100% pada visual alam/hujan/sungai/desa tenang fotorealistik, kamera tripod terkunci atau micro-dolly sangat lambat, fisika air & kabut realistis, dan seamless loop (frame akhir menyatu halus dengan awal).\n- Tema Alam Aktif: ${nsTheme.label} (${nsTheme.visualHint}).\n- Lapisan Audio/Soundscape Wajib (isi di sfxCue tiap scene): ${nsSoundPrompt}.\n- Isi speaker = "AMBIENT", suggestedVoiceId = "", dialogueLines = [], dialogue = 1 kalimat puitis pendek opsional untuk caption layar/sosmed (BUKAN untuk dibacakan!).`
           : isLiveSpeechRun
-            ? `Format ORASI / CERAMAH LANGSUNG ORANG PERTAMA (WAJIB): Pembicara "${lockedSpeaker.speaker}" (suara terkunci: ${lockedSpeaker.voiceId}) BERBICARA LANGSUNG ke hadirin/jamaah/penonton dari atas panggung/mimbar.\n- SUDUT PANDANG: Wajib ORANG PERTAMA ("Hadirin yang dirahmati Allah...", "Bapak-Ibu sekalian...", "Mari kita jaga hati kita..."). DILARANG KERAS gaya narator orang ketiga ("Ustadz menekankan...", "Di tengah cahaya LED...", "Sang penceramah berkata...").\n- KONSISTENSI SUARA: Isi speaker = "${lockedSpeaker.speaker}" dan suggestedVoiceId = "${lockedSpeaker.voiceId}" di SEMUA scene (dialogueLines tepat 1 baris dengan speaker & voiceId yang SAMA, JANGAN diganti ke Charon/Orus!).\n- RITME MENGALIR: Antar-scene harus terasa sebagai 1 pidato/ceramah yang menyambung utuh (tidak mengulang pembukaan tiap scene).`
+            ? `Format ORASI / CERAMAH LANGSUNG ORANG PERTAMA (WAJIB): Pembicara "${lockedSpeaker.speaker}" (suara terkunci: ${lockedSpeaker.voiceId}) BERBICARA LANGSUNG ke hadirin/jamaah/penonton dari atas panggung/mimbar.\n- SUDUT PANDANG: Wajib ORANG PERTAMA ("Hadirin yang dirahmati Allah...", "Bapak-Ibu sekalian...", "Mari kita jaga hati kita..."). DILARANG KERAS gaya narator orang ketiga ("Ustadz menekankan...", "Di tengah cahaya LED...", "Sang penceramah berkata...").\n- KONSISTENSI SUARA: Isi speaker = "${lockedSpeaker.speaker}" dan suggestedVoiceId = "${lockedSpeaker.voiceId}" di SEMUA scene (dialogueLines tepat 1 baris dengan speaker & voiceId yang SAMA).\n- RITME MENGALIR: Antar-scene harus terasa sebagai 1 pidato/ceramah yang menyambung utuh (tidak mengulang pembukaan tiap scene).`
             : state.videoFormat === "MOVIE_STORYTELLING"
               ? `Format FILM STORYTELLING (Movie Maker): BUKAN dialog 2 orang! Gunakan 1 narator sinematik yang bercerita mendalam (dialogueLines cukup 1 baris narator konsisten per scene dari ${voiceNames}) sementara visualnya adalah video film bergerak dinamis (tracking shot, dolly in, aerial/wide establishing, close-up atmosferik) pada imagePromptEn & videoPromptEn.`
               : state.videoFormat === "DIALOGUE"
-                ? (isComedyDialogueContext({ title, synopsis: hookContext })
-                    ? `Format DIALOG KOMEDI / POV NATURAL (TEKTOKAN HIDUP — ANTI-ROBOT): tiap scene wajib punya minimal 2 baris dialogueLines bergantian speaker & voiceId berbeda dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder / reaction close-up pada videoPromptEn.\n- FIELD "speaker" BERSIH (WAJIB): Isi "speaker" HANYA dengan nama pendek tokoh (maks 2–3 kata, mis. "Budi", "Mak Ijah", "Pak Slamet"). DILARANG KERAS memasukkan dialog, tanda kutip, emosi, nomor scene/adegan, atau deskripsi aksi ke field "speaker"!\n- GAYA DIALOG WAJIB: Bahasa Indonesia lisan sehari-hari yang cair, pendek (5–12 kata per baris), spontan, penuh celetukan wajar ("Lah", "Lho", "Astaga", "Bentar deh", "Eh", "Ya ampun"), reaksi natural, dan timing punchline komedi yang nendang. Gunakan tanda baca ekspresif ("?", "!", "...", "—") agar intonasi TTS tepat dan TIDAK datar. Hindari satu kata ambigu berdiri sendiri tanpa konteks kalimat agar maknanya tidak berubah saat dibacakan TTS. DILARANG menulis dialog kaku/baku seperti buku pelajaran atau membaca naskah berita!\n- PEMILIHAN SUARA KOMEDI: Prioritaskan suara lincah & kasual (Pria: Puck, Zubenelgenubi, Achird, Umbriel; Wanita: Sadachbia, Laomedeia, Zephyr, Leda, Callirrhoe) daripada suara dokumenter/berbisik (Charon/Enceladus/Orus).\n- EMOSI HIDUP: Isi field "emotion" dengan akting spesifik & lucu (mis. "nyamber kaget", "nggerutu kocak", "panik salah tingkah", "nyengir jahil", "pasrah santai"), bukan sekadar "Tenang"/"Marah".`
-                    : `Format DIALOG TURN-TAKING ala drama/film: tiap scene wajib punya minimal 2 baris dialogueLines bergantian speaker & voiceId berbeda dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder pada videoPromptEn. Field "speaker" WAJIB hanya nama pendek tokoh (tanpa dialog/aksi/nomor scene). Dialog wajib terdengar lisan alami seperti manusia sungguhan mengobrol (bukan kalimat baku kaku) dengan tanda baca ekspresif (?, !, ...), serta field "emotion" yang spesifik & ekspresif.`)
+                ? (isComedyRun
+                    ? `Format DIALOG KOMEDI TEKTOKAN CEPAT (VIRAL MICRO-ARC — WAJIB ${targetTurnsText} per ${lockedDur} detik!):\n- DILARANG hanya menulis 2 kalimat panjang datar! Pecah menjadi ${targetTurnsText} bergantian speaker dalam dialogueLines (2–8 kata per celetukan pendek, cepat, saling menyambung).\n- STRUKTUR WAJIB (${lockedDur} detik): Hook klaim/konflik (0–2s) → Setup pertanyaan tenang → Eskalasi/gestur lucu → Pivot singkat → Twist tak terduga → Punchline tajam + Pesan Inti → Tahan reaksi 0.3s!\n- SETTING & BLOCKING: Gunakan lokasi terang & aktif yang mendukung tatap muka (teras pagi, warung kopi, ruang tamu, meja makan). HINDARI menaruh 1 tokoh tidur pulas di kamar gelap kecuali benar-benar wajib!\n- FIELD "speaker" BERSIH (WAJIB): Hanya nama pendek tokoh (maks 2–3 kata). DILARANG memasukkan dialog, tanda kutip, emosi, atau nomor scene.\n- GAYA DIALOG: Bahasa Indonesia lisan sehari-hari yang renyah, spontan, pakai tanda baca intonasi ("?", "!", "...", "—") dan emosi akting spesifik (mis. "percaya diri polos", "tenang deadpan", "nyamber kaget", "bengong malu").\n- KONSISTENSI SUARA (WAJIB): Patuhi persis voiceId di Character DNA bila ada! Jika tidak ada DNA, pilih suara yang cocok dari daftar (${voiceNames}) — suara lincah ekspresif (mis. Puck, Sadachbia, Zephyr, Zubenelgenubi) untuk tokoh polos/antusias, suara tenang stabil untuk tokoh deadpan/cerdas.\n${approvedLock ? approvedLockPromptBlock : buildComedyMicroArcFewShotBlock(lockedDur, coreMsgText)}`
+                    : `Format DIALOG TURN-TAKING ala drama/film: tiap scene wajib punya minimal 3–4 baris dialogueLines bergantian speaker & voiceId konsisten dari daftar resmi (${voiceNames}), plus arahan kamera shot-reverse-shot / over-the-shoulder pada videoPromptEn. Field "speaker" WAJIB hanya nama pendek tokoh (tanpa dialog/aksi/nomor scene). Dialog wajib terdengar lisan alami seperti manusia sungguhan mengobrol (bukan kalimat baku kaku) dengan tanda baca ekspresif (?, !, ...), serta field "emotion" yang spesifik & ekspresif.${approvedLockPromptBlock}`)
                 : state.videoFormat === "WHITEBOARD_SCRIBE"
                   ? (() => {
                       const wb = getWhiteboardStudio();
@@ -6919,8 +7043,8 @@
           const clean = String(pLabel || "").trim();
           if (clean && !state.lastBatchProviders.includes(clean)) state.lastBatchProviders.push(clean);
         };
-        const minWords = Math.round(lockedDur * (isLiveSpeechRun ? 2.0 : 1.8));
-        const maxWords = Math.round(lockedDur * (isLiveSpeechRun ? 2.6 : 2.5));
+        const minWords = Math.round(lockedDur * (isLiveSpeechRun ? 2.0 : (isComedyRun ? 1.9 : 1.8)));
+        const maxWords = Math.round(lockedDur * (isLiveSpeechRun ? 2.6 : (isComedyRun ? 3.3 : 2.5)));
         let meta = { title, synopsis: hookContext || (isAmbientRun ? `Video ambient ${targetDurLabel} bertema ${nsTheme.label} (Zero-VO, seamless loop).` : `Video ${targetDurLabel} bergenre ${state.videoGenre.name}.`), cta: isAmbientRun ? "" : state.brand.defaultCta };
 
         try {
@@ -7058,6 +7182,27 @@
                   line: String((Array.isArray(norm.dialogueLines) && norm.dialogueLines[0]?.line) || norm.dialogue || "").trim(),
                   emotion: String((Array.isArray(norm.dialogueLines) && norm.dialogueLines[0]?.emotion) || "sincere, warm delivery").trim()
                 }];
+              } else if (approvedLock && totalScenes === 1 && allScenes.length === 0) {
+                // Hard post-guard: preserve approved Governance script verbatim (zero AI paraphrasing!)
+                norm.dialogueLines = approvedLock.lines.map(dl => ({ ...dl }));
+                norm.speaker = approvedLock.lines[0].speaker;
+                norm.suggestedVoiceId = approvedLock.lines[0].voiceId;
+                norm.dialogue = approvedLock.lines.map(dl => dl.line).join(" ");
+                norm.verbatimLocked = true;
+                syncDialogueVoicesWithDna(norm);
+              } else if (approvedLock && totalScenes > 1 && approvedLock.lines.length >= totalScenes) {
+                // Distribute verbatim approved lines cleanly across multi-scene episode
+                const scIdx = allScenes.length;
+                const perSc = Math.ceil(approvedLock.lines.length / totalScenes);
+                const slice = approvedLock.lines.slice(scIdx * perSc, (scIdx + 1) * perSc);
+                if (slice.length) {
+                  norm.dialogueLines = slice.map(dl => ({ ...dl }));
+                  norm.speaker = slice[0].speaker;
+                  norm.suggestedVoiceId = slice[0].voiceId;
+                  norm.dialogue = slice.map(dl => dl.line).join(" ");
+                  norm.verbatimLocked = true;
+                }
+                syncDialogueVoicesWithDna(norm);
               } else {
                 syncDialogueVoicesWithDna(norm);
               }
@@ -7219,6 +7364,7 @@
         } finally {
           clearActiveLoadingTimer();
           activeAiAbortCtrl = null;
+          state.pendingApprovedScriptLock = null;
           btn.disabled = false;
         }
       }
@@ -7226,8 +7372,8 @@
       function defaultSceneOpts() {
         return {
           voiceOver: true,
-          overlayText: true,
-          kineticTypography: true,
+          overlayText: false,
+          kineticTypography: false,
           wardrobeLock: true,
           ambienceSfx: true,
           subtitleSafeZone: false
@@ -7392,12 +7538,18 @@
                       : "CAROUSEL MOTION (Narrated Slides)";
         const sbBrandIdEarly = String(sb.brandProfileId || "").toUpperCase();
         const isSbNonJawaEarly = ["EDUKASI_SEKOLAH", "UMKM_AFFILIATE", "VIA", "DAPUR_TAKESHI", "ASMR_ALAM"].includes(sbBrandIdEarly);
+        const maleOnlyCast = !isAmbientSb && isAllMaleCastScene(sb, s, dnaList);
+        const modestyLine = isAmbientSb
+          ? `Scene Safety: Pure ambient nature scene — no humans, no clothing rules, no speech, no text overlays.`
+          : maleOnlyCast
+            ? `Modesty & Safety: Neat modest everyday Indonesian male attire, respectful expressive acting, clean framing, no watermarks.`
+            : (getEffectiveModestyDirective(sb) ? `Modesty & Safety: ${getEffectiveModestyDirective(sb)}` : `Visual Safety: Keep framing respectful, clean, and free of watermarks.`);
         const out = [
-          `=== GOOGLE FLOW ALL-IN-ONE MASTER PROMPT — SCENE ${s.sceneNumber}/${totalScenes} (${dur}s) ===`,
+          `=== GOOGLE FLOW MASTER PROMPT — SCENE ${s.sceneNumber}/${totalScenes} (${dur}s) ===`,
           `Format Mode: ${fmtLabel}${getJawaPro().tksNjRules && !isAmbientSb && !isSbNonJawaEarly ? " | Google Flow Mode: BAHAN (Face-Only Lock, Outfit Adapts to Theme)" : ""}`,
-          `Specs: Exact duration ${dur} seconds | Aspect ratio ${sb.ratio} | Style: ${sb.visualStyleName || ""} (${getActiveStyleSuffix()}) | 24fps cinematic motion, crisp focus, natural color grading.`,
-          `Continuity Link: ${isAmbientSb ? (totalScenes === 1 ? "SEAMLESS LOOP: match ending rain/water/mist motion smoothly back into frame 0." : (prevScene ? `Smooth atmospheric continuation from Scene ${prevScene.sceneNumber} weather/lighting.` : `Tranquil opening nature still frame for "${sb.title}".`)) : `${prevScene ? `Continues seamlessly from Scene ${prevScene.sceneNumber} lighting/wardrobe/tone.` : `Opening establishing scene for episode "${sb.title}".`} ${nextScene ? `End frame transitions smoothly (match-cut/gentle pan) into Scene ${nextScene.sceneNumber}.` : "Closing hold frame suitable for ending CTA."}`}`,
-          isAmbientSb ? `Scene Safety: Pure ambient nature scene — no humans, no clothing rules, no speech, no text overlays.` : (getEffectiveModestyDirective(sb) ? `Modesty & Safety: ${getEffectiveModestyDirective(sb)}` : `Visual Safety: Keep framing respectful, clean, and free of watermarks.`),
+          `Specs: Exact duration ${dur} seconds | Aspect ratio ${sb.ratio} (${sb.ratio === "9:16" ? "1080x1920" : sb.ratio === "16:9" ? "1920x1080" : "1080x1080"}) | Style: ${sb.visualStyleName || ""} (${getActiveStyleSuffix()}) | 24fps cinematic motion, crisp focus, natural skin texture.`,
+          `Continuity Link: ${isAmbientSb ? (totalScenes === 1 ? "SEAMLESS LOOP: match ending rain/water/mist motion smoothly back into frame 0." : (prevScene ? `Smooth atmospheric continuation from Scene ${prevScene.sceneNumber} weather/lighting.` : `Tranquil opening nature still frame for "${sb.title}".`)) : `${prevScene ? `Continues seamlessly from Scene ${prevScene.sceneNumber} lighting/wardrobe/tone.` : `Opening scene for "${sb.title}".`} ${nextScene ? `End frame transitions smoothly into Scene ${nextScene.sceneNumber}.` : "End cleanly on final reaction hold."}`}`,
+          modestyLine,
           ""
         ];
         if (isAmbientSb) {
@@ -7411,14 +7563,14 @@
         }
 
         if (!isAmbientSb && opts.wardrobeLock) {
-          out.push("[CHARACTER & WARDROBE LOCK]");
+          out.push("[CHARACTER CONTINUITY & WARDROBE LOCK]");
           if (dnaList.length) {
             dnaList.forEach(c => {
               const cleanDesc = stripDnaEditorNotes(c.desc || c.dna || c.dnaDescription || "");
-              out.push(`- ${c.name} (${c.role || "Karakter"})${cleanDesc ? `: ${cleanDesc}` : ""}. Maintain identical outfit, colors, accessories, and appearance/silhouette across all shots.`);
+              out.push(`- ${c.name} (${c.role || "Karakter"})${cleanDesc ? `: ${cleanDesc}` : ""}. Preserve exact facial identity, age, hair, and outfit across all shots.`);
             });
           } else {
-            out.push(`- Primary subject: ${s.speaker}. Maintain consistent outfit, colors, and props across the entire episode.`);
+            out.push(`- Primary subject: ${s.speaker}. Preserve exact facial identity and outfit across the entire episode.`);
           }
           if (sb?.dracinConcept?.wardrobeDna) out.push(`- Wardrobe DNA: ${sb.dracinConcept.wardrobeDna}`);
           if (s.wardrobeNote) out.push(`- Scene Wardrobe Note: ${s.wardrobeNote}`);
@@ -7432,24 +7584,12 @@
           out.push("");
         }
 
-        out.push("[LOCATION, SET & LIGHTING]");
-        out.push(`- Setting: ${s.location || `Consistent episode environment matching "${sb.title}" (${sb.genre}) atmosphere`}. Keep architectural details, props, time of day, weather, and lighting temperature consistent across shots.`);
-        out.push(`- Master Still Reference: ${s.imagePromptEn || ""}`);
-        out.push("");
-
-        const dirObj = DIRECTOR_PROFILES.find(d => d.id === (sb.directorProfile || state.directorProfile)) || getDirectorProfileObj();
-        const hasCineSheet = s.cameraRig || s.lightingMood || s.colorGrade || s.actingSubtext || s.matchCutTransition || s.sfxCue;
-        out.push(`[DIRECTOR CINEMATOGRAPHY & CONTINUITY SHEET — ${dirObj.label.toUpperCase()} (${dirObj.badge})]`);
-        if (s.cameraRig) out.push(`- Lens & Camera Rig: ${s.cameraRig}`);
-        if (s.lightingMood) out.push(`- Lighting Design: ${s.lightingMood}`);
-        if (s.colorGrade) out.push(`- Color Grade / LUT: ${s.colorGrade}`);
-        if (s.actingSubtext) out.push(`- Acting Beat / Subtext: ${s.actingSubtext}`);
-        if (s.matchCutTransition) out.push(`- Transition Out: ${s.matchCutTransition}`);
-        if (s.sfxCue && opts.ambienceSfx) out.push(`- Specific Foley / SFX Cue: ${s.sfxCue}`);
-        if (!hasCineSheet) out.push(`- Direction: ${dirObj.instruction}`);
-        out.push(isAmbientSb
-          ? "- Continuity Guard: Maintain identical weather density, exposure, color temperature, and locked tripod horizon across all frames."
-          : "- Continuity Guard: Respect 180-degree rule, eye-line match, directional motion continuity, IDENTICAL face/hair/age across all cuts, and consistent wardrobe.");
+        out.push("[LOCATION, LIGHTING & CAMERA]");
+        out.push(`- Setting: ${s.location || `Consistent environment matching "${sb.title}" (${sb.genre}) atmosphere`}. Natural light, authentic atmosphere, consistent background across cuts.`);
+        out.push(`- Reference Visual: ${s.imagePromptEn || ""}`);
+        if (s.cameraRig) out.push(`- Camera & Lens: ${s.cameraRig}`);
+        if (s.lightingMood) out.push(`- Lighting: ${s.lightingMood}`);
+        if (s.colorGrade) out.push(`- Color Grade: ${s.colorGrade}`);
         out.push("");
 
         const sbBrandId = sbBrandIdEarly;
@@ -7459,13 +7599,11 @@
         const lockRight = (s.screenRight || (!isSbNonJawa ? jp.screenRightChar : "") || "").trim();
         const propStart = (s.propStateStart || "").trim();
         const propEnd = (s.propStateEnd || "").trim();
-        if (!isAmbientSb && (jp.continuityLock || lockLeft || lockRight || propStart || propEnd)) {
-          out.push("[BLOCKING, 180° AXIS & PROP STATE LOCK — ANTI-ERROR]");
-          if (lockLeft) out.push(`- Screen LEFT (FIXED): ${lockLeft}. NEVER swap to the right side across cuts!`);
-          if (lockRight) out.push(`- Screen RIGHT (FIXED): ${lockRight}. NEVER swap to the left side across cuts!`);
-          if (propStart || propEnd) out.push(`- Key Prop State: START = "${propStart || "same as previous scene end"}" -> END = "${propEnd || "unchanged unless visibly acted on camera"}". NO magic instant prop jumps!`);
-          else if (!isSbNonJawa && jp.keyPropNote.trim()) out.push(`- Key Prop Continuity: ${jp.keyPropNote.trim()}`);
-          out.push("- Face & Identity Lock: Keep exact facial features, hairstyle, age, and skin tone identical from first frame to last frame.");
+        if (!isAmbientSb && (lockLeft || lockRight || propStart || propEnd)) {
+          out.push("[BLOCKING & PROP CONTINUITY]");
+          if (lockLeft) out.push(`- Screen LEFT (FIXED): ${lockLeft}. Do not swap sides.`);
+          if (lockRight) out.push(`- Screen RIGHT (FIXED): ${lockRight}. Do not swap sides.`);
+          if (propStart || propEnd) out.push(`- Prop State: START = "${propStart || "same as previous scene"}" -> END = "${propEnd || "consistent on camera"}".`);
           out.push("");
         }
         if (!isAmbientSb && !isSbNonJawa && isJawaContextActive()) {
@@ -7500,65 +7638,69 @@
           out.push("");
         }
 
-        out.push(`[VISUAL TIMELINE & CAMERA CHOREOGRAPHY (0s–${dur}s)]`);
+        const dlgLangName = String(state.selectedLanguage?.label || "Indonesian").trim();
+        const isComedySb = isComedyDialogueContext(sb);
+        const sbPauseMs = getDialoguePauseMs(sb);
+
+        // Unified TIMED DIALOGUE block (accurate lip-sync & micro-action timing for Google Flow / Veo / Omni Flash)
+        if (!isAmbientSb && opts.voiceOver) {
+          const rawTurns = Array.isArray(s.dialogueLines) && s.dialogueLines.length
+            ? s.dialogueLines
+            : [{ speaker: s.speaker, voiceId: s.suggestedVoiceId, emotion: s.actingSubtext || "", line: s.dialogue }];
+          const timed = buildTimedDialogueSchedule(rawTurns, dur, isComedySb);
+          out.push(`[TIMED DIALOGUE — KEEP EXACTLY AS WRITTEN]`);
+          timed.forEach(dl => {
+            const cue = dl.emotion ? `, ${dl.emotion}` : "";
+            out.push(`${dl.rangeLabel} | ${dl.speaker || s.speaker} (Voice ${dl.voiceId || s.suggestedVoiceId}${cue}):`);
+            out.push(`"${dl.line || ""}"`);
+          });
+          if (isComedySb && timed.length) {
+            const holdStart = timed[timed.length - 1].endSec.toFixed(1);
+            out.push(`${holdStart}–${Number(dur).toFixed(1)}s | Hold on final natural comedic reaction. End cleanly.`);
+          }
+          out.push(`IMPORTANT: Preserve the dialogue verbatim. Do not paraphrase, reorder, or omit any line. Accurate ${dlgLangName} lip synchronization.`);
+          out.push("");
+        } else {
+          out.push("[VOICE OVER — OFF]");
+          out.push("- NO spoken narration or dialogue in this clip. Tell the story visually.");
+          out.push("");
+        }
+
+        out.push(`[VISUAL SHOTS & CAMERA CHOREOGRAPHY (0s–${dur}s)]`);
         if (Array.isArray(s.shots) && s.shots.length) {
           const ranges = buildShotTimeRanges(dur, s.shots.length);
           s.shots.forEach((sh, idx) => {
-            out.push(`- [${ranges[idx] || `0s–${dur}s`}] Shot ${sh.shotNumber} (${sh.framing || sh.shotType || `Shot ${idx + 1}`}): ${sh.imagePromptEn} | Camera & Motion: ${sh.videoPromptEn}`);
+            out.push(`- [${ranges[idx] || `0s–${dur}s`}] Shot ${sh.shotNumber} (${sh.framing || sh.shotType || `Shot ${idx + 1}`}): ${sh.imagePromptEn} | Motion: ${sh.videoPromptEn}`);
           });
         } else {
           out.push(`- [0s–${dur}s] Action & Camera: ${s.videoPromptEn || s.imagePromptEn || ""}`);
         }
         out.push("");
 
-        const dlgLangName = String(state.selectedLanguage?.label || "Indonesian").trim();
-        const isComedySb = isComedyDialogueContext(sb);
-        const sbPauseMs = getDialoguePauseMs(sb);
-        const deliveryCue = isComedySb
-          ? `spontaneous lively ${dlgLangName} conversational comedy timing, expressive human intonation (NOT flat, stiff, or robotic), quick ${sbPauseMs}ms reaction pause`
-          : `natural expressive ${dlgLangName} delivery, ${sbPauseMs}ms pause`;
-        if (!isAmbientSb && opts.voiceOver) {
-          out.push("[VOICE OVER / SPOKEN DIALOG — ON]");
-          if (Array.isArray(s.dialogueLines) && s.dialogueLines.length) {
-            s.dialogueLines.forEach(dl => {
-              out.push(`- ${dl.speaker || s.speaker} (Voice ${dl.voiceId || s.suggestedVoiceId}${dl.emotion ? `, ${dl.emotion}` : ""}, ${deliveryCue}): "${dl.line || ""}"`);
-            });
-          } else {
-            out.push(`- ${s.speaker} (Voice ${s.suggestedVoiceId}, ${deliveryCue}): "${s.dialogue}"`);
-          }
-        } else {
-          out.push("[VOICE OVER — OFF]");
-          out.push("- NO spoken narration or dialogue in this clip. Tell the story visually.");
-        }
-        out.push("");
-
+        // Clean Default: Overlay / Kinetic / Subtitle are OFF unless manually enabled by user
         const resolvedOverlay = (s.overlayTextContent && s.overlayTextContent.trim()) || deriveDefaultOverlayText(s.dialogue);
         if (!isAmbientSb && opts.overlayText) {
-          out.push("[OVERLAY TEXT — ON]");
-          out.push(`- Display clean, high-contrast minimal ${dlgLangName} overlay text: "${resolvedOverlay}" (positioned in upper/lower safe zone, crisp modern sans-serif, subtle fade-in/out).`);
-        } else {
-          out.push("[OVERLAY TEXT — OFF]");
-          out.push("- NO on-screen overlay text, captions, titles, or callout badges.");
+          out.push("[OVERLAY TEXT — ON (MANUAL)]");
+          out.push(`- Display clean, high-contrast minimal ${dlgLangName} overlay text: "${resolvedOverlay}" (upper/lower safe zone, crisp sans-serif, subtle fade-in/out).`);
         }
-
         if (!isAmbientSb && opts.kineticTypography) {
-          out.push("[KINETIC TYPOGRAPHY — ON]");
-          out.push(`- Animate key emphasis words from "${resolvedOverlay}" with smooth spring kinetic typography synced to audio rhythm, clean contrast, tasteful motion without clutter.`);
-        } else {
-          out.push("[KINETIC TYPOGRAPHY — OFF]");
-          out.push("- NO kinetic typography or animated floating text.");
+          out.push("[KINETIC TYPOGRAPHY — ON (MANUAL)]");
+          out.push(`- Animate key emphasis words from "${resolvedOverlay}" with smooth spring kinetic typography synced to audio rhythm.`);
         }
-
         if (!isAmbientSb && opts.subtitleSafeZone) {
           out.push("[SUBTITLE SAFE ZONE — ON]");
-          out.push(`- Reserve the bottom 20% of the ${sb.ratio} frame clean and uncluttered for post-production captions added later in editing (DO NOT burn in or render text/subtitles in the video).`);
+          out.push(`- Reserve bottom 20% of ${sb.ratio} frame clean for post-production captions added later in editing (DO NOT burn in text/subtitles).`);
+        }
+        if (!isAmbientSb && !opts.overlayText && !opts.kineticTypography) {
+          out.push("[TEXT / SUBTITLES — OFF (CLEAN VIDEO)]");
+          out.push("- NO on-screen subtitles, overlay text, titles, or kinetic typography burned into the video.");
         }
 
         if (opts.ambienceSfx) {
           out.push("[AUDIO, AMBIENCE & SFX — ON]");
           out.push(isAmbientSb
             ? "- Pure organic nature soundscape only (rain, wind, stream, crickets, soft rustling leaves). NO music, NO speech."
-            : "- Add natural room tone matching location, subtle realistic foley SFX synced to visual movement, and soft emotional background score under voice level (-18dB).");
+            : `- Natural ${dlgLangName} voices, ${isComedySb ? `snappy comedic timing (~${sbPauseMs}ms reaction pause)` : `natural pacing (~${sbPauseMs}ms pause)`}, subtle location ambience${s.sfxCue ? ` (${s.sfxCue})` : ""}, intelligible dialogue over light background bed (-18dB).`);
         } else {
           out.push("[AUDIO, AMBIENCE & SFX — OFF]");
           out.push("- NO background music or extra sound effects.");
@@ -7569,12 +7711,19 @@
         if (isAmbientSb) {
           negRaw = "human speech, talking, voice over, lip sync, people, person, hands, wardrobe, text, subtitles, captions, typography, letters, words, logo, sudden zoom, abrupt cut, strobe flicker, shaky camera, neon artificial glow, cartoonish oversaturation, watermark, low resolution";
         } else {
-          const negParts = [s.negativePrompt || mod.negative || ""];
-          if (!opts.overlayText && !opts.kineticTypography) {
-            negParts.push("text, subtitles, captions, typography, letters, words, logo");
+          const allowText = !!(opts.overlayText || opts.kineticTypography);
+          const baseNegs = [
+            s.negativePrompt || mod.negative || "",
+            "no character identity changes, no wardrobe changes, no extra speaking characters, no random dialogue, no artificial laughter, no background music overpowering dialogue, no abrupt ending, flicker, morphing face, deformed hands, extra fingers, watermark, low resolution, jittery camera"
+          ];
+          if (!allowText) {
+            baseNegs.push("no subtitles generated with incorrect spelling, text overlay, subtitles, captions, typography, logos");
           }
-          negParts.push("flicker, morphing face, inconsistent wardrobe, deformed hands, watermark, low resolution, jittery camera");
-          negRaw = Array.from(new Set(negParts.join(", ").split(",").map(x => x.trim()).filter(Boolean))).join(", ");
+          const tokens = baseNegs.join(", ").split(",").map(x => x.trim()).filter(Boolean);
+          const filtered = allowText
+            ? tokens.filter(tok => !/^(no\s+)?(text(\s+overlay)?|subtitles?|captions?|kinetic\s+typo\w*|typography|letters?|words?|on-screen\s+text)$/i.test(tok))
+            : tokens;
+          negRaw = Array.from(new Set(filtered)).join(", ");
         }
         out.push(`[NEGATIVE / AVOID]: ${negRaw}`);
         return out.join("\n").trim();
@@ -12321,8 +12470,8 @@ INSTRUKSI KELUARAN:
             ...(state.defaultSceneOptions || {}),
             voiceOver: bp.videoFormat !== "PURE_AMBIENT",
             wardrobeLock: true,
-            overlayText: !bp.overlayTextOff,
-            kineticTypography: !bp.overlayTextOff
+            overlayText: false,
+            kineticTypography: false
           };
           state.videoRenderOpts.dualSubtitleEnabled = false;
           state.videoRenderOpts.endCardFooter = bp.endCardFooter || `${bp.label.toUpperCase()} • STUDIO`;
@@ -19552,8 +19701,7 @@ INSTRUKSI KELUARAN:
                 ch.voiceProfile ? `Suara: ${ch.voiceProfile}` : "",
                 ch.doNotRules ? `Larangan: ${ch.doNotRules}` : ""
               ].filter(Boolean).join(". ");
-              const defaultVoice = /tenang|low|berat|pria dewasa|fikri/i.test(`${ch.voiceProfile || ""} ${nm}`) ? "Charon" : "Puck";
-              const voiceId = VOICE_PERSONAS.some(v => v.id === defaultVoice) ? defaultVoice : VOICE_PERSONAS[0].id;
+              const voiceId = inferCharacterVoiceId(nm, `${ch.traits || ""} ${ch.voiceProfile || ""}`, ch.voiceId || "");
               const entry = {
                 id: `gov_${tag}_${String(ch.code || idx).replace(/[^A-Za-z0-9]/g, "")}`,
                 name: nm,
@@ -19587,36 +19735,62 @@ INSTRUKSI KELUARAN:
             switchVisualSub("video");
             // 2. Terapkan mode produksi (Tunggal / Berseri / Auto-Dracin)
             state.workflowMode = normMode;
-            // 3. Sinkronkan Preset Rumah Produksi & format jika aktif (tanpa menimpa Modesty Lock)
+            // 3. Sinkronkan Preset Rumah Produksi, Durasi & Multi-Scene (default tetap No Subtitle/Overlay/Kinetic!)
+            const durSec = Math.min(120, Math.max(5, Number(project.productionSpec?.durationSec) || 10));
+            const sceneCount = Math.min(12, Math.max(1, Number(project.productionSpec?.sceneCount) || 1));
             if (syncPreset) {
-              const targetHouse = /ORPS|DRAMA|KOMEDI/i.test(`${project.code || ""} ${project.name || ""}`) ? "DRAMA" : (state.activeHouse === "NATURE" ? "DRAMA" : state.activeHouse);
+              const targetHouse = /ORPS|DRAMA|KOMEDI|CN|SI|WR|TK/i.test(`${project.code || ""} ${project.name || ""}`) ? "DRAMA" : (state.activeHouse === "NATURE" ? "DRAMA" : state.activeHouse);
               if (typeof switchProductionHouse === "function" && targetHouse !== state.activeHouse) {
                 switchProductionHouse(targetHouse, true);
               } else if (state.videoFormat === "PURE_AMBIENT" || state.directorProfile === "NATURE_SLOW") {
                 state.videoFormat = "DIALOGUE";
                 state.directorProfile = "AUTO";
               }
-              const durSec = Math.min(120, Math.max(5, Number(project.productionSpec?.durationSec) || 10));
-              state.videoFormat = (project.characters && project.characters.length >= 2) ? "DIALOGUE" : (state.videoFormat || "DIALOGUE");
+              state.videoFormat = (project.productionSpec?.format && VIDEO_FORMATS.some(f => f.id === project.productionSpec.format))
+                ? project.productionSpec.format
+                : ((project.characters && project.characters.length >= 2) ? "DIALOGUE" : (state.videoFormat || "DIALOGUE"));
               state.videoRatio = project.productionSpec?.aspectRatio || "9:16";
               state.defaultSceneDurationSec = durSec;
-              if (normMode === "SINGLE") state.customEpisodeDurationSec = durSec;
+              if (normMode === "SINGLE") state.customEpisodeDurationSec = durSec * sceneCount;
               else state.customEpisodeDurationSec = null;
+              // Bersih default (user tetap bisa ON manual di Video Studio kapan saja)
+              state.defaultSceneOptions = {
+                ...(state.defaultSceneOptions || {}),
+                voiceOver: true,
+                wardrobeLock: true,
+                ambienceSfx: true
+              };
             }
-            // 4. Sinkronkan karakter Character Bible ke Studio Kunci DNA Konsistensi
+            // 4. Sinkronkan karakter Character Bible ke Studio Kunci DNA Konsistensi (voiceId akurat!)
             this.syncCharactersToDna(project);
-            // 5. Susun brief & konteks hook dari tahap Governance yang sudah ada
+            // 5. Parse & Kunci Dialog Verbatim dari Stage 2 (jika terisi!)
+            const scriptTxt = String(work?.stages?.script?.content || "").trim();
+            const parsedLines = scriptTxt ? parseApprovedDialogueLines(scriptTxt, getActiveDnaList()) : [];
+            if (parsedLines.length > 0 && normMode === "SINGLE") {
+              state.pendingApprovedScriptLock = {
+                projectCode: project.code,
+                episodeCode: episode.code,
+                coreMessage: episode.message || "",
+                scriptText: scriptTxt,
+                lines: parsedLines,
+                durationSec: durSec,
+                sceneCount
+              };
+            } else {
+              state.pendingApprovedScriptLock = null;
+            }
+            // 6. Susun brief & konteks hook dari tahap Governance yang sudah ada
             const canon = (project.characters || []).map(c => `${c.code} ${c.name}: ${c.wardrobeLock || c.traits || ""}`).join(" | ");
             const epNumMatch = String(episode.code || "").match(/(\d+)$/);
             const epNum = epNumMatch ? parseInt(epNumMatch[1], 10) : null;
             const briefTitle = `${project.code} — ${episode.code}: ${episode.title}`;
             const hookCtx = [
-              `Pesan utama (wajib dijaga verbatim): ${episode.message}`,
+              `Pesan utama (wajib mendarat alami di punchline/penutup): ${episode.message}`,
               canon ? `Karakter terkunci: ${canon}` : "",
               project.worldBible?.visualRules ? `Aturan visual: ${project.worldBible.visualRules}` : "",
               work?.stages?.concept?.content ? `Konsep & Hook disetujui:\n${work.stages.concept.content}` : "",
-              work?.stages?.script?.content ? `Naskah Dialog disetujui:\n${work.stages.script.content}` : "",
-              work?.stages?.storyboard?.content ? `Storyboard 9:16:\n${work.stages.storyboard.content}` : "",
+              scriptTxt ? `Naskah Dialog disetujui (JAGA VERBATIM):\n${scriptTxt}` : "",
+              work?.stages?.storyboard?.content ? `Storyboard ${project.productionSpec?.aspectRatio || "9:16"}:\n${work.stages.storyboard.content}` : "",
               work?.stages?.prompt?.content ? `Referensi Prompt Visual:\n${work.stages.prompt.content}` : "",
               work?.dalilStatus === "VERIFIED" && work?.dalilCitation ? `Dalil terverifikasi: ${work.dalilCitation}` : "Tanpa dalil eksplisit (jangan mengarang ayat/hadis)."
             ].filter(Boolean).join("\n\n");
@@ -19626,14 +19800,14 @@ INSTRUKSI KELUARAN:
                 ? `${briefTitle} — ${episode.message}`
                 : `${project.name} (${project.code}) — Mulai dari ${episode.code}: ${episode.title}. Pesan inti: ${episode.message}`;
             }
-            // 6. Refresh semua kontrol Video Studio
+            // 7. Refresh semua kontrol Video Studio
             if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
             if (typeof window.__syncWorkflowUI === "function") window.__syncWorkflowUI();
             if (typeof updateModeBadgesUI === "function") updateModeBadgesUI();
             const genBtn = document.getElementById("btnGenStoryboard");
             if (genBtn) genBtn.scrollIntoView({ behavior: "smooth", block: "center" });
-            showToast(`🎬 ${episode.code} dimuat ke Video Studio (${normMode === "SINGLE" ? "Tunggal" : normMode === "SERIES" ? "Berseri" : "Auto-Dracin"}) + DNA terkunci!`);
-            // 7. Jika diminta langsung produksi, jalankan generator sesuai mode
+            showToast(`🎬 ${episode.code} dimuat (${sceneCount} scene × ${durSec}s${parsedLines.length ? ` • Dialog Verbatim ${parsedLines.length} baris terkunci` : ""})!`);
+            // 8. Jika diminta langsung produksi, jalankan generator sesuai mode
             if (autoGenerate) {
               setTimeout(() => {
                 if (normMode === "SINGLE") {
