@@ -2017,18 +2017,28 @@
         return [];
       }
 
-      async function callOpenAiCompatibleChat({ endpoint, headers, model, modelsArray, sysText, userPrompt, responseSchema, providerLabel, timeoutMs = 45000, reasoningConfig = null }) {
+      async function callOpenAiCompatibleChat({ endpoint, headers, model, modelsArray, sysText, userPrompt, responseSchema, providerLabel, timeoutMs = 45000, reasoningConfig = null, mediaParts = null }) {
         const stdSchema = responseSchema ? convertGeminiSchemaToJsonSchema(responseSchema) : null;
         const sysFull = stdSchema
           ? `${sysText || "Anda asisten kreatif profesional."}\n\nWAJIB balas HANYA dalam format JSON valid (tanpa teks pengantar, tanpa markdown fence) mengikuti schema ini:\n${JSON.stringify(stdSchema)}`
           : (sysText || "Anda asisten kreatif profesional Indonesia.");
+        const validMedia = Array.isArray(mediaParts) ? mediaParts.filter(m => m && m.data && m.mimeType) : [];
+        const userContent = validMedia.length
+          ? [
+              { type: "text", text: userPrompt },
+              ...validMedia.slice(0, 6).map(m => ({
+                type: "image_url",
+                image_url: { url: `data:${m.mimeType};base64,${m.data}` }
+              }))
+            ]
+          : userPrompt;
 
         const makeBody = (useJsonMode, useReasoning) => {
           const b = {
             model,
             messages: [
               { role: "system", content: sysFull },
-              { role: "user", content: userPrompt }
+              { role: "user", content: userContent }
             ]
           };
           if (Array.isArray(modelsArray) && modelsArray.length > 1) b.models = modelsArray;
@@ -2084,7 +2094,7 @@
         return { text, usedModel, provider: providerLabel };
       }
 
-      async function callOpenRouterChat({ sysText, userPrompt, responseSchema, timeoutMs = 22000 }) {
+      async function callOpenRouterChat({ sysText, userPrompt, responseSchema, timeoutMs = 22000, mediaParts = null }) {
         const or = state.textFallback.openRouter || {};
         const key = String(or.apiKey || "").trim();
         if (!key) throw new Error("OpenRouter API Key belum diisi.");
@@ -2107,7 +2117,8 @@
           responseSchema,
           providerLabel: "OpenRouter",
           timeoutMs,
-          reasoningConfig: isReasoningRisk ? { effort: "low", exclude: true } : null
+          reasoningConfig: isReasoningRisk ? { effort: "low", exclude: true } : null,
+          mediaParts
         });
       }
 
@@ -2237,7 +2248,7 @@
           : ["GEMINI", "CUSTOM", "OPENROUTER"];
       }
 
-      async function callTextAiUnified({ sysText = "", userPrompt, responseSchema = null, taskTier = "AUTO", excludeProviders = [] }) {
+      async function callTextAiUnified({ sysText = "", userPrompt, responseSchema = null, taskTier = "AUTO", excludeProviders = [], mediaParts = null }) {
         const hasGemini = state.apiKeys.length > 0;
         const hasOr = isOpenRouterReady();
         const hasCx = isCustomOpenAiReady();
@@ -2245,8 +2256,12 @@
           openModal("apiModal");
           throw new Error("Tambahkan minimal 1 Gemini API Key, atau aktifkan cadangan OpenRouter / Custom AI di menu Pool Key.");
         }
+        const validMedia = Array.isArray(mediaParts) ? mediaParts.filter(m => m && m.data && m.mimeType).slice(0, 6) : [];
         const excluded = new Set((excludeProviders || []).map(p => String(p || "").toUpperCase()));
-        const order = resolveAiRouteOrder(taskTier, { responseSchema, userPrompt });
+        // Multimodal Vision: selalu utamakan Gemini Free (inlineData native), lalu OpenRouter multimodal
+        const order = validMedia.length
+          ? ["GEMINI", "OPENROUTER", "CUSTOM"]
+          : resolveAiRouteOrder(taskTier, { responseSchema, userPrompt });
         const availChain = order.filter(p => (p === "GEMINI" && hasGemini) || (p === "OPENROUTER" && hasOr) || (p === "CUSTOM" && hasCx));
         const filteredChain = availChain.filter(p => !excluded.has(p));
         const chain = filteredChain.length ? filteredChain : availChain;
@@ -2263,17 +2278,21 @@
                 lastErr = new Error("Semua model Gemini masih jeda sibuk (503).");
                 continue;
               }
-              const payload = { contents: [{ role: "user", parts: [{ text: userPrompt }] }] };
+              const parts = [{ text: userPrompt }];
+              validMedia.forEach(m => {
+                parts.push({ inlineData: { mimeType: m.mimeType, data: m.data } });
+              });
+              const payload = { contents: [{ role: "user", parts }] };
               if (sysText) payload.system_instruction = { parts: [{ text: sysText }] };
               if (responseSchema) payload.generationConfig = { responseMimeType: "application/json", responseSchema };
               const data = await fetchGeminiWithRotation(getModel(), payload, { hasExternalFallback: hasNext });
               const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
               if (!text.trim()) throw new Error("Respons Gemini kosong.");
-              return { text, provider: "Gemini" };
+              return { text, provider: validMedia.length ? "Gemini Vision" : "Gemini" };
             }
             if (prov === "OPENROUTER") {
-              updateActiveLoadingStatus("Menyusun via OpenRouter...");
-              return await callOpenRouterChat({ sysText, userPrompt, responseSchema });
+              updateActiveLoadingStatus(validMedia.length ? "Menganalisis visual via OpenRouter..." : "Menyusun via OpenRouter...");
+              return await callOpenRouterChat({ sysText, userPrompt, responseSchema, mediaParts: validMedia.length ? validMedia : null, timeoutMs: validMedia.length ? 35000 : 22000 });
             }
             if (prov === "CUSTOM") {
               if (hasNext && customAiCooldownUntil > Date.now()) {
@@ -2283,7 +2302,11 @@
                 continue;
               }
               updateActiveLoadingStatus("Menyusun via Custom AI...");
-              return await callCustomOpenAiChat({ sysText, userPrompt, responseSchema });
+              // Custom OpenAI-compatible (mis. Groq text-only) tetap dapat metadata teks bila vision tidak tersedia
+              const cxPrompt = validMedia.length
+                ? `${userPrompt}\n\n[Catatan: provider teks cadangan tidak menerima gambar langsung; analisis berbasis metadata, teks lampiran & konteks yang tersedia.]`
+                : userPrompt;
+              return await callCustomOpenAiChat({ sysText, userPrompt: cxPrompt, responseSchema });
             }
           } catch (err) {
             if (isUserCancelError(err)) throw err;
@@ -2306,6 +2329,7 @@
       async function callGeminiJson(prompt, responseSchema, options = {}) {
         const sysText = buildDirectorSystemInstruction(options.genreName || "", !!options.lightMode);
         const validateFn = typeof options.validate === "function" ? options.validate : null;
+        const mediaParts = Array.isArray(options.mediaParts) && options.mediaParts.length ? options.mediaParts : null;
         const parseAndCheck = (res) => {
           const parsed = extractJsonObject(res.text);
           if (isEchoedSchemaObject(parsed)) {
@@ -2319,7 +2343,7 @@
           }
           return parsed;
         };
-        const res = await callTextAiUnified({ sysText, userPrompt: prompt, responseSchema, taskTier: options.taskTier || "AUTO" });
+        const res = await callTextAiUnified({ sysText, userPrompt: prompt, responseSchema, taskTier: options.taskTier || "AUTO", mediaParts });
         try {
           const ok = parseAndCheck(res);
           if (typeof options.onProvider === "function") options.onProvider(res.provider || "AI");
@@ -2336,7 +2360,8 @@
             userPrompt: prompt,
             responseSchema,
             taskTier: failKey ? "HEAVY" : (options.taskTier || "AUTO"),
-            excludeProviders: retryExclude
+            excludeProviders: retryExclude,
+            mediaParts
           });
           const ok2 = parseAndCheck(retryRes);
           if (typeof options.onProvider === "function") options.onProvider(retryRes.provider || "AI");
@@ -2538,10 +2563,10 @@
           .replace(/,\s*,+/g, ",")
           .trim();
 
-        // Strip conflicting photorealistic buzzwords from sketch prompts so FLUX.1 Schnell stays pure line art
+        // v2.68.0: Strip conflicting photorealistic, 3D, gradient & room-scenery buzzwords from sketch prompts so FLUX stays pure isolated VideoScribe line art
         if (isWhiteboardSketch) {
           cleaned = cleaned
-            .replace(/\b(photo[-\s]?realistic|photorealism|35mm(\s+lens)?|dslr|film\s+still|raw\s+photo|cinema\s+camera|bokeh|shallow\s+depth\s+of\s+field|skin\s+pores|studio\s+photography)\b/gi, "")
+            .replace(/\b(photo[-\s]?realistic|photorealism|35mm(\s+lens)?|dslr|film\s+still|raw\s+photo|cinema\s+camera|bokeh|shallow\s+depth\s+of\s+field|skin\s+pores|studio\s+photography|3d\s+render(ed|ing)?|isometric\s+3d|octane\s+render|unreal\s+engine|volumetric\s+(light|lighting|fog)|golden\s+hour|rim\s+light(ing)?|dramatic\s+lighting|glowing\s+neon|neon\s+glow|glossy|metallic|gradient\s+background|blurred\s+background|dark\s+blue\s+background|navy\s+background|living\s+room\s+background|modern\s+room\s+background|realistic\s+texture|drop\s+shadow|soft\s+shadows?|rich\s+shading)\b/gi, "")
             .replace(/\s{2,}/g, " ")
             .trim();
         }
@@ -2551,16 +2576,16 @@
         // v2.58.0: Clean-surface suffix to reduce garbled tiny text unless shot explicitly asks for typography/signage
         const wantsText = /\b(poster|signboard|banner|book\s+cover|headline|title\s+text|calligraphy|arabic\s+text|quote\s+card|dalil\s+card|typography|caption|written\s+text|neon\s+sign)\b/i.test(cleaned);
         const cleanSurf = wantsText
-          ? ""
+          ? (isWhiteboardSketch ? " Isolated on solid plain background with wide empty margins, zero 3D shading or room scenery." : "")
           : (isWhiteboardSketch
-            ? " Minimal uncluttered hand-drawn background with generous open board space."
+            ? " Isolated centered doodle subject on 100% flat plain empty background with wide breathing margins, zero room scenery, zero shading, zero gradients, zero 3D effects."
             : " Clean unbranded surfaces with plain smooth walls and objects.");
 
         const wbMediumLead = isBlackboardHint
-          ? "Hand-drawn matte dark green-black chalkboard illustration, crisp white and warm pastel chalk line art, dusty textured strokes."
+          ? "Minimalist flat 2D chalk vector doodle icon isolated on solid matte dark charcoal-green #1F2A26 blackboard, crisp white and warm yellow chalk outlines, zero 3D, zero photoreal shading."
           : (isPencilHint
-            ? "Hand-drawn graphite pencil sketch illustration on warm cream cotton sketchbook paper, clean hatched shading and crisp drawn outlines, monochrome with subtle warm accent."
-            : "Hand-drawn dry-erase whiteboard marker illustration on pure bright white board, crisp bold black ink outlines with minimal emerald and amber marker accents, 2D flat doodle line art.");
+            ? "Minimalist 2D graphite pencil line-art doodle isolated on clean flat warm cream cotton sketchbook paper, crisp uniform outlines and minimal cross-hatching, zero 3D shading."
+            : "Minimalist 2D black-ink vector doodle icon isolated on 100% solid pure white #FFFFFF background (VideoScribe SVG clipart style). Crisp uniform bold black marker outlines, flat solid emerald/amber/slate spot-color accents only, zero 3D, zero gradients, zero drop shadows, zero room scenery.");
 
         if (modeId === "STRICT_FACELESS") {
           cleaned = cleaned
@@ -9469,6 +9494,7 @@ INSTRUKSI KELUARAN:
             jp.enabled = false; jp.tksNjRules = false;
             state.activeBrandId = "NONE";
             safeSetStorage(STORAGE_KEYS.ACTIVE_BRAND_ID, "NONE");
+            state.activeQueueBrandId = null;
             state.videoFormat = "WHITEBOARD_SCRIBE";
             state.directorProfile = "WHITEBOARD_SCRIBE";
             safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, "WHITEBOARD_SCRIBE");
@@ -9478,6 +9504,7 @@ INSTRUKSI KELUARAN:
             const ws = VISUAL_STYLES_16.find(x => x.id === "whiteboard_marker");
             if (ws) state.videoVisualStyle = ws;
             state.styleGroup = "WHITEBOARD";
+            state.dnaSeriesFilter = (typeof getActiveDnaScopeTag === "function") ? getActiveDnaScopeTag() : "WHITEBOARD";
             state.videoRatio = "9:16";
             state.defaultSceneOptions.voiceOver = true;
             state.defaultSceneOptions.wardrobeLock = false;
@@ -9493,6 +9520,7 @@ INSTRUKSI KELUARAN:
             jp.enabled = false; jp.tksNjRules = false;
             state.activeBrandId = "NONE";
             safeSetStorage(STORAGE_KEYS.ACTIVE_BRAND_ID, "NONE");
+            state.activeQueueBrandId = null;
             state.videoFormat = "EXPLAINER_MOTION";
             state.directorProfile = "MAP_HISTORY";
             safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, "MAP_HISTORY");
@@ -9502,6 +9530,7 @@ INSTRUKSI KELUARAN:
             const ms = VISUAL_STYLES_16.find(x => x.id === "historical_map");
             if (ms) state.videoVisualStyle = ms;
             state.styleGroup = "WHITEBOARD";
+            state.dnaSeriesFilter = (typeof getActiveDnaScopeTag === "function") ? getActiveDnaScopeTag() : "SEJARAH_DATA";
             state.defaultSceneOptions.voiceOver = true;
             state.defaultSceneOptions.wardrobeLock = false;
             state.customEpisodeDurationSec = null;
@@ -9513,6 +9542,7 @@ INSTRUKSI KELUARAN:
             jp.enabled = false; jp.tksNjRules = false;
             state.activeBrandId = "NONE";
             safeSetStorage(STORAGE_KEYS.ACTIVE_BRAND_ID, "NONE");
+            state.activeQueueBrandId = null;
             state.videoFormat = "MOVIE_STORYTELLING";
             state.directorProfile = "INTIMATE";
             safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, "INTIMATE");
@@ -9522,6 +9552,7 @@ INSTRUKSI KELUARAN:
             const ns = VISUAL_STYLES_16.find(x => x.id === "noir_comic");
             if (ns) state.videoVisualStyle = ns;
             state.styleGroup = "ALL";
+            state.dnaSeriesFilter = (typeof getActiveDnaScopeTag === "function") ? getActiveDnaScopeTag() : "MISTERI_HOROR";
             state.defaultSceneOptions.voiceOver = true;
             state.defaultSceneOptions.wardrobeLock = true;
             state.customEpisodeDurationSec = null;
@@ -9529,6 +9560,7 @@ INSTRUKSI KELUARAN:
             jp.enabled = false; jp.tksNjRules = false;
             state.activeBrandId = "NONE";
             safeSetStorage(STORAGE_KEYS.ACTIVE_BRAND_ID, "NONE");
+            state.activeQueueBrandId = null;
             state.videoFormat = "EXPLAINER_MOTION";
             state.directorProfile = "EXPLAINER_DATA";
             safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, "EXPLAINER_DATA");
@@ -9538,6 +9570,7 @@ INSTRUKSI KELUARAN:
             const es = VISUAL_STYLES_16.find(x => x.id === "editorial_explainer");
             if (es) state.videoVisualStyle = es;
             state.styleGroup = "WHITEBOARD";
+            state.dnaSeriesFilter = (typeof getActiveDnaScopeTag === "function") ? getActiveDnaScopeTag() : "TECH_FINANCE";
             state.defaultSceneOptions.voiceOver = true;
             state.defaultSceneOptions.wardrobeLock = false;
             state.customEpisodeDurationSec = null;
@@ -11558,7 +11591,7 @@ INSTRUKSI KELUARAN:
           el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
             el("button", {
               className: `chip ${wb.inkColorV2 !== false ? "active" : ""}`, type: "button",
-              text: wb.inkColorV2 !== false ? "✓ Mode Ink → Warna V2 (VideoScribe)" : "○ Sapuan Klasik 14-Baris",
+              text: wb.inkColorV2 !== false ? "✓ Mode Ink → Warna V3 (512px Tajam)" : "○ Sapuan Klasik 14-Baris",
               onClick: () => { wb.inkColorV2 = wb.inkColorV2 === false; saveWhiteboardStudio(); applyPreviewMotion(); renderWhiteboardStudioPanel(); }
             }),
             el("button", {
@@ -11577,7 +11610,7 @@ INSTRUKSI KELUARAN:
               onClick: () => { wb.autoSyncCanvasFx = wb.autoSyncCanvasFx === false; saveWhiteboardStudio(); applyPreviewMotion(); renderWhiteboardStudioPanel(); }
             })
           ),
-          el("div", { className: "helper", style: "font-size:11px;line-height:1.45", text: "💡 VideoScribe Pro V2 (100% Gratis): Tangan kini mendeteksi tepi garis objek asli (lewati ruang kosong!), menggambar sketsa tinta dulu lalu mengisi warna halus, diakhiri Zoom-Out kamera halus agar adegan tidak pernah membeku. Cocok untuk FLUX/Gemini maupun gambar upload Anda!" })
+          el("div", { className: "helper", style: "font-size:11px;line-height:1.45", text: "💡 VideoScribe Pro V3 (100% Gratis): Resolusi garis 512px (11× lebih tajam dari v2.67), auto-hapus latar putih/krem FLUX agar menyatu mulus di papan, kunci 1 tema default (anti-loncat ke papan gelap!), anti-flash frame kosong, dan tangan Bezier halus. Disarankan gunakan gambar ikon 2D latar putih murni!" })
         );
       }
 
@@ -15816,7 +15849,7 @@ INSTRUKSI KELUARAN:
         }
       }
 
-      // v2.66.0: VideoScribe Pro V2 — Cached Sobel Contour Ink→Color + Greedy Stroke Ordering + Virtual Camera
+      // v2.68.0: VideoScribe Pro V3 — Cached 512px Sobel Contour Ink→Color + Corner White-Key Alpha + Virtual Camera
       const WB_ART_CACHE = (typeof WeakMap === "function") ? new WeakMap() : null;
 
       function easeInOutCubic(t) {
@@ -15835,69 +15868,122 @@ INSTRUKSI KELUARAN:
       function buildWhiteboardInkCache(imgEl, tid, fgHex, isChalk, isBlueprint, isPencil) {
         if (!imgEl || !imgEl.width || !imgEl.height) return null;
         if (typeof document === "undefined") return null;
-        const key = `${tid}|${fgHex}`;
+        const key = `v3|${tid}|${fgHex}`;
         if (WB_ART_CACHE && WB_ART_CACHE.has(imgEl)) {
           const bag = WB_ART_CACHE.get(imgEl);
           if (bag && bag[key]) return bag[key];
         }
         try {
-          const maxDim = 152;
+          // v2.68.0 VideoScribe Pro V3: 512px crisp ink cache (11x sharper than legacy 152px!) + auto corner white-key alpha canvas
+          const maxDim = 512;
           const aspect = imgEl.width / imgEl.height;
-          const cw = aspect >= 1 ? maxDim : Math.max(48, Math.round(maxDim * aspect));
-          const ch = aspect >= 1 ? Math.max(48, Math.round(maxDim / aspect)) : maxDim;
+          const cw = aspect >= 1 ? maxDim : Math.max(96, Math.round(maxDim * aspect));
+          const ch = aspect >= 1 ? Math.max(96, Math.round(maxDim / aspect)) : maxDim;
           const srcC = document.createElement("canvas");
           srcC.width = cw; srcC.height = ch;
           const sCtx = srcC.getContext("2d", { willReadFrequently: true });
           sCtx.drawImage(imgEl, 0, 0, cw, ch);
-          const srcData = sCtx.getImageData(0, 0, cw, ch).data;
+          const srcImg = sCtx.getImageData(0, 0, cw, ch);
+          const srcData = srcImg.data;
 
-          // 1. Grayscale luminance buffer
-          const lum = new Float32Array(cw * ch);
-          let lumSum = 0;
-          for (let i = 0; i < cw * ch; i++) {
-            const p = i * 4;
-            const v = 0.299 * srcData[p] + 0.587 * srcData[p + 1] + 0.114 * srcData[p + 2];
-            lum[i] = v;
-            lumSum += v;
+          // 1. Sample border/corner median RGB to detect flat FLUX background (white, cream, or dark)
+          const borderRs = [], borderGs = [], borderBs = [];
+          const stepB = Math.max(4, Math.floor(Math.min(cw, ch) / 14));
+          for (let x = 0; x < cw; x += stepB) {
+            const pTop = x * 4, pBot = ((ch - 1) * cw + x) * 4;
+            borderRs.push(srcData[pTop], srcData[pBot]);
+            borderGs.push(srcData[pTop + 1], srcData[pBot + 1]);
+            borderBs.push(srcData[pTop + 2], srcData[pBot + 2]);
           }
-          const avgLum = lumSum / Math.max(1, cw * ch);
+          for (let y = 0; y < ch; y += stepB) {
+            const pL = (y * cw) * 4, pR = (y * cw + (cw - 1)) * 4;
+            borderRs.push(srcData[pL], srcData[pR]);
+            borderGs.push(srcData[pL + 1], srcData[pR + 1]);
+            borderBs.push(srcData[pL + 2], srcData[pR + 2]);
+          }
+          const med = (arr) => { const s = arr.slice().sort((a, b) => a - b); return s[Math.floor(s.length / 2)] || 0; };
+          const bgR = med(borderRs), bgG = med(borderGs), bgB = med(borderBs);
+          const bgLum = 0.299 * bgR + 0.587 * bgG + 0.114 * bgB;
+          const hasLightFlatBg = bgLum >= 188;
+          const hasDarkFlatBg = bgLum <= 62;
 
-          // 2. Crisp Sobel edge map + ink sketch canvas (transparent bg so paper shows through!)
+          // 2. Grayscale luminance buffer
+          const totalPx = cw * ch;
+          const lum = new Float32Array(totalPx);
+          for (let i = 0; i < totalPx; i++) {
+            const p = i * 4;
+            lum[i] = 0.299 * srcData[p] + 0.587 * srcData[p + 1] + 0.114 * srcData[p + 2];
+          }
+
+          // 3. Build crisp high-res Sobel ink map + seamless alpha-keyed color canvas
           const inkC = document.createElement("canvas");
           inkC.width = cw; inkC.height = ch;
           const iCtx = inkC.getContext("2d");
           const outImg = iCtx.createImageData(cw, ch);
           const out = outImg.data;
+
+          const colC = document.createElement("canvas");
+          colC.width = cw; colC.height = ch;
+          const cCtx = colC.getContext("2d");
+          const colImg = cCtx.createImageData(cw, ch);
+          const colOut = colImg.data;
+
+          const isDarkBoard = isChalk || isBlueprint;
           const [ir, ig, ib] = isChalk
             ? [248, 250, 252]
-            : (isBlueprint ? [224, 242, 254] : (tid === "PARCHMENT_MAP" ? [62, 39, 35] : hexToRgbTuple(fgHex, [24, 34, 48])));
-          const inkMask = new Uint8Array(cw * ch);
+            : (isBlueprint ? [224, 242, 254] : (tid === "PARCHMENT_MAP" ? [62, 39, 35] : hexToRgbTuple(fgHex, [20, 26, 36])));
+          const inkMask = new Uint8Array(totalPx);
+          const borderDistThresh = hasLightFlatBg ? 34 : (hasDarkFlatBg ? 30 : 0);
 
-          for (let y = 1; y < ch - 1; y++) {
-            for (let x = 1; x < cw - 1; x++) {
+          for (let y = 0; y < ch; y++) {
+            for (let x = 0; x < cw; x++) {
               const i = y * cw + x;
+              const p = i * 4;
+              const r = srcData[p], g = srcData[p + 1], b = srcData[p + 2];
+
+              // Soft background key for clean VideoScribe paper blend (zero ugly grey/cream box!)
+              let fgAlpha = 255;
+              if (!isDarkBoard && hasLightFlatBg) {
+                const distBg = Math.hypot(r - bgR, g - bgG, b - bgB);
+                const pureWhite = lum[i] > 236 && Math.max(Math.abs(r - g), Math.abs(g - b), Math.abs(r - b)) < 16;
+                if (pureWhite || distBg < borderDistThresh * 0.58) fgAlpha = 0;
+                else if (distBg < borderDistThresh * 1.45) fgAlpha = Math.round(255 * Math.min(1, (distBg - borderDistThresh * 0.58) / (borderDistThresh * 0.87)));
+              } else if (isDarkBoard && hasDarkFlatBg) {
+                const distBg = Math.hypot(r - bgR, g - bgG, b - bgB);
+                if (distBg < borderDistThresh * 0.65) fgAlpha = 0;
+                else if (distBg < borderDistThresh * 1.55) fgAlpha = Math.round(255 * Math.min(1, (distBg - borderDistThresh * 0.65) / (borderDistThresh * 0.90)));
+              }
+              colOut[p] = r; colOut[p + 1] = g; colOut[p + 2] = b; colOut[p + 3] = fgAlpha;
+
+              if (x === 0 || y === 0 || x === cw - 1 || y === ch - 1) continue;
               const gx = -lum[i - cw - 1] - 2 * lum[i - 1] - lum[i + cw - 1]
                        + lum[i - cw + 1] + 2 * lum[i + 1] + lum[i + cw + 1];
               const gy = -lum[i - cw - 1] - 2 * lum[i - cw] - lum[i - cw + 1]
                        + lum[i + cw - 1] + 2 * lum[i + cw] + lum[i + cw + 1];
-              const edge = Math.min(255, Math.hypot(gx, gy) * 0.85);
-              // Dark-ink fill hint for non-dark boards, bright-stroke hint for chalkboard/blueprint
-              const shade = (isChalk || isBlueprint)
-                ? Math.max(0, (lum[i] - avgLum * 0.92) * 1.15)
-                : Math.max(0, (avgLum * 0.94 - lum[i]) * 1.18);
-              const strength = Math.max(edge * 1.12, shade * (isPencil ? 0.85 : 0.72));
-              if (strength > 44) {
-                inkMask[i] = strength > 92 ? 2 : 1;
-                const p = i * 4;
-                const alpha = Math.min(255, Math.round((strength - 32) * 1.55));
+              const edge = Math.min(255, Math.hypot(gx, gy) * 0.72);
+
+              // Extract ink relative to actual border polarity so dark shapes don't explode into noisy static!
+              let lineHint = 0;
+              if (!isDarkBoard && hasLightFlatBg) {
+                lineHint = Math.max(0, (bgLum - lum[i] - 26) * 1.45);
+              } else if (isDarkBoard && hasDarkFlatBg) {
+                lineHint = Math.max(0, (lum[i] - bgLum - 26) * 1.45);
+              } else {
+                lineHint = edge * 0.95;
+              }
+              const strength = Math.max(edge * 1.18, lineHint * (isPencil ? 0.78 : 0.72));
+              if (strength > 54) {
+                inkMask[i] = strength > 110 ? 2 : 1;
+                const alpha = Math.min(255, Math.round((strength - 44) * 2.15));
                 out[p] = ir; out[p + 1] = ig; out[p + 2] = ib; out[p + 3] = alpha;
               }
             }
           }
           iCtx.putImageData(outImg, 0, 0);
+          cCtx.putImageData(colImg, 0, 0);
 
-          // 3. Build active ink cells (skip whitespace!) & order via greedy nearest-neighbor stroke path
-          const gridN = 20;
+          // 4. Higher-precision active ink cells (skip empty paper!) ordered by nearest-neighbor sketch path
+          const gridN = 28;
           const cellW = cw / gridN, cellH = ch / gridN;
           const activeCells = [];
           for (let gy = 0; gy < gridN; gy++) {
@@ -15911,17 +15997,16 @@ INSTRUKSI KELUARAN:
               }
               const area = Math.max(1, (x1 - x0) * (y1 - y0));
               const density = hits / area;
-              if (density > 0.045) {
+              if (density > 0.032) {
                 activeCells.push({
                   nx: (gx + 0.5) / gridN,
                   ny: (gy + 0.5) / gridN,
                   density,
-                  rNorm: 1.05 / gridN
+                  rNorm: 1.08 / gridN
                 });
               }
             }
           }
-          // Fallback if image is very low-contrast (ensure smooth reveal)
           if (activeCells.length < 18) {
             activeCells.length = 0;
             for (let gy = 0; gy < 10; gy++) {
@@ -15932,31 +16017,29 @@ INSTRUKSI KELUARAN:
             }
           }
 
-          // Start top-left heavy cell and walk nearest neighbor (feels like a human sketching!)
-          activeCells.sort((a, b) => (a.ny * 0.8 + a.nx * 0.2) - (b.ny * 0.8 + b.nx * 0.2));
+          activeCells.sort((a, b) => (a.ny * 0.72 + a.nx * 0.28) - (b.ny * 0.72 + b.nx * 0.28));
           const ordered = [];
           const used = new Uint8Array(activeCells.length);
           let curIdx = 0;
           for (let step = 0; step < activeCells.length; step++) {
             const cur = activeCells[curIdx];
             used[curIdx] = 1;
-            // Detect pen jump distance so hand can lift cleanly
             const prev = ordered.length ? ordered[ordered.length - 1] : null;
             const jumpDist = prev ? Math.hypot(cur.nx - prev.nx, cur.ny - prev.ny) : 0;
-            ordered.push({ ...cur, isJump: jumpDist > 0.18 });
+            ordered.push({ ...cur, isJump: jumpDist > 0.15 });
             let bestIdx = -1, bestDist = 1e9;
             for (let j = 0; j < activeCells.length; j++) {
               if (used[j]) continue;
               const dx = activeCells[j].nx - cur.nx;
               const dy = activeCells[j].ny - cur.ny;
-              const d = dx * dx + dy * dy * 1.15;
+              const d = dx * dx + dy * dy * 1.18;
               if (d < bestDist) { bestDist = d; bestIdx = j; }
             }
             if (bestIdx === -1) break;
             curIdx = bestIdx;
           }
 
-          const result = { inkCanvas: inkC, points: ordered, cw, ch };
+          const result = { inkCanvas: inkC, colorCanvas: colC, hasCleanBgKey: (hasLightFlatBg && !isDarkBoard) || (hasDarkFlatBg && isDarkBoard), points: ordered, cw, ch };
           if (WB_ART_CACHE) {
             const bag = WB_ART_CACHE.get(imgEl) || {};
             bag[key] = result;
@@ -15968,10 +16051,10 @@ INSTRUKSI KELUARAN:
         }
       }
 
-      // v2.66.0: VideoScribe Pro V2 — Contour Ink→Color + Virtual Camera + Classic 14-stroke fallback
+      // v2.68.0: VideoScribe Pro V3 — Crisp 512px Ink→Color + Alpha White-Key + Anti-Flash Frame 0 + Virtual Camera
       function drawWhiteboardHandReveal(ctx, W, H, imgEl, localP, motionId, opts, sceneIndex = 0) {
         const wb = (typeof getWhiteboardStudio === "function") ? getWhiteboardStudio() : DEFAULT_WHITEBOARD_STUDIO;
-        const themesArr = Array.isArray(WHITEBOARD_THEMES) && WHITEBOARD_THEMES.length ? WHITEBOARD_THEMES : [{ id: "WHITEBOARD", bgHex: "#FBFBF9", fgHex: "#1E293B" }];
+        const themesArr = Array.isArray(WHITEBOARD_THEMES) && WHITEBOARD_THEMES.length ? WHITEBOARD_THEMES : [{ id: "WHITEBOARD", bgHex: "#FFFFFF", fgHex: "#1E293B" }];
         const baseIdx = Math.max(0, themesArr.findIndex(t => t.id === (wb.themeId || "WHITEBOARD")));
         const activeTheme = wb.autoCycleThemes
           ? themesArr[(baseIdx + Math.max(0, Number(sceneIndex) || 0)) % themesArr.length]
@@ -15981,7 +16064,7 @@ INSTRUKSI KELUARAN:
         const isBlueprint = tid === "BLUEPRINT";
         const isPencil = tid === "CREAM_SKETCH" || tid === "PARCHMENT_MAP" || (!wb.autoCycleThemes && motionId === "PENCIL_SKETCH_DRAW");
         const isSticky = tid === "STICKY_NOTES";
-        const paperBg = activeTheme.bgHex || (isChalk ? "#1F2A26" : (isPencil ? "#F6EFE0" : "#FBFBF9"));
+        const paperBg = tid === "WHITEBOARD" ? "#FFFFFF" : (activeTheme.bgHex || (isChalk ? "#1F2A26" : (isPencil ? "#F6EFE0" : "#FFFFFF")));
         const useV2 = wb.inkColorV2 !== false;
         const useVirtCam = wb.virtualCamera !== false;
 
@@ -15996,13 +16079,13 @@ INSTRUKSI KELUARAN:
         const p = Math.max(0, Math.min(1, localP));
         const inkCache = useV2 ? buildWhiteboardInkCache(imgEl, tid, activeTheme.fgHex || "#1E293B", isChalk, isBlueprint, isPencil) : null;
 
-        // Compute active tip coordinate & virtual whiteboard camera transform
+        // v2.68.0: Never show an empty blank board on frame 0 — start drawing at 4% immediately!
         let tipNormX = 0.5, tipNormY = 0.5, tipTilt = 0, isPenLifted = false;
-        let inkProgress = Math.max(0, Math.min(1, p / (useV2 ? 0.60 : 0.78)));
-        let colorProgress = useV2 ? easeInOutCubic((p - 0.56) / 0.26) : easeInOutCubic((p - 0.52) / 0.34);
+        const inkProgress = Math.max(0.04, Math.min(1, (p + 0.025) / (useV2 ? 0.62 : 0.78)));
+        const colorProgress = useV2 ? easeInOutCubic((p - 0.56) / 0.24) : easeInOutCubic((p - 0.52) / 0.34);
         let camZoom = 1.0, camPanX = 0, camPanY = 0;
 
-        const pad = Math.min(W, H) * 0.04;
+        const pad = Math.min(W, H) * 0.055;
         const availW = W - pad * 2, availH = H - pad * 2;
         const fitScale = (opts && opts.fitMode === "COVER")
           ? Math.max(W / imgEl.width, H / imgEl.height)
@@ -16017,39 +16100,36 @@ INSTRUKSI KELUARAN:
           const headFrac = drawFloat - Math.floor(drawFloat);
           const curPt = pts[headIdx];
           const prevPt = headIdx > 0 ? pts[headIdx - 1] : curPt;
-          const smoothX = prevPt.nx + (curPt.nx - prevPt.nx) * Math.min(1, headFrac * 1.4);
-          const smoothY = prevPt.ny + (curPt.ny - prevPt.ny) * Math.min(1, headFrac * 1.4);
-          // Micro hand scribble wobble for organic human marker motion
-          tipNormX = Math.max(0.03, Math.min(0.97, smoothX + Math.sin(p * 110 + headIdx) * 0.008));
-          tipNormY = Math.max(0.03, Math.min(0.97, smoothY + Math.cos(p * 95 + headIdx * 1.7) * 0.008));
-          tipTilt = Math.max(-0.14, Math.min(0.14, (curPt.nx - prevPt.nx) * 1.6));
-          isPenLifted = !!(curPt.isJump && headFrac < 0.35);
+          const smoothX = prevPt.nx + (curPt.nx - prevPt.nx) * Math.min(1, headFrac * 1.45);
+          const smoothY = prevPt.ny + (curPt.ny - prevPt.ny) * Math.min(1, headFrac * 1.45);
+          tipNormX = Math.max(0.03, Math.min(0.97, smoothX + Math.sin(p * 95 + headIdx) * 0.005));
+          tipNormY = Math.max(0.03, Math.min(0.97, smoothY + Math.cos(p * 82 + headIdx * 1.7) * 0.005));
+          tipTilt = Math.max(-0.12, Math.min(0.12, (curPt.nx - prevPt.nx) * 1.4));
+          isPenLifted = !!(curPt.isJump && headFrac < 0.32);
 
           if (useVirtCam) {
             if (p < 0.78) {
-              // Gentle focus zoom onto the active drawing zone (damped average of recent 8 pts)
               let sx = 0, sy = 0, cnt = 0;
-              for (let k = Math.max(0, headIdx - 7); k <= headIdx; k++) { sx += pts[k].nx; sy += pts[k].ny; cnt++; }
+              for (let k = Math.max(0, headIdx - 10); k <= headIdx; k++) { sx += pts[k].nx; sy += pts[k].ny; cnt++; }
               const fx = sx / Math.max(1, cnt), fy = sy / Math.max(1, cnt);
               const zoomRamp = easeInOutCubic(Math.min(1, p / 0.14));
-              camZoom = 1.0 + 0.12 * zoomRamp;
-              camPanX = (0.5 - fx) * W * 0.10 * zoomRamp;
-              camPanY = (0.5 - fy) * H * 0.10 * zoomRamp;
+              camZoom = 1.0 + 0.10 * zoomRamp;
+              camPanX = (0.5 - fx) * W * 0.08 * zoomRamp;
+              camPanY = (0.5 - fy) * H * 0.08 * zoomRamp;
             } else {
-              // Smooth zoom-out reveal during hold phase — NEVER frozen!
               const holdT = easeInOutCubic((p - 0.78) / 0.22);
               const lastPt = pts[pts.length - 1];
-              camZoom = 1.12 - 0.12 * holdT + Math.sin(holdT * Math.PI) * 0.015;
-              camPanX = (0.5 - lastPt.nx) * W * 0.07 * (1 - holdT);
-              camPanY = (0.5 - lastPt.ny) * H * 0.07 * (1 - holdT);
+              camZoom = 1.10 - 0.10 * holdT + Math.sin(holdT * Math.PI) * 0.012;
+              camPanX = (0.5 - lastPt.nx) * W * 0.05 * (1 - holdT);
+              camPanY = (0.5 - lastPt.ny) * H * 0.05 * (1 - holdT);
             }
           }
         } else if (useVirtCam) {
-          camZoom = p < 0.78 ? (1.0 + 0.07 * easeInOutCubic(p / 0.78)) : (1.07 - 0.07 * easeInOutCubic((p - 0.78) / 0.22));
+          camZoom = p < 0.78 ? (1.0 + 0.06 * easeInOutCubic(p / 0.78)) : (1.06 - 0.06 * easeInOutCubic((p - 0.78) / 0.22));
         }
 
         ctx.save();
-        // 1. Authentic textured board/paper backdrop
+        // 1. Crisp authentic studio board surface
         ctx.fillStyle = paperBg;
         ctx.fillRect(0, 0, W, H);
         if (isBlueprint) {
@@ -16059,13 +16139,13 @@ INSTRUKSI KELUARAN:
           for (let x = 0; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
           for (let y = 0; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
         } else if (isPencil) {
-          ctx.strokeStyle = tid === "PARCHMENT_MAP" ? "rgba(120,82,36,0.085)" : "rgba(120,100,70,0.065)";
+          ctx.strokeStyle = tid === "PARCHMENT_MAP" ? "rgba(120,82,36,0.08)" : "rgba(120,100,70,0.055)";
           ctx.lineWidth = 1;
-          for (let y = 0; y < H; y += Math.max(20, Math.round(H * 0.032))) {
+          for (let y = 0; y < H; y += Math.max(22, Math.round(H * 0.035))) {
             ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
           }
         } else if (isSticky) {
-          ctx.fillStyle = "rgba(31,41,55,0.08)";
+          ctx.fillStyle = "rgba(31,41,55,0.07)";
           const dotStep = Math.max(26, Math.round(W * 0.055));
           for (let y = dotStep; y < H; y += dotStep) {
             for (let x = dotStep; x < W; x += dotStep) {
@@ -16075,17 +16155,17 @@ INSTRUKSI KELUARAN:
         } else if (isChalk) {
           const cg = ctx.createRadialGradient(W / 2, H / 2, W * 0.15, W / 2, H / 2, Math.max(W, H) * 0.72);
           cg.addColorStop(0, "rgba(255,255,255,0.05)");
-          cg.addColorStop(1, "rgba(0,0,0,0.38)");
+          cg.addColorStop(1, "rgba(0,0,0,0.34)");
           ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H);
         } else {
-          // Subtle studio lighting vignette on pure whiteboard
-          const wg = ctx.createRadialGradient(W * 0.5, H * 0.42, W * 0.18, W * 0.5, H * 0.5, Math.max(W, H) * 0.75);
-          wg.addColorStop(0, "rgba(255,255,255,0.22)");
-          wg.addColorStop(1, "rgba(15,23,42,0.05)");
+          // Very subtle real VideoScribe edge falloff (keeps center 95% crisp pure #FFFFFF!)
+          const wg = ctx.createRadialGradient(W * 0.5, H * 0.45, Math.min(W, H) * 0.30, W * 0.5, H * 0.5, Math.max(W, H) * 0.80);
+          wg.addColorStop(0, "rgba(255,255,255,0)");
+          wg.addColorStop(1, "rgba(15,23,42,0.065)");
           ctx.fillStyle = wg; ctx.fillRect(0, 0, W, H);
         }
 
-        // Apply virtual whiteboard camera transform around center
+        // Virtual camera transform
         ctx.save();
         ctx.translate(W / 2 + camPanX, H / 2 + camPanY);
         ctx.scale(camZoom, camZoom);
@@ -16095,9 +16175,17 @@ INSTRUKSI KELUARAN:
         let tipY = dy + tipNormY * dh;
 
         if (inkCache && inkCache.points.length) {
-          // 2A. Pass 1 — Real contour ink strokes revealed cell-by-cell (skipping empty whitespace!)
+          // Subtle ghost guide of full composition during first 15% so frame 0 is never barren
+          if (p < 0.25) {
+            ctx.save();
+            ctx.globalAlpha = 0.08 * (1 - p / 0.25);
+            ctx.drawImage(inkCache.inkCanvas, dx, dy, dw, dh);
+            ctx.restore();
+          }
+
+          // 2A. Pass 1 — Sharp 512px contour ink strokes revealed cell-by-cell
           const pts = inkCache.points;
-          const visibleCount = Math.min(pts.length, Math.ceil(inkProgress * pts.length));
+          const visibleCount = Math.min(pts.length, Math.max(1, Math.ceil(inkProgress * pts.length)));
           if (visibleCount > 0 && colorProgress < 0.99) {
             ctx.save();
             ctx.beginPath();
@@ -16105,8 +16193,8 @@ INSTRUKSI KELUARAN:
               const pt = pts[i];
               const cx = dx + pt.nx * dw;
               const cy = dy + pt.ny * dh;
-              const rx = Math.max(12, dw * pt.rNorm * 1.18);
-              const ry = Math.max(12, dh * pt.rNorm * 1.18);
+              const rx = Math.max(10, dw * pt.rNorm * 1.16);
+              const ry = Math.max(10, dh * pt.rNorm * 1.16);
               ctx.moveTo(cx + rx, cy);
               ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
             }
@@ -16116,43 +16204,47 @@ INSTRUKSI KELUARAN:
             ctx.restore();
           }
 
-          // 2B. Pass 2 — Smooth watercolor/marker color wash fill-in after ink outline
+          // 2B. Pass 2 — Clean alpha-keyed color fill-in (zero rectangular box bleed on white/cream boards!)
           if (colorProgress > 0.01) {
             ctx.save();
             ctx.globalAlpha = colorProgress;
+            const artSource = inkCache.hasCleanBgKey && inkCache.colorCanvas ? inkCache.colorCanvas : imgEl;
+            if (!isChalk && !isBlueprint && !inkCache.hasCleanBgKey) {
+              ctx.globalCompositeOperation = "multiply";
+            }
             if (typeof ctx.filter === "string") {
               ctx.filter = isChalk
-                ? `contrast(${(1.14 - 0.06 * colorProgress).toFixed(2)}) brightness(1.03)`
+                ? `contrast(${(1.12 - 0.04 * colorProgress).toFixed(2)}) brightness(1.03)`
                 : (isPencil
-                  ? `contrast(${(1.10 - 0.04 * colorProgress).toFixed(2)}) saturate(${(0.75 + 0.25 * colorProgress).toFixed(2)})`
-                  : `contrast(${(1.08 - 0.04 * colorProgress).toFixed(2)}) saturate(${(0.85 + 0.19 * colorProgress).toFixed(2)})`);
+                  ? `contrast(${(1.08 - 0.03 * colorProgress).toFixed(2)}) saturate(${(0.78 + 0.22 * colorProgress).toFixed(2)})`
+                  : `contrast(${(1.08 - 0.03 * colorProgress).toFixed(2)}) saturate(${(0.90 + 0.14 * colorProgress).toFixed(2)})`);
             }
-            ctx.drawImage(imgEl, dx, dy, dw, dh);
-            // Keep crisp ink edge reinforcement slightly on top
-            if (colorProgress < 0.95) {
-              ctx.globalAlpha = (1 - colorProgress) * 0.45;
+            ctx.drawImage(artSource, dx, dy, dw, dh);
+            ctx.globalCompositeOperation = "source-over";
+            if (colorProgress < 0.96) {
+              ctx.globalAlpha = (1 - colorProgress) * 0.55;
               ctx.drawImage(inkCache.inkCanvas, dx, dy, dw, dh);
             }
             ctx.restore();
           }
 
-          // 2C. Subtle animated hand-drawn underline accent during final Zoom-Out hold
+          // 2C. Crisp animated marker underline accent during zoom-out hold
           if (p > 0.80) {
             const uT = easeInOutCubic((p - 0.80) / 0.16);
-            const uy = dy + dh + Math.min(H * 0.018, 12);
+            const uy = dy + dh + Math.min(H * 0.016, 12);
             ctx.save();
-            ctx.strokeStyle = isChalk ? "rgba(250,204,21,0.55)" : (isBlueprint ? "rgba(56,189,248,0.65)" : "rgba(15,118,110,0.42)");
-            ctx.lineWidth = Math.max(2, W * 0.0045);
+            ctx.strokeStyle = isChalk ? "rgba(250,204,21,0.58)" : (isBlueprint ? "rgba(56,189,248,0.65)" : "rgba(15,118,110,0.45)");
+            ctx.lineWidth = Math.max(2, W * 0.0042);
             ctx.lineCap = "round";
             ctx.beginPath();
             ctx.moveTo(dx + dw * 0.28, uy);
-            ctx.lineTo(dx + dw * (0.28 + 0.44 * uT), uy + Math.sin(uT * 3) * 1.5);
+            ctx.lineTo(dx + dw * (0.28 + 0.44 * uT), uy + Math.sin(uT * 3) * 1.2);
             ctx.stroke();
             ctx.restore();
           }
         } else {
           // Classic 14-stroke wavy brush-sweep fallback (if user toggles off V2)
-          const drawProgress = Math.max(0, Math.min(1, p / 0.78));
+          const drawProgress = Math.max(0.03, Math.min(1, p / 0.78));
           const strokes = 14;
           const rawPos = drawProgress * strokes;
           const strokeIdx = Math.min(strokes - 1, Math.floor(rawPos));
@@ -16204,139 +16296,179 @@ INSTRUKSI KELUARAN:
           ctx.restore();
         }
 
-        // 3. Subtle board frame border
-        if (!isChalk && !isBlueprint) {
-          ctx.strokeStyle = isPencil ? "rgba(120,96,64,0.18)" : "rgba(15,23,42,0.08)";
+        // 3. Minimal subtle board frame border
+        if (!isChalk && !isBlueprint && tid !== "WHITEBOARD") {
+          ctx.strokeStyle = isPencil ? "rgba(120,96,64,0.16)" : "rgba(15,23,42,0.08)";
           ctx.lineWidth = Math.max(2, Math.round(W * 0.004));
           ctx.strokeRect(pad * 0.4, pad * 0.4, W - pad * 0.8, H - pad * 0.8);
         }
 
-        // 4. Live sparks / chalk dust & articulated hand during active drawing phase
+        // 4. Organic smooth Bezier drawing hand + subtle ink contact feedback
         const handCutoff = useV2 ? 0.66 : 0.78;
-        if (p > 0.01 && p < handCutoff && toolKind !== "NONE") {
-          const dustColor = isChalk
-            ? "rgba(248,250,252,0.60)"
-            : (isBlueprint ? "rgba(186,230,253,0.58)" : (isPencil ? "rgba(71,85,105,0.46)" : "rgba(15,118,110,0.34)"));
-          if (!isPenLifted) {
+        if (p > 0.005 && p < handCutoff && toolKind !== "NONE") {
+          if (!isPenLifted && (isChalk || isPencil)) {
+            const dustColor = isChalk ? "rgba(248,250,252,0.48)" : "rgba(71,85,105,0.34)";
             ctx.fillStyle = dustColor;
-            for (let d = 0; d < 6; d++) {
-              const ang = (p * 48 + d * 1.12);
-              const r = (d * 3.0 + 1.8) * (W / 720);
+            for (let d = 0; d < 4; d++) {
+              const ang = (p * 44 + d * 1.45);
+              const r = (d * 2.6 + 1.4) * (W / 720);
               ctx.beginPath();
-              ctx.arc(tipX + Math.cos(ang) * r, tipY + Math.sin(ang) * r * 0.7, (1.4 + (d % 2) * 0.9) * (W / 720), 0, Math.PI * 2);
+              ctx.arc(tipX + Math.cos(ang) * r, tipY + Math.sin(ang) * r * 0.65, (1.2 + (d % 2) * 0.7) * (W / 720), 0, Math.PI * 2);
               ctx.fill();
             }
           }
-          // Smooth slide-off as color fill starts
-          const exitSlide = p > handCutoff - 0.07 ? easeInOutCubic((p - (handCutoff - 0.07)) / 0.07) : 0;
-          const offX = exitSlide * W * 0.28;
-          const offY = exitSlide * H * 0.22;
+          const exitSlide = p > handCutoff - 0.08 ? easeInOutCubic((p - (handCutoff - 0.08)) / 0.08) : 0;
+          const offX = exitSlide * W * 0.30;
+          const offY = exitSlide * H * 0.24;
           drawDrawingHandOverlay(ctx, tipX + offX, tipY + offY, Math.min(W, H), toolKind, wb.handStyleId || "REAL", tipTilt, isPenLifted || exitSlide > 0.2);
         }
 
-        ctx.restore(); // end virtual camera transform
+        ctx.restore();
         ctx.restore();
       }
 
       function drawDrawingHandOverlay(ctx, tipX, tipY, refSize, toolKind, handStyleId, dynamicTilt = 0, isLifted = false) {
-        const s = refSize / 720;
-        const liftOffset = isLifted ? 9 * s : 0;
+        const s = (refSize / 720) * 1.06;
+        const liftOffset = isLifted ? 8 * s : 0;
         ctx.save();
-        ctx.translate(tipX, tipY - liftOffset * 0.4);
-        ctx.rotate(-0.62 + dynamicTilt);
+        ctx.translate(tipX, tipY - liftOffset * 0.45);
+        // Natural top-down right-hand writing angle (enters cleanly from bottom-right like VideoScribe!)
+        ctx.rotate(-0.78 + dynamicTilt);
 
-        // Realistic soft directional drop shadow (expands & softens when pen lifts!)
-        ctx.fillStyle = isLifted ? "rgba(0,0,0,0.11)" : "rgba(0,0,0,0.19)";
+        // Soft diffused multi-step drop shadow anchored under the pen tip
+        ctx.fillStyle = isLifted ? "rgba(15,23,42,0.08)" : "rgba(15,23,42,0.14)";
         ctx.beginPath();
-        ctx.ellipse((15 + liftOffset * 0.7) * s, (13 + liftOffset) * s, (20 + liftOffset * 0.8) * s, (7 + liftOffset * 0.35) * s, 0.22, 0, Math.PI * 2);
+        ctx.ellipse((14 + liftOffset * 0.6) * s, (10 + liftOffset * 0.9) * s, (18 + liftOffset * 0.6) * s, (6 + liftOffset * 0.3) * s, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = isLifted ? "rgba(15,23,42,0.06)" : "rgba(15,23,42,0.10)";
+        ctx.beginPath();
+        ctx.ellipse((68 + liftOffset) * s, (26 + liftOffset * 1.2) * s, 64 * s, 26 * s, 0.16, 0, Math.PI * 2);
         ctx.fill();
 
-        // Tool body (drawing tip locked accurately at 0,0)
-        const shaftLen = 122 * s;
-        const shaftW = toolKind === "CHALK" ? 13 * s : (toolKind === "PENCIL" ? 11 * s : 15 * s);
+        // Refined marker / pencil / chalk barrel (drawing nib locked strictly at 0,0)
+        const shaftLen = 128 * s;
+        const shaftW = toolKind === "CHALK" ? 12 * s : (toolKind === "PENCIL" ? 10 * s : 14 * s);
         if (toolKind === "CHALK") {
-          ctx.fillStyle = "#F8FAFC"; ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 1.5 * s;
-          ctx.fillRect(0, -shaftW / 2, shaftLen * 0.62, shaftW);
-          ctx.strokeRect(0, -shaftW / 2, shaftLen * 0.62, shaftW);
-          ctx.fillStyle = "rgba(148,163,184,0.32)";
-          ctx.fillRect(0, shaftW * 0.14, shaftLen * 0.62, shaftW * 0.36);
+          const cg = ctx.createLinearGradient(0, -shaftW / 2, 0, shaftW / 2);
+          cg.addColorStop(0, "#FFFFFF"); cg.addColorStop(0.65, "#F1F5F9"); cg.addColorStop(1, "#CBD5E1");
+          ctx.fillStyle = cg;
+          drawRoundRect(ctx, 0, -shaftW / 2, shaftLen * 0.58, shaftW, 3 * s);
+          ctx.fill();
         } else if (toolKind === "PENCIL") {
           ctx.fillStyle = "#1E293B";
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10 * s, -2.5 * s); ctx.lineTo(10 * s, 2.5 * s); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10 * s, -2.2 * s); ctx.lineTo(10 * s, 2.2 * s); ctx.closePath(); ctx.fill();
           ctx.fillStyle = "#E8C39E";
-          ctx.beginPath(); ctx.moveTo(10 * s, -2.5 * s); ctx.lineTo(29 * s, -shaftW / 2); ctx.lineTo(29 * s, shaftW / 2); ctx.lineTo(10 * s, 2.5 * s); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = "#EAB308"; ctx.fillRect(29 * s, -shaftW / 2, shaftLen, shaftW);
-          ctx.fillStyle = "#CA8A04"; ctx.fillRect(29 * s, shaftW * 0.12, shaftLen, shaftW * 0.34);
-          ctx.fillStyle = "#FDE047"; ctx.fillRect(29 * s, -shaftW * 0.42, shaftLen, shaftW * 0.22);
+          ctx.beginPath(); ctx.moveTo(10 * s, -2.2 * s); ctx.lineTo(29 * s, -shaftW / 2); ctx.lineTo(29 * s, shaftW / 2); ctx.lineTo(10 * s, 2.2 * s); ctx.closePath(); ctx.fill();
+          const pg = ctx.createLinearGradient(0, -shaftW / 2, 0, shaftW / 2);
+          pg.addColorStop(0, "#FDE047"); pg.addColorStop(0.5, "#EAB308"); pg.addColorStop(1, "#B45309");
+          ctx.fillStyle = pg; ctx.fillRect(29 * s, -shaftW / 2, shaftLen, shaftW);
           ctx.fillStyle = "#CBD5E1"; ctx.fillRect(29 * s + shaftLen, -shaftW / 2, 8 * s, shaftW);
-          ctx.fillStyle = "#FDA4AF"; ctx.fillRect(37 * s + shaftLen, -shaftW / 2, 13 * s, shaftW);
+          ctx.fillStyle = "#FDA4AF"; drawRoundRect(ctx, 37 * s + shaftLen, -shaftW / 2, 12 * s, shaftW, 2 * s); ctx.fill();
         } else if (toolKind === "FOUNTAIN") {
           ctx.fillStyle = "#D4AF37";
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(29 * s, -6.5 * s); ctx.lineTo(29 * s, 6.5 * s); ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = "#78350F"; ctx.lineWidth = 1.1 * s;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(29 * s, -6 * s); ctx.lineTo(29 * s, 6 * s); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "#78350F"; ctx.lineWidth = 1.0 * s;
           ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(18 * s, 0); ctx.stroke();
-          ctx.fillStyle = "#0F172A"; ctx.fillRect(29 * s, -6.5 * s, shaftLen, 13 * s);
-          ctx.fillStyle = "#334155"; ctx.fillRect(29 * s, -5 * s, shaftLen, 3 * s);
-          ctx.fillStyle = "#D4AF37"; ctx.fillRect(58 * s, -6.5 * s, 7 * s, 13 * s);
+          const fg = ctx.createLinearGradient(0, -6.5 * s, 0, 6.5 * s);
+          fg.addColorStop(0, "#334155"); fg.addColorStop(0.45, "#0F172A"); fg.addColorStop(1, "#020617");
+          ctx.fillStyle = fg; drawRoundRect(ctx, 29 * s, -6.5 * s, shaftLen, 13 * s, 3 * s); ctx.fill();
+          ctx.fillStyle = "#D4AF37"; ctx.fillRect(60 * s, -6.5 * s, 6 * s, 13 * s);
         } else {
-          ctx.fillStyle = "#111827";
-          ctx.beginPath(); ctx.moveTo(0, -1.8 * s); ctx.lineTo(14 * s, -4.5 * s); ctx.lineTo(14 * s, 4.5 * s); ctx.lineTo(0, 1.8 * s); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#1E293B"; ctx.lineWidth = 1.6 * s;
-          ctx.fillRect(14 * s, -shaftW / 2, shaftLen, shaftW);
-          ctx.strokeRect(14 * s, -shaftW / 2, shaftLen, shaftW);
-          ctx.fillStyle = "#0F766E"; ctx.fillRect(42 * s, -shaftW / 2 + 1.8 * s, 52 * s, shaftW - 3.6 * s);
-          ctx.fillStyle = "rgba(255,255,255,0.28)"; ctx.fillRect(42 * s, -shaftW / 2 + 2.2 * s, 52 * s, 3.2 * s);
+          // Chisel-tip whiteboard marker with smooth cylindrical shading
+          ctx.fillStyle = "#0F172A";
+          ctx.beginPath(); ctx.moveTo(0, -1.6 * s); ctx.lineTo(13 * s, -4.2 * s); ctx.lineTo(13 * s, 4.2 * s); ctx.lineTo(0, 1.6 * s); ctx.closePath(); ctx.fill();
+          const mg = ctx.createLinearGradient(0, -shaftW / 2, 0, shaftW / 2);
+          mg.addColorStop(0, "#FFFFFF"); mg.addColorStop(0.48, "#F8FAFC"); mg.addColorStop(1, "#CBD5E1");
+          ctx.fillStyle = mg;
+          drawRoundRect(ctx, 13 * s, -shaftW / 2, shaftLen, shaftW, 4 * s);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(30,41,59,0.28)"; ctx.lineWidth = 1.1 * s; ctx.stroke();
+          ctx.fillStyle = "#0F766E";
+          ctx.fillRect(36 * s, -shaftW / 2 + 1.5 * s, 54 * s, shaftW - 3 * s);
+          ctx.fillStyle = "rgba(255,255,255,0.34)";
+          ctx.fillRect(36 * s, -shaftW / 2 + 2.2 * s, 54 * s, 2.5 * s);
         }
 
-        // Articulated realistic hand (unless TOOL_ONLY)
+        // Smooth curved Bezier hand & tapered wrist (unless TOOL_ONLY)
         if (handStyleId !== "TOOL_ONLY") {
           const isIll = handStyleId === "ILLUSTRATED";
-          const skinLight = isIll ? "#FDE6C4" : "#F0CAA4";
-          const skinMid = isIll ? "#F6D5A8" : "#DFB086";
-          const skinShade = isIll ? "#D9B07F" : "#BC8659";
-          const strokeCol = isIll ? "#1E293B" : "rgba(82,46,20,0.34)";
-          ctx.strokeStyle = strokeCol;
-          ctx.lineWidth = (isIll ? 2.1 : 1.2) * s;
+          const skinHi = isIll ? "#FDE7C8" : "#F3CFB0";
+          const skinMid = isIll ? "#F5CE9D" : "#DDA980";
+          const skinLo = isIll ? "#D2A373" : "#B57B50";
+          const lineCol = isIll ? "#1E293B" : "rgba(92,50,24,0.28)";
+          ctx.lineJoin = "round"; ctx.lineCap = "round";
 
-          // Curled middle & ring fingers under shaft
-          ctx.fillStyle = skinShade;
-          ctx.beginPath(); ctx.ellipse(52 * s, 14 * s, 21 * s, 8.5 * s, -0.14, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(65 * s, 22 * s, 23 * s, 9.2 * s, -0.08, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(78 * s, 28 * s, 20 * s, 8.5 * s, -0.04, 0, Math.PI * 2); ctx.fill();
-
-          // Soft shaded back of palm connecting smoothly to wrist
-          const pGrad = ctx.createLinearGradient(50 * s, -8 * s, 130 * s, 44 * s);
-          pGrad.addColorStop(0, skinLight);
-          pGrad.addColorStop(0.55, skinMid);
-          pGrad.addColorStop(1, skinShade);
-          ctx.fillStyle = pGrad;
-          ctx.beginPath(); ctx.ellipse(92 * s, 18 * s, 48 * s, 27 * s, 0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-          // Index finger with gentle fingernail highlight
-          ctx.fillStyle = skinLight;
-          ctx.beginPath(); ctx.ellipse(44 * s, -10 * s, 23 * s, 7.6 * s, 0.19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "rgba(255,244,235,0.68)";
-          ctx.beginPath(); ctx.ellipse(29 * s, -13 * s, 5.5 * s, 3.2 * s, 0.19, 0, Math.PI * 2); ctx.fill();
-
-          // Thumb wrapping cleanly across barrel
-          ctx.fillStyle = skinMid;
-          ctx.beginPath(); ctx.ellipse(59 * s, 2 * s, 19 * s, 8.4 * s, -0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "rgba(255,244,235,0.58)";
-          ctx.beginPath(); ctx.ellipse(46 * s, 4 * s, 4.8 * s, 3.0 * s, -0.18, 0, Math.PI * 2); ctx.fill();
-
-          // Modest tailored sleeve cuff extending cleanly off-canvas
-          ctx.fillStyle = "#0B4232";
+          // Curled lower fingers silhouette tucked neatly behind barrel
+          const fGrad = ctx.createLinearGradient(44 * s, 8 * s, 86 * s, 38 * s);
+          fGrad.addColorStop(0, skinMid); fGrad.addColorStop(1, skinLo);
+          ctx.fillStyle = fGrad; ctx.strokeStyle = lineCol; ctx.lineWidth = (isIll ? 1.8 : 0.9) * s;
           ctx.beginPath();
-          ctx.moveTo(126 * s, -14 * s);
-          ctx.lineTo(255 * s, -19 * s);
-          ctx.lineTo(255 * s, 58 * s);
-          ctx.lineTo(126 * s, 47 * s);
+          ctx.moveTo(34 * s, 6 * s);
+          ctx.bezierCurveTo(32 * s, 20 * s, 52 * s, 24 * s, 68 * s, 18 * s);
+          ctx.bezierCurveTo(54 * s, 28 * s, 66 * s, 37 * s, 86 * s, 30 * s);
+          ctx.lineTo(96 * s, 12 * s);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          // Organic sculpted palm + wrist contour tapering toward bottom-right corner
+          const pGrad = ctx.createLinearGradient(38 * s, -18 * s, 138 * s, 44 * s);
+          pGrad.addColorStop(0, skinHi);
+          pGrad.addColorStop(0.55, skinMid);
+          pGrad.addColorStop(1, skinLo);
+          ctx.fillStyle = pGrad;
+          ctx.beginPath();
+          ctx.moveTo(46 * s, -14 * s);
+          ctx.bezierCurveTo(72 * s, -22 * s, 114 * s, -16 * s, 146 * s, -6 * s);
+          ctx.lineTo(255 * s, 4 * s);
+          ctx.lineTo(255 * s, 64 * s);
+          ctx.lineTo(138 * s, 46 * s);
+          ctx.bezierCurveTo(106 * s, 44 * s, 72 * s, 38 * s, 60 * s, 24 * s);
+          ctx.bezierCurveTo(50 * s, 14 * s, 44 * s, -2 * s, 46 * s, -14 * s);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          // Sculpted index finger resting cleanly along top of marker
+          const iGrad = ctx.createLinearGradient(22 * s, -16 * s, 68 * s, -4 * s);
+          iGrad.addColorStop(0, skinHi); iGrad.addColorStop(1, skinMid);
+          ctx.fillStyle = iGrad;
+          ctx.beginPath();
+          ctx.moveTo(22 * s, -10 * s);
+          ctx.bezierCurveTo(22 * s, -17 * s, 44 * s, -18 * s, 62 * s, -14 * s);
+          ctx.bezierCurveTo(68 * s, -12 * s, 68 * s, -4 * s, 60 * s, -3 * s);
+          ctx.bezierCurveTo(42 * s, -3 * s, 24 * s, -4 * s, 22 * s, -10 * s);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          // Subtle soft nail highlight
+          ctx.fillStyle = "rgba(255,248,240,0.62)";
+          ctx.beginPath(); ctx.ellipse(28 * s, -10.5 * s, 4.6 * s, 2.5 * s, 0.14, 0, Math.PI * 2); ctx.fill();
+
+          // Thumb wrapping gently over the marker grip
+          const tGrad = ctx.createLinearGradient(38 * s, -2 * s, 82 * s, 12 * s);
+          tGrad.addColorStop(0, skinHi); tGrad.addColorStop(1, skinMid);
+          ctx.fillStyle = tGrad;
+          ctx.beginPath();
+          ctx.moveTo(39 * s, 4 * s);
+          ctx.bezierCurveTo(38 * s, -4 * s, 58 * s, -6 * s, 74 * s, 0 * s);
+          ctx.bezierCurveTo(80 * s, 4 * s, 76 * s, 12 * s, 66 * s, 11 * s);
+          ctx.bezierCurveTo(52 * s, 10 * s, 40 * s, 10 * s, 39 * s, 4 * s);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "rgba(255,248,240,0.52)";
+          ctx.beginPath(); ctx.ellipse(45 * s, 4.2 * s, 4.2 * s, 2.3 * s, -0.1, 0, Math.PI * 2); ctx.fill();
+
+          // Clean modern charcoal-slate cuff off to the side (not a loud green block)
+          ctx.fillStyle = "#1E293B";
+          ctx.beginPath();
+          ctx.moveTo(156 * s, -10 * s);
+          ctx.lineTo(275 * s, -6 * s);
+          ctx.lineTo(275 * s, 76 * s);
+          ctx.lineTo(152 * s, 54 * s);
           ctx.closePath();
           ctx.fill();
-          ctx.fillStyle = "rgba(255,255,255,0.08)";
-          ctx.fillRect(126 * s, -12 * s, 128 * s, 14 * s);
-          ctx.fillStyle = "#F6DFAB";
-          ctx.fillRect(120 * s, -14 * s, 7 * s, 61 * s);
+          ctx.fillStyle = "rgba(255,255,255,0.12)";
+          ctx.fillRect(156 * s, -7 * s, 118 * s, 10 * s);
+          ctx.fillStyle = "#F1F5F9";
+          ctx.fillRect(149 * s, -10 * s, 7 * s, 64 * s);
         }
         ctx.restore();
       }
@@ -16778,8 +16910,9 @@ INSTRUKSI KELUARAN:
         const opts = state.videoRenderOpts;
         const motionId = resolveCameraMotion(s, sceneIndex);
         const particleId = (s && s.particlePreset) || opts.particleEffect || "NONE";
+        const isDrawMode = motionId === "WHITEBOARD_DRAW" || motionId === "PENCIL_SKETCH_DRAW" || motionId === "CHALK_BLACKBOARD_DRAW";
         drawBackgroundWithMotion(ctx, W, H, imgEl, localP, motionId, opts, sceneIndex);
-        drawParticles(ctx, W, H, elapsedSec, particleId);
+        if (!isDrawMode) drawParticles(ctx, W, H, elapsedSec, particleId);
         drawDocuDataOverlayIfPresent(ctx, W, H, s, localP, opts);
         drawSubtitleLayer(ctx, W, H, s, localP, opts);
         drawWatermarkAndBadge(ctx, W, H, s, totalScenesCount, opts);
@@ -20002,13 +20135,410 @@ INSTRUKSI KELUARAN:
         renderNjQueuePanel();
         renderViralCreatorPanel();
         renderNatureStudioPanel();
-        // ===== v2.66.0: Papan Cerita & Diskusi Ide AI (Beginner Consultation Board — FREE Hybrid AI + 0-Token Offline) =====
+        // ===== v2.67.0: Papan Cerita Multimodal (Link, Gambar, Video, Transkrip, Audio) & Bedah ATM Viral =====
         const IDEA_BOARD_QUICK_SAMPLES = [
           { label: "🗺️ Sejarah & Data 12 mnt", text: "Saya mau bikin video sejarah Perang Diponegoro lengkap dengan analisa data korban, jalur peta & kronologi tahun 1825-1830, durasi 12 menit untuk YouTube, render internal bergerak 100% dinamis." },
           { label: "✍️ Whiteboard Edukasi 3 mnt", text: "Video whiteboard spidol ala VideoScribe menjelaskan cara kerja inflasi dan dampaknya ke gaji bulanan dengan analogi sederhana, durasi 3 menit." },
           { label: "😂 Komedi Suami Istri 15 dtk", text: "Obrolan kocak suami istri tentang uang belanja bulanan habis gara-gara promo tanggal kembar, 15 detik vertikal Reels/TikTok." },
           { label: "🕵️ Misteri Investigasi 10 mnt", text: "Dokumenter misteri sejarah hilangnya kapal kuno di Selat Malaka lengkap dengan teori dan peta rute, 10 menit landscape." }
         ];
+        const IDEA_BOARD_ATM_SAMPLES = [
+          { label: "🔥 ATM Komedi Viral → Twist Baru", text: "Bedah video sampel saya ini (hook, ritme, alasan viral) lalu buat 3 ide twist baru yang lebih kocak, lebih ngena, dan tidak menjiplak!" },
+          { label: "🎬 Upgrade Sejarah / Dokumenter", text: "Analisa referensi ini untuk dijadikan dokumenter sejarah + data yang bergerak dinamis dan retensi tinggi di 30 detik pertama." },
+          { label: "⚡ Remake ke Reels 9:16", text: "Adaptasi materi referensi ini ke format vertikal 9:16 berdurasi 15–30 detik dengan hook 2 detik pertama yang kuat." }
+        ];
+
+        // Lampiran media berat (base64 gambar/keyframe) disimpan HANYA di RAM agar localStorage tidak penuh!
+        let ideaBoardAttachments = [];
+        let ideaBoardAttachBusy = false;
+        let ideaBoardAttachNote = "";
+        let ideaBoardDraft = "";
+        let ideaBoardLinkDraft = "";
+
+        function parseExternalVideoUrl(rawUrl) {
+          const clean = String(rawUrl || "").trim();
+          if (!clean) return { ok: false, error: "Link kosong." };
+          if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(clean) && !/^https?:\/\//i.test(clean)) {
+            return { ok: false, error: "Hanya link http:// atau https:// yang diizinkan." };
+          }
+          let u;
+          try {
+            u = new URL(/^https?:\/\//i.test(clean) ? clean : `https://${clean}`);
+          } catch {
+            return { ok: false, error: "Format link tidak valid." };
+          }
+          if (!["http:", "https:"].includes(u.protocol)) {
+            return { ok: false, error: "Hanya link http:// atau https:// yang diizinkan." };
+          }
+          const host = u.hostname.toLowerCase();
+          if (host === "localhost" || host.endsWith(".local") || host === "::1" || host.startsWith("[") || /^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)) {
+            return { ok: false, error: "Link alamat lokal/privat tidak diizinkan." };
+          }
+          let platform = "WEB";
+          let platformLabel = "Artikel / Web";
+          let videoId = "";
+          let thumbnailUrl = "";
+          let corsLimited = false;
+          if (/(?:youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(host) || host.includes("youtube.com")) {
+            platform = "YOUTUBE";
+            platformLabel = "YouTube";
+            if (host.includes("youtu.be")) videoId = u.pathname.replace(/^\/+/, "").split("/")[0];
+            else if (u.pathname.startsWith("/shorts/")) videoId = u.pathname.split("/")[2] || "";
+            else if (u.pathname.startsWith("/live/")) videoId = u.pathname.split("/")[2] || "";
+            else videoId = u.searchParams.get("v") || "";
+            videoId = videoId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16);
+            if (videoId) thumbnailUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+          } else if (/(?:facebook\.com|fb\.watch|fb\.com|m\.facebook\.com)$/.test(host) || host.includes("facebook.com")) {
+            platform = "FACEBOOK";
+            platformLabel = "Facebook / Reels";
+            corsLimited = true;
+          } else if (host.includes("instagram.com")) {
+            platform = "INSTAGRAM";
+            platformLabel = "Instagram / Reels";
+            corsLimited = true;
+          } else if (host.includes("tiktok.com")) {
+            platform = "TIKTOK";
+            platformLabel = "TikTok";
+          } else if (host === "x.com" || host.includes("twitter.com")) {
+            platform = "X";
+            platformLabel = "X / Twitter";
+            corsLimited = true;
+          }
+          const slugHint = decodeURIComponent((u.pathname || "").replace(/[/_-]+/g, " ")).replace(/\s+/g, " ").trim().slice(0, 120);
+          return {
+            ok: true,
+            url: u.toString(),
+            host,
+            platform,
+            platformLabel,
+            videoId,
+            thumbnailUrl,
+            corsLimited,
+            slugHint
+          };
+        }
+
+        function stripSubtitleTimestamps(rawText) {
+          return String(rawText || "")
+            .replace(/^WEBVTT.*$/gim, "")
+            .replace(/^\d+\s*$/gm, "")
+            .replace(/\d{1,2}:\d{2}:\d{2}[.,]\d{1,3}\s*-->\s*\d{1,2}:\d{2}:\d{2}[.,]\d{1,3}.*/g, "")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+        }
+
+        function summarizeAttachmentsForPrompt(atts) {
+          if (!Array.isArray(atts) || !atts.length) return "";
+          const lines = [];
+          atts.forEach((a, idx) => {
+            const n = idx + 1;
+            if (a.kind === "link") {
+              lines.push(`[SUMBER #${n} — LINK ${a.platformLabel}] URL: ${a.url}`);
+              if (a.title) lines.push(`  Judul: ${a.title}`);
+              if (a.author) lines.push(`  Channel/Pembuat: ${a.author}`);
+              if (a.textSnippet) lines.push(`  Isi/Ringkasan: ${a.textSnippet.slice(0, 2600)}`);
+              if (a.warning) lines.push(`  Catatan Akses: ${a.warning}`);
+            } else if (a.kind === "image") {
+              lines.push(`[SUMBER #${n} — GAMBAR] Nama: ${a.name} (${a.width}x${a.height}, rasio ≈ ${a.ratio || "-"}). Gambar dikirim via Vision.`);
+            } else if (a.kind === "video") {
+              lines.push(`[SUMBER #${n} — VIDEO SAMPEL] Nama: ${a.name} | Durasi: ${Math.round(a.durationSec || 0)} dtk | Resolusi: ${a.width}x${a.height} (rasio ${a.ratio}) | ${(a.frames || []).length} keyframe berurutan dikirim via Vision (awal → tengah → akhir).`);
+            } else if (a.kind === "doc") {
+              lines.push(`[SUMBER #${n} — DOKUMEN/TRANSKRIP] Nama: ${a.name} (${a.wordCount || 0} kata, estimasi baca ±${a.estSec || 0} dtk)`);
+              if (a.textSnippet) lines.push(`  Cuplikan Isi: ${a.textSnippet.slice(0, 3200)}`);
+            } else if (a.kind === "audio") {
+              lines.push(`[SUMBER #${n} — AUDIO REFERENSI] Nama: ${a.name} | Durasi: ${Math.round(a.durationSec || 0)} dtk | ${(a.sizeKb || 0)} KB (info ritme/durasi).`);
+            }
+          });
+          return lines.join("\n");
+        }
+
+        function collectIdeaBoardMediaParts(atts) {
+          const out = [];
+          (atts || []).forEach(a => {
+            if (a.kind === "image" && a.base64) {
+              out.push({ mimeType: a.mimeType || "image/jpeg", data: a.base64 });
+            } else if (a.kind === "video" && Array.isArray(a.frames)) {
+              a.frames.forEach(f => {
+                if (f && f.base64) out.push({ mimeType: "image/jpeg", data: f.base64 });
+              });
+            } else if (a.kind === "link" && a.base64) {
+              out.push({ mimeType: a.mimeType || "image/jpeg", data: a.base64 });
+            }
+          });
+          return out.slice(0, 6);
+        }
+
+        function inferRatioFromDims(w, h) {
+          if (!w || !h) return "16:9";
+          const r = w / h;
+          if (r <= 0.82) return "9:16";
+          if (r >= 1.22) return "16:9";
+          return "1:1";
+        }
+
+        function blobToBase64NoPrefix(blob) {
+          return new Promise((resolve, reject) => {
+            const fr = new FileReader();
+            fr.onload = () => {
+              const s = String(fr.result || "");
+              const idx = s.indexOf(",");
+              resolve(idx >= 0 ? s.slice(idx + 1) : s);
+            };
+            fr.onerror = () => reject(fr.error || new Error("Gagal membaca file."));
+            fr.readAsDataURL(blob);
+          });
+        }
+
+        async function compressImageFileToMediaPart(file, maxSide = 768, quality = 0.72) {
+          const objUrl = URL.createObjectURL(file);
+          try {
+            const img = await new Promise((resolve, reject) => {
+              const im = new Image();
+              im.onload = () => resolve(im);
+              im.onerror = () => reject(new Error("Gambar tidak bisa dibaca."));
+              im.src = objUrl;
+            });
+            const nw = img.naturalWidth || img.width || 1;
+            const nh = img.naturalHeight || img.height || 1;
+            const scale = Math.min(1, maxSide / Math.max(nw, nh));
+            const cw = Math.max(1, Math.round(nw * scale));
+            const ch = Math.max(1, Math.round(nh * scale));
+            const cv = document.createElement("canvas");
+            cv.width = cw; cv.height = ch;
+            cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
+            const dataUrl = cv.toDataURL("image/jpeg", quality);
+            const base64 = dataUrl.split(",")[1] || "";
+            return {
+              id: `img_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              kind: "image",
+              name: file.name || "gambar-tempel.jpg",
+              width: nw,
+              height: nh,
+              ratio: inferRatioFromDims(nw, nh),
+              mimeType: "image/jpeg",
+              base64,
+              previewUrl: dataUrl,
+              sizeKb: Math.round((base64.length * 0.75) / 1024)
+            };
+          } finally {
+            URL.revokeObjectURL(objUrl);
+          }
+        }
+
+        async function extractVideoSampleData(file, maxFrames = 6) {
+          if (file.size > 260 * 1024 * 1024) {
+            throw new Error("File video terlalu besar (>260 MB). Gunakan potongan klip sampel agar cepat.");
+          }
+          const objUrl = URL.createObjectURL(file);
+          const video = document.createElement("video");
+          video.muted = true;
+          video.playsInline = true;
+          video.preload = "auto";
+          video.crossOrigin = "anonymous";
+          try {
+            await new Promise((resolve, reject) => {
+              const timer = setTimeout(() => reject(new Error("Gagal memuat metadata video (timeout).")), 15000);
+              video.onloadedmetadata = () => { clearTimeout(timer); resolve(); };
+              video.onerror = () => { clearTimeout(timer); reject(new Error("Format video tidak didukung browser.")); };
+              video.src = objUrl;
+            });
+            const durationSec = Number(video.duration) || 0;
+            const width = video.videoWidth || 0;
+            const height = video.videoHeight || 0;
+            if (!width || !height) throw new Error("Dimensi video tidak terbaca.");
+            const ratio = inferRatioFromDims(width, height);
+            const count = durationSec >= 6 ? Math.min(maxFrames, 6) : Math.max(2, Math.min(4, Math.ceil(durationSec)));
+            const stops = [];
+            for (let i = 0; i < count; i++) {
+              const frac = count === 1 ? 0.2 : (0.04 + (i / (count - 1)) * 0.9);
+              stops.push(Math.max(0.15, Math.min(Math.max(0.15, durationSec - 0.25), durationSec * frac)));
+            }
+            const scale = Math.min(1, 560 / Math.max(width, height));
+            const cw = Math.max(1, Math.round(width * scale));
+            const ch = Math.max(1, Math.round(height * scale));
+            const cv = document.createElement("canvas");
+            cv.width = cw; cv.height = ch;
+            const ctx = cv.getContext("2d");
+            const frames = [];
+            for (const t of stops) {
+              await new Promise((resolve) => {
+                let done = false;
+                const finish = () => { if (!done) { done = true; resolve(); } };
+                const tm = setTimeout(finish, 2600);
+                video.onseeked = () => { clearTimeout(tm); finish(); };
+                try { video.currentTime = t; } catch { clearTimeout(tm); finish(); }
+              });
+              try {
+                ctx.drawImage(video, 0, 0, cw, ch);
+                const dataUrl = cv.toDataURL("image/jpeg", 0.66);
+                frames.push({ sec: Math.round(t * 10) / 10, previewUrl: dataUrl, base64: dataUrl.split(",")[1] || "" });
+              } catch {}
+            }
+            return {
+              id: `vid_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              kind: "video",
+              name: file.name || "sample-video.mp4",
+              durationSec,
+              width,
+              height,
+              ratio,
+              sizeKb: Math.round(file.size / 1024),
+              frames
+            };
+          } finally {
+            try { video.pause(); video.removeAttribute("src"); video.load(); } catch {}
+            URL.revokeObjectURL(objUrl);
+          }
+        }
+
+        async function readTextSourceFile(file) {
+          const raw = await file.text();
+          const isSub = /\.(srt|vtt)$/i.test(file.name || "");
+          const clean = (isSub ? stripSubtitleTimestamps(raw) : raw).replace(/\r\n/g, "\n").trim();
+          const wordCount = clean ? clean.split(/\s+/).filter(Boolean).length : 0;
+          const estSec = Math.round(wordCount / 2.4);
+          return {
+            id: `doc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            kind: "doc",
+            name: file.name || "referensi.txt",
+            sizeKb: Math.max(1, Math.round(file.size / 1024)),
+            wordCount,
+            estSec,
+            textSnippet: clean.slice(0, 4500)
+          };
+        }
+
+        async function readAudioSourceMeta(file) {
+          const objUrl = URL.createObjectURL(file);
+          const audio = document.createElement("audio");
+          audio.preload = "metadata";
+          let durationSec = 0;
+          try {
+            durationSec = await new Promise((resolve) => {
+              const tm = setTimeout(() => resolve(0), 6000);
+              audio.onloadedmetadata = () => { clearTimeout(tm); resolve(Number(audio.duration) || 0); };
+              audio.onerror = () => { clearTimeout(tm); resolve(0); };
+              audio.src = objUrl;
+            });
+          } finally {
+            try { audio.removeAttribute("src"); } catch {}
+            URL.revokeObjectURL(objUrl);
+          }
+          return {
+            id: `aud_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            kind: "audio",
+            name: file.name || "audio.mp3",
+            durationSec,
+            sizeKb: Math.max(1, Math.round(file.size / 1024))
+          };
+        }
+
+        async function fetchTimeoutText(url, timeoutMs = 8500) {
+          const ctrl = new AbortController();
+          const tm = setTimeout(() => ctrl.abort(), timeoutMs);
+          try {
+            const res = await fetch(url, { signal: ctrl.signal, credentials: "omit" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.text();
+          } finally {
+            clearTimeout(tm);
+          }
+        }
+
+        async function tryFetchUrlThumbBase64(thumbUrl) {
+          if (!thumbUrl) return "";
+          try {
+            const ctrl = new AbortController();
+            const tm = setTimeout(() => ctrl.abort(), 5000);
+            const res = await fetch(thumbUrl, { signal: ctrl.signal, credentials: "omit" });
+            clearTimeout(tm);
+            if (!res.ok) return "";
+            const blob = await res.blob();
+            if (blob.size > 450 * 1024) return "";
+            return await blobToBase64NoPrefix(blob);
+          } catch {
+            return "";
+          }
+        }
+
+        async function analyzeExternalUrlSource(rawUrl) {
+          const info = parseExternalVideoUrl(rawUrl);
+          if (!info.ok) throw new Error(info.error);
+          const item = {
+            id: `lnk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            kind: "link",
+            url: info.url,
+            platform: info.platform,
+            platformLabel: info.platformLabel,
+            previewUrl: info.thumbnailUrl || "",
+            title: "",
+            author: "",
+            textSnippet: "",
+            warning: "",
+            base64: "",
+            mimeType: "image/jpeg"
+          };
+
+          if (info.platform === "YOUTUBE") {
+            try {
+              const rawJson = await fetchTimeoutText(`https://www.youtube.com/oembed?url=${encodeURIComponent(info.url)}&format=json`, 7000);
+              const d = JSON.parse(rawJson);
+              if (d.title) item.title = String(d.title).trim();
+              if (d.author_name) item.author = String(d.author_name).trim();
+              if (d.thumbnail_url && !item.previewUrl) item.previewUrl = String(d.thumbnail_url);
+            } catch {
+              try {
+                const rawJson = await fetchTimeoutText(`https://noembed.com/embed?url=${encodeURIComponent(info.url)}`, 7000);
+                const d = JSON.parse(rawJson);
+                if (d.title) item.title = String(d.title).trim();
+                if (d.author_name) item.author = String(d.author_name).trim();
+              } catch {}
+            }
+            if (item.previewUrl) {
+              item.base64 = await tryFetchUrlThumbBase64(item.previewUrl);
+            }
+            if (!item.title) {
+              item.warning = "Judul YouTube belum terbaca otomatis (koneksi/CORS). Tempel judul/transkrip agar analisa makin tajam.";
+            }
+            return item;
+          }
+
+          if (info.platform === "TIKTOK") {
+            try {
+              const rawJson = await fetchTimeoutText(`https://noembed.com/embed?url=${encodeURIComponent(info.url)}`, 7000);
+              const d = JSON.parse(rawJson);
+              if (d.title) item.title = String(d.title).trim();
+              if (d.author_name) item.author = String(d.author_name).trim();
+              if (d.thumbnail_url) item.previewUrl = String(d.thumbnail_url);
+            } catch {}
+            if (!item.title) {
+              item.warning = "TikTok membatasi baca otomatis di browser. Tempel caption, upload screenshot, atau upload video sampel agar AI bisa membedah penuh!";
+            }
+            return item;
+          }
+
+          if (info.corsLimited) {
+            item.warning = `${info.platformLabel} memblokir baca otomatis dari browser (CORS/login). Cara paling akurat: upload video sampel (.mp4), tempel screenshot (Ctrl+V), atau paste caption/transkrip di kotak pesan!`;
+            if (info.slugHint) item.title = info.slugHint;
+            return item;
+          }
+
+          // General article / web URL via free public CORS reader (r.jina.ai)
+          try {
+            const md = await fetchTimeoutText(`https://r.jina.ai/${info.url}`, 9500);
+            const clean = String(md || "").trim();
+            if (clean) {
+              const mTitle = clean.match(/^Title:\s*(.+)$/m);
+              if (mTitle) item.title = mTitle[1].trim().slice(0, 180);
+              item.textSnippet = clean.slice(0, 4200);
+            }
+          } catch {
+            item.warning = "Situs membatasi baca otomatis (CORS). Anda bisa copy-paste teks artikelnya ke kotak chat atau lampirkan file .txt/.md.";
+          }
+          if (!item.title && info.slugHint) item.title = info.slugHint;
+          return item;
+        }
 
         function loadIdeaBoardState() {
           try {
@@ -20018,47 +20548,260 @@ INSTRUKSI KELUARAN:
               if (p && typeof p === "object") {
                 return {
                   open: p.open !== false,
+                  mode: p.mode === "ATM_VIRAL" ? "ATM_VIRAL" : "CONSULT",
+                  atmFidelity: p.atmFidelity === "ALLOW_PIVOT" ? "ALLOW_PIVOT" : "MATCH_SAMPLE",
                   messages: Array.isArray(p.messages) ? p.messages.slice(-12) : [],
                   rec: p.rec && typeof p.rec === "object" ? p.rec : null
                 };
               }
             }
           } catch {}
-          return { open: true, messages: [], rec: null };
+          return { open: true, mode: "CONSULT", atmFidelity: "MATCH_SAMPLE", messages: [], rec: null };
         }
         function saveIdeaBoardState(st) {
           try {
             const compact = {
               open: !!st.open,
+              mode: st.mode === "ATM_VIRAL" ? "ATM_VIRAL" : "CONSULT",
+              atmFidelity: st.atmFidelity === "ALLOW_PIVOT" ? "ALLOW_PIVOT" : "MATCH_SAMPLE",
               messages: (st.messages || []).slice(-12),
               rec: st.rec || null
             };
             safeSetStorage(STORAGE_KEYS.IDEA_BOARD_STATE, JSON.stringify(compact));
           } catch {}
         }
+
+        // v2.68.0: Friendly display label for long hash filenames (e.g. 64-char SHA-256 mp4 from WhatsApp/TikTok)
+        function formatIdeaAttachmentName(att, idx = 0) {
+          if (!att) return "Lampiran";
+          if (att.kind === "link") return att.platformLabel || att.title || "Link";
+          const raw = String(att.name || "").trim();
+          const base = raw.replace(/\.[a-z0-9]{2,5}$/i, "");
+          const looksHashed = /^[a-f0-9_-]{18,}$/i.test(base) || /[a-f0-9]{20,}/i.test(base);
+          if (looksHashed) {
+            if (att.kind === "video") return `Video Sampel #${idx + 1} (${Math.round(att.durationSec || 0)} dtk • ${att.ratio || "auto"})`;
+            if (att.kind === "image") return `Gambar Referensi #${idx + 1}`;
+            if (att.kind === "audio") return `Audio Referensi #${idx + 1}`;
+            return `Dokumen #${idx + 1}`;
+          }
+          return raw.length > 42 ? raw.slice(0, 39) + "…" : (raw || "Lampiran");
+        }
+
+        // v2.68.0: Detect real sample DNA type & enforce fidelity lock so live-action comedy never pivots into Finance/Explainer!
+        const SAMPLE_TYPE_LABELS = {
+          LIVE_ACTION_COMEDY: "Komedi / Satir Live-Action",
+          DRAMA_DIALOGUE: "Drama / Dialog Cerita",
+          WHITEBOARD_SCRIBE: "Whiteboard / VideoScribe",
+          EXPLAINER_DATA: "Explainer / Data Motion",
+          HISTORY_MAP: "Sejarah & Peta Dokumenter",
+          MYSTERY_DOCU: "Misteri / Investigasi",
+          NATURE_AMBIENT: "Alam / Ambient Slow-Cinema",
+          PODCAST_STAGE: "Podcast / Panggung Siaran",
+          UMKM_UGC: "UMKM / Review Produk UGC",
+          DAKWAH_HIKMAH: "Dakwah / Kisah Hikmah",
+          TUTORIAL_EDU: "Edukasi / Tutorial"
+        };
+
+        function detectAtmSampleArchetype(text, opts = {}) {
+          const t = String(text || "").toLowerCase();
+          const has = (re) => re.test(t);
+          const isExplicitFinance = has(/\b(laporan\s*keuangan|rekening|nabung|investasi|saham|utang|cicilan|saldo|dompet|gaji|finansial|ekonomi|bisnis|umkm|crypto|kripto|modal\s*usaha)\b/)
+            && !has(/\b(bayangan|satir|absurd|sketsa|lucu|kocak|komedi|parodi|mogok\s*kerja|nyata|desa|outdoor|batik|warung|tetangga|suami|istri|cucu|nenek)\b/);
+          if (has(/\b(whiteboard|videoscribe|video\s*scribe|doodly|rsa\s*animate|spidol|papan\s*putih|papan\s*kapur|draw\s*my\s*life|coretan|sketsa\s*tangan|stickman)\b/)) {
+            return "WHITEBOARD_SCRIBE";
+          }
+          if (has(/\b(peta\s*sejarah|perang|kerajaan|kolonial|diponegoro|majapahit|sriwijaya|atlas|jalur\s*rempah|kronologi|peristiwa\s*bersejarah)\b/)) {
+            return "HISTORY_MAP";
+          }
+          if (has(/\b(satir|absurd|komedi|kocak|lucu|parodi|bayangan.*(mogok|protes|jalan|hidup|berbicara)|sketsa\s*lucu|humor|guyon|lawak|orps|tektokan|salah\s*pesan|suami\s*istri|cucu.*nenek|tetangga\s*kepo|live[-\s]*action.*komedi)\b/)) {
+            return "LIVE_ACTION_COMEDY";
+          }
+          if (has(/\b(misteri|horor|mistis|investigasi|kasus|arwah|hilang|rahasia\s*kelam)\b/)) {
+            return "MYSTERY_DOCU";
+          }
+          if (has(/\b(alam|hujan|hutan|asmr|ambient|zero[-\s]*vo|suara\s*alam|relax|tidur|santai)\b/)) {
+            return "NATURE_AMBIENT";
+          }
+          if (has(/\b(podcast|ceramah|tabligh|stand[-\s]*up|newsroom|wawancara\s*tv|talkshow|mimbar)\b/)) {
+            return "PODCAST_STAGE";
+          }
+          if (has(/\b(shopee|tiktok\s*shop|affiliate|unboxing|review\s*produk|ugc|jualan|skincare|promosi\s*produk)\b/)) {
+            return "UMKM_UGC";
+          }
+          if (has(/\b(drama|konflik\s*keluarga|sinetron|dracin|rumah\s*tangga|nasihat\s*jawa|joglo|pitutur|dialog\s*dua\s*orang)\b/)) {
+            return "DRAMA_DIALOGUE";
+          }
+          if (isExplicitFinance || has(/\b(infografis|motion\s*graphic|diagram|grafik\s*batang|statistik|persentase|chart)\b/)) {
+            return "EXPLAINER_DATA";
+          }
+          if (has(/\b(dakwah|hijrah|muhasabah|fiqih|ayat|hadits|nabi|sahabat|masjid|tausiyah|sholat)\b/)) {
+            return "DAKWAH_HIKMAH";
+          }
+          if (opts.hasVideoAttachment && (opts.detectedRatio === "9:16" || (opts.detectedDurationSec && opts.detectedDurationSec <= 90))) {
+            return "LIVE_ACTION_COMEDY";
+          }
+          return null;
+        }
+
+        function enforceAtmSampleFidelity(rec, contextText, atmFidelity, opts = {}) {
+          if (!rec || atmFidelity === "ALLOW_PIVOT") {
+            return { rec, corrected: false };
+          }
+          const arch = rec.detectedSampleType && SAMPLE_TYPE_LABELS[rec.detectedSampleType]
+            ? rec.detectedSampleType
+            : detectAtmSampleArchetype(contextText, opts);
+          if (!arch) return { rec, corrected: false };
+
+          const out = { ...rec, detectedSampleType: arch };
+          let corrected = false;
+          const userAskedFinance = /\b(keuangan|nabung|gaji|investasi|bisnis|finansial|utang|cicilan|saldo|ekonomi)\b/i.test(String(opts.userRawText || ""));
+          const userAskedExplainer = /\b(explainer|whiteboard|infografis|grafik|data\s*motion|papan\s*tulis)\b/i.test(String(opts.userRawText || ""));
+
+          if (arch === "LIVE_ACTION_COMEDY") {
+            const wrongHouse = ["TECH_FINANCE", "WHITEBOARD", "SEJARAH_DATA", "NATURE", "EDUKASI", "DAKWAH"].includes(out.houseId) && !userAskedFinance;
+            const wrongFmt = ["EXPLAINER_MOTION", "WHITEBOARD_SCRIBE", "PURE_AMBIENT", "KINETIC_TYPO"].includes(out.format) && !userAskedExplainer;
+            const wrongStyle = ["editorial_explainer", "data_storytelling", "historical_map", "whiteboard_marker", "blackboard_chalk"].includes(out.styleId) && !userAskedExplainer;
+            if (wrongHouse || wrongFmt || wrongStyle) {
+              out.houseId = out.ratio === "9:16" ? "VIRAL" : "DRAMA";
+              out.format = /dialog|ngobrol|tektokan|percakapan|berbicara|2\s*orang|pasangan/i.test(String(contextText || "")) ? "DIALOGUE" : "MOVIE_STORYTELLING";
+              out.genreId = /jawa|desa|ndeso|batik|kampung|guyon/i.test(String(contextText || "")) ? "jawa_guyon_maton" : "drama_slice_comedy";
+              out.styleId = "cinematic";
+              out.directorId = "VIRAL";
+              out.cameraMotion = "DYNAMIC_DOCU";
+              out.dataOverlayEnabled = false;
+              out.sampleMatchNote = "Dikunci ke format asli sampel: Komedi / Satir Live-Action (Viral/Drama + Sinematik Realistis), bukan Finance/Explainer.";
+              corrected = true;
+            }
+          } else if (arch === "DRAMA_DIALOGUE") {
+            if (["TECH_FINANCE", "WHITEBOARD", "SEJARAH_DATA", "NATURE"].includes(out.houseId) && !userAskedFinance) {
+              out.houseId = /jawa|joglo|mbah|pitutur/i.test(String(contextText || "")) ? "JAWA" : "DRAMA";
+              out.format = "DIALOGUE";
+              out.genreId = out.houseId === "JAWA" ? "jawa_keluarga_desa" : "drama_slice_comedy";
+              out.styleId = "cinematic";
+              out.directorId = out.houseId === "JAWA" ? "JAWA_POETIC" : "INTIMATE";
+              out.dataOverlayEnabled = false;
+              out.sampleMatchNote = "Dikunci ke format asli sampel: Drama / Dialog Cerita Sinematik.";
+              corrected = true;
+            }
+          } else if (arch === "WHITEBOARD_SCRIBE") {
+            if (out.format !== "WHITEBOARD_SCRIBE" || out.houseId !== "WHITEBOARD") {
+              out.houseId = "WHITEBOARD";
+              out.format = "WHITEBOARD_SCRIBE";
+              out.directorId = "WHITEBOARD_SCRIBE";
+              if (!["whiteboard_marker", "blackboard_chalk", "pencil_speedpaint"].includes(out.styleId)) out.styleId = "whiteboard_marker";
+              if (!["WHITEBOARD_DRAW", "CHALK_BLACKBOARD_DRAW", "PENCIL_SKETCH_DRAW"].includes(out.cameraMotion)) out.cameraMotion = "WHITEBOARD_DRAW";
+              out.sampleMatchNote = "Dikunci ke format asli sampel: Whiteboard / VideoScribe.";
+              corrected = true;
+            }
+          } else if (arch === "HISTORY_MAP") {
+            if (out.houseId !== "SEJARAH_DATA") {
+              out.houseId = "SEJARAH_DATA";
+              out.format = "EXPLAINER_MOTION";
+              out.genreId = "history_map";
+              out.styleId = "historical_map";
+              out.directorId = "MAP_HISTORY";
+              out.cameraMotion = "DYNAMIC_DOCU";
+              out.sampleMatchNote = "Dikunci ke format asli sampel: Sejarah & Peta Dokumenter.";
+              corrected = true;
+            }
+          } else if (arch === "MYSTERY_DOCU") {
+            if (out.houseId !== "MISTERI_HOROR" && !userAskedFinance) {
+              out.houseId = "MISTERI_HOROR";
+              out.format = "MOVIE_STORYTELLING";
+              out.genreId = "mystery";
+              out.styleId = "noir_comic";
+              out.directorId = "INTIMATE";
+              out.cameraMotion = "DYNAMIC_DOCU";
+              out.sampleMatchNote = "Dikunci ke format asli sampel: Misteri & Investigasi.";
+              corrected = true;
+            }
+          } else if (arch === "NATURE_AMBIENT") {
+            if (out.houseId !== "NATURE") {
+              out.houseId = "NATURE";
+              out.format = "PURE_AMBIENT";
+              out.genreId = "relaxation_meditation";
+              out.styleId = "cinematic";
+              out.directorId = "NATURE_SLOW";
+              out.dataOverlayEnabled = false;
+              out.sampleMatchNote = "Dikunci ke format asli sampel: Alam / Ambient Slow-Cinema.";
+              corrected = true;
+            }
+          }
+
+          if (!out.sampleMatchNote) {
+            out.sampleMatchNote = `Sesuai DNA sampel: ${SAMPLE_TYPE_LABELS[arch]}`;
+          }
+          return { rec: out, corrected };
+        }
         let ideaBoardState = loadIdeaBoardState();
         let ideaBoardBusy = false;
 
-        function buildLocalIdeaBoardRecommendation(allText, prevRec = null) {
+        function buildLocalViralAtmAnalysis(rec, sourceSummary) {
+          const baseHook = rec.ratio === "9:16"
+            ? "Buka langsung dengan konflik/pertanyaan tajam di 0–2 detik tanpa intro."
+            : "Buka dengan angka mengejutkan / misteri utama dalam 5 detik pertama.";
+          const durTxt = rec.customSec ? `${rec.customSec} dtk` : `${rec.durationMin} menit`;
+          const hasMedia = !!String(sourceSummary || "").trim();
+          return {
+            viralHook: hasMedia ? "Analisis cepat lokal mendeteksi referensi terlampir — aktifkan Gemini Key agar AI Vision membedah hook visual detik demi detik." : baseHook,
+            visualPacing: rec.houseId === "WHITEBOARD"
+              ? "Goresan tangan Ink→Warna dengan Virtual Camera pan/zoom tiap 2–4 detik."
+              : (rec.cameraMotion === "DYNAMIC_DOCU" ? "Pergerakan kamera 4 arah + perubahan visual tiap 6–10 detik." : "Potongan cepat antar ekspresi & punchline (tektokan rapi)."),
+            whyItWorks: "Pola berhasil karena menggabungkan situasi dekat dengan penonton + rasa penasaran di awal + penutup yang memicu komentar/share.",
+            upgradeGap: "Bisa dinaikkan nilainya dengan hook 2 detik lebih tegas, kualitas audio/ambience jernih, visual lebih konsisten, dan pesan penutup yang menancap.",
+            twists: [
+              {
+                label: "Twist 1: Balik Sudut Pandang (POV Baru)",
+                title: `Versi Segar: ${rec.titleSuggestion || "Ide Upgrade"} (Sudut Pandang Tak Terduga)`,
+                hook: "Bagaimana kalau ternyata yang salah bukan seperti yang kita kira selama ini?",
+                angle: "Ubah siapa yang bercerita atau membalik asumsi awal agar terasa 100% orisinal namun tetap relevan."
+              },
+              {
+                label: "Twist 2: Escalation / Taruhan Lebih Tinggi",
+                title: `Versi Tajam: ${rec.titleSuggestion || "Ide Upgrade"} (Fakta & Dampak Nyata)`,
+                hook: "Ini detail kecil yang jarang dibahas — tapi dampaknya jauh lebih besar!",
+                angle: "Tambahkan kontras sebelum vs sesudah atau angka fakta konkret di tengah alur."
+              },
+              {
+                label: "Twist 3: Versi Ringkas Viral (" + durTxt + ")",
+                title: `Versi Cepat: ${rec.titleSuggestion || "Ide Upgrade"} (Punchline Kuat)`,
+                hook: "Cuma butuh beberapa detik untuk sadar kenapa hal ini sering terjadi...",
+                angle: "Buang basa-basi pembuka, langsung masuk ke klimaks/twist dan akhiri dengan pertanyaan pemicu komentar."
+              }
+            ],
+            selectedTwistIdx: 0
+          };
+        }
+
+        function buildLocalIdeaBoardRecommendation(allText, prevRec = null, opts = {}) {
           const t = String(allText || "").toLowerCase();
           const has = (re) => re.test(t);
+          const atmMode = opts.mode === "ATM_VIRAL" || prevRec?.mode === "ATM_VIRAL";
 
-          // Detect target duration in minutes/seconds
+          // Detect target duration in minutes/seconds (or sample video attachment!)
           let totalMin = null;
           let customSec = null;
           const mMin = t.match(/(\d{1,2})\s*(?:menit|mnt|min)/);
           const mSec = t.match(/(\d{1,3})\s*(?:detik|dtk|sec)/);
           if (mMin) totalMin = Math.max(1, Math.min(30, parseInt(mMin[1], 10)));
           else if (mSec) customSec = Math.max(10, Math.min(600, parseInt(mSec[1], 10)));
+          else if (opts.detectedDurationSec && opts.detectedDurationSec >= 10) {
+            if (opts.detectedDurationSec <= 90) customSec = Math.min(600, Math.round(opts.detectedDurationSec));
+            else totalMin = Math.max(1, Math.min(30, Math.round(opts.detectedDurationSec / 60)));
+          }
 
-          // Detect aspect ratio
-          let ratio = prevRec?.ratio || "16:9";
+          // Detect aspect ratio (text overrides detected video/image ratio)
+          let ratio = opts.detectedRatio || prevRec?.ratio || "16:9";
           if (has(/\b(9:16|vertikal|reels|tiktok|shorts|hp|portrait)\b/)) ratio = "9:16";
           else if (has(/\b(1:1|kotak|square|feed)\b/)) ratio = "1:1";
           else if (has(/\b(16:9|landscape|youtube|yt|lebar|dokumenter|panjang)\b/)) ratio = "16:9";
 
           // Detect production house & exact matching catalogs
           let rec = {
+            mode: atmMode ? "ATM_VIRAL" : "CONSULT",
+            atmFidelity: opts.atmFidelity || "MATCH_SAMPLE",
+            detectedSampleType: null,
+            sampleMatchNote: "",
             houseId: "DAKWAH",
             format: "MOVIE_STORYTELLING",
             genreId: "islamic",
@@ -20079,7 +20822,8 @@ INSTRUKSI KELUARAN:
             titleSuggestion: "",
             reason: "",
             renderTip: "",
-            roadmap: []
+            roadmap: [],
+            atm: null
           };
 
           if (has(/\b(sejarah|peristiwa|kerajaan|perang|kolonial|diponegoro|majapahit|sriwijaya|atlas|peta|jalur rempah|kronologi|data|grafik|statistik|analisa|analisis)\b/)) {
@@ -20091,7 +20835,7 @@ INSTRUKSI KELUARAN:
               genreId: isData && !has(/\b(peta|perang|kerajaan|jalur|diponegoro)\b/) ? "data_storytelling" : "history_map",
               styleId: isData && !has(/\b(peta|atlas|kerajaan|jalur)\b/) ? "data_storytelling" : "historical_map",
               directorId: "MAP_HISTORY",
-              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : "16:9",
+              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : (opts.detectedRatio || "16:9"),
               durationMin: totalMin || (has(/\b(panjang|10|12|15|20)\b/) ? 10 : 5),
               cameraMotion: "DYNAMIC_DOCU",
               wbTheme: "PARCHMENT_MAP",
@@ -20109,28 +20853,32 @@ INSTRUKSI KELUARAN:
               genreId: isChalk ? "chalkboard" : (has(/\b(inflasi|uang|gaji|finansial|investasi)\b/) ? "explainer_concept" : "whiteboard_animation"),
               styleId: isChalk ? "blackboard_chalk" : (isPencil ? "pencil_speedpaint" : "whiteboard_marker"),
               directorId: "WHITEBOARD_SCRIBE",
-              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : "16:9",
+              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : (opts.detectedRatio || "16:9"),
               durationMin: totalMin || 3,
               cameraMotion: isChalk ? "CHALK_BLACKBOARD_DRAW" : (isPencil ? "PENCIL_SKETCH_DRAW" : "WHITEBOARD_DRAW"),
               wbTheme: isChalk ? "BLACKBOARD" : (isPencil ? "CREAM_SKETCH" : "WHITEBOARD"),
               wbTool: isChalk ? "CHALK" : (isPencil ? "PENCIL" : "MARKER"),
               wbInkV2: true,
               wbVirtCam: true,
-              reason: "Mode 'Whiteboard / Scribe Video' dengan mesin baru VideoScribe Pro V2 (Ink → Warna + Virtual Camera Pan & Zoom) membuat tangan menelusuri garis objek asli, lalu mengisi warna & zoom-out halus!"
+              reason: "Mode 'Whiteboard / Scribe Video' dengan mesin baru VideoScribe Pro V3 (512px Crisp Ink → Warna + Auto-Hapus Latar Putih + Virtual Camera) membuat tangan menelusuri garis objek tajam tanpa kotak abu-abu & tanpa loncat ke papan gelap!"
             };
-          } else if (has(/\b(kocak|lucu|komedi|suami|istri|cucu|nenek|warung|tetangga|orps|dialog|tektokan)\b/)) {
+          } else if (has(/\b(kocak|lucu|komedi|satir|absurd|parodi|bayangan|suami|istri|cucu|nenek|warung|tetangga|orps|dialog|tektokan)\b/)) {
+            const isJawa = has(/\b(jawa|desa|ndeso|batik|guyon|joglo|mbah)\b/);
             rec = {
               ...rec,
+              detectedSampleType: "LIVE_ACTION_COMEDY",
+              sampleMatchNote: "Sesuai DNA sampel: Komedi / Satir Live-Action",
               houseId: "VIRAL",
-              format: "DIALOGUE",
-              genreId: "drama_slice_comedy",
+              format: has(/\b(dialog|obrolan|tektokan|percakapan|suami|istri|cucu|nenek|warung|tetangga|orps)\b/) ? "DIALOGUE" : "MOVIE_STORYTELLING",
+              genreId: isJawa ? "jawa_guyon_maton" : "drama_slice_comedy",
               styleId: "cinematic",
-              directorId: "VIRAL_HOOK",
-              ratio: "9:16",
-              durationMin: 1,
+              directorId: "VIRAL",
+              ratio: has(/\b(16:9|landscape|youtube)\b/) ? "16:9" : "9:16",
+              durationMin: totalMin || 1,
               customSec: customSec || 15,
-              cameraMotion: "AUTO",
-              reason: "Untuk obrolan kocak viral 10–20 detik, pakai 'Viral Short' + format 'Video Berdialog' (9:16) agar tektokan cepat 4–9 giliran & punchline tajam. Anda juga bisa pakai preset siap pakai di menu 📚 Serial & QC → + Proyek Baru!"
+              cameraMotion: "DYNAMIC_DOCU",
+              dataOverlayEnabled: false,
+              reason: "Untuk video komedi/satir visual & obrolan kocak viral, gunakan Rumah 'Viral Short' + gaya 'Sinematik Realistis' + Sutradara 'Viral High-Retention' agar ritme visual, humor, dan konsep tetap setia pada gaya sampel asli."
             };
           } else if (has(/\b(misteri|horor|hilang|investigasi|arsip|kasus|rahasia|mistis)\b/)) {
             rec = {
@@ -20140,7 +20888,7 @@ INSTRUKSI KELUARAN:
               genreId: "mystery",
               styleId: "noir_comic",
               directorId: "INTIMATE",
-              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : "16:9",
+              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : (opts.detectedRatio || "16:9"),
               durationMin: totalMin || 10,
               cameraMotion: "DYNAMIC_DOCU",
               reason: "Kisah misteri/investigasi panjang paling kuat dengan Rumah 'Misteri & Kisah Malam' + gaya 'Komik Noir B&W' + gerak 'Dokumenter Dinamis' yang membangun ketegangan perlahan."
@@ -20153,7 +20901,7 @@ INSTRUKSI KELUARAN:
               genreId: "personal_finance",
               styleId: "editorial_explainer",
               directorId: "EXPLAINER_DATA",
-              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : "16:9",
+              ratio: has(/\b(reels|tiktok|shorts|vertikal|9:16)\b/) ? "9:16" : (opts.detectedRatio || "16:9"),
               durationMin: totalMin || 5,
               cameraMotion: "DYNAMIC_DOCU",
               dataOverlayEnabled: true,
@@ -20167,7 +20915,7 @@ INSTRUKSI KELUARAN:
               genreId: "relaxation_meditation",
               styleId: "cinematic",
               directorId: "AUTO",
-              ratio: ratio,
+              ratio,
               durationMin: totalMin || 5,
               cameraMotion: "DYNAMIC_DOCU",
               reason: "Mode 'Nature & Desa' + 'Pure Ambient / Zero-VO' cocok untuk visual tenang tanpa narator dengan ambience suara alam seamless."
@@ -20175,14 +20923,15 @@ INSTRUKSI KELUARAN:
           } else {
             rec = {
               ...rec,
-              houseId: prevRec?.houseId || "DAKWAH",
-              format: prevRec?.format || "MOVIE_STORYTELLING",
-              genreId: prevRec?.genreId || "islamic",
+              houseId: prevRec?.houseId || (ratio === "9:16" ? "VIRAL" : "DAKWAH"),
+              format: prevRec?.format || (ratio === "9:16" ? "DIALOGUE" : "MOVIE_STORYTELLING"),
+              genreId: prevRec?.genreId || (ratio === "9:16" ? "drama_slice_comedy" : "islamic"),
               styleId: prevRec?.styleId || "cinematic",
-              ratio: ratio,
+              ratio,
               durationMin: totalMin || prevRec?.durationMin || 3,
+              customSec: customSec || prevRec?.customSec || null,
               cameraMotion: has(/\b(dinamis|bergerak)\b/) ? "DYNAMIC_DOCU" : (prevRec?.cameraMotion || "DYNAMIC_DOCU"),
-              reason: "Setelan aman serbaguna dipilih otomatis — ceritakan lebih detail (mis. durasi, gaya whiteboard/sejarah/komedi, rasio 16:9/9:16) agar rekomendasi makin presisi!"
+              reason: "Setelan aman serbaguna dipilih otomatis — lampirkan video sampel/gambar/link atau ceritakan detail gaya & durasi agar rekomendasi makin tajam!"
             };
           }
 
@@ -20201,28 +20950,49 @@ INSTRUKSI KELUARAN:
               : `Durasi ringan (±${effSec} dtk): aman langsung Export MP4 HD Tajam di browser!`;
 
           const lastUserMsg = String((ideaBoardState.messages || []).filter(m => m.role === "user").slice(-1)[0]?.text || allText).trim();
-          rec.titleSuggestion = lastUserMsg.slice(0, 140);
+          rec.titleSuggestion = lastUserMsg.replace(/\s+/g, " ").slice(0, 140);
           rec.roadmap = [
-            "1. Terapkan rekomendasi preset di bawah (semua opsi manual tetap bebas diubah).",
-            `2. Isi/poles Judul & Generate Storyboard (${rec.customSec ? rec.customSec + " dtk" : rec.durationMin + " mnt • " + Math.ceil((rec.durationMin * 60) / 10) + " scene"}).`,
+            "1. Pilih twist ide terbaik (bila mode Bedah & ATM Viral) lalu klik Terapkan.",
+            `2. Generate Storyboard (${rec.customSec ? rec.customSec + " dtk" : rec.durationMin + " mnt • " + Math.ceil((rec.durationMin * 60) / 10) + " scene"}).`,
             rec.houseId === "WHITEBOARD"
               ? "3. Generate gambar sketsa via FLUX/Gemini (Guard otomatis mode ilustrasi, bukan foto)."
-              : "3. Generate visual per bab (atau upload peta/infografis milik sendiri).",
+              : "3. Generate visual per scene/bab (bisa pakai referensi gaya sampel).",
             "4. Generate Audio VO / TTS & aktifkan Ambience/SFX ringan di tab Audio.",
             "5. Cek Live Preview → Export MP4 internal browser (default bersih tanpa Subtitle/Overlay)."
           ];
+          if (atmMode) rec.atm = buildLocalViralAtmAnalysis(rec, opts.sourceSummary || "");
           return rec;
         }
 
         async function consultIdeaBoardAI(userText) {
           const clean = String(userText || "").trim();
-          if (!clean || ideaBoardBusy) return;
-          ideaBoardState.messages.push({ role: "user", text: clean });
+          const hasAtt = ideaBoardAttachments.length > 0;
+          if ((!clean && !hasAtt) || ideaBoardBusy) return;
+
+          const attSummary = summarizeAttachmentsForPrompt(ideaBoardAttachments);
+          const mediaParts = collectIdeaBoardMediaParts(ideaBoardAttachments);
+          const firstVid = ideaBoardAttachments.find(a => a.kind === "video");
+          const firstImg = ideaBoardAttachments.find(a => a.kind === "image");
+          const detectedRatio = firstVid?.ratio || firstImg?.ratio || null;
+          const detectedDurationSec = firstVid?.durationSec || null;
+          const isAtm = ideaBoardState.mode === "ATM_VIRAL";
+          const atmFidelity = ideaBoardState.atmFidelity === "ALLOW_PIVOT" ? "ALLOW_PIVOT" : "MATCH_SAMPLE";
+          const userLabel = clean || (isAtm ? "Bedah & buatkan 3 ide ATM Viral dari lampiran ini!" : "Analisis lampiran ini & rekomendasikan paket produksi terbaik!");
+          const attBadgeTxt = hasAtt ? ` [${ideaBoardAttachments.length} lampiran: ${ideaBoardAttachments.map((a, i) => `${a.kind === "video" ? "🎬" : a.kind === "image" ? "🖼" : a.kind === "link" ? "🔗" : a.kind === "doc" ? "📄" : "🎙"} ${formatIdeaAttachmentName(a, i)}`).join(", ")}]` : "";
+
+          ideaBoardState.messages.push({ role: "user", text: `${userLabel}${attBadgeTxt}` });
+          ideaBoardDraft = "";
           ideaBoardBusy = true;
           renderIdeaBoardPanel();
 
           const allConv = ideaBoardState.messages.map(m => `${m.role === "user" ? "USER" : "AI"}: ${m.text}`).join("\n");
-          const fallbackRec = buildLocalIdeaBoardRecommendation(allConv, ideaBoardState.rec);
+          const fallbackRec = buildLocalIdeaBoardRecommendation(`${allConv}\n${attSummary}`, ideaBoardState.rec, {
+            mode: isAtm ? "ATM_VIRAL" : "CONSULT",
+            atmFidelity,
+            detectedRatio,
+            detectedDurationSec,
+            sourceSummary: attSummary
+          });
 
           let finalReply = fallbackRec.reason;
           let finalRec = fallbackRec;
@@ -20234,67 +21004,147 @@ INSTRUKSI KELUARAN:
 
           if (hasAnyKey && typeof callGeminiJson === "function") {
             try {
-              const validHouses = PRODUCTION_HOUSES.map(h => h.id).join(", ");
-              const validFormats = VIDEO_FORMATS.map(f => f.id).join(", ");
-              const validStyles = VISUAL_STYLES_16.map(s => s.id).join(", ");
-              const validGenres = VIDEO_GENRES.map(g => g.id).slice(0, 60).join(", ");
-              const prompt = `Anda adalah Produser & Sutradara AI ramah pemula untuk aplikasi TKS Studio (Web Statis GRATIS).
-Analisis percakapan ide video pengguna di bawah, lalu berikan saran ringkas bahasa Indonesia + konfigurasi preset JSON paling tepat.
+              const validHouses = PRODUCTION_HOUSES.map(h => `${h.id} (${h.label})`).join(", ");
+              const validFormats = VIDEO_FORMATS.map(f => `${f.id} (${f.label})`).join(", ");
+              const validStyles = VISUAL_STYLES_16.map(s => `${s.id} (${s.name})`).join(", ");
+              const validGenres = VIDEO_GENRES.map(g => `${g.id} (${g.name})`).join(", ");
+              const validDirectors = DIRECTOR_PROFILES.map(d => `${d.id} (${d.label})`).join(", ");
+              const fidelityRule = isAtm
+                ? (atmFidelity === "MATCH_SAMPLE"
+                  ? `\nATURAN WAJIB KESESUAIAN SAMPEL (MODE "IKUTI GAYA & FORMAT ASLI"):
+1. Anda DILARANG KERAS mengganti niche/domain/format sampel ke topik lain (contoh: DILARANG mengubah video komedi/satir live-action menjadi TECH_FINANCE / personal_finance / EXPLAINER_MOTION hanya demi RPM tinggi!).
+2. Pilih houseId, format, genreId, styleId, dan directorId yang PALING MIRIP dengan medium visual, nada emosi, dan pola cerita asli video sampel!
+   - Jika sampel adalah komedi/satir/sketsa live-action outdoor → houseId="VIRAL" atau "DRAMA", format="MOVIE_STORYTELLING" atau "DIALOGUE", genreId="drama_slice_comedy" atau "jawa_guyon_maton", styleId="cinematic", directorId="VIRAL", dataOverlayEnabled=false.
+   - Jika sampel adalah whiteboard/gambar tangan → houseId="WHITEBOARD", format="WHITEBOARD_SCRIBE", styleId="whiteboard_marker"|"blackboard_chalk"|"pencil_speedpaint", directorId="WHITEBOARD_SCRIBE".
+   - Jika sampel adalah sejarah/peta/dokumenter data → houseId="SEJARAH_DATA", format="EXPLAINER_MOTION", directorId="MAP_HISTORY".
+3. Ketiga twist ATM harus tetap berada di SEMESTA GENRE/FORMAT yang sama dengan sampel asli, bukan melompat ke niche keuangan/bisnis kecuali sampel aslinya memang keuangan/bisnis atau user memintanya.`
+                  : `\nMODE FLEKSIBEL ("BOLEH GANTI NICHE"): Anda boleh mengadaptasi struktur hook viral sampel ke niche lain yang paling potensial bila user memintanya.`)
+                : "";
+              const atmBlock = isAtm
+                ? `\nMODE KHUSUS: BEDAH & ATM VIRAL (Amati, Tiru, Modifikasi — DILARANG menjiplak mentah!).${fidelityRule}
+Wajib isi objek "atm" berisi:
+- "viralHook": bedah hook 0–3 detik pertama dari sampel/ide (apa yang bikin berhenti scroll).
+- "visualPacing": gaya visual, warna, framing, ritme cut/gerak kamera yang terlihat dari gambar/keyframe/deskripsi.
+- "whyItWorks": alasan psikologis/emosi mengapa format ini mudah viral.
+- "upgradeGap": 1–2 kelemahan sampel yang bisa kita perbaiki agar hasil TKS Studio LEBIH BAGUS dari aslinya.
+- "twists": TEPAT 3 ide baru berbeda (ATM) dengan sudut unik: [{ "label": "Twist 1: ...", "title": "Judul menarik", "hook": "Hook 0–3 dtk baru", "angle": "Kenapa ini berbeda & lebih viral" }, ...].`
+                : `\nJika pengguna melampirkan gambar/video/link, jelaskan juga pengamatan visual/isi yang Anda baca di field "reply".`;
+              const prompt = `Anda adalah Produser Kreatif, Ahli Retensi Viral & Sutradara AI untuk aplikasi TKS Studio (Web Statis GRATIS).
+Analisis percakapan ide video${hasAtt ? " + SELURUH SUMBER LAMPIRAN (link, dokumen, gambar, dan/atau urutan keyframe video sampel dari awal→akhir)" : ""} di bawah, lalu berikan saran bahasa Indonesia ramah pemula + konfigurasi preset JSON paling tepat.
+
 Percakapan:
 ${allConv}
+${attSummary ? `\nData Sumber Lampiran:\n${attSummary}` : ""}
+${mediaParts.length ? `\n${mediaParts.length} gambar/keyframe visual ikut dilampirkan — amati medium asli (live-action/film vs kartun vs whiteboard vs infografis), warna, pencahayaan, komposisi, karakter, dan ritme antar-frame secara nyata!` : ""}
+${atmBlock}
 
-Nilai valid:
+Nilai valid (isi HANYA ID-nya di JSON):
+- detectedSampleType: ["LIVE_ACTION_COMEDY","DRAMA_DIALOGUE","WHITEBOARD_SCRIBE","EXPLAINER_DATA","HISTORY_MAP","MYSTERY_DOCU","NATURE_AMBIENT","PODCAST_STAGE","UMKM_UGC","DAKWAH_HIKMAH","TUTORIAL_EDU"]
 - houseId: [${validHouses}]
 - format: [${validFormats}]
 - styleId: [${validStyles}]
 - genreId: [${validGenres}]
+- directorId: [${validDirectors}]
 - ratio: ["16:9", "9:16", "1:1"]
 - cameraMotion: ["DYNAMIC_DOCU", "WHITEBOARD_DRAW", "PENCIL_SKETCH_DRAW", "CHALK_BLACKBOARD_DRAW", "AUTO"]
 - Default video bersih: subtitleEnabled=false, overlayText=false, kineticTypography=false (kecuali user eksplisit meminta subtitle).
 
 Kembalikan HANYA JSON valid:
 {
-  "reply": "Penjelasan ramah pemula 2-4 kalimat mengapa setelan ini terbaik & tips produksi praktis.",
+  "detectedSampleType": "...",
+  "sampleMatchNote": "1 kalimat mengapa preset ini cocok dengan konsep asli sampel",
+  "reply": "Penjelasan ramah pemula 2-5 kalimat berisi temuan dari lampiran/ide & mengapa setelan ini terbaik.",
   "houseId": "...",
   "format": "...",
   "genreId": "...",
   "styleId": "...",
-  "ratio": "16:9",
-  "durationMin": 10,
-  "customSec": 0,
+  "directorId": "...",
+  "ratio": "${detectedRatio || "16:9"}",
+  "durationMin": 1,
+  "customSec": ${detectedDurationSec ? Math.min(600, Math.round(detectedDurationSec)) : 0},
   "cameraMotion": "DYNAMIC_DOCU",
-  "dataOverlayEnabled": true,
+  "dataOverlayEnabled": false,
   "subtitleEnabled": false,
   "titleSuggestion": "Judul video ringkas & menarik",
-  "roadmap": ["1. ...", "2. ...", "3. ...", "4. ...", "5. ..."]
+  "roadmap": ["1. ...", "2. ...", "3. ...", "4. ...", "5. ..."]${isAtm ? `,\n  "atm": { "viralHook": "...", "visualPacing": "...", "whyItWorks": "...", "upgradeGap": "...", "twists": [{ "label": "Twist 1: ...", "title": "...", "hook": "...", "angle": "..." }] }` : ""}
 }`;
-              const parsed = await callGeminiJson(prompt, null, { lightMode: true, taskTier: "LIGHT", onProvider: (p) => { usedProvider = p || "AI"; } });
+              const parsed = await callGeminiJson(prompt, null, {
+                lightMode: true,
+                taskTier: mediaParts.length ? "HEAVY" : "LIGHT",
+                mediaParts: mediaParts.length ? mediaParts : null,
+                onProvider: (p) => { usedProvider = p || "AI"; }
+              });
               if (parsed && typeof parsed === "object") {
                 if (parsed.reply) finalReply = String(parsed.reply).trim();
                 const okHouse = PRODUCTION_HOUSES.some(h => h.id === parsed.houseId) ? parsed.houseId : fallbackRec.houseId;
                 const okFmt = VIDEO_FORMATS.some(f => f.id === parsed.format) ? parsed.format : fallbackRec.format;
                 const okGenre = VIDEO_GENRES.some(g => g.id === parsed.genreId) ? parsed.genreId : fallbackRec.genreId;
                 const okStyle = VISUAL_STYLES_16.some(s => s.id === parsed.styleId) ? parsed.styleId : fallbackRec.styleId;
+                const okDir = DIRECTOR_PROFILES.some(d => d.id === parsed.directorId) ? parsed.directorId : (fallbackRec.directorId || "AUTO");
                 const okRatio = ["16:9", "9:16", "1:1"].includes(parsed.ratio) ? parsed.ratio : fallbackRec.ratio;
                 const okMot = CAMERA_MOTIONS.some(m => m.id === parsed.cameraMotion) ? parsed.cameraMotion : fallbackRec.cameraMotion;
-                const cSec = Number(parsed.customSec) >= 10 ? Math.min(600, Math.round(Number(parsed.customSec))) : null;
+                const cSec = Number(parsed.customSec) >= 10 ? Math.min(600, Math.round(Number(parsed.customSec))) : (fallbackRec.customSec || null);
                 const dMin = Math.max(1, Math.min(30, Number(parsed.durationMin) || fallbackRec.durationMin));
+                let atmData = null;
+                if (isAtm) {
+                  const pAtm = parsed.atm && typeof parsed.atm === "object" ? parsed.atm : null;
+                  const fbAtm = fallbackRec.atm || buildLocalViralAtmAnalysis(fallbackRec, attSummary);
+                  const twists = pAtm && Array.isArray(pAtm.twists) && pAtm.twists.length
+                    ? pAtm.twists.slice(0, 3).map((tw, i) => ({
+                        label: String(tw?.label || `Twist ${i + 1}`).slice(0, 70),
+                        title: String(tw?.title || parsed.titleSuggestion || fallbackRec.titleSuggestion).slice(0, 140),
+                        hook: String(tw?.hook || "").slice(0, 220),
+                        angle: String(tw?.angle || "").slice(0, 280)
+                      }))
+                    : fbAtm.twists;
+                  atmData = {
+                    viralHook: String(pAtm?.viralHook || fbAtm.viralHook).slice(0, 320),
+                    visualPacing: String(pAtm?.visualPacing || fbAtm.visualPacing).slice(0, 320),
+                    whyItWorks: String(pAtm?.whyItWorks || fbAtm.whyItWorks).slice(0, 320),
+                    upgradeGap: String(pAtm?.upgradeGap || fbAtm.upgradeGap).slice(0, 320),
+                    twists,
+                    selectedTwistIdx: 0
+                  };
+                }
                 finalRec = {
                   ...fallbackRec,
+                  mode: isAtm ? "ATM_VIRAL" : "CONSULT",
+                  atmFidelity,
+                  detectedSampleType: SAMPLE_TYPE_LABELS[parsed.detectedSampleType] ? parsed.detectedSampleType : fallbackRec.detectedSampleType,
+                  sampleMatchNote: String(parsed.sampleMatchNote || fallbackRec.sampleMatchNote || "").slice(0, 180),
                   houseId: okHouse,
                   format: okFmt,
                   genreId: okGenre,
                   styleId: okStyle,
+                  directorId: okDir,
                   ratio: okRatio,
                   durationMin: dMin,
                   customSec: cSec,
                   cameraMotion: okMot,
                   dataOverlayEnabled: typeof parsed.dataOverlayEnabled === "boolean" ? parsed.dataOverlayEnabled : fallbackRec.dataOverlayEnabled,
                   subtitleEnabled: parsed.subtitleEnabled === true,
-                  titleSuggestion: String(parsed.titleSuggestion || fallbackRec.titleSuggestion).slice(0, 140),
+                  titleSuggestion: String((atmData?.twists?.[0]?.title) || parsed.titleSuggestion || fallbackRec.titleSuggestion).slice(0, 140),
                   reason: finalReply,
-                  roadmap: Array.isArray(parsed.roadmap) && parsed.roadmap.length ? parsed.roadmap.slice(0, 6).map(String) : fallbackRec.roadmap
+                  roadmap: Array.isArray(parsed.roadmap) && parsed.roadmap.length ? parsed.roadmap.slice(0, 6).map(String) : fallbackRec.roadmap,
+                  atm: atmData
                 };
+
+                // v2.68.0 Safety Net: enforce sample fidelity even if a weaker free model drifts to TECH_FINANCE/EXPLAINER!
+                if (isAtm) {
+                  const combinedSignal = `${parsed.reply || ""} ${atmData?.viralHook || ""} ${atmData?.visualPacing || ""} ${clean} ${attSummary}`;
+                  const guard = enforceAtmSampleFidelity(finalRec, combinedSignal, atmFidelity, {
+                    userRawText: clean,
+                    hasVideoAttachment: !!firstVid,
+                    detectedRatio,
+                    detectedDurationSec
+                  });
+                  finalRec = guard.rec;
+                  if (guard.corrected) {
+                    finalReply += `\n\n🎯 Koreksi Otomatis Kesesuaian Sampel: preset dikunci ke ${PRODUCTION_HOUSES.find(h => h.id === finalRec.houseId)?.label || finalRec.houseId} • ${VIDEO_FORMATS.find(f => f.id === finalRec.format)?.label || finalRec.format} • ${VISUAL_STYLES_16.find(s => s.id === finalRec.styleId)?.name || finalRec.styleId} agar tetap sesuai dengan konsep asli video sampel Anda.`;
+                    finalRec.reason = finalReply;
+                  }
+                }
+
                 const effSec = finalRec.customSec || finalRec.durationMin * 60;
                 finalRec.renderTip = effSec >= 600
                   ? `Video ±${Math.round(effSec / 60)} menit: render internal MP4 browser disarankan dibagi per bab (3–5 menit, kualitas Standar) lalu gabung di CapCut/DaVinci.`
@@ -20316,18 +21166,24 @@ Kembalikan HANYA JSON valid:
 
         function applyIdeaBoardRecommendation(rec) {
           if (!rec) return;
-          // 1. Apply Production House baseline (never locks manual options!)
           switchProductionHouse(rec.houseId || "DAKWAH", true);
-          // 2. Apply recommended Format / Genre / Visual Style / Director / Ratio / Duration
           if (VIDEO_FORMATS.some(f => f.id === rec.format)) state.videoFormat = rec.format;
           const g = VIDEO_GENRES.find(x => x.id === rec.genreId);
           if (g) { state.videoGenre = g; state.genreGroup = g.group || "ALL"; }
           const vs = VISUAL_STYLES_16.find(x => x.id === rec.styleId);
           if (vs) { state.videoVisualStyle = vs; state.styleGroup = vs.group || "ALL"; }
-          if (rec.directorId) {
-            state.directorProfile = rec.directorId;
-            safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, rec.directorId);
+          const okDir = rec.directorId && DIRECTOR_PROFILES.some(d => d.id === rec.directorId) ? rec.directorId : null;
+          if (okDir) {
+            state.directorProfile = okDir;
+            safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, okDir);
           }
+          // Ensure stale brand/DNA filters never leak into the recommended production house
+          if (!["EDUKASI", "UMKM", "NATURE", "JAWA"].includes(rec.houseId)) {
+            state.activeBrandId = "NONE";
+            safeSetStorage(STORAGE_KEYS.ACTIVE_BRAND_ID, "NONE");
+            state.activeQueueBrandId = null;
+          }
+          state.dnaSeriesFilter = (typeof getActiveDnaScopeTag === "function") ? getActiveDnaScopeTag() : (rec.houseId || "ALL");
           if (["16:9", "9:16", "1:1"].includes(rec.ratio)) state.videoRatio = rec.ratio;
           if (rec.customSec && rec.customSec >= 10) {
             state.customEpisodeDurationSec = rec.customSec;
@@ -20337,7 +21193,6 @@ Kembalikan HANYA JSON valid:
               || DURATION_OPTIONS.reduce((best, cur) => Math.abs(cur.minutes - rec.durationMin) < Math.abs(best.minutes - rec.durationMin) ? cur : best, DURATION_OPTIONS[0]);
             if (dm) state.videoDuration = { ...dm, sceneCount: Math.ceil((dm.minutes * 60) / (state.defaultSceneDurationSec || 10)) };
           }
-          // 3. Apply Whiteboard V2 & Render Motion settings (Clean default preserved!)
           const wb = getWhiteboardStudio();
           if (rec.wbTheme) wb.themeId = rec.wbTheme;
           if (rec.wbTool) wb.toolId = rec.wbTool;
@@ -20356,10 +21211,16 @@ Kembalikan HANYA JSON valid:
             state.defaultSceneOptions.kineticTypography = !!rec.kineticTypography;
           }
 
-          // 4. Prefill Topic/Title textarea cleanly
+          // Prefill Judul/Topik + Hook + DNA Upgrade (bila mode Bedah & ATM Viral)
           const titleEl = document.getElementById("videoTitle");
-          if (titleEl && rec.titleSuggestion) {
-            titleEl.value = rec.titleSuggestion;
+          if (titleEl) {
+            const selTwist = rec.atm?.twists?.[rec.atm.selectedTwistIdx || 0];
+            if (selTwist) {
+              const brief = `${selTwist.title}\nHook 0–3 dtk: ${selTwist.hook}\nSudut Baru (ATM): ${selTwist.angle}${rec.atm?.upgradeGap ? `\nUpgrade dari sampel: ${rec.atm.upgradeGap}` : ""}`;
+              titleEl.value = brief.slice(0, 700);
+            } else if (rec.titleSuggestion) {
+              titleEl.value = rec.titleSuggestion;
+            }
             titleEl.dispatchEvent(new Event("input", { bubbles: true }));
           }
 
@@ -20368,14 +21229,105 @@ Kembalikan HANYA JSON valid:
           renderWhiteboardStudioPanel();
           if (typeof renderPresetSummaryBox === "function") renderPresetSummaryBox();
           if (state.currentStoryboard) drawRenderPreview(state.currentStoryboard);
-          showToast("✓ Rekomendasi diterapkan! Semua preset & opsi manual di bawah tetap bebas Anda ubah.");
+          showToast(rec.atm ? "🔥 Preset + Brief Twist ATM diterapkan! Klik Generate untuk mulai produksi." : "✓ Rekomendasi diterapkan! Semua preset & opsi manual di bawah tetap bebas Anda ubah.");
           const targetBox = document.getElementById("productionHouseBar");
           if (targetBox && targetBox.scrollIntoView) targetBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        async function handleIdeaBoardFiles(fileList) {
+          const files = Array.from(fileList || []);
+          if (!files.length || ideaBoardAttachBusy) return;
+          ideaBoardAttachBusy = true;
+          ideaBoardAttachNote = "Memproses lampiran di browser (gratis & privat, tidak diunggah ke server)...";
+          renderIdeaBoardPanel();
+          const errs = [];
+          try {
+            for (const f of files) {
+              if (ideaBoardAttachments.length >= 6) {
+                errs.push("Maksimal 6 lampiran sekaligus agar AI cepat.");
+                break;
+              }
+              const type = String(f.type || "").toLowerCase();
+              const name = String(f.name || "").toLowerCase();
+              try {
+                if (type.startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp)$/.test(name)) {
+                  const imgItem = await compressImageFileToMediaPart(f);
+                  ideaBoardAttachments.push(imgItem);
+                } else if (type.startsWith("video/") || /\.(mp4|webm|mov|m4v)$/.test(name)) {
+                  ideaBoardAttachNote = `Mengambil keyframe dari "${f.name}"...`;
+                  renderIdeaBoardPanel();
+                  const vidItem = await extractVideoSampleData(f, 6);
+                  ideaBoardAttachments.push(vidItem);
+                  // Otomatis sarankan mode ATM Viral saat user unggah video sampel
+                  if (ideaBoardState.mode !== "ATM_VIRAL") {
+                    ideaBoardState.mode = "ATM_VIRAL";
+                    saveIdeaBoardState(ideaBoardState);
+                  }
+                } else if (type.startsWith("audio/") || /\.(mp3|wav|m4a|ogg|aac)$/.test(name)) {
+                  const audItem = await readAudioSourceMeta(f);
+                  ideaBoardAttachments.push(audItem);
+                } else if (type.startsWith("text/") || /\.(txt|md|srt|vtt|csv|json)$/.test(name)) {
+                  const docItem = await readTextSourceFile(f);
+                  ideaBoardAttachments.push(docItem);
+                } else {
+                  errs.push(`Format "${f.name}" belum didukung.`);
+                }
+              } catch (err) {
+                errs.push(`${f.name}: ${err?.message || err}`);
+              }
+            }
+          } finally {
+            ideaBoardAttachBusy = false;
+            ideaBoardAttachNote = errs.length ? errs.join(" • ") : "";
+            renderIdeaBoardPanel();
+          }
+          if (!errs.length) showToast("✓ Lampiran siap dianalisis AI!");
+        }
+
+        async function handleIdeaBoardAddLink(rawUrl) {
+          const clean = String(rawUrl || "").trim();
+          if (!clean || ideaBoardAttachBusy) return;
+          if (ideaBoardAttachments.length >= 6) {
+            showToast("Maksimal 6 lampiran sekaligus.");
+            return;
+          }
+          ideaBoardAttachBusy = true;
+          ideaBoardAttachNote = "Membaca info link publik...";
+          renderIdeaBoardPanel();
+          try {
+            const linkItem = await analyzeExternalUrlSource(clean);
+            ideaBoardAttachments.push(linkItem);
+            ideaBoardLinkDraft = "";
+            ideaBoardAttachNote = linkItem.warning || "";
+            if (linkItem.platform === "YOUTUBE" || linkItem.platform === "TIKTOK" || linkItem.platform === "FACEBOOK" || linkItem.platform === "INSTAGRAM") {
+              ideaBoardState.mode = "ATM_VIRAL";
+              saveIdeaBoardState(ideaBoardState);
+            }
+            showToast(`✓ Link ${linkItem.platformLabel} ditambahkan!`);
+          } catch (err) {
+            ideaBoardAttachNote = `Gagal membaca link: ${err?.message || err}`;
+            showToast(ideaBoardAttachNote);
+          } finally {
+            ideaBoardAttachBusy = false;
+            renderIdeaBoardPanel();
+          }
         }
 
         function renderIdeaBoardPanel() {
           const card = document.getElementById("ideaBoardCard");
           if (!card) return;
+          // Bind drag-and-drop once per element lifecycle
+          if (!card.dataset.dropBound) {
+            card.dataset.dropBound = "1";
+            card.addEventListener("dragover", (ev) => { ev.preventDefault(); card.classList.add("drag-over"); });
+            card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+            card.addEventListener("drop", (ev) => {
+              ev.preventDefault();
+              card.classList.remove("drag-over");
+              if (ev.dataTransfer?.files?.length) handleIdeaBoardFiles(ev.dataTransfer.files);
+            });
+          }
+
           const head = el("button", {
             type: "button",
             className: "idea-board-head",
@@ -20386,11 +21338,12 @@ Kembalikan HANYA JSON valid:
             }
           },
             el("div", { style: "min-width:0;flex:1" },
-              el("div", { className: "section-title", style: "font-size:14px;color:var(--primary)", text: "🧭 Papan Cerita & Diskusi Ide AI (Konsultasi Awal Pemula)" }),
-              el("div", { className: "section-sub", style: "font-size:11.5px", text: "Bingung pilih niche, model video, atau durasi? Tulis ide Anda → AI menyarankan seluruh paket preset & langkah produksinya (100% gratis, semua opsi manual tetap ada!)." })
+              el("div", { className: "section-title", style: "font-size:14px;color:var(--primary)", text: "🧭 Papan Cerita, Riset Multimodal & ATM Viral AI" }),
+              el("div", { className: "section-sub", style: "font-size:11.5px", text: "Kirim ide, link YouTube/Web/Sosmed, gambar/screenshot (Ctrl+V), video sampel (.mp4), atau transkrip (.txt/.srt) → AI membedah & menyarankan paket produksi lengkap (100% gratis!)." })
             ),
             el("div", { className: "row", style: "gap:6px;align-items:center;flex-wrap:nowrap" },
-              ideaBoardState.rec ? el("span", { className: "badge accent", style: "white-space:nowrap", text: "✓ Ada Saran" }) : el("span", { className: "badge", style: "white-space:nowrap", text: "Opsional" }),
+              ideaBoardAttachments.length ? el("span", { className: "badge", style: "white-space:nowrap", text: `📎 ${ideaBoardAttachments.length}` }) : null,
+              ideaBoardState.rec ? el("span", { className: "badge accent", style: "white-space:nowrap", text: ideaBoardState.rec.atm ? "🔥 ATM Siap" : "✓ Ada Saran" }) : el("span", { className: "badge", style: "white-space:nowrap", text: "Opsional" }),
               el("span", { style: "font-size:12px;font-weight:700", text: ideaBoardState.open ? "▲" : "▼" })
             )
           );
@@ -20399,20 +21352,148 @@ Kembalikan HANYA JSON valid:
             return;
           }
 
+          const isAtm = ideaBoardState.mode === "ATM_VIRAL";
+          const isMatchSample = ideaBoardState.atmFidelity !== "ALLOW_PIVOT";
+          const modeBar = el("div", { className: "idea-mode-bar" },
+            el("button", {
+              type: "button",
+              className: `idea-mode-btn${!isAtm ? " active" : ""}`,
+              onClick: () => { ideaBoardState.mode = "CONSULT"; saveIdeaBoardState(ideaBoardState); renderIdeaBoardPanel(); }
+            }, "💡 Konsultasi Ide Baru"),
+            el("button", {
+              type: "button",
+              className: `idea-mode-btn atm${isAtm ? " active" : ""}`,
+              onClick: () => { ideaBoardState.mode = "ATM_VIRAL"; saveIdeaBoardState(ideaBoardState); renderIdeaBoardPanel(); }
+            }, "🔥 Bedah & ATM Viral (Remake + Upgrade)")
+          );
+          const fidelityBar = isAtm ? el("div", { className: "idea-fidelity-bar" },
+            el("span", { className: "idea-fidelity-label", text: "Arah ATM:" }),
+            el("button", {
+              type: "button",
+              className: `idea-fidelity-btn${isMatchSample ? " active" : ""}`,
+              onClick: () => { ideaBoardState.atmFidelity = "MATCH_SAMPLE"; saveIdeaBoardState(ideaBoardState); renderIdeaBoardPanel(); }
+            }, "🎯 Ikuti Gaya & Format Asli"),
+            el("button", {
+              type: "button",
+              className: `idea-fidelity-btn pivot${!isMatchSample ? " active" : ""}`,
+              onClick: () => { ideaBoardState.atmFidelity = "ALLOW_PIVOT"; saveIdeaBoardState(ideaBoardState); renderIdeaBoardPanel(); }
+            }, "🔀 Boleh Ganti Niche/Model")
+          ) : null;
+
+          // Hidden file pickers
+          const imgPicker = el("input", { type: "file", accept: "image/*", multiple: true, style: "display:none" });
+          imgPicker.addEventListener("change", () => { handleIdeaBoardFiles(imgPicker.files); imgPicker.value = ""; });
+          const vidPicker = el("input", { type: "file", accept: "video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v", style: "display:none" });
+          vidPicker.addEventListener("change", () => { handleIdeaBoardFiles(vidPicker.files); vidPicker.value = ""; });
+          const docPicker = el("input", { type: "file", accept: ".txt,.md,.srt,.vtt,.csv,.json,text/plain", multiple: true, style: "display:none" });
+          docPicker.addEventListener("change", () => { handleIdeaBoardFiles(docPicker.files); docPicker.value = ""; });
+          const audPicker = el("input", { type: "file", accept: "audio/*,.mp3,.wav,.m4a,.ogg", style: "display:none" });
+          audPicker.addEventListener("change", () => { handleIdeaBoardFiles(audPicker.files); audPicker.value = ""; });
+
+          const linkInput = el("input", {
+            type: "url",
+            id: "ideaBoardLinkInput",
+            value: ideaBoardLinkDraft,
+            placeholder: "Tempel link YouTube, artikel web, TikTok, atau Facebook lalu klik + Link..."
+          });
+          linkInput.addEventListener("input", () => { ideaBoardLinkDraft = linkInput.value; });
+          linkInput.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter") { ev.preventDefault(); handleIdeaBoardAddLink(linkInput.value); }
+          });
+
+          const isSafeImgSrc = (s) => /^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(String(s || ""));
+          const attChips = ideaBoardAttachments.length
+            ? el("div", { className: "idea-attach-list" },
+                ...ideaBoardAttachments.map((a, idx) => {
+                  const rawThumb = a.previewUrl || (a.kind === "video" ? a.frames?.[0]?.previewUrl : "");
+                  const thumb = isSafeImgSrc(rawThumb)
+                    ? el("img", { src: rawThumb, alt: a.name || a.title || "preview", referrerPolicy: "no-referrer" })
+                    : null;
+                  const mainTitle = a.kind === "link"
+                    ? `${a.platformLabel}: ${a.title || a.url}`
+                    : formatIdeaAttachmentName(a, idx);
+                  const subMeta = a.kind === "video"
+                    ? `${Math.round(a.durationSec || 0)} dtk • ${a.width}×${a.height} (${a.ratio}) • ${(a.frames || []).length} frame`
+                    : a.kind === "image"
+                      ? `${a.width}×${a.height} (${a.ratio}) • ${a.sizeKb} KB`
+                      : a.kind === "doc"
+                        ? `${a.wordCount} kata • ±${a.estSec} dtk baca`
+                        : a.kind === "audio"
+                          ? `${Math.round(a.durationSec || 0)} dtk • ${a.sizeKb} KB`
+                          : (a.author || a.url);
+                  return el("div", { className: "idea-att-chip" },
+                    thumb,
+                    el("div", { className: "idea-att-meta" },
+                      el("strong", { text: mainTitle }),
+                      el("small", { text: subMeta }),
+                      a.kind === "video" && a.frames?.length > 1
+                        ? el("div", { className: "idea-att-frames" }, ...a.frames.map(fr => el("img", { src: fr.previewUrl, alt: `${fr.sec}s`, title: `${fr.sec}s` })))
+                        : null,
+                      a.warning ? el("div", { className: "idea-att-warn", text: a.warning }) : null
+                    ),
+                    el("button", {
+                      type: "button",
+                      className: "idea-att-del",
+                      title: "Hapus lampiran",
+                      text: "×",
+                      onClick: () => { ideaBoardAttachments.splice(idx, 1); renderIdeaBoardPanel(); }
+                    })
+                  );
+                })
+              )
+            : null;
+
+          const srcBar = el("div", { className: "idea-src-bar" },
+            imgPicker, vidPicker, docPicker, audPicker,
+            el("div", { className: "idea-link-row" },
+              linkInput,
+              el("button", {
+                type: "button",
+                className: "idea-attach-btn",
+                id: "btnIdeaAddLink",
+                disabled: ideaBoardAttachBusy || ideaBoardBusy,
+                text: "🔗 + Link",
+                onClick: () => handleIdeaBoardAddLink(linkInput.value)
+              })
+            ),
+            el("div", { className: "idea-attach-actions" },
+              el("button", { type: "button", className: "idea-attach-btn", id: "btnIdeaPickImg", disabled: ideaBoardAttachBusy || ideaBoardBusy, text: "🖼 Gambar", onClick: () => imgPicker.click() }),
+              el("button", { type: "button", className: "idea-attach-btn", id: "btnIdeaPickVid", disabled: ideaBoardAttachBusy || ideaBoardBusy, text: "🎬 Video Sampel", onClick: () => vidPicker.click() }),
+              el("button", { type: "button", className: "idea-attach-btn", id: "btnIdeaPickDoc", disabled: ideaBoardAttachBusy || ideaBoardBusy, text: "📄 Transkrip / .txt / .srt", onClick: () => docPicker.click() }),
+              el("button", { type: "button", className: "idea-attach-btn", id: "btnIdeaPickAud", disabled: ideaBoardAttachBusy || ideaBoardBusy, text: "🎙 Audio", onClick: () => audPicker.click() }),
+              el("span", { style: "font-size:10.5px;color:var(--muted)", text: "Tips: bisa Drag & Drop file atau Paste screenshot (Ctrl+V)!" })
+            ),
+            ideaBoardAttachNote ? el("div", { className: "idea-att-warn", text: ideaBoardAttachNote }) : null,
+            attChips
+          );
+
           const inputEl = el("textarea", {
             id: "ideaBoardInput",
             rows: 2,
-            placeholder: "Contoh: Saya mau buat video sejarah Perang Diponegoro 12 menit dengan analisa data & peta bergerak dinamis untuk YouTube..."
+            value: ideaBoardDraft,
+            placeholder: isAtm
+              ? "Tulis apa yang ingin ditingkatkan atau tempel caption/transkrip video sampel (Facebook/TikTok/YouTube)..."
+              : "Contoh: Saya mau buat video sejarah Perang Diponegoro 12 menit dengan analisa data & peta bergerak dinamis..."
           });
+          inputEl.addEventListener("input", () => { ideaBoardDraft = inputEl.value; });
           inputEl.addEventListener("keydown", (ev) => {
             if (ev.key === "Enter" && !ev.shiftKey) {
               ev.preventDefault();
               consultIdeaBoardAI(inputEl.value);
             }
           });
+          inputEl.addEventListener("paste", (ev) => {
+            const items = Array.from(ev.clipboardData?.items || []);
+            const imgFiles = items.filter(it => it.type && it.type.startsWith("image/")).map(it => it.getAsFile()).filter(Boolean);
+            if (imgFiles.length) {
+              ev.preventDefault();
+              handleIdeaBoardFiles(imgFiles);
+            }
+          });
 
+          const quickList = isAtm ? IDEA_BOARD_ATM_SAMPLES : IDEA_BOARD_QUICK_SAMPLES;
           const quickRow = el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
-            ...IDEA_BOARD_QUICK_SAMPLES.map(q => el("button", {
+            ...quickList.map(q => el("button", {
               type: "button",
               className: "chip",
               style: "font-size:11px;min-height:32px;padding:4px 10px",
@@ -20432,28 +21513,67 @@ Kembalikan HANYA JSON valid:
             : null;
           if (chatBox) requestAnimationFrame(() => { chatBox.scrollTop = chatBox.scrollHeight; });
 
+          let dnaBox = null;
           let recBox = null;
           if (ideaBoardState.rec) {
             const r = ideaBoardState.rec;
+            if (r.atm) {
+              const selIdx = Math.max(0, Math.min((r.atm.twists || []).length - 1, r.atm.selectedTwistIdx || 0));
+              dnaBox = el("div", { className: "idea-dna-box" },
+                el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" },
+                  el("strong", { style: "font-size:13px;color:#92400E", text: "🧬 Bedah DNA Viral & 3 Twist Ide Baru (ATM)" }),
+                  el("span", { className: "badge", text: "Klik 1 Twist untuk Dipakai" })
+                ),
+                el("div", { className: "idea-dna-grid" },
+                  el("div", { className: "idea-dna-cell" }, el("small", { text: "Hook 0–3 Detik" }), el("div", { text: r.atm.viralHook })),
+                  el("div", { className: "idea-dna-cell" }, el("small", { text: "Visual & Pacing" }), el("div", { text: r.atm.visualPacing })),
+                  el("div", { className: "idea-dna-cell" }, el("small", { text: "Alasan Viral" }), el("div", { text: r.atm.whyItWorks })),
+                  el("div", { className: "idea-dna-cell" }, el("small", { text: "Celah Upgrade" }), el("div", { text: r.atm.upgradeGap }))
+                ),
+                Array.isArray(r.atm.twists) && r.atm.twists.length
+                  ? el("div", { className: "idea-twist-grid" },
+                      ...r.atm.twists.map((tw, idx) => el("button", {
+                        type: "button",
+                        className: `idea-twist-card${idx === selIdx ? " selected" : ""}`,
+                        onClick: () => {
+                          r.atm.selectedTwistIdx = idx;
+                          r.titleSuggestion = tw.title;
+                          saveIdeaBoardState(ideaBoardState);
+                          renderIdeaBoardPanel();
+                        }
+                      },
+                        el("strong", { text: `${idx === selIdx ? "✓ " : ""}${tw.label}` }),
+                        el("div", { style: "font-weight:600", text: tw.title }),
+                        tw.hook ? el("div", { className: "idea-twist-hook", text: `Hook: "${tw.hook}"` }) : null,
+                        tw.angle ? el("div", { text: tw.angle }) : null
+                      ))
+                    )
+                  : null
+              );
+            }
             const hLbl = (PRODUCTION_HOUSES.find(x => x.id === r.houseId)?.label) || r.houseId;
             const fLbl = (VIDEO_FORMATS.find(x => x.id === r.format)?.label) || r.format;
             const gLbl = (VIDEO_GENRES.find(x => x.id === r.genreId)?.name) || r.genreId;
             const sLbl = (VISUAL_STYLES_16.find(x => x.id === r.styleId)?.name) || r.styleId;
+            const dLbl = (DIRECTOR_PROFILES.find(x => x.id === r.directorId)?.label) || r.directorId || "Otomatis Genre";
             const mLbl = (CAMERA_MOTIONS.find(x => x.id === r.cameraMotion)?.label) || r.cameraMotion;
             const durTxt = r.customSec ? `${r.customSec} dtk` : `${r.durationMin} menit (±${Math.ceil((r.durationMin * 60) / 10)} sc)`;
-            const recSummary = `Rekomendasi TKS Studio:\n- Rumah Produksi: ${hLbl}\n- Format: ${fLbl}\n- Niche: ${gLbl}\n- Gaya Visual: ${sLbl}\n- Rasio & Durasi: ${r.ratio} • ${durTxt}\n- Gerak Kamera: ${mLbl}\n- Grafik Data: ${r.dataOverlayEnabled ? "ON" : "OFF"} | Subtitle: ${r.subtitleEnabled ? "ON" : "OFF (Bersih)"}\n- Roadmap:\n${(r.roadmap || []).join("\n")}`;
+            const archLabel = r.detectedSampleType && SAMPLE_TYPE_LABELS[r.detectedSampleType] ? SAMPLE_TYPE_LABELS[r.detectedSampleType] : "";
+            const twistTxt = r.atm?.twists?.length ? `\n- Twist Terpilih: ${r.atm.twists[r.atm.selectedTwistIdx || 0]?.title}\n- Hook: ${r.atm.twists[r.atm.selectedTwistIdx || 0]?.hook}` : "";
+            const recSummary = `Rekomendasi TKS Studio:\n${archLabel ? `- Tipe Sampel: ${archLabel}\n` : ""}- Rumah Produksi: ${hLbl}\n- Format: ${fLbl}\n- Niche: ${gLbl}\n- Gaya Visual: ${sLbl}\n- Sutradara: ${dLbl}\n- Rasio & Durasi: ${r.ratio} • ${durTxt}\n- Gerak Kamera: ${mLbl}\n- Grafik Data: ${r.dataOverlayEnabled ? "ON" : "OFF"} | Subtitle: ${r.subtitleEnabled ? "ON" : "OFF (Bersih)"}${twistTxt}\n- Roadmap:\n${(r.roadmap || []).join("\n")}`;
             recBox = el("div", { className: "idea-rec-box" },
               el("div", { className: "row", style: "justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" },
                 el("strong", { style: "font-size:13px;color:var(--primary)", text: "🎯 Paket Rekomendasi Rangkaian Produksi" }),
                 el("span", { className: "badge", text: r.ratio + " • " + durTxt })
               ),
+              archLabel ? el("div", { className: "idea-match-pill", text: `🎯 Konsep Sampel: ${archLabel}${r.sampleMatchNote ? " • " + r.sampleMatchNote : ""}` }) : null,
               el("div", { className: "idea-rec-grid" },
                 el("div", { className: "idea-rec-item" }, el("small", { text: "Rumah Produksi" }), el("strong", { text: hLbl })),
                 el("div", { className: "idea-rec-item" }, el("small", { text: "Format Video" }), el("strong", { text: fLbl })),
                 el("div", { className: "idea-rec-item" }, el("small", { text: "Niche / Genre" }), el("strong", { text: gLbl })),
                 el("div", { className: "idea-rec-item" }, el("small", { text: "Gaya Visual" }), el("strong", { text: sLbl })),
-                el("div", { className: "idea-rec-item" }, el("small", { text: "Gerak Render" }), el("strong", { text: mLbl })),
-                el("div", { className: "idea-rec-item" }, el("small", { text: "Teks & Grafik" }), el("strong", { text: `Sub ${r.subtitleEnabled ? "ON" : "OFF"} • Data ${r.dataOverlayEnabled ? "ON" : "OFF"}` }))
+                el("div", { className: "idea-rec-item" }, el("small", { text: "Sutradara AI" }), el("strong", { text: dLbl })),
+                el("div", { className: "idea-rec-item" }, el("small", { text: "Gerak & Teks" }), el("strong", { text: `${mLbl} • Sub ${r.subtitleEnabled ? "ON" : "OFF"}` }))
               ),
               r.renderTip ? el("div", { style: "font-size:11.5px;color:#92400E;font-weight:600;line-height:1.4", text: `💡 ${r.renderTip}` }) : null,
               Array.isArray(r.roadmap) && r.roadmap.length
@@ -20465,14 +21585,14 @@ Kembalikan HANYA JSON valid:
                   className: "btn-primary",
                   id: "btnApplyIdeaRec",
                   style: "width:auto;min-height:40px;padding:8px 16px",
-                  text: "🚀 Terapkan Rekomendasi Preset ke Studio",
+                  text: r.atm ? "🚀 Terapkan Preset + Brief Twist ke Studio" : "🚀 Terapkan Rekomendasi Preset ke Studio",
                   onClick: () => applyIdeaBoardRecommendation(r)
                 }),
                 el("button", {
                   type: "button",
                   className: "btn-outline",
                   style: "min-height:40px;padding:6px 12px;font-size:12px",
-                  text: "📋 Salin Rencana",
+                  text: "📋 Salin Blueprint",
                   onClick: () => copyText(recSummary)
                 })
               )
@@ -20481,8 +21601,12 @@ Kembalikan HANYA JSON valid:
 
           card.replaceChildren(...[
             head,
+            modeBar,
+            fidelityBar,
+            srcBar,
             quickRow,
             chatBox,
+            dnaBox,
             recBox,
             el("div", { className: "row", style: "gap:8px;align-items:flex-end;flex-wrap:wrap" },
               el("div", { style: "flex:1;min-width:220px" }, inputEl),
@@ -20490,18 +21614,20 @@ Kembalikan HANYA JSON valid:
                 type: "button",
                 className: "btn-primary",
                 id: "btnSendIdeaBoard",
-                disabled: ideaBoardBusy,
+                disabled: ideaBoardBusy || ideaBoardAttachBusy,
                 style: "width:auto;min-height:42px;padding:8px 16px",
-                text: ideaBoardBusy ? "⏳ Menganalisis..." : "💬 Diskusi & Rekomendasikan",
+                text: ideaBoardBusy ? "⏳ Menganalisis..." : (isAtm ? "🔥 Bedah & Buat 3 Twist ATM" : "💬 Diskusi & Rekomendasikan"),
                 onClick: () => consultIdeaBoardAI(inputEl.value)
               }),
-              ideaBoardState.messages.length ? el("button", {
+              (ideaBoardState.messages.length || ideaBoardAttachments.length) ? el("button", {
                 type: "button",
                 className: "btn-outline",
                 style: "min-height:42px;padding:6px 12px;font-size:12px",
                 text: "↺ Reset",
                 onClick: () => {
-                  ideaBoardState = { open: true, messages: [], rec: null };
+                  ideaBoardAttachments = [];
+                  ideaBoardAttachNote = "";
+                  ideaBoardState = { open: true, mode: ideaBoardState.mode, messages: [], rec: null };
                   saveIdeaBoardState(ideaBoardState);
                   renderIdeaBoardPanel();
                 }

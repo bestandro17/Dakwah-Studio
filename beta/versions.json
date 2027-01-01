@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-01",
   "channels": [
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.67.0",
+      "version": "v2.68.0",
       "path": "../web/",
-      "note": "TKS Studio v2.67.0 — AI Chat Multimodal (Link YouTube/Web/Sosmed, Gambar/Paste, Video Sampel 6 Keyframe, Transkrip/Dokumen & Audio) + Mode 'Bedah & ATM Viral' (DNA Viral, 3 Twist Ide Baru & 1-klik terapkan ke Studio)."
+      "note": "TKS Studio v2.68.0 — Presisi ATM Viral (Kunci Gaya & Format Asli + Sutradara + Auto-Fix Melenceng) & VideoScribe Pro V3 (512px Crisp Ink, Auto Hapus Latar Putih, Anti-Flash Frame Kosong, Tangan Bezier Halus & Prompt FLUX Vektor #FFFFFF)."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.67.0",
+      "version": "v2.68.0",
       "path": "../beta/",
-      "note": "TKS Studio v2.67.0 — AI Chat Multimodal (Link YouTube/Web/Sosmed, Gambar/Paste, Video Sampel 6 Keyframe, Transkrip/Dokumen & Audio) + Mode 'Bedah & ATM Viral' (DNA Viral, 3 Twist Ide Baru & 1-klik terapkan ke Studio)."
+      "note": "TKS Studio v2.68.0 — Presisi ATM Viral (Kunci Gaya & Format Asli + Sutradara + Auto-Fix Melenceng) & VideoScribe Pro V3 (512px Crisp Ink, Auto Hapus Latar Putih, Anti-Flash Frame Kosong, Tangan Bezier Halus & Prompt FLUX Vektor #FFFFFF)."
     }
   ]
 }

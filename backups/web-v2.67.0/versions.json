@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-31",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.66.0",
+      "path": "../web/",
+      "note": "TKS Studio v2.66.0 — VideoScribe Pro V2 (Contour Ink→Warna + Virtual Camera Pan/Zoom + tangan realistis), Dokumenter Dinamis (>10 menit) + Grafik Data Otomatis (default OFF), peringatan render >10 menit, & Papan Cerita Diskusi Ide AI dengan 1-klik terapkan rekomendasi preset."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.66.0",
+      "path": "../beta/",
+      "note": "TKS Studio v2.66.0 — VideoScribe Pro V2 (Contour Ink→Warna + Virtual Camera Pan/Zoom + tangan realistis), Dokumenter Dinamis (>10 menit) + Grafik Data Otomatis (default OFF), peringatan render >10 menit, & Papan Cerita Diskusi Ide AI dengan 1-klik terapkan rekomendasi preset."
+    }
+  ]
+}

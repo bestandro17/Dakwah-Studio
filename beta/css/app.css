@@ -1435,4 +1435,10 @@ summary:focus-visible,
 .idea-twist-card.selected { border-color: #B45309; background: color-mix(in srgb, #F59E0B 14%, var(--surface)); box-shadow: 0 0 0 2px rgba(180,83,9,0.22); }
 .idea-twist-card strong { font-size: 12px; color: var(--primary); }
 .idea-twist-hook { font-size: 11px; color: #92400E; font-weight: 600; }
+.idea-fidelity-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 6px 9px; border-radius: 10px; background: color-mix(in srgb, #B45309 7%, var(--surface)); border: 1px dashed rgba(180,83,9,0.38); font-size: 11px; }
+.idea-fidelity-label { font-weight: 700; color: #92400E; margin-right: 2px; }
+.idea-fidelity-btn { border: 1px solid rgba(180,83,9,0.35); background: var(--surface); color: var(--on-surface); border-radius: 999px; min-height: 30px; padding: 3px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+.idea-fidelity-btn.active { background: #0F766E; color: #FFFFFF; border-color: #0F766E; }
+.idea-fidelity-btn.active.pivot { background: #7C2D12; color: #FFFFFF; border-color: #7C2D12; }
+.idea-match-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, #0F766E 12%, var(--surface)); color: #0F766E; border: 1px solid rgba(15,118,110,0.28); }
 

@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-31",
+  "channels": [
+    {
+      "id": "stable",
+      "label": "Stabil (Produksi)",
+      "version": "v2.67.0",
+      "path": "../web/",
+      "note": "TKS Studio v2.67.0 — AI Chat Multimodal (Link YouTube/Web/Sosmed, Gambar/Paste, Video Sampel 6 Keyframe, Transkrip/Dokumen & Audio) + Mode 'Bedah & ATM Viral' (DNA Viral, 3 Twist Ide Baru & 1-klik terapkan ke Studio)."
+    },
+    {
+      "id": "beta",
+      "label": "Beta (Uji Coba)",
+      "version": "v2.67.0",
+      "path": "../beta/",
+      "note": "TKS Studio v2.67.0 — AI Chat Multimodal (Link YouTube/Web/Sosmed, Gambar/Paste, Video Sampel 6 Keyframe, Transkrip/Dokumen & Audio) + Mode 'Bedah & ATM Viral' (DNA Viral, 3 Twist Ide Baru & 1-klik terapkan ke Studio)."
+    }
+  ]
+}
