@@ -20143,6 +20143,7 @@ INSTRUKSI KELUARAN:
           { label: "🕵️ Misteri Investigasi 10 mnt", text: "Dokumenter misteri sejarah hilangnya kapal kuno di Selat Malaka lengkap dengan teori dan peta rute, 10 menit landscape." }
         ];
         const IDEA_BOARD_ATM_SAMPLES = [
+          { label: "🧗 ATM Parkour / Ekstrem / Unik Viral", text: "Bedah aksi ekstrem / parkour / momen unik viral di lampiran ini (hook 0–3 dtk, sudut kamera, ketegangan visual) lalu buat 3 twist baru yang sama serunya, aman & orisinal!" },
           { label: "🔥 ATM Komedi Viral → Twist Baru", text: "Bedah video sampel saya ini (hook, ritme, alasan viral) lalu buat 3 ide twist baru yang lebih kocak, lebih ngena, dan tidak menjiplak!" },
           { label: "🎬 Upgrade Sejarah / Dokumenter", text: "Analisa referensi ini untuk dijadikan dokumenter sejarah + data yang bergerak dinamis dan retensi tinggi di 30 detik pertama." },
           { label: "⚡ Remake ke Reels 9:16", text: "Adaptasi materi referensi ini ke format vertikal 9:16 berdurasi 15–30 detik dengan hook 2 detik pertama yang kuat." }
@@ -20587,8 +20588,10 @@ INSTRUKSI KELUARAN:
           return raw.length > 42 ? raw.slice(0, 39) + "…" : (raw || "Lampiran");
         }
 
-        // v2.68.0: Detect real sample DNA type & enforce fidelity lock so live-action comedy never pivots into Finance/Explainer!
+        // v2.69.0: Detect real sample DNA type (including Extreme/Parkour & Weird Viral) & enforce fidelity without mislabeling non-comedy videos!
         const SAMPLE_TYPE_LABELS = {
+          EXTREME_ACTION_VIRAL: "Aksi Ekstrem / Parkour / Stunt Viral",
+          WEIRD_SPECTACLE_VIRAL: "Hal Aneh / Momen Unik Viral",
           LIVE_ACTION_COMEDY: "Komedi / Satir Live-Action",
           DRAMA_DIALOGUE: "Drama / Dialog Cerita",
           WHITEBOARD_SCRIBE: "Whiteboard / VideoScribe",
@@ -20606,7 +20609,13 @@ INSTRUKSI KELUARAN:
           const t = String(text || "").toLowerCase();
           const has = (re) => re.test(t);
           const isExplicitFinance = has(/\b(laporan\s*keuangan|rekening|nabung|investasi|saham|utang|cicilan|saldo|dompet|gaji|finansial|ekonomi|bisnis|umkm|crypto|kripto|modal\s*usaha)\b/)
-            && !has(/\b(bayangan|satir|absurd|sketsa|lucu|kocak|komedi|parodi|mogok\s*kerja|nyata|desa|outdoor|batik|warung|tetangga|suami|istri|cucu|nenek)\b/);
+            && !has(/\b(bayangan|satir|absurd|sketsa|lucu|kocak|komedi|parodi|mogok\s*kerja|nyata|desa|outdoor|batik|warung|tetangga|suami|istri|cucu|nenek|parkour|stunt|ekstrem|extreme|bambu|ninja)\b/);
+          if (has(/\b(parkour|freerun|stunt|ekstrem|extreme|ninja|bamboo|bambu|akrobat|acrobat|backflip|frontflip|somersault|vertigo|rooftop|cliff|tebing|skate|bmx|surfing|motocross|adrenalin|action\s*pov|aksi\s*bahaya|tantangan\s*ekstrem|lompat\s*tinggi|gunung\s*fuji|tightrope|balance\s*challenge|ninja\s*warrior|parkour\s*bambu)\b/)) {
+            return "EXTREME_ACTION_VIRAL";
+          }
+          if (has(/\b(hal\s*aneh|aneh\s*tapi\s*nyata|unik\s*viral|mind[\s-]*blow|unbelievable|shocking|tak\s*masuk\s*akal|ilusi|optical\s*illusion|bizarre|weird|strange|oddly\s*satisfying|eksperimen\s*gila|fenomena\s*aneh|momen\s*langka|caught\s*on\s*camera|bikin\s*melongo)\b/)) {
+            return "WEIRD_SPECTACLE_VIRAL";
+          }
           if (has(/\b(whiteboard|videoscribe|video\s*scribe|doodly|rsa\s*animate|spidol|papan\s*putih|papan\s*kapur|draw\s*my\s*life|coretan|sketsa\s*tangan|stickman)\b/)) {
             return "WHITEBOARD_SCRIBE";
           }
@@ -20637,9 +20646,6 @@ INSTRUKSI KELUARAN:
           if (has(/\b(dakwah|hijrah|muhasabah|fiqih|ayat|hadits|nabi|sahabat|masjid|tausiyah|sholat)\b/)) {
             return "DAKWAH_HIKMAH";
           }
-          if (opts.hasVideoAttachment && (opts.detectedRatio === "9:16" || (opts.detectedDurationSec && opts.detectedDurationSec <= 90))) {
-            return "LIVE_ACTION_COMEDY";
-          }
           return null;
         }
 
@@ -20647,17 +20653,59 @@ INSTRUKSI KELUARAN:
           if (!rec || atmFidelity === "ALLOW_PIVOT") {
             return { rec, corrected: false };
           }
-          const arch = rec.detectedSampleType && SAMPLE_TYPE_LABELS[rec.detectedSampleType]
-            ? rec.detectedSampleType
-            : detectAtmSampleArchetype(contextText, opts);
+          const detectedNow = detectAtmSampleArchetype(contextText, opts);
+          // Prioritize fresh signal detected from current attachment/text over stale previous-turn archetype!
+          const arch = detectedNow
+            || (rec.detectedSampleType && SAMPLE_TYPE_LABELS[rec.detectedSampleType] ? rec.detectedSampleType : null);
           if (!arch) return { rec, corrected: false };
 
           const out = { ...rec, detectedSampleType: arch };
           let corrected = false;
           const userAskedFinance = /\b(keuangan|nabung|gaji|investasi|bisnis|finansial|utang|cicilan|saldo|ekonomi)\b/i.test(String(opts.userRawText || ""));
           const userAskedExplainer = /\b(explainer|whiteboard|infografis|grafik|data\s*motion|papan\s*tulis)\b/i.test(String(opts.userRawText || ""));
+          const userAskedSeries = /\b(serial|berseri|episode|season|part\s*\d|dracin)\b/i.test(String(opts.userRawText || ""));
 
-          if (arch === "LIVE_ACTION_COMEDY") {
+          if (!userAskedSeries && !out.workflowMode) out.workflowMode = "SINGLE";
+
+          if (arch === "EXTREME_ACTION_VIRAL") {
+            const wrongHouse = out.houseId !== "VIRAL";
+            const wrongFmt = !["MOVIE_STORYTELLING", "PURE_AMBIENT"].includes(out.format);
+            const wrongGenre = !["sports", "drama_sports_ambition", "natural_exploration"].includes(out.genreId);
+            const wrongStyle = !["cinematic", "anime_2d", "pixar_3d"].includes(out.styleId);
+            if (wrongHouse || wrongFmt || wrongGenre || wrongStyle) {
+              out.houseId = "VIRAL";
+              out.format = /\b(tanpa\s*vo|zero[-\s]*vo|tanpa\s*narator|tanpa\s*suara|murni\s*aksi|ambient)\b/i.test(String(opts.userRawText || "")) ? "PURE_AMBIENT" : "MOVIE_STORYTELLING";
+              out.genreId = "sports";
+              out.styleId = "cinematic";
+              out.directorId = "VIRAL";
+              out.cameraMotion = "DYNAMIC_DOCU";
+              out.dataOverlayEnabled = false;
+              out.workflowMode = userAskedSeries ? "SERIES" : "SINGLE";
+              out.sampleMatchNote = "Dikunci ke format asli sampel: Aksi Ekstrem / Parkour / Stunt (Viral Short + Film Storytelling + Olahraga & Momen Epik + Sinematik Realistis).";
+              corrected = true;
+            } else if (!userAskedSeries) {
+              out.workflowMode = "SINGLE";
+              out.directorId = out.directorId && out.directorId !== "AUTO" ? out.directorId : "VIRAL";
+              out.dataOverlayEnabled = false;
+              out.sampleMatchNote = "Sesuai DNA sampel: Aksi Ekstrem / Parkour / Stunt Viral (Video Tunggal • Viral Short • Film Storytelling).";
+            }
+          } else if (arch === "WEIRD_SPECTACLE_VIRAL") {
+            const wrongHouse = out.houseId !== "VIRAL";
+            const wrongFmt = !["MOVIE_STORYTELLING", "EXPLAINER_MOTION", "PURE_AMBIENT"].includes(out.format);
+            const wrongGenre = ["drama_slice_comedy", "personal_finance", "islamic", "jawa_guyon_maton", "jawa_keluarga_desa"].includes(out.genreId);
+            if (wrongHouse || wrongFmt || wrongGenre) {
+              out.houseId = "VIRAL";
+              out.format = "MOVIE_STORYTELLING";
+              out.genreId = /\b(misteri|seram|horor|aneh\s*malam|mistis)\b/i.test(String(contextText || "")) ? "mystery" : "education";
+              out.styleId = "cinematic";
+              out.directorId = "VIRAL";
+              out.cameraMotion = "DYNAMIC_DOCU";
+              out.dataOverlayEnabled = false;
+              out.workflowMode = userAskedSeries ? "SERIES" : "SINGLE";
+              out.sampleMatchNote = "Dikunci ke format asli sampel: Hal Aneh / Momen Unik Viral (Viral Short + Film Storytelling + Sinematik Realistis, bukan Drama Komedi).";
+              corrected = true;
+            }
+          } else if (arch === "LIVE_ACTION_COMEDY") {
             const wrongHouse = ["TECH_FINANCE", "WHITEBOARD", "SEJARAH_DATA", "NATURE", "EDUKASI", "DAKWAH"].includes(out.houseId) && !userAskedFinance;
             const wrongFmt = ["EXPLAINER_MOTION", "WHITEBOARD_SCRIBE", "PURE_AMBIENT", "KINETIC_TYPO"].includes(out.format) && !userAskedExplainer;
             const wrongStyle = ["editorial_explainer", "data_storytelling", "historical_map", "whiteboard_marker", "blackboard_chalk"].includes(out.styleId) && !userAskedExplainer;
@@ -20669,6 +20717,7 @@ INSTRUKSI KELUARAN:
               out.directorId = "VIRAL";
               out.cameraMotion = "DYNAMIC_DOCU";
               out.dataOverlayEnabled = false;
+              out.workflowMode = userAskedSeries ? "SERIES" : "SINGLE";
               out.sampleMatchNote = "Dikunci ke format asli sampel: Komedi / Satir Live-Action (Viral/Drama + Sinematik Realistis), bukan Finance/Explainer.";
               corrected = true;
             }
@@ -20728,7 +20777,7 @@ INSTRUKSI KELUARAN:
             }
           }
 
-          if (!out.sampleMatchNote) {
+          if (!out.sampleMatchNote || (detectedNow && detectedNow !== rec.detectedSampleType)) {
             out.sampleMatchNote = `Sesuai DNA sampel: ${SAMPLE_TYPE_LABELS[arch]}`;
           }
           return { rec: out, corrected };
@@ -20797,8 +20846,10 @@ INSTRUKSI KELUARAN:
           else if (has(/\b(16:9|landscape|youtube|yt|lebar|dokumenter|panjang)\b/)) ratio = "16:9";
 
           // Detect production house & exact matching catalogs
+          const isSeriesAsked = has(/\b(serial|berseri|episode|season|part\s*\d|dracin)\b/);
           let rec = {
             mode: atmMode ? "ATM_VIRAL" : "CONSULT",
+            workflowMode: isSeriesAsked ? "SERIES" : "SINGLE",
             atmFidelity: opts.atmFidelity || "MATCH_SAMPLE",
             detectedSampleType: null,
             sampleMatchNote: "",
@@ -20826,7 +20877,41 @@ INSTRUKSI KELUARAN:
             atm: null
           };
 
-          if (has(/\b(sejarah|peristiwa|kerajaan|perang|kolonial|diponegoro|majapahit|sriwijaya|atlas|peta|jalur rempah|kronologi|data|grafik|statistik|analisa|analisis)\b/)) {
+          if (has(/\b(parkour|freerun|stunt|ekstrem|extreme|ninja|bamboo|bambu|akrobat|acrobat|backflip|frontflip|vertigo|rooftop|cliff|tebing|skate|bmx|surfing|motocross|adrenalin|gunung\s*fuji|tightrope)\b/)) {
+            rec = {
+              ...rec,
+              detectedSampleType: "EXTREME_ACTION_VIRAL",
+              sampleMatchNote: "Sesuai DNA sampel: Aksi Ekstrem / Parkour / Stunt Viral",
+              houseId: "VIRAL",
+              format: has(/\b(tanpa\s*vo|zero[-\s]*vo|tanpa\s*narator|ambient)\b/) ? "PURE_AMBIENT" : "MOVIE_STORYTELLING",
+              genreId: "sports",
+              styleId: "cinematic",
+              directorId: "VIRAL",
+              ratio: has(/\b(16:9|landscape|youtube\s*panjang)\b/) ? "16:9" : "9:16",
+              durationMin: totalMin || 1,
+              customSec: customSec || 30,
+              cameraMotion: "DYNAMIC_DOCU",
+              dataOverlayEnabled: false,
+              reason: "Untuk video parkour, stunt, dan aksi ekstrem viral, gunakan Mode 'Video Tunggal' + Rumah 'Viral Short' + Format 'Film Storytelling' + Niche 'Olahraga & Momen Epik' + Gaya 'Sinematik Realistis' + Sutradara 'Viral High-Retention' (rasio 9:16 tanpa subtitle/grafik mengganggu)."
+            };
+          } else if (has(/\b(hal\s*aneh|aneh\s*tapi\s*nyata|unik\s*viral|mind[\s-]*blow|unbelievable|shocking|tak\s*masuk\s*akal|ilusi|bizarre|weird|oddly\s*satisfying|eksperimen\s*gila|fenomena\s*aneh|momen\s*langka|caught\s*on\s*camera)\b/)) {
+            rec = {
+              ...rec,
+              detectedSampleType: "WEIRD_SPECTACLE_VIRAL",
+              sampleMatchNote: "Sesuai DNA sampel: Hal Aneh / Momen Unik Viral",
+              houseId: "VIRAL",
+              format: "MOVIE_STORYTELLING",
+              genreId: has(/\b(misteri|seram|horor|mistis)\b/) ? "mystery" : "education",
+              styleId: "cinematic",
+              directorId: "VIRAL",
+              ratio: has(/\b(16:9|landscape)\b/) ? "16:9" : "9:16",
+              durationMin: totalMin || 1,
+              customSec: customSec || 30,
+              cameraMotion: "DYNAMIC_DOCU",
+              dataOverlayEnabled: false,
+              reason: "Untuk hal aneh / fenomena unik yang viral, gunakan Mode 'Video Tunggal' + Rumah 'Viral Short' + Format 'Film Storytelling' + Niche 'Edukasi & Sains' (atau 'Misteri & Investigasi') + Gaya 'Sinematik Realistis' + Sutradara 'Viral High-Retention'."
+            };
+          } else if (has(/\b(sejarah|peristiwa|kerajaan|perang|kolonial|diponegoro|majapahit|sriwijaya|atlas|peta|jalur rempah|kronologi|data|grafik|statistik|analisa|analisis)\b/)) {
             const isData = has(/\b(data|grafik|statistik|analisa|analisis|persen|ekonomi|angka)\b/);
             rec = {
               ...rec,
@@ -20985,8 +21070,12 @@ INSTRUKSI KELUARAN:
           ideaBoardBusy = true;
           renderIdeaBoardPanel();
 
-          const allConv = ideaBoardState.messages.map(m => `${m.role === "user" ? "USER" : "AI"}: ${m.text}`).join("\n");
-          const fallbackRec = buildLocalIdeaBoardRecommendation(`${allConv}\n${attSummary}`, ideaBoardState.rec, {
+          // v2.69.0: When analyzing a fresh attachment (video/link/image), isolate signal from previous chat turns so old comedy topics never pollute a new Parkour/Extreme analysis!
+          const currentSignal = `${userLabel}\n${attSummary}`.trim();
+          const convForAi = hasAtt
+            ? `USER (TOPIK & LAMPIRAN BARU): ${userLabel}${attBadgeTxt}`
+            : ideaBoardState.messages.map(m => `${m.role === "user" ? "USER" : "AI"}: ${m.text}`).join("\n");
+          const fallbackRec = buildLocalIdeaBoardRecommendation(hasAtt ? currentSignal : `${convForAi}\n${attSummary}`, hasAtt ? null : ideaBoardState.rec, {
             mode: isAtm ? "ATM_VIRAL" : "CONSULT",
             atmFidelity,
             detectedRatio,
@@ -21014,10 +21103,12 @@ INSTRUKSI KELUARAN:
                   ? `\nATURAN WAJIB KESESUAIAN SAMPEL (MODE "IKUTI GAYA & FORMAT ASLI"):
 1. Anda DILARANG KERAS mengganti niche/domain/format sampel ke topik lain (contoh: DILARANG mengubah video komedi/satir live-action menjadi TECH_FINANCE / personal_finance / EXPLAINER_MOTION hanya demi RPM tinggi!).
 2. Pilih houseId, format, genreId, styleId, dan directorId yang PALING MIRIP dengan medium visual, nada emosi, dan pola cerita asli video sampel!
-   - Jika sampel adalah komedi/satir/sketsa live-action outdoor → houseId="VIRAL" atau "DRAMA", format="MOVIE_STORYTELLING" atau "DIALOGUE", genreId="drama_slice_comedy" atau "jawa_guyon_maton", styleId="cinematic", directorId="VIRAL", dataOverlayEnabled=false.
-   - Jika sampel adalah whiteboard/gambar tangan → houseId="WHITEBOARD", format="WHITEBOARD_SCRIBE", styleId="whiteboard_marker"|"blackboard_chalk"|"pencil_speedpaint", directorId="WHITEBOARD_SCRIBE".
-   - Jika sampel adalah sejarah/peta/dokumenter data → houseId="SEJARAH_DATA", format="EXPLAINER_MOTION", directorId="MAP_HISTORY".
-3. Ketiga twist ATM harus tetap berada di SEMESTA GENRE/FORMAT yang sama dengan sampel asli, bukan melompat ke niche keuangan/bisnis kecuali sampel aslinya memang keuangan/bisnis atau user memintanya.`
+   - Jika sampel adalah parkour/stunt/olahraga ekstrem/aksi bahaya → detectedSampleType="EXTREME_ACTION_VIRAL", houseId="VIRAL", format="MOVIE_STORYTELLING" (bukan DIALOGUE!), genreId="sports", styleId="cinematic", directorId="VIRAL", workflowMode="SINGLE", dataOverlayEnabled=false.
+   - Jika sampel adalah hal aneh/momen unik/fenomena tak biasa viral → detectedSampleType="WEIRD_SPECTACLE_VIRAL", houseId="VIRAL", format="MOVIE_STORYTELLING", genreId="education" atau "mystery", styleId="cinematic", directorId="VIRAL", workflowMode="SINGLE", dataOverlayEnabled=false.
+   - Jika sampel adalah komedi/satir/sketsa live-action outdoor → detectedSampleType="LIVE_ACTION_COMEDY", houseId="VIRAL" atau "DRAMA", format="MOVIE_STORYTELLING" atau "DIALOGUE", genreId="drama_slice_comedy" atau "jawa_guyon_maton", styleId="cinematic", directorId="VIRAL", dataOverlayEnabled=false.
+   - Jika sampel adalah whiteboard/gambar tangan → detectedSampleType="WHITEBOARD_SCRIBE", houseId="WHITEBOARD", format="WHITEBOARD_SCRIBE", styleId="whiteboard_marker"|"blackboard_chalk"|"pencil_speedpaint", directorId="WHITEBOARD_SCRIBE".
+   - Jika sampel adalah sejarah/peta/dokumenter data → detectedSampleType="HISTORY_MAP", houseId="SEJARAH_DATA", format="EXPLAINER_MOTION", directorId="MAP_HISTORY".
+3. Ketiga twist ATM harus tetap berada di SEMESTA GENRE/FORMAT yang sama dengan sampel asli, bukan melompat ke niche keuangan/komedi kecuali sampel aslinya memang keuangan/komedi atau user memintanya.`
                   : `\nMODE FLEKSIBEL ("BOLEH GANTI NICHE"): Anda boleh mengadaptasi struktur hook viral sampel ke niche lain yang paling potensial bila user memintanya.`)
                 : "";
               const atmBlock = isAtm
@@ -21032,14 +21123,15 @@ Wajib isi objek "atm" berisi:
               const prompt = `Anda adalah Produser Kreatif, Ahli Retensi Viral & Sutradara AI untuk aplikasi TKS Studio (Web Statis GRATIS).
 Analisis percakapan ide video${hasAtt ? " + SELURUH SUMBER LAMPIRAN (link, dokumen, gambar, dan/atau urutan keyframe video sampel dari awal→akhir)" : ""} di bawah, lalu berikan saran bahasa Indonesia ramah pemula + konfigurasi preset JSON paling tepat.
 
-Percakapan:
-${allConv}
+Fokus Topik / Percakapan Saat Ini:
+${convForAi}
 ${attSummary ? `\nData Sumber Lampiran:\n${attSummary}` : ""}
-${mediaParts.length ? `\n${mediaParts.length} gambar/keyframe visual ikut dilampirkan — amati medium asli (live-action/film vs kartun vs whiteboard vs infografis), warna, pencahayaan, komposisi, karakter, dan ritme antar-frame secara nyata!` : ""}
+${mediaParts.length ? `\n${mediaParts.length} gambar/keyframe visual ikut dilampirkan — amati medium asli (live-action/film vs aksi ekstrem/parkour vs kartun vs whiteboard vs infografis), warna, pencahayaan, komposisi, karakter, dan ritme antar-frame secara nyata!` : ""}
 ${atmBlock}
 
 Nilai valid (isi HANYA ID-nya di JSON):
-- detectedSampleType: ["LIVE_ACTION_COMEDY","DRAMA_DIALOGUE","WHITEBOARD_SCRIBE","EXPLAINER_DATA","HISTORY_MAP","MYSTERY_DOCU","NATURE_AMBIENT","PODCAST_STAGE","UMKM_UGC","DAKWAH_HIKMAH","TUTORIAL_EDU"]
+- detectedSampleType: ["EXTREME_ACTION_VIRAL","WEIRD_SPECTACLE_VIRAL","LIVE_ACTION_COMEDY","DRAMA_DIALOGUE","WHITEBOARD_SCRIBE","EXPLAINER_DATA","HISTORY_MAP","MYSTERY_DOCU","NATURE_AMBIENT","PODCAST_STAGE","UMKM_UGC","DAKWAH_HIKMAH","TUTORIAL_EDU"]
+- workflowMode: ["SINGLE", "SERIES"] (default "SINGLE" untuk remake/ATM 1 video berdiri sendiri!)
 - houseId: [${validHouses}]
 - format: [${validFormats}]
 - styleId: [${validStyles}]
@@ -21052,6 +21144,7 @@ Nilai valid (isi HANYA ID-nya di JSON):
 Kembalikan HANYA JSON valid:
 {
   "detectedSampleType": "...",
+  "workflowMode": "SINGLE",
   "sampleMatchNote": "1 kalimat mengapa preset ini cocok dengan konsep asli sampel",
   "reply": "Penjelasan ramah pemula 2-5 kalimat berisi temuan dari lampiran/ide & mengapa setelan ini terbaik.",
   "houseId": "...",
@@ -21109,8 +21202,9 @@ Kembalikan HANYA JSON valid:
                 finalRec = {
                   ...fallbackRec,
                   mode: isAtm ? "ATM_VIRAL" : "CONSULT",
+                  workflowMode: parsed.workflowMode === "SERIES" ? "SERIES" : (fallbackRec.workflowMode || "SINGLE"),
                   atmFidelity,
-                  detectedSampleType: SAMPLE_TYPE_LABELS[parsed.detectedSampleType] ? parsed.detectedSampleType : fallbackRec.detectedSampleType,
+                  detectedSampleType: fallbackRec.detectedSampleType || (SAMPLE_TYPE_LABELS[parsed.detectedSampleType] ? parsed.detectedSampleType : null),
                   sampleMatchNote: String(parsed.sampleMatchNote || fallbackRec.sampleMatchNote || "").slice(0, 180),
                   houseId: okHouse,
                   format: okFmt,
@@ -21129,9 +21223,9 @@ Kembalikan HANYA JSON valid:
                   atm: atmData
                 };
 
-                // v2.68.0 Safety Net: enforce sample fidelity even if a weaker free model drifts to TECH_FINANCE/EXPLAINER!
+                // v2.69.0 Safety Net: enforce sample fidelity strictly against CURRENT attachment/reply signal (not stale old topics!)
                 if (isAtm) {
-                  const combinedSignal = `${parsed.reply || ""} ${atmData?.viralHook || ""} ${atmData?.visualPacing || ""} ${clean} ${attSummary}`;
+                  const combinedSignal = `${clean} ${attSummary} ${parsed.reply || ""} ${atmData?.viralHook || ""} ${atmData?.visualPacing || ""}`;
                   const guard = enforceAtmSampleFidelity(finalRec, combinedSignal, atmFidelity, {
                     userRawText: clean,
                     hasVideoAttachment: !!firstVid,
@@ -21140,7 +21234,7 @@ Kembalikan HANYA JSON valid:
                   });
                   finalRec = guard.rec;
                   if (guard.corrected) {
-                    finalReply += `\n\n🎯 Koreksi Otomatis Kesesuaian Sampel: preset dikunci ke ${PRODUCTION_HOUSES.find(h => h.id === finalRec.houseId)?.label || finalRec.houseId} • ${VIDEO_FORMATS.find(f => f.id === finalRec.format)?.label || finalRec.format} • ${VISUAL_STYLES_16.find(s => s.id === finalRec.styleId)?.name || finalRec.styleId} agar tetap sesuai dengan konsep asli video sampel Anda.`;
+                    finalReply += `\n\n🎯 Koreksi Otomatis Kesesuaian Sampel: preset dikunci ke ${PRODUCTION_HOUSES.find(h => h.id === finalRec.houseId)?.label || finalRec.houseId} • ${VIDEO_FORMATS.find(f => f.id === finalRec.format)?.label || finalRec.format} • ${VIDEO_GENRES.find(g => g.id === finalRec.genreId)?.name || finalRec.genreId} • ${VISUAL_STYLES_16.find(s => s.id === finalRec.styleId)?.name || finalRec.styleId} agar sesuai konsep asli sampel.`;
                     finalRec.reason = finalReply;
                   }
                 }
@@ -21166,7 +21260,15 @@ Kembalikan HANYA JSON valid:
 
         function applyIdeaBoardRecommendation(rec) {
           if (!rec) return;
+          // v2.69.0: Always align workflowMode (default SINGLE for ATM/standalone remake) so stale 'Berseri' / Drama Series Bible never hijacks Generate!
+          const targetWf = (rec.workflowMode === "SERIES" || rec.workflowMode === "AUTO_DRACIN") ? rec.workflowMode : "SINGLE";
+          state.workflowMode = targetWf;
+          if (targetWf === "SINGLE") {
+            state.activeQueueItemId = null;
+          }
           switchProductionHouse(rec.houseId || "DAKWAH", true);
+          // Re-assert workflowMode after house switch
+          state.workflowMode = targetWf;
           if (VIDEO_FORMATS.some(f => f.id === rec.format)) state.videoFormat = rec.format;
           const g = VIDEO_GENRES.find(x => x.id === rec.genreId);
           if (g) { state.videoGenre = g; state.genreGroup = g.group || "ALL"; }
@@ -21184,6 +21286,11 @@ Kembalikan HANYA JSON valid:
             state.activeQueueBrandId = null;
           }
           state.dnaSeriesFilter = (typeof getActiveDnaScopeTag === "function") ? getActiveDnaScopeTag() : (rec.houseId || "ALL");
+          // For action/parkour/weird spectacle viral videos without recurring cast, disable wardrobeLock so AI doesn't force old drama cast
+          if (["EXTREME_ACTION_VIRAL", "WEIRD_SPECTACLE_VIRAL"].includes(rec.detectedSampleType)) {
+            state.defaultSceneOptions.wardrobeLock = false;
+            if (state.videoFormat === "PURE_AMBIENT") state.defaultSceneOptions.voiceOver = false;
+          }
           if (["16:9", "9:16", "1:1"].includes(rec.ratio)) state.videoRatio = rec.ratio;
           if (rec.customSec && rec.customSec >= 10) {
             state.customEpisodeDurationSec = rec.customSec;
@@ -21229,9 +21336,31 @@ Kembalikan HANYA JSON valid:
           renderWhiteboardStudioPanel();
           if (typeof renderPresetSummaryBox === "function") renderPresetSummaryBox();
           if (state.currentStoryboard) drawRenderPreview(state.currentStoryboard);
-          showToast(rec.atm ? "🔥 Preset + Brief Twist ATM diterapkan! Klik Generate untuk mulai produksi." : "✓ Rekomendasi diterapkan! Semua preset & opsi manual di bawah tetap bebas Anda ubah.");
+          if (typeof saveActiveWorkspaceDebounced === "function") saveActiveWorkspaceDebounced();
+
+          const hLbl = (PRODUCTION_HOUSES.find(x => x.id === rec.houseId)?.label) || rec.houseId;
+          const fLbl = (VIDEO_FORMATS.find(x => x.id === rec.format)?.label) || rec.format;
+          const gLbl = (VIDEO_GENRES.find(x => x.id === rec.genreId)?.name) || rec.genreId;
+          const wfLbl = targetWf === "SERIES" ? "Berseri" : (targetWf === "AUTO_DRACIN" ? "Auto-Dracin" : "Video Tunggal");
+          showToast(`✓ Diset ke ${wfLbl} • ${hLbl} • ${fLbl} • ${gLbl}. Klik Generate untuk produksi!`);
           const targetBox = document.getElementById("productionHouseBar");
           if (targetBox && targetBox.scrollIntoView) targetBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function maybeResetStaleIdeaHistoryForNewSource() {
+          const hasOld = (ideaBoardState.messages && ideaBoardState.messages.length > 0) || !!ideaBoardState.rec;
+          if (ideaBoardAttachments.length === 0 && hasOld) {
+            ideaBoardState = {
+              open: true,
+              mode: "ATM_VIRAL",
+              atmFidelity: ideaBoardState.atmFidelity === "ALLOW_PIVOT" ? "ALLOW_PIVOT" : "MATCH_SAMPLE",
+              messages: [],
+              rec: null
+            };
+            saveIdeaBoardState(ideaBoardState);
+            return true;
+          }
+          return false;
         }
 
         async function handleIdeaBoardFiles(fileList) {
@@ -21241,6 +21370,7 @@ Kembalikan HANYA JSON valid:
           ideaBoardAttachNote = "Memproses lampiran di browser (gratis & privat, tidak diunggah ke server)...";
           renderIdeaBoardPanel();
           const errs = [];
+          let clearedOld = false;
           try {
             for (const f of files) {
               if (ideaBoardAttachments.length >= 6) {
@@ -21251,9 +21381,11 @@ Kembalikan HANYA JSON valid:
               const name = String(f.name || "").toLowerCase();
               try {
                 if (type.startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp)$/.test(name)) {
+                  if (maybeResetStaleIdeaHistoryForNewSource()) clearedOld = true;
                   const imgItem = await compressImageFileToMediaPart(f);
                   ideaBoardAttachments.push(imgItem);
                 } else if (type.startsWith("video/") || /\.(mp4|webm|mov|m4v)$/.test(name)) {
+                  if (maybeResetStaleIdeaHistoryForNewSource()) clearedOld = true;
                   ideaBoardAttachNote = `Mengambil keyframe dari "${f.name}"...`;
                   renderIdeaBoardPanel();
                   const vidItem = await extractVideoSampleData(f, 6);
@@ -21278,10 +21410,10 @@ Kembalikan HANYA JSON valid:
             }
           } finally {
             ideaBoardAttachBusy = false;
-            ideaBoardAttachNote = errs.length ? errs.join(" • ") : "";
+            ideaBoardAttachNote = errs.length ? errs.join(" • ") : (clearedOld ? "🧼 Riwayat topik lama otomatis dibersihkan agar analisa video baru tidak tercampur." : "");
             renderIdeaBoardPanel();
           }
-          if (!errs.length) showToast("✓ Lampiran siap dianalisis AI!");
+          if (!errs.length) showToast(clearedOld ? "✓ Riwayat lama dibersihkan — lampiran baru siap dibedah!" : "✓ Lampiran siap dianalisis AI!");
         }
 
         async function handleIdeaBoardAddLink(rawUrl) {
@@ -21291,6 +21423,7 @@ Kembalikan HANYA JSON valid:
             showToast("Maksimal 6 lampiran sekaligus.");
             return;
           }
+          const clearedOld = maybeResetStaleIdeaHistoryForNewSource();
           ideaBoardAttachBusy = true;
           ideaBoardAttachNote = "Membaca info link publik...";
           renderIdeaBoardPanel();
@@ -21298,12 +21431,13 @@ Kembalikan HANYA JSON valid:
             const linkItem = await analyzeExternalUrlSource(clean);
             ideaBoardAttachments.push(linkItem);
             ideaBoardLinkDraft = "";
-            ideaBoardAttachNote = linkItem.warning || "";
+            const freshNote = clearedOld ? "🧼 Riwayat topik lama otomatis dibersihkan agar analisa link baru akurat. " : "";
+            ideaBoardAttachNote = `${freshNote}${linkItem.warning || ""}`.trim();
             if (linkItem.platform === "YOUTUBE" || linkItem.platform === "TIKTOK" || linkItem.platform === "FACEBOOK" || linkItem.platform === "INSTAGRAM") {
               ideaBoardState.mode = "ATM_VIRAL";
               saveIdeaBoardState(ideaBoardState);
             }
-            showToast(`✓ Link ${linkItem.platformLabel} ditambahkan!`);
+            showToast(clearedOld ? `✓ Riwayat lama dibersihkan — link ${linkItem.platformLabel} siap dibedah!` : `✓ Link ${linkItem.platformLabel} ditambahkan!`);
           } catch (err) {
             ideaBoardAttachNote = `Gagal membaca link: ${err?.message || err}`;
             showToast(ideaBoardAttachNote);
@@ -21379,6 +21513,17 @@ Kembalikan HANYA JSON valid:
               onClick: () => { ideaBoardState.atmFidelity = "ALLOW_PIVOT"; saveIdeaBoardState(ideaBoardState); renderIdeaBoardPanel(); }
             }, "🔀 Boleh Ganti Niche/Model")
           ) : null;
+          const flowStrip = el("div", { className: "idea-flow-strip" },
+            el("span", { className: "idea-flow-step" }, el("strong", { text: "1." }), " Reset / Lampirkan"),
+            el("span", { className: "idea-flow-arrow", text: "→" }),
+            el("span", { className: "idea-flow-step" }, el("strong", { text: "2." }), " Bedah & Pilih Twist"),
+            el("span", { className: "idea-flow-arrow", text: "→" }),
+            el("span", { className: "idea-flow-step" }, el("strong", { text: "3." }), " Terapkan (Auto-Set Mode)"),
+            el("span", { className: "idea-flow-arrow", text: "→" }),
+            el("span", { className: "idea-flow-step" }, el("strong", { text: "4." }), " Generate"),
+            el("span", { className: "idea-flow-arrow", text: "→" }),
+            el("span", { className: "idea-flow-step" }, el("strong", { text: "5." }), " Render MP4")
+          );
 
           // Hidden file pickers
           const imgPicker = el("input", { type: "file", accept: "image/*", multiple: true, style: "display:none" });
@@ -21568,6 +21713,7 @@ Kembalikan HANYA JSON valid:
               ),
               archLabel ? el("div", { className: "idea-match-pill", text: `🎯 Konsep Sampel: ${archLabel}${r.sampleMatchNote ? " • " + r.sampleMatchNote : ""}` }) : null,
               el("div", { className: "idea-rec-grid" },
+                el("div", { className: "idea-rec-item" }, el("small", { text: "Mode Produksi" }), el("strong", { text: r.workflowMode === "SERIES" ? "Berseri (Multi-Ep)" : "Video Tunggal (Bersih)" })),
                 el("div", { className: "idea-rec-item" }, el("small", { text: "Rumah Produksi" }), el("strong", { text: hLbl })),
                 el("div", { className: "idea-rec-item" }, el("small", { text: "Format Video" }), el("strong", { text: fLbl })),
                 el("div", { className: "idea-rec-item" }, el("small", { text: "Niche / Genre" }), el("strong", { text: gLbl })),
@@ -21603,6 +21749,7 @@ Kembalikan HANYA JSON valid:
             head,
             modeBar,
             fidelityBar,
+            flowStrip,
             srcBar,
             quickRow,
             chatBox,
@@ -21619,15 +21766,15 @@ Kembalikan HANYA JSON valid:
                 text: ideaBoardBusy ? "⏳ Menganalisis..." : (isAtm ? "🔥 Bedah & Buat 3 Twist ATM" : "💬 Diskusi & Rekomendasikan"),
                 onClick: () => consultIdeaBoardAI(inputEl.value)
               }),
-              (ideaBoardState.messages.length || ideaBoardAttachments.length) ? el("button", {
+              (ideaBoardState.messages.length || ideaBoardAttachments.length || ideaBoardState.rec) ? el("button", {
                 type: "button",
                 className: "btn-outline",
                 style: "min-height:42px;padding:6px 12px;font-size:12px",
-                text: "↺ Reset",
+                text: "↺ Topik Baru",
                 onClick: () => {
                   ideaBoardAttachments = [];
                   ideaBoardAttachNote = "";
-                  ideaBoardState = { open: true, mode: ideaBoardState.mode, messages: [], rec: null };
+                  ideaBoardState = { open: true, mode: ideaBoardState.mode, atmFidelity: ideaBoardState.atmFidelity || "MATCH_SAMPLE", messages: [], rec: null };
                   saveIdeaBoardState(ideaBoardState);
                   renderIdeaBoardPanel();
                 }

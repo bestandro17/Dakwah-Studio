@@ -4,16 +4,16 @@
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.68.0",
+      "version": "v2.69.0",
       "path": "../web/",
-      "note": "TKS Studio v2.68.0 — Presisi ATM Viral (Kunci Gaya & Format Asli + Sutradara + Auto-Fix Melenceng) & VideoScribe Pro V3 (512px Crisp Ink, Auto Hapus Latar Putih, Anti-Flash Frame Kosong, Tangan Bezier Halus & Prompt FLUX Vektor #FFFFFF)."
+      "note": "TKS Studio v2.69.0 — Fix Anti-Nyangkut Riwayat ATM (Auto-Bersih saat Lampirkan Video/Link Baru), Arketipe Aksi Ekstrem / Parkour / Hal Aneh Viral, Sinkron Otomatis Mode Video Tunggal (Lepas Berseri/Drama Lama) & Panduan Alur 5 Langkah."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.68.0",
+      "version": "v2.69.0",
       "path": "../beta/",
-      "note": "TKS Studio v2.68.0 — Presisi ATM Viral (Kunci Gaya & Format Asli + Sutradara + Auto-Fix Melenceng) & VideoScribe Pro V3 (512px Crisp Ink, Auto Hapus Latar Putih, Anti-Flash Frame Kosong, Tangan Bezier Halus & Prompt FLUX Vektor #FFFFFF)."
+      "note": "TKS Studio v2.69.0 — Fix Anti-Nyangkut Riwayat ATM (Auto-Bersih saat Lampirkan Video/Link Baru), Arketipe Aksi Ekstrem / Parkour / Hal Aneh Viral, Sinkron Otomatis Mode Video Tunggal (Lepas Berseri/Drama Lama) & Panduan Alur 5 Langkah."
     }
   ]
 }
