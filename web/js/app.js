@@ -6753,29 +6753,196 @@
         return cleaned.slice(0, 6);
       }
 
-      async function generateSeoPackForVideo(title, synopsis) {
+      // v2.70.0 — YouTube Outlier Title Cleaner & Multi-Niche Retention Playbook (0 token, 100% free)
+      function cleanViralTitleNoEpPrefix(rawTitle) {
+        const orig = String(rawTitle || "").trim();
+        if (!orig) return "";
+        const stripped = orig
+          .replace(/^(?:\[?\s*(?:ep(?:isode)?\.?|eps\.?|part|bagian)\s*#?\d+[a-z]?\]?\s*[:\-–—|.]?\s*)+/i, "")
+          .replace(/^(?:#?[A-Z]{2,6}\s*-?\s*\d{2,4}\s*[:\-–—|.]?\s*)+/, "")
+          .trim();
+        return stripped.length >= 4 ? stripped : orig;
+      }
+
+      function getNicheOutlierPlaybook(genreInput = "", houseIdInput = "", formatInput = "") {
+        const g = String(genreInput || state?.videoGenre?.name || "").toLowerCase();
+        const h = String(houseIdInput || state?.activeHouse || "").toUpperCase();
+        const f = String(formatInput || state?.videoFormat || "").toUpperCase();
+
+        if (/parkour|ekstrem|extreme|stunt|bahaya|aneh|unik|weird|spectacle|fails?|prank\s*ekstrem|viral\s*aksi/.test(g)) {
+          return {
+            id: "EXTREME_WEIRD",
+            label: "Aksi Ekstrem / Hal Aneh Viral",
+            titlePattern: "POV/Momen puncak tanpa kode EP (mis. 'NEKAT LOMPAT DI ATAS...? DETIK TERAKHIR BIKIN MERINDING!')",
+            coldOpenRule: "Mulai detik 0.0 langsung dari puncak aksi/momen paling bikin deg-degan + SFX angin/benturan (DILARANG intro atau penjelasan panjang!).",
+            pacingTarget: "15–35 dtk super padat, potong cepat tiap 1.5–2.5 dtk tanpa jeda sunyi.",
+            endingPayoff: "Tutup 3 dtk terakhir dengan twist/hasil tak terduga (selamat dramatis, reaksi kaget, atau POV reversal).",
+            pinnedCommentTemplate: "Jujur, kalau kamu di posisi dia, berani coba atau langsung mundur? Tulis di kolom komentar 👇",
+            uploadRhythm: "1–2 Shorts/hari (beri jeda 6–12 jam agar algoritma membaca penonton tiap video)."
+          };
+        }
+        if (h === "WHITEBOARD" || f === "WHITEBOARD_SCRIBE" || /whiteboard|scribe|doodle|kapur|sketsa|explainer/.test(g)) {
+          return {
+            id: "WHITEBOARD_EDU",
+            label: "Whiteboard / Explainer",
+            titlePattern: "Masalah konkret / paradoks (mis. 'Kenapa 90% Orang Gagal...? Ini Penjelasan 60 Detiknya')",
+            coldOpenRule: "Mulai detik 0.0 langsung dengan pertanyaan paradoks/angka mengejutkan + coretan kunci pertama (NO 'Halo guys').",
+            pacingTarget: "45–90 dtk (Shorts) atau 4–10 menit (Long) dengan 1 visual baru tiap 4–6 dtk.",
+            endingPayoff: "Tutup dengan 1 kalimat rangkuman menancap + pertanyaan yang bisa langsung diterapkan penonton.",
+            pinnedCommentTemplate: "Poin mana yang paling sering kejadian di hidupmu? Nomor 1, 2, atau 3? Tulis di bawah 👇",
+            uploadRhythm: "1 video/hari atau 3–4×/minggu untuk menjaga retensi subscriber."
+          };
+        }
+        if (h === "SEJARAH" || /sejarah|history|peta|map|data|dokumenter|analisa|bisnis|finansial|ekonomi|investasi|keuangan|geopolitik|sains|fakta/.test(g)) {
+          return {
+            id: "HISTORY_DATA",
+            label: "Sejarah / Data / Bisnis",
+            titlePattern: "Fakta angka / kontradiksi tajam tanpa EP di depan (mis. '1 Keputusan Kecil Ini Menghancurkan...? Data Sebenarnya!')",
+            coldOpenRule: "Mulai detik 0.0 dengan angka, tahun, atau akibat paling mengejutkan — JANGAN mulai dari 'Pada zaman dahulu' atau intro channel.",
+            pacingTarget: "35–60 dtk (Shorts) / 8–15 mnt (Long), ganti data/sudut tiap 3–5 dtk & nol pengulangan fakta.",
+            endingPayoff: "Tutup dengan pelajaran besar/prediksi masa kini atau pertanyaan terbuka yang memicu diskusi cerdas.",
+            pinnedCommentTemplate: "Menurut datamu, ini kesalahan strategi atau faktor nasib yang tak terhindarkan? Tulis pendapatmu 👇",
+            uploadRhythm: "Shorts: 1/hari • Long (>8 mnt): 1–2×/minggu agar kualitas riset & CTR maksimal."
+          };
+        }
+        if (h === "MISTERI" || /misteri|horor|horror|thriller|investigasi|kriminal|konspirasi|malam|mistis|hantu|seram/.test(g)) {
+          return {
+            id: "MYSTERY_HORROR",
+            label: "Misteri / Horor / Investigasi",
+            titlePattern: "Anomali/kejadian janggal (mis. 'Pukul 02.17 CCTV Ini Merekam Sesuatu yang Tak Masuk Akal...')",
+            coldOpenRule: "Mulai detik 0.0 dengan SFX atmosfer + 1 kalimat anomali/fakta paling bikin merinding (NO basa-basi salam).",
+            pacingTarget: "35–55 dtk (Shorts) dengan eskalasi rasa penasaran setiap 6–8 dtk.",
+            endingPayoff: "Tutup 3–5 dtk terakhir dengan reveal/plot twist merinding atau detail yang mengubah arti seluruh cerita.",
+            pinnedCommentTemplate: "Kalau dengar suara seperti itu jam 2 malam, kamu bakal cek keluar atau pura-pura tidur? 👀",
+            uploadRhythm: "1 Short/hari pada jam sepi/malam (19.00–22.00) agar retensi tonton lebih tinggi."
+          };
+        }
+        if (/dakwah|islami|religi|hikmah|tausiyah|ceramah|nasihat|pitutur|renungan|motivasi|filosofi/.test(g) || h === "ISLAMI") {
+          return {
+            id: "DAKWAH_HIKMAH",
+            label: "Dakwah / Kisah Hikmah",
+            titlePattern: "Situasi batin relatable (mis. 'Kenapa Hati Tetap Gelisah Padahal Rezeki Lancar? Ini Jawabannya')",
+            coldOpenRule: "Mulai detik 0.0 langsung dengan konflik batin/pertanyaan jujur yang dirasakan penonton (hindari salam panjang 4 detik pertama).",
+            pacingTarget: "30–50 dtk padat & hangat; tiap kalimat membawa makna baru tanpa muter-muter.",
+            endingPayoff: "Tutup 3–5 dtk terakhir dengan 1 kalimat pengingat yang menancap di hati + ajakan refleksi lembut.",
+            pinnedCommentTemplate: "Pernah ada di fase seperti ini? Semoga Allah tenangkan hati kita semua. Tulis 'Aamiin' atau ceritamu 👇",
+            uploadRhythm: "1–2 Shorts/hari (pagi Subuh & malam), beri jeda antar-upload agar tidak saling kanibal."
+          };
+        }
+        if (/umkm|affiliate|jual|produk|review|kuliner|bisnis\s*kecil|promo|racun|unboxing|skincare|gadget/.test(g) || h === "UMKM") {
+          return {
+            id: "UMKM_AFFILIATE",
+            label: "UMKM / Affiliate / Review",
+            titlePattern: "Masalah pembeli + hasil nyata (mis. 'Nyesel Baru Tahu! Cara Bikin... Tanpa Ribet')",
+            coldOpenRule: "Mulai detik 0.0 langsung tunjukkan masalah yang bikin kesal atau hasil sebelum–sesudah (NO intro logo!).",
+            pacingTarget: "20–40 dtk cepat & fokus pada 1 masalah → 1 solusi → 1 bukti.",
+            endingPayoff: "Tutup dengan perbandingan singkat/kejutan harga atau ajakan pilih varian di komentar.",
+            pinnedCommentTemplate: "Kamu lebih suka versi hemat atau versi premium? Tulis pilihanmu biar kita bahas di video berikutnya 👇",
+            uploadRhythm: "1–2 Shorts/hari dengan variasi hook berbeda agar jangkauan organik stabil."
+          };
+        }
+        if ((/drama|dracin|pengkhianatan|romantis|baper/.test(g)) && !/komedi|comedy|lucu|kocak|guyon|receh|parodi|sketsa/.test(g)) {
+          return {
+            id: "DRAMA_DRACIN",
+            label: "Drama / Dialog / Konflik",
+            titlePattern: "Format POV / emosi langsung tanpa kode EP (mis. 'POV: BARU TAHU SIAPA YANG SELAMA INI...?')",
+            coldOpenRule: "Detik 0.0 langsung kalimat tuduhan/fakta mengejutkan + ekspresi tegang (DILARANG jeda sunyi 0–4 detik!).",
+            pacingTarget: "30–50 dtk penuh eskalasi konflik tanpa kalimat berulang atau filler.",
+            endingPayoff: "Tutup 3–5 dtk terakhir dengan reversal tajam, pengakuan, atau cliffhanger emosional yang jelas.",
+            pinnedCommentTemplate: "Di posisi dia, kamu bakal langsung memaafkan atau pergi? Tulis jawaban jujurmu 👇",
+            uploadRhythm: "1–2 Shorts/hari dengan jeda minimal 6 jam antar-upload."
+          };
+        }
+        if (/komedi|comedy|lucu|kocak|guyon|receh|parodi|sketsa|warung|rumah\s*tangga|suami|istri|mertua|nenek|cucu|tetangga|jawa/.test(g) || h === "ORPS" || h === "JAWA") {
+          return {
+            id: "COMEDY_POV",
+            label: "Komedi / POV / Keluarga",
+            titlePattern: "Format 'POV: ...' atau konflik kocak langsung TANPA EPxxx (mis. 'POV: TOKEN LISTRIK BUNYI JAM 2 MALAM, MALAH SALING TUNJUK!')",
+            coldOpenRule: "DETIK 0.0 LANGSUNG masuk SFX (mis. beep token/pintu terbanting/teriakan kaget) + kalimat konflik pertama! DILARANG jeda sunyi 0–4 detik!",
+            pacingTarget: "30–40 dtk (ideal Shorts outlier 46×–100×); tektokan cepat tanpa pengulangan alasan/dialog!",
+            endingPayoff: "Tutup 3–5 dtk terakhir dengan TWIST / PUNCHLINE tak terduga (mis. ternyata salah objek/meteran tetangga/listrik langsung mati total) — DILARANG menggantung di debat yang sama!",
+            pinnedCommentTemplate: "Kalau kejadian begini di rumahmu, kamu Tim Bapak (cari alasan) atau Tim Ibu (langsung bertindak)? Tag orangnya! 😂👇",
+            uploadRhythm: "1–2 Shorts/hari untuk channel baru (beri jeda 6–12 jam agar tiap video dapat ruang dorong algoritma!)."
+          };
+        }
+        if (/konflik|keluarga/.test(g) || f === "DIALOGUE") {
+          return {
+            id: "DRAMA_DRACIN",
+            label: "Drama / Dialog / Konflik",
+            titlePattern: "Format POV / emosi langsung tanpa kode EP (mis. 'POV: BARU TAHU SIAPA YANG SELAMA INI...?')",
+            coldOpenRule: "Detik 0.0 langsung kalimat tuduhan/fakta mengejutkan + ekspresi tegang (DILARANG jeda sunyi 0–4 detik!).",
+            pacingTarget: "30–50 dtk penuh eskalasi konflik tanpa kalimat berulang atau filler.",
+            endingPayoff: "Tutup 3–5 dtk terakhir dengan reversal tajam, pengakuan, atau cliffhanger emosional yang jelas.",
+            pinnedCommentTemplate: "Di posisi dia, kamu bakal langsung memaafkan atau pergi? Tulis jawaban jujurmu 👇",
+            uploadRhythm: "1–2 Shorts/hari dengan jeda minimal 6 jam antar-upload."
+          };
+        }
+        return {
+          id: "DEFAULT",
+          label: "Standar Outlier Universal",
+          titlePattern: "Hook situasi/rasa penasaran langsung TANPA kode EP di depan (EPxxx cukup di akhir deskripsi bila perlu)",
+          coldOpenRule: "Detik 0.0 langsung mulai aksi, SFX, atau kalimat hook tajam (tanpa jeda sunyi 0–4 detik / intro basa-basi).",
+          pacingTarget: "30–45 dtk (Shorts) padat, nol pengulangan dialog/ide di tengah video.",
+          endingPayoff: "Tutup 3–5 dtk terakhir dengan payoff/twist/kesimpulan tajam agar penonton puas & menonton ulang.",
+          pinnedCommentTemplate: "Setuju atau nggak sama akhirnya? Ceritakan pengalamanmu di kolom komentar 👇",
+          uploadRhythm: "1–2 Shorts/hari agar channel baru tidak saling kanibal impresi."
+        };
+      }
+
+      async function generateSeoPackForVideo(title, synopsis, ctx = {}) {
         const mod = getModestyObj();
         const tksOn = !!getJawaPro().tksNjRules;
+        const pb = getNicheOutlierPlaybook(
+          ctx.genre || state.videoGenre.name,
+          ctx.houseId || state.activeHouse,
+          ctx.format || state.videoFormat
+        );
+        const cleanTitle = cleanViralTitleNoEpPrefix(title);
         const tksCaptionRule = tksOn
           ? "\nATURAN CAPTION & HASHTAG NJ (WAJIB): Gunakan sapaan 'Lur', TANPA dalil Al-Qur'an/hadits (pakai pepatah Jawa saja), maksimal 6 hashtag, WAJIB ada #FBreels, DILARANG #TKS, DILARANG hashtag kode episode (seperti #NJ014), DILARANG hashtag dalil."
           : "";
+        const outlierSeoRule = `\nATURAN PACKAGING OUTLIER (${pb.label} — WAJIB):
+- DILARANG mengawali viralTitles dengan kode episode seperti 'EP026:', 'EP 1:', 'Episode 4:', 'Part 1:', atau '#NJ014' karena penonton baru enggan klik! Letakkan kode episode (jika ada) hanya di bagian paling akhir deskripsi.
+- Pola Judul Wajib: ${pb.titlePattern}.
+- Buat 'pinnedComment' (1–2 kalimat alami) untuk disematkan saat rilis agar memicu komentar, debat ringan, atau tag keluarga/teman.
+- Buat 'uploadRhythmTip' singkat (1 kalimat praktis, rujukan: ${pb.uploadRhythm}).`;
         const res = await callGeminiJson(
-          `Buatkan paket produksi SEO, Thumbnail, Gambar Hero Episode & Arahan Suara (Bahasa Indonesia + prompt visual EN).\nJudul: ${title}\nSinopsis: ${synopsis}\nGenre: ${state.videoGenre.name}\nGaya Visual: ${state.videoVisualStyle.name} (${state.videoVisualStyle.suffix})\nRasio: ${state.videoRatio}${getEffectiveModestyDirective() ? `\nAturan visual wajib: ${getEffectiveModestyDirective()}` : "\nMode Alam/Netral: tanpa instruksi busana karakter."}${tksCaptionRule}`,
+          `Buatkan paket produksi SEO, Thumbnail, Gambar Hero Episode, Komentar Sematan & Arahan Suara (Bahasa Indonesia + prompt visual EN).\nJudul: ${cleanTitle}\nSinopsis: ${synopsis}\nGenre: ${ctx.genre || state.videoGenre.name}\nGaya Visual: ${state.videoVisualStyle.name} (${state.videoVisualStyle.suffix})\nRasio: ${state.videoRatio}${getEffectiveModestyDirective() ? `\nAturan visual wajib: ${getEffectiveModestyDirective()}` : "\nMode Alam/Netral: tanpa instruksi busana karakter."}${tksCaptionRule}${outlierSeoRule}`,
           {
             type: "OBJECT",
             properties: {
               viralTitles: { type: "ARRAY", items: { type: "STRING" } },
               description: { type: "STRING" },
               hashtags: { type: "ARRAY", items: { type: "STRING" } },
+              pinnedComment: { type: "STRING" },
+              uploadRhythmTip: { type: "STRING" },
               thumbnailPromptEn: { type: "STRING" },
               heroImagePromptEn: { type: "STRING" },
               voiceDirectionPrompt: { type: "STRING" }
             },
-            required: ["viralTitles", "description", "hashtags", "thumbnailPromptEn"]
+            required: ["viralTitles", "description", "hashtags", "pinnedComment", "thumbnailPromptEn"]
           }
         );
-        if (tksOn && res && typeof res === "object") {
-          res.hashtags = enforceTksHashtagRules(res.hashtags, title);
+        if (res && typeof res === "object") {
+          if (Array.isArray(res.viralTitles)) {
+            res.viralTitles = res.viralTitles.map(cleanViralTitleNoEpPrefix).filter(Boolean);
+          }
+          if (!String(res.pinnedComment || "").trim()) {
+            res.pinnedComment = pb.pinnedCommentTemplate;
+          }
+          if (!String(res.uploadRhythmTip || "").trim()) {
+            res.uploadRhythmTip = pb.uploadRhythm;
+          }
+          res.outlierPlaybook = {
+            id: pb.id,
+            label: pb.label,
+            titlePattern: pb.titlePattern,
+            pacingTarget: pb.pacingTarget,
+            uploadRhythm: pb.uploadRhythm
+          };
+          if (tksOn) {
+            res.hashtags = enforceTksHashtagRules(res.hashtags, cleanTitle);
+          }
         }
         return res;
       }
@@ -6937,7 +7104,7 @@
 
           renderLoading(box, "Menyusun paket SEO & Prompt Thumbnail YouTube...");
           let seoPack = null;
-          try { seoPack = await generateSeoPackForVideo(concept.title, concept.synopsis); } catch { seoPack = null; }
+          try { seoPack = await generateSeoPackForVideo(concept.title, concept.synopsis, { genre: concept.genre, houseId: state.activeHouse, format: "DIALOGUE" }); } catch { seoPack = null; }
 
           state.currentStoryboard = {
             title: concept.title,
@@ -7099,11 +7266,16 @@
             const continuityRulesBlock = isAmbientRun
               ? ""
               : `\nATURAN KONTINUITAS & LOGIKA DIALOG (WAJIB DIPATUHI):\n- SEBAB-AKIBAT: Setiap baris balasan WAJIB menanggapi langsung kalimat sebelumnya (DILARANG membalas tuduhan/fakta yang belum diucapkan!).\n- TRANSISI TOPIK: Jika muncul benda/topik baru (mis. uang kembalian), WAJIB dikaitkan ke tujuan utama scene sebelumnya (mis. saat mengubek sofa mencari remot).\n- WAKTU & LOKASI KONSISTEN: DILARANG kontradiktif dengan scene sebelumnya (mis. "baru tadi pegang" ≠ "tadi malam taruh di meja makan").\n- KATA GANTI KONSISTEN: Kunci gaya sebut per tokoh (jika menyebut diri "Bapak/Mak", jangan campur dengan "-ku/aku/saya").\n- VARIASI EMOSI: Jangan ulang label emotion yang sama persis pada 2 scene berurutan.`;
+            const outlierPb = getNicheOutlierPlaybook(state.videoGenre.name, state.activeHouse, state.videoFormat);
+            const totalEstSec = totalScenes * lockedDur;
+            const outlierRetentionBlock = isAmbientRun
+              ? ""
+              : `\nATURAN RETENSI OUTLIER (${outlierPb.label} — WAJIB):${startNum === 1 ? `\n- COLD OPEN 0.0 DETIK (Scene 1): ${outlierPb.coldOpenRule} DILARANG jeda sunyi 0–4 detik pertama atau sapaan basa-basi ('Halo guys', 'Jadi gini', 'Assalamualaikum')!` : ""}${endNum === totalScenes ? `\n- PAYOFF / TWIST AKHIR (Scene ${totalScenes}): ${outlierPb.endingPayoff}` : ""}\n- ANTI-ECHO & ANTI-PARAPHRASE: DILARANG mengulang kalimat, alasan, atau argumen yang sama dari scene sebelumnya (penyebab drop retensi di tengah video!).\n- TARGET PACING: ${outlierPb.pacingTarget}${totalEstSec > 42 && (outlierPb.id === "COMEDY_POV" || outlierPb.id === "EXTREME_WEIRD") ? ` (Durasi total ${totalEstSec} dtk cukup panjang — pastikan tiap scene membawa eskalasi BARU yang makin lucu/tegang tanpa muter-muter!)` : ""}`;
             const continuity = isAmbientRun
               ? (allScenes.length ? `Lanjutkan atmosfer & pencahayaan dari Scene ${allScenes[allScenes.length - 1].sceneNumber} secara harmonis, dengan sudut kamera atau jarak makro berbeda namun warna & cuaca seragam agar cocok di-crossfade.` : `Buka dengan komposisi alam paling menenangkan & jernih (tripod stabil, gerak air/hujan langsung terasa di detik 0).`)
               : (allScenes.length
-                ? `Adegan sebelumnya berakhir pada: "${allScenes[allScenes.length - 1].dialogue.slice(0, 140)}". ${isLiveSpeechRun ? "Lanjutkan kalimat ceramah/orasi secara langsung & menyambung (JANGAN mengulang salam atau pembukaan baru!)." : "Lanjutkan konflik/cerita ke beat BARU secara mulus & logis."}${storyLedgerBlock}${usedDialogBlock}${continuityRulesBlock}`
-                : `${hookContext ? `Buka dengan hook/konteks berikut: "${hookContext}".` : `Buka dengan hook ${lockedDur} detik pertama yang kuat.`}${continuityRulesBlock}`);
+                ? `Adegan sebelumnya berakhir pada: "${allScenes[allScenes.length - 1].dialogue.slice(0, 140)}". ${isLiveSpeechRun ? "Lanjutkan kalimat ceramah/orasi secara langsung & menyambung (JANGAN mengulang salam atau pembukaan baru!)." : "Lanjutkan konflik/cerita ke beat BARU secara mulus & logis."}${storyLedgerBlock}${usedDialogBlock}${continuityRulesBlock}${outlierRetentionBlock}`
+                : `${hookContext ? `Buka dengan hook/konteks berikut: "${hookContext}".` : `Buka dengan hook detik 0.0 yang langsung menusuk (tanpa jeda sunyi 0–4 dtk!).`}${continuityRulesBlock}${outlierRetentionBlock}`);
             const dirProf = getDirectorProfileObj();
             const jawaDirectiveTxt = isAmbientRun ? "" : buildJawaProDirectiveBlock();
             const brandDirectiveTxt = isAmbientRun ? "" : buildBrandDirectiveBlock();
@@ -7263,7 +7435,7 @@
           if (!isAmbientRun) {
             if (state.textFallback?.parallelSafe !== false && isBroadcastContextActive()) {
               const [seoRes, cueRes] = await Promise.allSettled([
-                generateSeoPackForVideo(meta.title, meta.synopsis),
+                generateSeoPackForVideo(meta.title, meta.synopsis, { genre: state.videoGenre.name, houseId: state.activeHouse, format: state.videoFormat }),
                 callTextAiUnified({
                   sysText: "Balas ringkas 1 baris saja tanpa tanda kutip.",
                   userPrompt: `Buat 1 teks Lower-Third & judul singkat LED videotron (maks 7 kata) untuk siaran "${meta.title}" (${getBroadcastModeObj().label}).`,
@@ -7274,7 +7446,7 @@
               parallelBroadcastCue = cueRes.status === "fulfilled" ? String(cueRes.value?.text || "").trim().replace(/^["“”]+|["“”]+$/g, "") : null;
               if (parallelBroadcastCue) logDiag(`Parallel LIGHT OK (Lower-Third/LED): ${parallelBroadcastCue}`, "ok");
             } else {
-              try { seoPack = await generateSeoPackForVideo(meta.title, meta.synopsis); } catch { seoPack = null; }
+              try { seoPack = await generateSeoPackForVideo(meta.title, meta.synopsis, { genre: state.videoGenre.name, houseId: state.activeHouse, format: state.videoFormat }); } catch { seoPack = null; }
             }
           }
           const broadcastMeta = (!isAmbientRun && isBroadcastContextActive()) ? {
@@ -8821,17 +8993,21 @@
           ].join("\n") || "(tidak ada petunjuk lokal otomatis)";
 
           const isComedy = isComedyDialogueContext(sb);
-          const prompt = `Kamu adalah Script Doctor profesional (Editor Dialog Serial/Video Pendek Indonesia).
-TUGAS: Audit dan perbaiki HANYA teks dialog & label emosi agar cerita 100% LOGIS, MENGALIR, dan NATURAL (JANGAN ubah jumlah scene, nama tokoh, atau objek utama cerita!).
-Judul: "${sb.title || ""}" | Genre: "${sb.genre || ""}" | Gaya: ${isComedy ? "KOMEDI / NATURAL TEKTOKAN" : "DRAMA / STORYTELLING NATURAL"}
+          const docPb = getNicheOutlierPlaybook(sb.genre || "", sb.houseId || state.activeHouse, sb.format || "");
+          const prompt = `Kamu adalah Script Doctor profesional (Editor Dialog & Retensi Outlier YouTube Indonesia).
+TUGAS: Audit dan perbaiki HANYA teks dialog & label emosi agar cerita 100% LOGIS, MENGALIR, NATURAL, dan TAHAN RETENSI (JANGAN ubah jumlah scene, nama tokoh, atau objek utama cerita!).
+Judul: "${sb.title || ""}" | Genre: "${sb.genre || ""}" | Niche: ${docPb.label} | Gaya: ${isComedy ? "KOMEDI / NATURAL TEKTOKAN" : "DRAMA / STORYTELLING NATURAL"}
 
-CHECKLIST WAJIB (6 POIN):
+CHECKLIST WAJIB (9 POIN):
 1. Lompat topik/transisi: tiap scene wajib terhubung ke tujuan utama (mis. jika menemukan benda lain saat mencari remot, sebut transisinya!).
 2. Respons tidak nyambung / tuduhan fiktif: balasan WAJIB menjawab kalimat tepat sebelumnya (mis. jangan bilang "jangan nuduh!" kalau tidak ada tuduhan).
 3. Kontradiksi waktu & lokasi: konsisten dari Scene 1 sampai akhir (mis. "baru tadi pegang" ≠ "tadi malam taruh di meja makan").
 4. Konsistensi kata ganti per tokoh: jangan campur "Bapak/Mak" dengan "-ku/aku/saya" pada tokoh yang sama tanpa alasan.
 5. Variasi emosi/acting: dilarang mengulang label emotion yang sama pada 2 scene berurutan atau berlebihan (buat hidup & spesifik).
 6. Durasi pas: tiap scene ±1.8–2.5 kata per detik durationSec, bahasa lisan cair & alami.
+7. Cold Open 0.0 detik (Scene 1): WAJIB tanpa jeda sunyi/intro lambat/salam basa-basi di 0–4 detik pertama. Terapkan: ${docPb.coldOpenRule}
+8. Anti-Duplikat & Anti-Echo (SEMUA scene): jika ada kalimat yang mengulang atau memparafrase alasan/argumen dari scene lain (termasuk petunjuk [Duplikat ...]), WAJIB tulis ulang menjadi beat baru yang memajukan cerita!
+9. Payoff / Twist Akhir (Scene terakhir): 3–5 detik terakhir WAJIB tuntas dengan kejutan/punchline/takeaway tajam — DILARANG berakhir menggantung dalam debat yang sama! Terapkan: ${docPb.endingPayoff}
 
 PETUNJUK OTOMATIS LOKAL:
 ${clueLines}
@@ -13280,11 +13456,15 @@ INSTRUKSI KELUARAN:
           ...(sb.dracinConcept.blocks || []).map(b => `Blok ${b.blockCode} (${b.label}): ${b.summary}`),
           `Poster 9:16 Prompt (EN): ${sb.dracinConcept.posterPrompt9x16}`, ""
         ] : [];
+        const seoPb = getNicheOutlierPlaybook(sb.genre || "", sb.houseId || state.activeHouse, sb.format || "");
         const seo = sb.seoPack ? [
-          "=== PAKET SEO YOUTUBE ===",
-          "Alternatif Judul:", ...(sb.seoPack.viralTitles || []).map(t => `- ${t}`),
+          `=== PAKET SEO & OUTLIER YOUTUBE (${seoPb.label}) ===`,
+          "Alternatif Judul Viral (Tanpa Kode EP di Depan):", ...(sb.seoPack.viralTitles || []).map(t => `- ${cleanViralTitleNoEpPrefix(t)}`),
           `Deskripsi: ${sb.seoPack.description}`,
-          `Hashtags: ${(sb.seoPack.hashtags || []).join(" ")}`, ""
+          `Hashtags: ${(sb.seoPack.hashtags || []).join(" ")}`,
+          `Komentar Sematan (Pinned Comment): ${sb.seoPack.pinnedComment || seoPb.pinnedCommentTemplate}`,
+          `Ritme Upload Disarankan: ${sb.seoPack.uploadRhythmTip || seoPb.uploadRhythm}`,
+          `Standar Pacing Niche: ${seoPb.pacingTarget}`, ""
         ] : [];
         return [
           `${sb.title} (${sb.genre} • ${sb.durationLabel || ""} • ${sb.visualStyleName || ""} • ${sb.ratio})`,
@@ -14668,23 +14848,39 @@ INSTRUKSI KELUARAN:
           ));
         }
 
-        // YouTube SEO & Thumbnail Pack
+        // YouTube SEO, Outlier Packaging & Thumbnail Pack
         if (sb.seoPack) {
           const sp = sb.seoPack;
+          const spPb = getNicheOutlierPlaybook(sb.genre || "", sb.houseId || state.activeHouse, sb.format || "");
+          const cleanTitles = (sp.viralTitles || []).map(cleanViralTitleNoEpPrefix).filter(Boolean);
+          const pinnedText = String(sp.pinnedComment || "").trim() || spPb.pinnedCommentTemplate;
+          const rhythmText = String(sp.uploadRhythmTip || "").trim() || spPb.uploadRhythm;
           nodes.push(el("div", { className: "card" },
             el("div", { className: "idea-head" },
-              el("span", { className: "badge accent", text: "🚀 Paket SEO & Thumbnail YouTube" }),
+              el("span", { className: "badge accent", text: `🚀 Paket SEO & Outlier • ${spPb.label}` }),
               el("button", { className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 9px;font-size:11.5px", text: "Salin Deskripsi", onClick: () => copyText(`${sp.description}\n\n${(sp.hashtags || []).join(" ")}`) })
             ),
+            el("div", { style: "background:rgba(158,116,39,0.08);border:1px solid rgba(158,116,39,0.25);border-radius:10px;padding:7px 10px;font-size:11.5px;line-height:1.45;display:flex;flex-direction:column;gap:2px" },
+              el("strong", { text: `📊 Standar Outlier ${spPb.label} (Bebas Kode EP di Depan)` }),
+              el("span", { text: `⏱ Pacing: ${spPb.pacingTarget}` }),
+              el("span", { text: `📅 Ritme Upload: ${rhythmText}` })
+            ),
             el("div", { style: "display:flex;flex-direction:column;gap:5px" },
-              el("div", { className: "quote-label", text: `${(sp.viralTitles || []).length || 3} ALTERNATIF JUDUL VIRAL (KLIK UNTUK PAKAI)` }),
-              ...(sp.viralTitles || []).map(vt => el("button", {
+              el("div", { className: "quote-label", text: `${cleanTitles.length || 3} ALTERNATIF JUDUL VIRAL TANPA KODE EP (KLIK UNTUK PAKAI)` }),
+              ...cleanTitles.map(vt => el("button", {
                 className: "btn-outline", type: "button", style: "justify-content:flex-start;text-align:left;font-size:12.5px;padding:7px 10px", text: `• ${vt}`,
                 onClick: () => { sb.title = vt; renderStoryboardUI(); showToast("Judul diperbarui!"); }
               }))
             ),
             el("div", { style: "font-size:13px;line-height:1.5;white-space:pre-wrap", text: sp.description }),
             el("div", { style: "font-size:12.5px;color:var(--secondary);font-weight:600", text: (sp.hashtags || []).join(" ") }),
+            el("div", { style: "background:var(--surface-low);border:1px solid var(--outline-variant);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:5px" },
+              el("div", { className: "idea-head" },
+                el("span", { className: "quote-label", style: "color:var(--primary)", text: "💬 Komentar Sematan (Pinned Comment — Pancing Komentar/Share)" }),
+                el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Salin", onClick: () => copyText(pinnedText, "Komentar sematan disalin!") })
+              ),
+              el("div", { style: "font-size:12.5px;line-height:1.45", text: pinnedText })
+            ),
             el("div", {},
               el("div", { className: "idea-head" },
                 el("span", { className: "quote-label", style: "color:var(--tertiary)", text: "Prompt Thumbnail YouTube (EN)" }),

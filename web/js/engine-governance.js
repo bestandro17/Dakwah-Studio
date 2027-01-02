@@ -726,10 +726,56 @@
       else { score += 0; issues.push("Nama karakter dari Character Bible belum muncul."); }
     }
 
+    // 6. YouTube Outlier Retention Penalties (v2.70.0 — 0 token)
+    let dupCount = 0;
+    let maxDupPct = 0;
+    const stopDup = new Set(["yang", "dan", "ini", "itu", "aja", "kok", "sih", "lah", "kan", "ya", "deh", "dong", "loh", "nih", "tuh", "apa", "sudah", "belum", "tidak", "bukan", "jadi", "kalau", "tapi", "sama", "untuk", "dari", "pada"]);
+    const normLines = lineRows.map((rawLine) => {
+      const spoken = rawLine
+        .replace(/^[-•*]\s+/, "")
+        .replace(/^[\[(]?\d+(?:\.\d+)?\s*[–\-]\s*\d+(?:\.\d+)?\s*(?:s|dtk|detik|seconds?)?[\])]?\s*:?\s*/i, "")
+        .replace(/^[^:]{1,36}:\s*/, "")
+        .replace(/^\([^)]*\)\s*/, "")
+        .trim();
+      const norm = spoken.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      const tokens = norm.split(/\s+/).filter((w) => w.length >= 2 && !stopDup.has(w));
+      return { spoken, norm, tokens: new Set(tokens) };
+    }).filter((x) => x.norm.length >= 12);
+    for (let i = 0; i < normLines.length; i++) {
+      for (let j = i + 1; j < normLines.length; j++) {
+        const a = normLines[i], b = normLines[j];
+        let sim = 0;
+        if (a.norm === b.norm) sim = 1;
+        else if (a.tokens.size >= 4 && b.tokens.size >= 4) {
+          let inter = 0;
+          a.tokens.forEach((t) => { if (b.tokens.has(t)) inter++; });
+          sim = inter / (a.tokens.size + b.tokens.size - inter);
+        }
+        if (sim >= 0.72) {
+          dupCount++;
+          maxDupPct = Math.max(maxDupPct, Math.round(sim * 100));
+        }
+      }
+    }
+    if (dupCount > 0) {
+      score -= 15;
+      issues.push(`Ada ${dupCount} dialog berulang/duplikat (${maxDupPct}% mirip) — rawan drop retensi tengah video!`);
+      tips.push("Hapus atau ganti kalimat yang berulang menjadi eskalasi konflik/twist baru.");
+    }
+
+    let weakIntro = false;
+    const firstSpoken = normLines[0]?.spoken || "";
+    if (totalDur <= 65 && firstSpoken && /^(halo|hai|hello|hi|assalamu|selamat\s+(?:pagi|siang|sore|malam)|jadi\s+gini|suatu\s+hari|oke\s+guys|teman[\s-]?teman)\b/i.test(firstSpoken)) {
+      weakIntro = true;
+      score -= 8;
+      issues.push("Pembuka lambat/salam datar di detik 0–4 — penonton baru rawan swipe!");
+      tips.push("Mulai detik 0.0 langsung dengan suara SFX, konflik, atau kalimat hook tajam.");
+    }
+
     score = Math.min(100, Math.max(0, score));
     const grade = score >= 88 ? "A" : score >= 75 ? "B" : score >= 60 ? "C" : "D";
     const level = score >= 78 ? "ok" : score >= 58 ? "warn" : "bad";
-    return { score, grade, level, turns, timing, issues, tips };
+    return { score, grade, level, turns, timing, dupCount, weakIntro, issues, tips };
   }
 
   function runContinuityCheck(proj, ep, work) {
@@ -2154,16 +2200,39 @@
       qcList
     ));
 
-    // YouTube Shorts Publish Pack
-    const pTitle = el("input", { type: "text", className: "gov-input", placeholder: "Judul YouTube Shorts (≤60 karakter)", value: work.publishPack?.ytTitle || "", onChange: (e) => { work.publishPack.ytTitle = e.target.value; scheduleSave(); } });
-    const pDesc = el("textarea", { className: "gov-textarea", rows: 2, placeholder: "Deskripsi singkat + pesan utama", value: work.publishPack?.ytDesc || "", onChange: (e) => { work.publishPack.ytDesc = e.target.value; scheduleSave(); } });
+    // YouTube Shorts Publish Pack (v2.70.0 — Outlier Packaging & Pinned Comment)
+    const epPrefixWarn = el("div", { className: "gov-inline-alert gov-st-warn", style: "display:none;font-size:11.5px" });
+    const updateTitleWarn = (val) => {
+      const hasEp = /^(?:ep(?:isode)?\.?|eps\.?|part|orps)\s*#?\d+/i.test(String(val || "").trim());
+      epPrefixWarn.style.display = hasEp ? "" : "none";
+      if (hasEp) epPrefixWarn.textContent = "⚠ Hindari kode EPxxx di awal judul Shorts! Penonton baru cenderung menganggap harus nonton episode sebelumnya. Gunakan format 'POV: ...' atau konflik langsung.";
+    };
+    const pTitle = el("input", { type: "text", className: "gov-input", placeholder: "Judul Viral Shorts (tanpa EPxxx di depan, mis. POV: ... • ≤60 karakter)", value: work.publishPack?.ytTitle || "", onInput: (e) => { updateTitleWarn(e.target.value); }, onChange: (e) => { work.publishPack.ytTitle = e.target.value; updateTitleWarn(e.target.value); scheduleSave(); } });
+    updateTitleWarn(pTitle.value);
+    const pDesc = el("textarea", { className: "gov-textarea", rows: 2, placeholder: "Deskripsi singkat + pesan utama (kode episode cukup taruh di akhir)", value: work.publishPack?.ytDesc || "", onChange: (e) => { work.publishPack.ytDesc = e.target.value; scheduleSave(); } });
     const pTags = el("input", { type: "text", className: "gov-input", placeholder: "#ORPS #ObrolanRecehPesanSerius #KomediIslami", value: work.publishPack?.tags || "", onChange: (e) => { work.publishPack.tags = e.target.value; scheduleSave(); } });
+    const pPinned = el("textarea", { className: "gov-textarea", rows: 2, placeholder: "💬 Komentar Sematan (Pinned Comment) pemicu komentar/tag teman (wajib dipasang saat rilis!)", value: work.publishPack?.pinnedComment || "", onChange: (e) => { work.publishPack.pinnedComment = e.target.value; scheduleSave(); } });
     const pUrl = el("input", { type: "url", className: "gov-input", placeholder: "URL Video Tayang (jika sudah upload)", value: work.publishPack?.url || "", onChange: (e) => { work.publishPack.url = e.target.value; scheduleSave(); } });
 
     wrap.appendChild(el("details", { className: "quota-details" },
-      el("summary", { text: "📺 Paket Publikasi YouTube Shorts & Laporan 11-Bagian" }),
+      el("summary", { text: "📺 Paket Publikasi YouTube Shorts, Pinned Comment & Laporan 11-Bagian" }),
       el("div", { className: "gov-stack", style: "margin-top:8px" },
-        pTitle, pDesc, pTags, pUrl,
+        pTitle, epPrefixWarn, pDesc, pTags, pPinned,
+        el("div", { className: "gov-row-wrap" },
+          el("button", { className: "btn-outline gov-btn-sm", type: "button", text: "💡 Saran Pinned Comment", onClick: () => {
+            const cNames = (proj?.characters || []).map((c) => c.name).filter(Boolean);
+            const sug = cNames.length >= 2
+              ? `Kalau kejadian "${ep.title || "ini"}" di rumahmu, kamu Tim ${cNames[0]} atau Tim ${cNames[1]}? Tag orangnya di komentar! 😂👇`
+              : `Pernah mengalami situasi "${ep.title || "seperti ini"}"? Tulis ceritamu di komentar atau tag teman yang cocok! 👇`;
+            work.publishPack.pinnedComment = sug;
+            pPinned.value = sug;
+            scheduleSave();
+            toast("✓ Saran komentar sematan siap!");
+          } }),
+          el("button", { className: "btn-outline gov-btn-sm", type: "button", text: "📋 Salin Pinned Comment", onClick: () => copyText(pPinned.value || work.publishPack?.pinnedComment || "", "Komentar sematan disalin!") })
+        ),
+        pUrl,
+        el("div", { className: "gov-sub", text: "📅 Ritme upload channel baru: beri jeda 6–12 jam (1–2 Shorts/hari) agar tiap video mendapat dorongan algoritma sendiri." }),
         el("div", { className: "gov-row-wrap" },
           el("button", { className: "btn-outline gov-btn-sm", type: "button", text: "📋 Salin Laporan 11-Bagian", onClick: () => copyText(buildProductionReport(proj, ep, work), "Laporan 11-bagian disalin!") }),
           el("button", { className: "btn-outline gov-btn-sm", type: "button", text: "⬇ Unduh Markdown (.md)", onClick: () => downloadText(`${ep.code}_laporan_produksi.md`, buildProductionReport(proj, ep, work), "text/markdown;charset=utf-8") }),
