@@ -121,6 +121,10 @@
         })(),
         modestyLastSource: "",
         imageEngine: localStorage.getItem(STORAGE_KEYS.IMAGE_ENGINE) || "CLOUDFLARE_WORKER",
+        flowPromptMode: (() => {
+          const saved = (localStorage.getItem(STORAGE_KEYS.FLOW_PROMPT_MODE) || "").trim().toUpperCase();
+          return ["OMNI_SAFE", "SILENT_FLOW", "FULL_SPEC"].includes(saved) ? saved : "OMNI_SAFE";
+        })(),
         cfWorkersText: localStorage.getItem(STORAGE_KEYS.CF_WORKERS) || "",
         cfFluxModel: (() => {
           const saved = (localStorage.getItem(STORAGE_KEYS.CF_FLUX_MODEL) || "").trim();
@@ -7940,8 +7944,104 @@
         });
         return lines.join("\n").trim();
       }
-      function buildFlowMasterPromptForScene(sb, rawScene) {
+      // v2.72.0 — Google Flow Omni Flash Audio-Safe Helpers (0 extra token, 100% free)
+      function getFlowPromptMode() {
+        const m = String(state.flowPromptMode || "OMNI_SAFE").toUpperCase();
+        return ["OMNI_SAFE", "SILENT_FLOW", "FULL_SPEC"].includes(m) ? m : "OMNI_SAFE";
+      }
+
+      function setFlowPromptMode(mode, rerender = true) {
+        const next = ["OMNI_SAFE", "SILENT_FLOW", "FULL_SPEC"].includes(String(mode || "").toUpperCase())
+          ? String(mode).toUpperCase()
+          : "OMNI_SAFE";
+        state.flowPromptMode = next;
+        if (STORAGE_KEYS.FLOW_PROMPT_MODE) safeSetStorage(STORAGE_KEYS.FLOW_PROMPT_MODE, next);
+        if (rerender) {
+          if (typeof renderGlobalProdControls === "function") renderGlobalProdControls();
+          if (typeof renderStoryboardUI === "function" && state.currentStoryboard) renderStoryboardUI();
+        }
+      }
+
+      function sanitizeFlowAudioCue(rawCue = "") {
+        const txt = String(rawCue || "").replace(/\s+/g, " ").trim();
+        if (!txt) return "";
+        const cleaned = txt
+          .replace(/(?:^|[\s,])[-+]?\d+\s*dB\b/gi, "")
+          .replace(/~?\d+\s*ms\b/gi, "")
+          .replace(/\b(loud|piercing|shrill|screaming|shouting|yelling|hysterical|ear-splitting|blaring|deafening)\b/gi, "soft")
+          .replace(/\b(beep(ing)?|alarm|siren|klaxon|buzzer|horn|gunshot|explosion|blast|gunfire|crash)\b/gi, "subtle ambient sound")
+          .replace(/\b(nyaring|melengking|teriak(an)?|bentak(an)?|jerit(an)?|ledakan|sirine|klakson|tembakan)\b/gi, "soft ambient sound")
+          .replace(/(?:\bsoft\s+)+/gi, "soft ")
+          .replace(/(?:\bsubtle ambient sound\s*)+/gi, "subtle ambient sound ")
+          .replace(/(?:\bsoft ambient sound\s*)+/gi, "soft ambient sound ")
+          .replace(/\s*[-~–—]+\s*(?=,|$)/g, "")
+          .replace(/\s*,\s*,+/g, ", ")
+          .replace(/^[\s,;:~–—-]+|[\s,;:~–—-]+$/g, "")
+          .replace(/\s{2,}/g, " ")
+          .trim()
+          .slice(0, 90);
+        // If cue still contains Indonesian/mixed words around generic sound fallback, return a crisp pure-EN ambience cue
+        if (/subtle ambient sound|soft ambient sound/i.test(cleaned) && /\b(meteran|listrik|suara|latar|lembut|pintu|gelap|kamar|rumah|warung)\b/i.test(cleaned)) {
+          return "quiet indoor room tone";
+        }
+        return cleaned;
+      }
+
+      function simplifyFlowEmotionHint(rawEmotion = "") {
+        const e = String(rawEmotion || "").trim().toLowerCase();
+        if (!e) return "";
+        if (/deadpan|datar|sarkas|dingin|dry/.test(e)) return "dryly";
+        if (/panik|panic|kaget|shock|surpris|terkejut|nyamber/.test(e)) return "surprised";
+        if (/bingung|bengong|polos|heran|confused|puzzled/.test(e)) return "puzzled";
+        if (/ngotot|tegas|percaya diri|firm|confident|serius|serious/.test(e)) return "firmly";
+        if (/kesal|marah|jengkel|angry|annoyed|nggerutu/.test(e)) return "exasperated";
+        if (/malu|kikuk|canggung|awkward|shy/.test(e)) return "sheepishly";
+        if (/senang|ceria|gembira|cheerful|happy|jahil|nyengir|playful/.test(e)) return "cheerfully";
+        if (/sedih|haru|tulus|warm|sincere|sad|tender/.test(e)) return "warmly";
+        if (/bisik|pelan|whisper|quiet|tenang|calm|santai/.test(e)) return "calmly";
+        // Only keep clean short ASCII English word hints so Flow doesn't choke on mixed slang
+        const ascii = e.replace(/[^a-z\s]/g, "").trim();
+        if (ascii && ascii.split(/\s+/).length <= 2 && /^(calm|warm|playful|serious|sad|happy|urgent|gentle|bright|tired|proud|nervous|dry|soft)$/i.test(ascii)) {
+          return ascii;
+        }
+        return "";
+      }
+
+      function assessFlowAudioRisk(sb, rawScene) {
         const s = ensureSceneMeta(rawScene);
+        const isAmbientSb = sb?.format === "PURE_AMBIENT" || sb?.directorProfile === "NATURE_SLOW" || !!sb?.ambientMeta?.isAmbient;
+        if (isAmbientSb || !s.options.voiceOver) return { level: "LOW", reasons: [] };
+        const dur = Math.max(3, Number(s.durationSec) || 10);
+        const rawTurns = Array.isArray(s.dialogueLines) && s.dialogueLines.length
+          ? s.dialogueLines
+          : (s.dialogue ? [{ speaker: s.speaker, line: s.dialogue }] : []);
+        const validTurns = rawTurns.filter(t => String(t?.line || "").trim().length > 0);
+        const uniqSpeakers = new Set(validTurns.map(t => String(t?.speaker || s.speaker || "").trim().toLowerCase()).filter(Boolean)).size;
+        const reasons = [];
+        if (validTurns.length >= 4 && dur <= 12) {
+          reasons.push(`${validTurns.length} giliran dialog dalam ${dur} dtk (padat → Omni Flash sering gagal audio)`);
+        } else if (validTurns.length >= 6 && dur <= 20) {
+          reasons.push(`${validTurns.length} giliran dialog dalam ${dur} dtk terlalu rapat untuk audio native`);
+        }
+        if (uniqSpeakers >= 3) {
+          reasons.push(`${uniqSpeakers} pembicara berbeda dalam 1 klip pendek`);
+        }
+        const cueHay = `${s.sfxCue || ""} ${rawTurns.map(t => t?.emotion || "").join(" ")}`;
+        if (/\b(beep|alarm|siren|klaxon|screaming|shouting|yelling|gunshot|explosion|nyaring|melengking|teriak|ledakan|sirine|jerit)\b/i.test(cueHay)) {
+          reasons.push("Ada SFX/emosi keras (beep/alarm/nyaring/teriak) yang memicu filter audio (sudah dilunakkan otomatis)");
+        }
+        const totalWords = validTurns.reduce((sum, t) => sum + String(t?.line || "").trim().split(/\s+/).filter(Boolean).length, 0);
+        if (totalWords / dur > 3.2) {
+          reasons.push(`Tempo dialog padat (±${totalWords} kata / ${dur} dtk)`);
+        }
+        return { level: reasons.length >= 2 || (validTurns.length >= 4 && dur <= 12) ? "HIGH" : (reasons.length ? "MED" : "LOW"), reasons };
+      }
+
+      function buildFlowMasterPromptForScene(sb, rawScene, modeOverride = null) {
+        const s = ensureSceneMeta(rawScene);
+        const flowMode = ["OMNI_SAFE", "SILENT_FLOW", "FULL_SPEC"].includes(String(modeOverride || "").toUpperCase())
+          ? String(modeOverride).toUpperCase()
+          : getFlowPromptMode();
         const mod = getModestyObj();
         const scenes = sb.scenes || [];
         const totalScenes = scenes.length;
@@ -7952,6 +8052,103 @@
         const dnaList = getSceneRelevantDnaList(sb, s);
 
         const isAmbientSb = sb.format === "PURE_AMBIENT" || sb.directorProfile === "NATURE_SLOW" || !!sb?.ambientMeta?.isAmbient;
+        const sbBrandIdEarly = String(sb.brandProfileId || "").toUpperCase();
+        const isSbNonJawaEarly = ["EDUKASI_SEKOLAH", "UMKM_AFFILIATE", "VIA", "DAPUR_TAKESHI", "ASMR_ALAM"].includes(sbBrandIdEarly);
+        const maleOnlyCast = !isAmbientSb && isAllMaleCastScene(sb, s, dnaList);
+        const dlgLangName = String(state.selectedLanguage?.label || "Indonesian").trim();
+        const isComedySb = isComedyDialogueContext(sb);
+        const sbPauseMs = getDialoguePauseMs(sb);
+
+        // ============================================================
+        // v2.72.0: SILENT_FLOW & OMNI_SAFE (Clean Natural Google Flow Prompts)
+        // ============================================================
+        if (flowMode === "SILENT_FLOW" || flowMode === "OMNI_SAFE") {
+          const isSilent = flowMode === "SILENT_FLOW";
+          const ratioTxt = sb.ratio === "9:16" ? "vertical 9:16" : sb.ratio === "16:9" ? "widescreen 16:9" : "square 1:1";
+          const styleClean = String(sb.visualStyleName || "").trim();
+          const baseVisual = String(s.imagePromptEn || "").replace(/\s+/g, " ").trim();
+          const camAction = Array.isArray(s.shots) && s.shots.length
+            ? s.shots.slice(0, 3).map(sh => String(sh.videoPromptEn || sh.framing || "").replace(/\s+/g, " ").replace(/\.+$/g, "").trim()).filter(Boolean).join("; ")
+            : String(s.videoPromptEn || "").replace(/\s+/g, " ").trim();
+
+          const safeParts = [];
+          safeParts.push(`Cinematic ${ratioTxt} ${styleClean ? styleClean + " " : ""}video, ${dur} seconds, smooth 24fps motion, crisp natural focus.`);
+
+          if (isAmbientSb) {
+            safeParts.push(`Scene: ${baseVisual || `Calm natural environment matching "${sb.title}"`}.`);
+            safeParts.push(`Camera: Locked-off tripod or gentle micro-dolly, steady exposure, realistic natural water/rain/foliage motion.`);
+          } else {
+            if (dnaList.length && (opts.wardrobeLock || (!isSbNonJawaEarly && getJawaPro().tksNjRules))) {
+              const charBrief = dnaList.slice(0, 3).map(c => {
+                const desc = stripDnaEditorNotes(c.desc || c.dna || c.dnaDescription || "").replace(/\s+/g, " ").trim().slice(0, 140);
+                return `${c.name}${desc ? ` (${desc})` : ""}`;
+              }).join("; ");
+              safeParts.push(`Characters (keep faces & hair consistent): ${charBrief}.`);
+            } else if (s.speaker) {
+              safeParts.push(`Subject: ${s.speaker}. Keep appearance consistent.`);
+            }
+            if (baseVisual) safeParts.push(`Visual: ${baseVisual}.`);
+            if (s.location) safeParts.push(`Setting: ${String(s.location).replace(/\s+/g, " ").trim()}.`);
+            if (s.lightingMood) safeParts.push(`Lighting: ${String(s.lightingMood).replace(/\s+/g, " ").trim()}.`);
+            if (camAction) safeParts.push(`Action & Camera: ${camAction.slice(0, 340)}.`);
+            if (maleOnlyCast) safeParts.push(`Attire: neat modest everyday Indonesian menswear.`);
+            else if (getEffectiveModestyDirective(sb)) safeParts.push(`Attire: modest respectful attire.`);
+          }
+
+          if (isSilent) {
+            safeParts.push(`Silent visual acting only. Natural facial expressions and subtle body movement, mouths closed or gentle non-verbal reactions.`);
+            safeParts.push(`Audio: silent video, no speech, no dialogue, no music, no sound effects.`);
+          } else if (isAmbientSb) {
+            const safeSound = sanitizeFlowAudioCue(s.sfxCue || sb?.ambientMeta?.soundscapePrompt || "") || "soft rain and gentle forest breeze";
+            safeParts.push(`Audio: ${safeSound}. No speech, no music.`);
+          } else if (opts.voiceOver) {
+            const rawTurns = Array.isArray(s.dialogueLines) && s.dialogueLines.length
+              ? s.dialogueLines
+              : [{ speaker: s.speaker, emotion: s.actingSubtext || "", line: s.dialogue }];
+            const cleanTurns = rawTurns
+              .map(dl => ({
+                speaker: String(dl?.speaker || s.speaker || "Speaker").trim(),
+                emo: simplifyFlowEmotionHint(dl?.emotion || ""),
+                line: String(dl?.line || "").replace(/\s+/g, " ").trim()
+              }))
+              .filter(t => t.line);
+            if (cleanTurns.length) {
+              safeParts.push(`Dialogue (natural ${dlgLangName} speech, exact lines, clear lip sync):`);
+              cleanTurns.forEach(t => {
+                safeParts.push(`${t.speaker}${t.emo ? ` (${t.emo})` : ""}: "${t.line}"`);
+              });
+            }
+            const cleanAmb = sanitizeFlowAudioCue(s.sfxCue || "").replace(/^soft\s+/i, "");
+            if (opts.ambienceSfx && cleanAmb && !/^quiet indoor room tone$/i.test(cleanAmb)) {
+              safeParts.push(`Audio: clear natural ${dlgLangName} dialogue with soft ${cleanAmb}. No music.`);
+            } else {
+              safeParts.push(`Audio: clear natural ${dlgLangName} dialogue with quiet room tone. No music.`);
+            }
+          } else {
+            const cleanAmb = sanitizeFlowAudioCue(s.sfxCue || "").replace(/^soft\s+/i, "");
+            safeParts.push(opts.ambienceSfx && cleanAmb
+              ? `Audio: soft ${cleanAmb}. No speech, no music.`
+              : `Audio: quiet natural ambient tone. No speech, no music.`);
+          }
+
+          if (!isAmbientSb && opts.overlayText) {
+            const resolvedOverlay = (s.overlayTextContent && s.overlayTextContent.trim()) || deriveDefaultOverlayText(s.dialogue);
+            safeParts.push(`Clean minimal ${dlgLangName} text overlay: "${resolvedOverlay}".`);
+          }
+          if (!isAmbientSb && opts.subtitleSafeZone) {
+            safeParts.push(`Leave bottom 20% clean for captions added later.`);
+          }
+          const allowTextSafe = !isAmbientSb && !!(opts.overlayText || opts.kineticTypography);
+          safeParts.push(allowTextSafe
+            ? `Avoid: watermark, deformed hands, morphing face, flicker, low quality.`
+            : `Avoid: subtitles, text overlay, logos, watermark, deformed hands, morphing face, flicker, low quality.`);
+
+          return safeParts.join("\n").trim();
+        }
+
+        // ============================================================
+        // FULL_SPEC (Legacy Structured Prompt — Cleaned Voice IDs & Safe SFX)
+        // ============================================================
         const fmtLabel = isAmbientSb
           ? "PURE AMBIENT SLOW-CINEMA (Zero-VO / Natural Soundscape / Seamless Loop)"
           : sb.format === "LIVE_STAGE_SPEECH"
@@ -7967,9 +8164,6 @@
                     : sb.format === "KINETIC_TYPO"
                       ? "KINETIC TYPOGRAPHY (Voice-Synced Bold Key Phrases)"
                       : "CAROUSEL MOTION (Narrated Slides)";
-        const sbBrandIdEarly = String(sb.brandProfileId || "").toUpperCase();
-        const isSbNonJawaEarly = ["EDUKASI_SEKOLAH", "UMKM_AFFILIATE", "VIA", "DAPUR_TAKESHI", "ASMR_ALAM"].includes(sbBrandIdEarly);
-        const maleOnlyCast = !isAmbientSb && isAllMaleCastScene(sb, s, dnaList);
         const modestyLine = isAmbientSb
           ? `Scene Safety: Pure ambient nature scene — no humans, no clothing rules, no speech, no text overlays.`
           : maleOnlyCast
@@ -7984,7 +8178,7 @@
           ""
         ];
         if (isAmbientSb) {
-          const soundTxt = s.sfxCue || sb?.ambientMeta?.soundscapePrompt || buildNatureSoundscapePrompt();
+          const soundTxt = sanitizeFlowAudioCue(s.sfxCue || sb?.ambientMeta?.soundscapePrompt || buildNatureSoundscapePrompt());
           out.push("[AMBIENT NATURE & SOUNDSCAPE LAYER — ZERO-VO]");
           out.push(`- Camera Stability: Rock-steady locked-off tripod or ultra-slow imperceptible micro-dolly. NO whip pans, NO handheld shake, NO sudden cuts.`);
           out.push(`- Natural Physics: Realistic raindrop splashes on mossy leaves/ferns, silky organic water flow, soft drifting mist, subtle breathing foliage.`);
@@ -8069,11 +8263,7 @@
           out.push("");
         }
 
-        const dlgLangName = String(state.selectedLanguage?.label || "Indonesian").trim();
-        const isComedySb = isComedyDialogueContext(sb);
-        const sbPauseMs = getDialoguePauseMs(sb);
-
-        // Unified TIMED DIALOGUE block (accurate lip-sync & micro-action timing for Google Flow / Veo / Omni Flash)
+        // Unified TIMED DIALOGUE block (v2.72.0: stripped internal Gemini TTS voice IDs so Flow doesn't choke)
         if (!isAmbientSb && opts.voiceOver) {
           const rawTurns = Array.isArray(s.dialogueLines) && s.dialogueLines.length
             ? s.dialogueLines
@@ -8081,15 +8271,14 @@
           const timed = buildTimedDialogueSchedule(rawTurns, dur, isComedySb);
           out.push(`[TIMED DIALOGUE — KEEP EXACTLY AS WRITTEN]`);
           timed.forEach(dl => {
-            const cue = dl.emotion ? `, ${dl.emotion}` : "";
-            out.push(`${dl.rangeLabel} | ${dl.speaker || s.speaker} (Voice ${dl.voiceId || s.suggestedVoiceId}${cue}):`);
-            out.push(`"${dl.line || ""}"`);
+            const cue = simplifyFlowEmotionHint(dl.emotion || "");
+            out.push(`${dl.rangeLabel} | ${dl.speaker || s.speaker}${cue ? ` (${cue})` : ""}: "${dl.line || ""}"`);
           });
           if (isComedySb && timed.length) {
             const holdStart = timed[timed.length - 1].endSec.toFixed(1);
-            out.push(`${holdStart}–${Number(dur).toFixed(1)}s | Hold on final natural comedic reaction. End cleanly.`);
+            out.push(`${holdStart}–${Number(dur).toFixed(1)}s | Hold on final natural reaction. End cleanly.`);
           }
-          out.push(`IMPORTANT: Preserve the dialogue verbatim. Do not paraphrase, reorder, or omit any line. Accurate ${dlgLangName} lip synchronization.`);
+          out.push(`Clear natural ${dlgLangName} lip synchronization.`);
           out.push("");
         } else {
           out.push("[VOICE OVER — OFF]");
@@ -8127,28 +8316,29 @@
           out.push("- NO on-screen subtitles, overlay text, titles, or kinetic typography burned into the video.");
         }
 
+        const safeFullCue = sanitizeFlowAudioCue(s.sfxCue || "");
         if (opts.ambienceSfx) {
           out.push("[AUDIO, AMBIENCE & SFX — ON]");
           out.push(isAmbientSb
-            ? "- Pure organic nature soundscape only (rain, wind, stream, crickets, soft rustling leaves). NO music, NO speech."
-            : `- Natural ${dlgLangName} voices, ${isComedySb ? `snappy comedic timing (~${sbPauseMs}ms reaction pause)` : `natural pacing (~${sbPauseMs}ms pause)`}, subtle location ambience${s.sfxCue ? ` (${s.sfxCue})` : ""}, intelligible dialogue over light background bed (-18dB).`);
+            ? "- Soft organic nature soundscape only (rain, wind, stream, foliage). No music, no speech."
+            : `- Clear natural ${dlgLangName} voices with quiet location ambience${safeFullCue ? ` (${safeFullCue})` : ""}. No music.`);
         } else {
           out.push("[AUDIO, AMBIENCE & SFX — OFF]");
-          out.push("- NO background music or extra sound effects.");
+          out.push("- Quiet natural tone only. No music, no extra sound effects.");
         }
         out.push("");
 
         let negRaw;
         if (isAmbientSb) {
-          negRaw = "human speech, talking, voice over, lip sync, people, person, hands, wardrobe, text, subtitles, captions, typography, letters, words, logo, sudden zoom, abrupt cut, strobe flicker, shaky camera, neon artificial glow, cartoonish oversaturation, watermark, low resolution";
+          negRaw = "speech, talking, people, text, subtitles, logos, sudden zoom, flicker, shaky camera, watermark, low resolution";
         } else {
           const allowText = !!(opts.overlayText || opts.kineticTypography);
           const baseNegs = [
             s.negativePrompt || mod.negative || "",
-            "no character identity changes, no wardrobe changes, no extra speaking characters, no random dialogue, no artificial laughter, no background music overpowering dialogue, no abrupt ending, flicker, morphing face, deformed hands, extra fingers, watermark, low resolution, jittery camera"
+            "character identity change, wardrobe change, flicker, morphing face, deformed hands, extra fingers, watermark, low resolution, jittery camera"
           ];
           if (!allowText) {
-            baseNegs.push("no subtitles generated with incorrect spelling, text overlay, subtitles, captions, typography, logos");
+            baseNegs.push("text overlay, subtitles, captions, typography, logos");
           }
           const tokens = baseNegs.join(", ").split(",").map(x => x.trim()).filter(Boolean);
           const filtered = allowText
@@ -8156,7 +8346,7 @@
             : tokens;
           negRaw = Array.from(new Set(filtered)).join(", ");
         }
-        out.push(`[NEGATIVE / AVOID]: ${negRaw}`);
+        out.push(`[AVOID]: ${negRaw}`);
         return out.join("\n").trim();
       }
 
@@ -13674,6 +13864,25 @@ INSTRUKSI KELUARAN:
               });
             })
           ),
+          el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+            el("span", { style: "font-size:12px;font-weight:700", text: "Mode Google Flow:" }),
+            ...[
+              ["OMNI_SAFE", "🛡️ Omni Flash Aman"],
+              ["SILENT_FLOW", "🔇 Video Bisu (+VO TKS)"],
+              ["FULL_SPEC", "📋 Lengkap"]
+            ].map(([mId, mLbl]) => {
+              const isAct = getFlowPromptMode() === mId;
+              return el("button", {
+                className: `chip ${isAct ? "active" : ""}`, type: "button",
+                title: mId === "OMNI_SAFE" ? "Prompt ringkas alami bebas ID TTS internal & SFX keras agar tidak gagal audio di Omni Flash" : (mId === "SILENT_FLOW" ? "Hapus seluruh dialog/SFX untuk mode 'Return silent videos' Google Flow + suara dari Tab Suara TKS" : "Prompt teknis lengkap (sudah dibersihkan dari ID TTS internal)"),
+                text: isAct ? `✓ ${mLbl}` : mLbl,
+                onClick: () => {
+                  setFlowPromptMode(mId, true);
+                  showToast(`Mode Prompt Flow: ${mLbl}`);
+                }
+              });
+            })
+          ),
           hasSb ? el("div", { className: "row", style: "gap:8px;flex-wrap:wrap" },
             el("button", {
               className: "btn-outline", type: "button", style: "flex:1;min-height:32px;font-size:12px",
@@ -16076,23 +16285,71 @@ INSTRUKSI KELUARAN:
             )
           );
 
+          const activeFlowMode = getFlowPromptMode();
+          const flowRisk = assessFlowAudioRisk(sb, metaScene);
+          const flowModeLabelMap = {
+            OMNI_SAFE: "🛡️ Omni Flash Aman Audio",
+            SILENT_FLOW: "🔇 Video Bisu (+VO TKS)",
+            FULL_SPEC: "📋 Lengkap Teknis"
+          };
           const flowMasterCard = el("div", { style: "background:var(--surface-low);border:1.5px solid var(--primary);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px" },
-            el("div", { className: "idea-head" },
-              el("span", { className: "quote-label", style: "color:var(--primary)", text: `🎬 MASTER PROMPT GOOGLE FLOW (${metaScene.durationSec} dtk • ALL-IN-ONE)` })
+            el("div", { className: "idea-head", style: "flex-wrap:wrap;gap:6px" },
+              el("span", { className: "quote-label", style: "color:var(--primary)", text: `🎬 PROMPT GOOGLE FLOW (${metaScene.durationSec} dtk • ${flowModeLabelMap[activeFlowMode] || "Omni Flash Aman"})` }),
+              el("span", { className: "section-sub", style: "font-size:10.5px", text: `${flowMasterText.length} karakter` })
             ),
+            el("div", { className: "row", style: "gap:5px;flex-wrap:wrap;align-items:center" },
+              ...[
+                ["OMNI_SAFE", "🛡️ Omni Flash Aman"],
+                ["SILENT_FLOW", "🔇 Video Bisu"],
+                ["FULL_SPEC", "📋 Lengkap"]
+              ].map(([mId, mLbl]) => {
+                const isAct = activeFlowMode === mId;
+                return el("button", {
+                  className: `chip ${isAct ? "active" : ""}`, type: "button",
+                  style: "min-height:28px;padding:3px 9px;font-size:11px",
+                  text: isAct ? `✓ ${mLbl}` : mLbl,
+                  onClick: () => {
+                    setFlowPromptMode(mId, true);
+                    showToast(`Prompt Flow diubah ke: ${flowModeLabelMap[mId]}`);
+                  }
+                });
+              })
+            ),
+            (activeFlowMode !== "SILENT_FLOW" && flowRisk.reasons.length > 0) ? el("div", {
+              style: "background:rgba(217,119,6,0.12);border:1px solid rgba(217,119,6,0.4);border-radius:9px;padding:7px 9px;font-size:11px;line-height:1.4;display:flex;flex-direction:column;gap:5px"
+            },
+              el("strong", { style: "color:#B45309", text: `⚠️ Risiko 'Audio generation failed' (${flowRisk.level === "HIGH" ? "Tinggi" : "Sedang"}):` }),
+              ...flowRisk.reasons.map(r => el("span", { text: `• ${r}` })),
+              el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;margin-top:2px" },
+                el("button", {
+                  className: "btn-outline", type: "button",
+                  style: "min-height:28px;padding:2px 9px;font-size:11px",
+                  text: "🔇 Ganti ke Video Bisu (+VO Tab Suara)",
+                  onClick: () => {
+                    setFlowPromptMode("SILENT_FLOW", true);
+                    showToast("Mode Video Bisu aktif! Nyalakan 'Return silent videos' di Settings Google Flow.");
+                  }
+                })
+              )
+            ) : null,
             flowPreEl,
+            el("div", { style: "font-size:11px;line-height:1.4;color:var(--muted);background:var(--surface);border:1px dashed var(--outline-var);border-radius:8px;padding:6px 8px" },
+              "Tips anti-gagal: jika masih muncul \"Audio generation failed\", buka Settings di kanan atas proyek Google Flow → aktifkan \"Return silent videos\" → pakai mode 🔇 Video Bisu lalu isi suara gratis dari Tab Suara."
+            ),
             el("div", { className: "row", style: "gap:6px;flex-wrap:wrap" },
               el("button", {
-                className: "btn-primary", type: "button", style: "flex:1;min-width:130px;min-height:34px;font-size:12px", text: "📋 Salin Lengkap",
-                onClick: () => runFlowPreFlightCheck(sb, metaScene, () => copyText(buildFlowMasterPromptForScene(sb, metaScene), `Master Prompt Flow Scene ${metaScene.sceneNumber} disalin!`))
+                className: "btn-primary", type: "button", style: "flex:1;min-width:130px;min-height:34px;font-size:12px", text: "📋 Salin Prompt",
+                onClick: () => runFlowPreFlightCheck(sb, metaScene, () => copyText(buildFlowMasterPromptForScene(sb, metaScene), `Prompt Flow (${flowModeLabelMap[getFlowPromptMode()]}) Scene ${metaScene.sceneNumber} disalin!`))
               }),
               el("button", {
                 className: "btn-outline", type: "button", style: "flex:1;min-width:120px;min-height:34px;font-size:12px", text: "⬇ Unduh .txt",
                 onClick: () => runFlowPreFlightCheck(sb, metaScene, () => {
-                  const text = buildFlowMasterPromptForScene(sb, metaScene);
+                  const modeNow = getFlowPromptMode();
+                  const text = buildFlowMasterPromptForScene(sb, metaScene, modeNow);
                   const slug = String(sb.title || "video").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 42) || "video";
                   const scTag = String(metaScene.sceneNumber).padStart(2, "0");
-                  const fileName = `master-flow_${slug}_sc${scTag}_${metaScene.durationSec}dtk.txt`;
+                  const modeSlug = modeNow === "SILENT_FLOW" ? "silent" : modeNow === "FULL_SPEC" ? "full" : "omni-safe";
+                  const fileName = `flow-${modeSlug}_${slug}_sc${scTag}_${metaScene.durationSec}dtk.txt`;
                   const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
                   const url = URL.createObjectURL(blob);
                   const a = document.createElement("a");

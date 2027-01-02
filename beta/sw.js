@@ -1,4 +1,4 @@
-const CACHE_NAME = "tks-studio-beta-v2-71-0";
+const CACHE_NAME = "tks-studio-beta-v2-72-0";
 const APP_SHELL = [
   "./",
   "./index.html",

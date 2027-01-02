@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2027-01-01",
+  "updatedAt": "2027-01-02",
   "channels": [
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.71.0",
+      "version": "v2.72.0",
       "path": "../web/",
-      "note": "TKS Studio v2.71.0 — Teleprompter per Scene, Tombol Proyek Baru (Clear) + Guard Anti-Campur Topik/DNA, Blueprint Serial Sejarah & SEO Multi-Platform + TAG YouTube (0 Extra Token)."
+      "note": "TKS Studio v2.72.0 — Fix Google Flow Omni Flash 'Audio generation failed': Mode Omni Flash Aman Audio (default), Video Bisu (+VO TKS), Sanitasi SFX & Deteksi Risiko Audio Otomatis (0 Extra Token)."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.71.0",
+      "version": "v2.72.0",
       "path": "../beta/",
-      "note": "TKS Studio v2.71.0 — Teleprompter per Scene, Tombol Proyek Baru (Clear) + Guard Anti-Campur Topik/DNA, Blueprint Serial Sejarah & SEO Multi-Platform + TAG YouTube (0 Extra Token)."
+      "note": "TKS Studio v2.72.0 — Fix Google Flow Omni Flash 'Audio generation failed': Mode Omni Flash Aman Audio (default), Video Bisu (+VO TKS), Sanitasi SFX & Deteksi Risiko Audio Otomatis (0 Extra Token)."
     }
   ]
 }
