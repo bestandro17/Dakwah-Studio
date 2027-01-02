@@ -4,16 +4,16 @@
     {
       "id": "stable",
       "label": "Stabil (Produksi)",
-      "version": "v2.70.0",
+      "version": "v2.71.0",
       "path": "../web/",
-      "note": "TKS Studio v2.70.0 — Mesin Retensi & Packaging Outlier YouTube Lintas Niche: Judul Bebas Kode EP, Cold Open 0.0s, Anti-Echo, Payoff/Twist Akhir, Pinned Comment & Penalti Retensi Script Doctor."
+      "note": "TKS Studio v2.71.0 — Teleprompter per Scene, Tombol Proyek Baru (Clear) + Guard Anti-Campur Topik/DNA, Blueprint Serial Sejarah & SEO Multi-Platform + TAG YouTube (0 Extra Token)."
     },
     {
       "id": "beta",
       "label": "Beta (Uji Coba)",
-      "version": "v2.70.0",
+      "version": "v2.71.0",
       "path": "../beta/",
-      "note": "TKS Studio v2.70.0 — Mesin Retensi & Packaging Outlier YouTube Lintas Niche: Judul Bebas Kode EP, Cold Open 0.0s, Anti-Echo, Payoff/Twist Akhir, Pinned Comment & Penalti Retensi Script Doctor."
+      "note": "TKS Studio v2.71.0 — Teleprompter per Scene, Tombol Proyek Baru (Clear) + Guard Anti-Campur Topik/DNA, Blueprint Serial Sejarah & SEO Multi-Platform + TAG YouTube (0 Extra Token)."
     }
   ]
 }

@@ -3725,7 +3725,7 @@
           const nonResidentNote = isNonHouseholdRole(d) ? " | STATUS: NON-PENGHUNI RUMAH UTAMA (hanya tetangga/tamu/pengunjung; panggil dengan gelar sopan, bukan penghuni rumah)" : "";
           return `- ${d.name} (${d.role}, voice:${d.voiceId}): ${d.desc}${d.salutationRule ? ` | TATA KRAMA/SAPAAN: ${d.salutationRule}` : ""}${arcNote}${nonResidentNote}`;
         });
-        return `KUNCI DNA KONSISTENSI (${getDnaGuidanceText()}):\n${lines.join("\n")}\n${buildFamilyRelationGuardText()}`;
+        return `KUNCI DNA KONSISTENSI (${getDnaGuidanceText()}):\n${lines.join("\n")}\nATURAN KUNCI PEMERAN (WAJIB v2.71.0): Jika judul/sinopsis sudah menyebut nama tokoh tertentu (mis. Anak, Mak Ijah, Nenek), FOKUS HANYA pada tokoh tersebut! DILARANG menyelipkan tokoh tambahan dari daftar DNA atau mengarang nama tokoh baru acak (seperti Ujang/Raka/Pak Budi) kecuali memang tertulis di premis/sinopsis!\n${buildFamilyRelationGuardText()}`;
       }
 
       function compressImageFileToDataUrl(file, maxSide = 420, quality = 0.76) {
@@ -5625,12 +5625,14 @@
         const names = activeList.slice(0, 5).map(d => d.name).join(", ") + (activeList.length > 5 ? ` +${activeList.length - 5}` : "");
         const openSeriesChars = (state.workflowMode === "SERIES" && Array.isArray(state.seriesBible?.characters)) ? state.seriesBible.characters.length : 0;
         const msg = isOn
-          ? `🧬 Ikut ke naskah (${activeList.length}/${total}): ${names}`
+          ? (activeList.length > 4
+              ? `⚠ ${activeList.length}/${total} DNA aktif (${names}) — rawan mencampur tokoh lama (mis. Ujang/Raka) ke cerita baru!`
+              : `🧬 Ikut ke naskah (${activeList.length}/${total}): ${names}`)
           : (!state.useDnaInGenerate
-              ? `🧬 Tanpa DNA — AI akan membuat tokoh baru (data ${total} DNA tetap tersimpan aman).`
+              ? `🧬 Tanpa DNA — AI akan membuat tokoh baru sesuai judul (data ${total} DNA tetap tersimpan aman).`
               : (openSeriesChars > 0
                   ? `🧬 DNA global nonaktif — serial terbuka sudah menyimpan ${openSeriesChars} tokoh sendiri (aman).`
-                  : `🧬 Semua DNA nonaktif — AI akan membuat tokoh baru.`));
+                  : `🧬 Semua DNA nonaktif — AI akan membuat tokoh baru sesuai judul.`));
         banner.replaceChildren(
           el("span", { style: "flex:1;min-width:170px;line-height:1.35", text: msg }),
           el("button", {
@@ -5656,7 +5658,21 @@
               renderDnaList();
               showToast(state.useDnaInGenerate ? "DNA diaktifkan untuk Generate berikutnya." : "DNA dimatikan — video baru akan bebas dari tokoh lama.");
             }
-          })
+          }),
+          (isOn && activeList.length > 4) ? el("button", {
+            className: "btn-ghost",
+            type: "button",
+            style: "min-height:30px;padding:3px 8px;font-size:11px;color:var(--error);white-space:nowrap",
+            text: "Reset Centang DNA",
+            onClick: () => {
+              state.characterDna.forEach(d => { d.active = false; });
+              state.useDnaInGenerate = false;
+              safeSetStorage(STORAGE_KEYS.USE_DNA, "false");
+              saveJson(STORAGE_KEYS.DNA_LIST, state.characterDna);
+              renderDnaList();
+              showToast("Semua centang DNA dinonaktifkan sementara (data tetap tersimpan aman).");
+            }
+          }) : null
         );
       }
 
@@ -6124,6 +6140,23 @@
           castRule: () => `Tentukan 2–4 pemeran tetap dengan voiceId resmi. Tulis field "role" secara eksplisit beserta status rumah tinggalnya (penghuni rumah utama vs tetangga/tamu).`,
           epRule: "Tiap episode membawa 1 pitutur luhur Jawa dalam kisah hangat dan punya refleksi/cliffhanger lembut ke episode berikutnya. Karakter tetangga/tamu DILARANG diperlakukan sebagai penghuni rumah utama."
         },
+        SEJARAH: {
+          id: "SEJARAH", icon: "🗺️", shortLabel: "Sejarah / Dokumenter / Data",
+          badgeLabel: "🗺️ SERI SEJARAH & DOKUMENTER DATA",
+          titleLabel: "Topik Besar Seri Sejarah / Dokumenter",
+          placeholder: "Contoh: Perang Diponegoro 1825–1830: Jalur, Korban & Kronologi Lengkap...",
+          genBtnPrefix: "🗺️ Buat Seri Sejarah",
+          suggestPrompt: (g, st) => `Sarankan 1 topik seri sejarah/dokumenter Nusantara atau dunia berbasis data & kronologi nyata untuk genre ${g} gaya ${st}.`,
+          synopsisLabel: "Fakta, Tahun & Kronologi",
+          closingLabel: "Dampak / Jembatan Bab Berikut",
+          castLabel: "Narator / Arsiparis Tetap",
+          notePlaceholder: "Catatan tahun, peta, korban, sumber sejarah, atau grafik data...",
+          skipCastDna: false,
+          bannerHint: "Serius, faktual & kronologis (bebas aturan komedi/sitkom/rumah tangga!). Cocok untuk peta, angka & arsip sejarah.",
+          promptHeader: "Buatkan Rencana Seri Dokumenter Sejarah / Data Kronologis Bahasa Indonesia. WAJIB serius, akurat, menghormati tokoh sejarah, dan DILARANG memasukkan lelucon sitkom/komedi keluarga/kurir COD/RT!",
+          castRule: () => `Tentukan 1 Narator Dokumenter berwibawa (voiceId: Charon atau Orus). DILARANG membuat karakter komedi rumah tangga seperti Raka/Mak Ijah/Pak Budi/Ujang!`,
+          epRule: "Susun episode secara kronologis (latar belakang → titik pecah → strategi/jalur → puncak konflik → dampak akhir). Field 'synopsis' berisi fakta tahun/lokasi/angka nyata. Field 'cliffhanger' berisi pertanyaan sejarah atau jembatan ke bab/tahun berikutnya (BUKAN lelucon RT/kontrak/COD!)."
+        },
         NATURE: {
           id: "NATURE", icon: "🌧️", shortLabel: "Nature / Ambient",
           badgeLabel: "🌧️ KOLEKSI AMBIENT & ALAM",
@@ -6164,6 +6197,7 @@
         const pickedId = String(forceId || sbOverride?.seriesType || state.seriesBlueprintOverride || "AUTO").toUpperCase();
         if (pickedId !== "AUTO" && SERIES_BLUEPRINTS[pickedId]) return SERIES_BLUEPRINTS[pickedId];
         if (state.activeHouse === "NATURE" || state.videoFormat === "PURE_AMBIENT" || state.directorProfile === "NATURE_SLOW") return SERIES_BLUEPRINTS.NATURE;
+        if (state.activeHouse === "SEJARAH_DATA") return SERIES_BLUEPRINTS.SEJARAH;
         if (state.activeHouse === "EDUKASI") return SERIES_BLUEPRINTS.EDUKASI;
         if (state.activeHouse === "UMKM") return SERIES_BLUEPRINTS.UMKM;
         if (state.activeHouse === "JAWA") return SERIES_BLUEPRINTS.JAWA;
@@ -6178,12 +6212,121 @@
           return /stand-up|comedy|komedi/.test(gLow) ? SERIES_BLUEPRINTS.STANDUP : SERIES_BLUEPRINTS.CERAMAH;
         }
         const gId = String(state.videoGenre?.id || "").toLowerCase();
+        if (gId === "history" || gId === "history_map" || gId === "culture") return SERIES_BLUEPRINTS.SEJARAH;
         if (gId.includes("podcast") || gId.includes("tv_news")) return SERIES_BLUEPRINTS.PODCAST;
         if (gId.includes("ceramah")) return SERIES_BLUEPRINTS.CERAMAH;
         if (gId.includes("standup")) return SERIES_BLUEPRINTS.STANDUP;
         if (gId.includes("education") || gId === "kids") return SERIES_BLUEPRINTS.EDUKASI;
         if (state.activeHouse === "DAKWAH") return SERIES_BLUEPRINTS.DAKWAH;
         return SERIES_BLUEPRINTS.DRAMA;
+      }
+
+      // v2.71.0 — Topic ↔ Genre / DNA Mismatch Guard & Clean New Project Helper (0 token, 100% free)
+      let _pendingMismatchActions = null;
+      function detectTopicGenreMismatch(premiseText) {
+        const txt = String(premiseText || "").trim().toLowerCase();
+        if (txt.length < 6) return null;
+        const looksHistory = /\b(perang|diponegoro|majapahit|sriwijaya|kerajaan|kesultanan|kemerdekaan|penjajahan|penjajah|kolonial|belanda|jepang|pahlawan|kronologi|tragedi|bencana|sejarah|dokumenter|geopolitik|biografi|revolusi|proklamasi|sumpah pemuda|g30s|18\d\d|19\d\d)\b/.test(txt);
+        const looksComedyOrParody = /\b(komedi|lucu|kocak|parodi|meme|guyon|receh|lawak|ngakak|sitkom)\b/.test(txt);
+        if (looksHistory && !looksComedyOrParody) {
+          const gName = String(state.videoGenre?.name || "").toLowerCase();
+          const isComedySet = /comedy|komedi|slice of life|guyon|lucu|sitkom|receh|warung/.test(gName) || ["ORPS", "JAWA"].includes(String(state.activeHouse || "").toUpperCase());
+          const activeDnaCnt = getActiveDnaList().length;
+          if (isComedySet || (state.useDnaInGenerate && activeDnaCnt > 0)) {
+            return {
+              kind: "HISTORY",
+              targetLabel: "Sejarah, Peta & Dokumenter Data",
+              reasons: [
+                isComedySet ? `Setting Genre/Rumah Produksi masih "${state.videoGenre?.name || state.activeHouse}" (nuansa komedi/sinetron).` : "",
+                (state.useDnaInGenerate && activeDnaCnt > 0) ? `${activeDnaCnt} tokoh DNA lama masih aktif dan bisa masuk ke cerita sejarah!` : ""
+              ].filter(Boolean)
+            };
+          }
+        }
+        return null;
+      }
+
+      function applyHistoryAutoPresetClean() {
+        const h = PRODUCTION_HOUSES.find(x => x.id === "SEJARAH_DATA");
+        if (h) {
+          state.activeHouse = "SEJARAH_DATA";
+          safeSetStorage(STORAGE_KEYS.ACTIVE_HOUSE, "SEJARAH_DATA");
+        }
+        const g = VIDEO_GENRES.find(x => x.id === "history_map") || VIDEO_GENRES.find(x => x.id === "history");
+        if (g) state.videoGenre = g;
+        state.videoFormat = "EXPLAINER_MOTION";
+        const st = VIDEO_VISUAL_STYLES.find(x => x.id === "historical_map") || VIDEO_VISUAL_STYLES[0];
+        if (st) state.videoVisualStyle = st;
+        state.directorProfile = "MAP_HISTORY";
+        safeSetStorage(STORAGE_KEYS.DIRECTOR_PROFILE, "MAP_HISTORY");
+        state.seriesBlueprintOverride = "SEJARAH";
+        const bpSel = document.getElementById("seriesBlueprintOverride");
+        if (bpSel) bpSel.value = "SEJARAH";
+        // Turn off old comedy DNA safely (keeps saved DNA untouched!)
+        state.useDnaInGenerate = false;
+        safeSetStorage(STORAGE_KEYS.USE_DNA, "false");
+        state.dnaSeriesFilter = "SEJARAH_DATA";
+        state.seriesBible = null;
+        state.activeQueueItemId = null;
+        if (typeof window.__syncAllStudioControls === "function") window.__syncAllStudioControls();
+        renderDnaList();
+        renderSeriesBibleUI();
+      }
+
+      function promptTopicMismatchGuard(mismatch, onAutoFix, onProceed) {
+        const modal = document.getElementById("topicMismatchModal");
+        const body = document.getElementById("topicMismatchBody");
+        if (!modal || !body) { onProceed(); return; }
+        _pendingMismatchActions = { onAutoFix, onProceed };
+        body.replaceChildren(
+          el("p", { style: "margin:0", text: `Topik Anda terdeteksi sebagai "${mismatch.targetLabel}", tetapi ditemukan setting lama yang berpotensi membuat cerita jadi tidak nyambung:` }),
+          el("div", { style: "background:rgba(217,119,6,0.1);border:1px solid rgba(217,119,6,0.35);border-radius:10px;padding:9px 11px;font-size:12px;display:flex;flex-direction:column;gap:4px" },
+            ...mismatch.reasons.map(r => el("span", { text: `• ${r}` }))
+          ),
+          el("p", { style: "margin:0;font-size:12px;color:var(--muted)", text: "Pilih 'Auto-Sesuaikan' untuk memindah ke preset Dokumenter/Sejarah serius + melepas DNA keluarga lama (data DNA tetap tersimpan aman)." })
+        );
+        openModal("topicMismatchModal");
+      }
+
+      function executeClearNewProject() {
+        stopBatchQueue();
+        resetStoryboardMediaState();
+        state.currentStoryboard = null;
+        state.seriesBible = null;
+        state.activeQueueItemId = null;
+        state.pendingApprovedScriptLock = null;
+        state.seriesBlueprintOverride = "AUTO";
+        const bpSel = document.getElementById("seriesBlueprintOverride");
+        if (bpSel) bpSel.value = "AUTO";
+        const titleEl = document.getElementById("videoTitle");
+        if (titleEl) titleEl.value = "";
+        const errEl = document.getElementById("videoError");
+        if (errEl) errEl.classList.remove("show");
+        const angleBox = document.getElementById("angleIdeasBox");
+        if (angleBox) angleBox.replaceChildren();
+        const bibleBox = document.getElementById("seriesBibleBox");
+        if (bibleBox) bibleBox.replaceChildren();
+        const resBox = document.getElementById("videoResults");
+        if (resBox) {
+          resBox.replaceChildren(
+            el("div", { className: "empty-card" },
+              el("div", { style: "font-size:28px", text: "✨" }),
+              el("div", { className: "section-title", text: "Ruang kerja bersih — siap mulai proyek baru!" }),
+              el("div", { className: "section-sub", text: "Pilih Rumah Produksi/Genre, tulis judul/premis baru, lalu klik Generate. API Key & Pustaka DNA Anda tetap 100% aman." })
+            )
+          );
+        }
+        // Safely turn OFF old DNA carry-over (never deletes saved DNA records!)
+        state.useDnaInGenerate = false;
+        safeSetStorage(STORAGE_KEYS.USE_DNA, "false");
+        renderDnaList();
+        saveActiveWorkspaceDebounced();
+        closeModal("newProjectConfirmModal");
+        if (titleEl) {
+          titleEl.focus();
+          titleEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        showToast("✓ Ruang kerja bersih! Silakan tulis proyek/tema baru (DNA lama dilepas sementara).");
       }
 
       function computeEpisodeTargetDate(startIso, epIndexZeroBased, cadenceDays = 1) {
@@ -6219,12 +6362,23 @@
         return parts.join(" | ");
       }
 
-      async function handleGenerateSeriesBible() {
+      async function handleGenerateSeriesBible(skipMismatchGuard = false) {
         const titleEl = document.getElementById("videoTitle");
         const errEl = document.getElementById("videoError");
         const premise = titleEl.value.trim();
         if (!premise) { errEl.classList.add("show"); titleEl.focus(); return; }
         errEl.classList.remove("show");
+        if (!skipMismatchGuard) {
+          const mismatch = detectTopicGenreMismatch(premise);
+          if (mismatch) {
+            promptTopicMismatchGuard(
+              mismatch,
+              () => { applyHistoryAutoPresetClean(); handleGenerateSeriesBible(true); },
+              () => handleGenerateSeriesBible(true)
+            );
+            return;
+          }
+        }
         const okLang = await checkLanguageGuardBeforeGenerate(premise);
         if (!okLang) return;
         const box = document.getElementById("seriesBibleBox");
@@ -6889,6 +7043,70 @@
         };
       }
 
+      // v2.71.0 — Multi-Platform SEO Pack & YouTube Comma Tags (0 extra AI tokens!)
+      function buildYoutubeTagsFallback(sb, sp) {
+        const rawPool = [];
+        if (Array.isArray(sp?.youtubeTags) && sp.youtubeTags.length) rawPool.push(...sp.youtubeTags);
+        if (Array.isArray(sp?.hashtags)) sp.hashtags.forEach(h => rawPool.push(String(h || "").replace(/^#+/, "")));
+        const g = String(sb?.genre || state?.videoGenre?.name || "").replace(/[\/&]+/g, " ").trim();
+        if (g) rawPool.push(g.toLowerCase());
+        const tWords = cleanViralTitleNoEpPrefix(sb?.title || "").replace(/[^\p{L}\p{N}\s]+/gu, " ").trim().split(/\s+/).filter(w => w.length >= 4);
+        if (tWords.length >= 2) rawPool.push(tWords.slice(0, 3).join(" ").toLowerCase());
+        if (tWords.length >= 4) rawPool.push(tWords.slice(2, 5).join(" ").toLowerCase());
+        const isShort = String(sb?.ratio || state?.videoRatio || "") === "9:16";
+        if (isShort) rawPool.push("youtube shorts", "shorts indonesia");
+        const pb = getNicheOutlierPlaybook(sb?.genre || "", sb?.houseId || state?.activeHouse, sb?.format || "");
+        if (pb.id === "HISTORY_DATA") rawPool.push("sejarah indonesia", "dokumenter sejarah", "fakta sejarah");
+        else if (pb.id === "COMEDY_POV") rawPool.push("komedi keluarga", "pov lucu", "sketsa komedi");
+        else if (pb.id === "DAKWAH_HIKMAH") rawPool.push("kisah hikmah", "renungan islami", "nasihat hidup");
+        else if (pb.id === "MYSTERY_HORROR") rawPool.push("misteri indonesia", "cerita horor", "kisah malam");
+        else if (pb.id === "EXTREME_WEIRD") rawPool.push("aksi ekstrem", "parkour viral", "video viral");
+        const seen = new Set();
+        const out = [];
+        let charLen = 0;
+        for (const r of rawPool) {
+          const clean = String(r || "").replace(/[,#]+/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+          if (!clean || clean.length < 2 || seen.has(clean)) continue;
+          if (charLen + clean.length + 2 > 480) break;
+          seen.add(clean);
+          out.push(clean);
+          charLen += clean.length + 2;
+          if (out.length >= 15) break;
+        }
+        return out;
+      }
+
+      function buildMultiPlatformSeoBlocks(sb, sp) {
+        const spPb = getNicheOutlierPlaybook(sb?.genre || "", sb?.houseId || state?.activeHouse, sb?.format || "");
+        const baseTitle = cleanViralTitleNoEpPrefix(sb?.title || (sp?.viralTitles && sp.viralTitles[0]) || "Video Viral");
+        const totalEstSec = (Array.isArray(sb?.scenes) ? sb.scenes.reduce((a, c) => a + (Number(c.durationSec) || 10), 0) : 30);
+        const isShort = String(sb?.ratio || state?.videoRatio || "9:16") === "9:16" && totalEstSec <= 95;
+        const ytTitleRaw = isShort && !/#shorts\b/i.test(baseTitle) ? `${baseTitle} #Shorts` : baseTitle;
+        const ytTitle = ytTitleRaw.length <= 100 ? ytTitleRaw : `${baseTitle.slice(0, isShort ? 91 : 99).trim()}${isShort ? " #Shorts" : ""}`;
+        const rawTags = (Array.isArray(sp?.hashtags) ? sp.hashtags : []).map(h => {
+          const s = String(h || "").trim();
+          return s ? (s.startsWith("#") ? s : `#${s}`) : "";
+        }).filter(Boolean);
+        const allTagsLine = rawTags.join(" ");
+        const desc = String(sp?.description || sb?.synopsis || "").trim();
+        const pinned = String(sp?.pinnedComment || "").trim() || spPb.pinnedCommentTemplate;
+        const ytTagsArr = buildYoutubeTagsFallback(sb, sp);
+        const ytTagsCsv = ytTagsArr.join(", ");
+        const descAndTags = [desc, allTagsLine].filter(Boolean).join("\n\n");
+        const tiktokTags = rawTags.filter(t => !/^#shorts$/i.test(t)).slice(0, 6).join(" ");
+        const igTags = rawTags.filter(t => !/^#shorts$/i.test(t)).slice(0, 8).join(" ");
+        const fbTagsArr = [...rawTags.filter(t => !/^#shorts$/i.test(t))];
+        if (typeof getJawaPro === "function" && getJawaPro().tksNjRules && !fbTagsArr.some(t => /^#fbreels$/i.test(t))) fbTagsArr.unshift("#FBreels");
+        const fbTags = fbTagsArr.slice(0, 6).join(" ");
+        const allBlock = [
+          `1. JUDUL YOUTUBE:\n${ytTitle}`,
+          `2. DESKRIPSI & HASHTAG (YT / FB / IG / TikTok):\n${descAndTags}`,
+          `3. TAG KHUSUS YOUTUBE (pisahkan koma):\n${ytTagsCsv}`,
+          `4. KOMENTAR SEMATAN (PINNED COMMENT):\n${pinned}`
+        ].join("\n\n");
+        return { ytTitle, desc, allTagsLine, descAndTags, ytTagsCsv, ytTagsLen: ytTagsCsv.length, pinned, tiktokText: [desc, tiktokTags].filter(Boolean).join("\n\n"), igText: [desc, pinned, igTags].filter(Boolean).join("\n\n"), fbText: [desc, fbTags].filter(Boolean).join("\n\n"), allBlock, spPb, isShort };
+      }
+
       async function generateSeoPackForVideo(title, synopsis, ctx = {}) {
         const mod = getModestyObj();
         const tksOn = !!getJawaPro().tksNjRules;
@@ -6904,28 +7122,33 @@
         const outlierSeoRule = `\nATURAN PACKAGING OUTLIER (${pb.label} — WAJIB):
 - DILARANG mengawali viralTitles dengan kode episode seperti 'EP026:', 'EP 1:', 'Episode 4:', 'Part 1:', atau '#NJ014' karena penonton baru enggan klik! Letakkan kode episode (jika ada) hanya di bagian paling akhir deskripsi.
 - Pola Judul Wajib: ${pb.titlePattern}.
+- Buat 'youtubeTags': 10–14 kata kunci pencarian khusus kolom TAG YouTube (tanpa tanda '#', bahasa Indonesia alami, koma-ready, total ≤450 karakter).
 - Buat 'pinnedComment' (1–2 kalimat alami) untuk disematkan saat rilis agar memicu komentar, debat ringan, atau tag keluarga/teman.
 - Buat 'uploadRhythmTip' singkat (1 kalimat praktis, rujukan: ${pb.uploadRhythm}).`;
         const res = await callGeminiJson(
-          `Buatkan paket produksi SEO, Thumbnail, Gambar Hero Episode, Komentar Sematan & Arahan Suara (Bahasa Indonesia + prompt visual EN).\nJudul: ${cleanTitle}\nSinopsis: ${synopsis}\nGenre: ${ctx.genre || state.videoGenre.name}\nGaya Visual: ${state.videoVisualStyle.name} (${state.videoVisualStyle.suffix})\nRasio: ${state.videoRatio}${getEffectiveModestyDirective() ? `\nAturan visual wajib: ${getEffectiveModestyDirective()}` : "\nMode Alam/Netral: tanpa instruksi busana karakter."}${tksCaptionRule}${outlierSeoRule}`,
+          `Buatkan paket produksi SEO Multi-Platform (YouTube, TikTok, IG Reels, FB Reels), Thumbnail, Gambar Hero Episode, Komentar Sematan & Arahan Suara (Bahasa Indonesia + prompt visual EN).\nJudul: ${cleanTitle}\nSinopsis: ${synopsis}\nGenre: ${ctx.genre || state.videoGenre.name}\nGaya Visual: ${state.videoVisualStyle.name} (${state.videoVisualStyle.suffix})\nRasio: ${state.videoRatio}${getEffectiveModestyDirective() ? `\nAturan visual wajib: ${getEffectiveModestyDirective()}` : "\nMode Alam/Netral: tanpa instruksi busana karakter."}${tksCaptionRule}${outlierSeoRule}`,
           {
             type: "OBJECT",
             properties: {
               viralTitles: { type: "ARRAY", items: { type: "STRING" } },
               description: { type: "STRING" },
               hashtags: { type: "ARRAY", items: { type: "STRING" } },
+              youtubeTags: { type: "ARRAY", items: { type: "STRING" } },
               pinnedComment: { type: "STRING" },
               uploadRhythmTip: { type: "STRING" },
               thumbnailPromptEn: { type: "STRING" },
               heroImagePromptEn: { type: "STRING" },
               voiceDirectionPrompt: { type: "STRING" }
             },
-            required: ["viralTitles", "description", "hashtags", "pinnedComment", "thumbnailPromptEn"]
+            required: ["viralTitles", "description", "hashtags", "youtubeTags", "pinnedComment", "thumbnailPromptEn"]
           }
         );
         if (res && typeof res === "object") {
           if (Array.isArray(res.viralTitles)) {
             res.viralTitles = res.viralTitles.map(cleanViralTitleNoEpPrefix).filter(Boolean);
+          }
+          if (!Array.isArray(res.youtubeTags) || !res.youtubeTags.length) {
+            res.youtubeTags = buildYoutubeTagsFallback({ title: cleanTitle, genre: ctx.genre || state.videoGenre.name, ratio: state.videoRatio }, res);
           }
           if (!String(res.pinnedComment || "").trim()) {
             res.pinnedComment = pb.pinnedCommentTemplate;
@@ -7145,7 +7368,7 @@
         } finally { btn.disabled = false; }
       }
 
-      async function handleGenerateStoryboard(overrideTitle = null, episodeNum = null, hookContext = "") {
+      async function handleGenerateStoryboard(overrideTitle = null, episodeNum = null, hookContext = "", skipMismatchGuard = false) {
         if (state.workflowMode === "SERIES" && !overrideTitle) {
           return handleGenerateSeriesBible();
         }
@@ -7157,6 +7380,17 @@
         const title = (typeof overrideTitle === "string" && overrideTitle.trim()) ? overrideTitle.trim() : titleEl.value.trim();
         if (!title) { errEl.classList.add("show"); titleEl.focus(); return; }
         errEl.classList.remove("show");
+        if (!skipMismatchGuard && !overrideTitle) {
+          const mismatch = detectTopicGenreMismatch(title);
+          if (mismatch) {
+            promptTopicMismatchGuard(
+              mismatch,
+              () => { applyHistoryAutoPresetClean(); handleGenerateStoryboard(overrideTitle, episodeNum, hookContext, true); },
+              () => handleGenerateStoryboard(overrideTitle, episodeNum, hookContext, true)
+            );
+            return;
+          }
+        }
         const okLang = await checkLanguageGuardBeforeGenerate(title);
         if (!okLang) return;
         const box = document.getElementById("videoResults");
@@ -11026,6 +11260,23 @@ INSTRUKSI KELUARAN:
         }
         scr.replaceChildren(...lines.map(ln => el("p", { style: "margin:0 0 18px", text: ln })));
       }
+      function buildTeleprompterScriptForScene(sb, sc) {
+        if (!sc) return "";
+        const titlePart = sb?.title ? `=== ${cleanViralTitleNoEpPrefix(sb.title)} ===\n` : "";
+        const lines = [`${titlePart}[Scene ${sc.sceneNumber} • ${sc.durationSec || 10} dtk • ${sc.speaker || "Tokoh"}]`];
+        if (Array.isArray(sc.dialogueLines) && sc.dialogueLines.length) {
+          sc.dialogueLines.forEach(dl => {
+            if (dl && dl.line) {
+              const emo = dl.emotion ? ` (${dl.emotion})` : "";
+              lines.push(`${dl.speaker ? dl.speaker + emo + ": " : ""}${dl.line}`);
+            }
+          });
+        } else if (sc.dialogue) {
+          lines.push(String(sc.dialogue));
+        }
+        if (sc.subtitleTranslation) lines.push(`[Arti ID] ${sc.subtitleTranslation}`);
+        return lines.join("\n\n");
+      }
       function buildTeleprompterScriptFromStoryboard(sb) {
         if (!sb || !Array.isArray(sb.scenes)) return "";
         const chunks = [`=== ${sb.title || "Naskah Siaran"} ===`];
@@ -13457,12 +13708,14 @@ INSTRUKSI KELUARAN:
           `Poster 9:16 Prompt (EN): ${sb.dracinConcept.posterPrompt9x16}`, ""
         ] : [];
         const seoPb = getNicheOutlierPlaybook(sb.genre || "", sb.houseId || state.activeHouse, sb.format || "");
+        const mpSeo = sb.seoPack ? buildMultiPlatformSeoBlocks(sb, sb.seoPack) : null;
         const seo = sb.seoPack ? [
-          `=== PAKET SEO & OUTLIER YOUTUBE (${seoPb.label}) ===`,
+          `=== PAKET SEO & MULTI-PLATFORM (${seoPb.label}) ===`,
+          `1. JUDUL YOUTUBE: ${mpSeo.ytTitle}`,
+          `2. DESKRIPSI & HASHTAG (YT / FB / IG / TikTok):\n${mpSeo.descAndTags}`,
+          `3. TAG KHUSUS YOUTUBE (${mpSeo.ytTagsLen}/500):\n${mpSeo.ytTagsCsv}`,
+          `4. KOMENTAR SEMATAN (Pinned Comment): ${mpSeo.pinned}`,
           "Alternatif Judul Viral (Tanpa Kode EP di Depan):", ...(sb.seoPack.viralTitles || []).map(t => `- ${cleanViralTitleNoEpPrefix(t)}`),
-          `Deskripsi: ${sb.seoPack.description}`,
-          `Hashtags: ${(sb.seoPack.hashtags || []).join(" ")}`,
-          `Komentar Sematan (Pinned Comment): ${sb.seoPack.pinnedComment || seoPb.pinnedCommentTemplate}`,
           `Ritme Upload Disarankan: ${sb.seoPack.uploadRhythmTip || seoPb.uploadRhythm}`,
           `Standar Pacing Niche: ${seoPb.pacingTarget}`, ""
         ] : [];
@@ -14848,38 +15101,65 @@ INSTRUKSI KELUARAN:
           ));
         }
 
-        // YouTube SEO, Outlier Packaging & Thumbnail Pack
+        // YouTube SEO, Multi-Platform Copy Block (0 Extra Token) & Outlier Pack
         if (sb.seoPack) {
           const sp = sb.seoPack;
-          const spPb = getNicheOutlierPlaybook(sb.genre || "", sb.houseId || state.activeHouse, sb.format || "");
+          const mp = buildMultiPlatformSeoBlocks(sb, sp);
+          const spPb = mp.spPb;
           const cleanTitles = (sp.viralTitles || []).map(cleanViralTitleNoEpPrefix).filter(Boolean);
-          const pinnedText = String(sp.pinnedComment || "").trim() || spPb.pinnedCommentTemplate;
           const rhythmText = String(sp.uploadRhythmTip || "").trim() || spPb.uploadRhythm;
-          nodes.push(el("div", { className: "card" },
+          const activeSeoTab = state.seoPlatformTab || "ALL";
+          const platTabs = [
+            { id: "ALL", label: "Semua (1–3)" },
+            { id: "YT", label: "YouTube" },
+            { id: "TT", label: "TikTok" },
+            { id: "IG", label: "IG Reels" },
+            { id: "FB", label: "FB Reels" }
+          ];
+          const copyBlock = (label, text, toastMsg) => el("div", { style: "background:var(--surface-low);border:1px solid var(--outline-var);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px" },
             el("div", { className: "idea-head" },
-              el("span", { className: "badge accent", text: `🚀 Paket SEO & Outlier • ${spPb.label}` }),
-              el("button", { className: "btn-outline", type: "button", style: "min-height:30px;padding:3px 9px;font-size:11.5px", text: "Salin Deskripsi", onClick: () => copyText(`${sp.description}\n\n${(sp.hashtags || []).join(" ")}`) })
+              el("span", { className: "quote-label", style: "color:var(--primary);font-size:11px", text: label }),
+              el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px;min-height:28px", text: "Salin", onClick: () => copyText(text, toastMsg) })
+            ),
+            el("div", { style: "font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word", text })
+          );
+          const platBodyNodes = activeSeoTab === "TT"
+            ? [copyBlock("🎵 CAPTION & HASHTAG TIKTOK (SIAP COPAS)", mp.tiktokText, "Caption TikTok disalin!")]
+            : activeSeoTab === "IG"
+              ? [copyBlock("📸 CAPTION, CTA & HASHTAG IG REELS (SIAP COPAS)", mp.igText, "Caption IG Reels disalin!")]
+              : activeSeoTab === "FB"
+                ? [copyBlock("📘 CAPTION & HASHTAG FB REELS (SIAP COPAS)", mp.fbText, "Caption FB Reels disalin!")]
+                : [
+                    copyBlock(mp.isShort ? "1. JUDUL YOUTUBE (+ #Shorts)" : "1. JUDUL YOUTUBE", mp.ytTitle, "Judul YouTube disalin!"),
+                    copyBlock("2. DESKRIPSI & HASHTAG (YT / FB / IG / TikTok)", mp.descAndTags, "Deskripsi & hashtag disalin!"),
+                    copyBlock(`3. TAG KHUSUS YOUTUBE (KOMA • ${mp.ytTagsLen}/500)`, mp.ytTagsCsv, "TAG khusus YouTube disalin!"),
+                    copyBlock("4. KOMENTAR SEMATAN (PINNED COMMENT)", mp.pinned, "Komentar sematan disalin!")
+                  ];
+          nodes.push(el("div", { className: "card" },
+            el("div", { className: "idea-head", style: "flex-wrap:wrap;gap:6px" },
+              el("span", { className: "badge accent", text: `🚀 SEO Multi-Platform & Outlier • ${spPb.label}` }),
+              el("button", { className: "btn-primary", type: "button", style: "min-height:32px;padding:3px 11px;font-size:11.5px;width:auto", text: "📋 Salin Semua Blok (1–4)", onClick: () => copyText(mp.allBlock, "Semua blok SEO (Judul, Deskripsi, TAG YT & Pinned Comment) disalin!") })
             ),
             el("div", { style: "background:rgba(158,116,39,0.08);border:1px solid rgba(158,116,39,0.25);border-radius:10px;padding:7px 10px;font-size:11.5px;line-height:1.45;display:flex;flex-direction:column;gap:2px" },
-              el("strong", { text: `📊 Standar Outlier ${spPb.label} (Bebas Kode EP di Depan)` }),
+              el("strong", { text: `📊 Standar Outlier ${spPb.label} (0 Extra Token • Bebas Kode EP di Depan)` }),
               el("span", { text: `⏱ Pacing: ${spPb.pacingTarget}` }),
               el("span", { text: `📅 Ritme Upload: ${rhythmText}` })
             ),
+            el("div", { className: "chips-scroll", style: "gap:5px" },
+              ...platTabs.map(pt => el("button", {
+                className: `chip ${activeSeoTab === pt.id ? "active" : ""}`, type: "button",
+                style: "min-height:30px;padding:3px 10px;font-size:11.5px",
+                text: pt.label,
+                onClick: () => { state.seoPlatformTab = pt.id; renderStoryboardUI(); }
+              }))
+            ),
+            el("div", { style: "display:flex;flex-direction:column;gap:7px" }, ...platBodyNodes),
             el("div", { style: "display:flex;flex-direction:column;gap:5px" },
               el("div", { className: "quote-label", text: `${cleanTitles.length || 3} ALTERNATIF JUDUL VIRAL TANPA KODE EP (KLIK UNTUK PAKAI)` }),
               ...cleanTitles.map(vt => el("button", {
                 className: "btn-outline", type: "button", style: "justify-content:flex-start;text-align:left;font-size:12.5px;padding:7px 10px", text: `• ${vt}`,
-                onClick: () => { sb.title = vt; renderStoryboardUI(); showToast("Judul diperbarui!"); }
+                onClick: () => { sb.title = vt; renderStoryboardUI(); showToast("Judul diperbarui — blok Judul YouTube ikut sinkron!"); }
               }))
-            ),
-            el("div", { style: "font-size:13px;line-height:1.5;white-space:pre-wrap", text: sp.description }),
-            el("div", { style: "font-size:12.5px;color:var(--secondary);font-weight:600", text: (sp.hashtags || []).join(" ") }),
-            el("div", { style: "background:var(--surface-low);border:1px solid var(--outline-variant);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:5px" },
-              el("div", { className: "idea-head" },
-                el("span", { className: "quote-label", style: "color:var(--primary)", text: "💬 Komentar Sematan (Pinned Comment — Pancing Komentar/Share)" }),
-                el("button", { className: "btn-ghost", type: "button", style: "padding:2px 8px;font-size:11.5px", text: "Salin", onClick: () => copyText(pinnedText, "Komentar sematan disalin!") })
-              ),
-              el("div", { style: "font-size:12.5px;line-height:1.45", text: pinnedText })
             ),
             el("div", {},
               el("div", { className: "idea-head" },
@@ -15343,6 +15623,12 @@ INSTRUKSI KELUARAN:
                   el("div", { className: "row", style: "gap:5px;flex-wrap:wrap;align-items:center" },
                     sceneEtqIssues.length ? el("span", { className: "badge", style: "background:#FEF3C7;color:#92400E;font-size:10px;padding:2px 7px", text: `⚠ ${sceneEtqIssues.length} Cek` }) : el("span", { className: "status-pill-on", style: "font-size:10px;padding:2px 7px", text: "✓ Sinkron" }),
                     hasMultiDlg ? el("span", { className: "badge accent", style: "font-size:10px;padding:2px 7px", text: `${validTurns.length} Suara • Jeda ${sbPauseMsUi}ms` }) : null,
+                    el("button", {
+                      className: "sfx-play-btn", type: "button",
+                      title: `Buka Teleprompter khusus dialog Scene ${s.sceneNumber}`,
+                      text: "📜 Baca Sc",
+                      onClick: () => openTeleprompterWithText(buildTeleprompterScriptForScene(sb, s))
+                    }),
                     el("button", {
                       className: "sfx-play-btn", type: "button",
                       title: "Pasang SFX komedi/reaksi otomatis khusus scene ini",
@@ -15847,7 +16133,19 @@ INSTRUKSI KELUARAN:
             !isSceneOpen
               ? el("div", { className: "section-sub", style: "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer", text: `"${s.dialogue}"`, onClick: () => { state.expandAllScenes = false; state.activeSceneNum = s.sceneNumber; renderStoryboardUI(); } })
               : el("div", { style: "display:flex;flex-direction:column;gap:10px;margin-top:4px" },
-                  el("div", { className: "idea-head" }, el("span", { className: "quote-label", text: `Pengisi Suara Scene ${s.sceneNumber}` }), voiceSel),
+                  el("div", { className: "idea-head", style: "flex-wrap:wrap;gap:6px" },
+                    el("span", { className: "quote-label", text: `Pengisi Suara Scene ${s.sceneNumber}` }),
+                    el("div", { className: "row", style: "gap:6px;flex-wrap:wrap;align-items:center" },
+                      el("button", {
+                        className: "btn-outline", type: "button",
+                        style: "min-height:30px;padding:3px 10px;font-size:11.5px;white-space:nowrap",
+                        title: `Buka Teleprompter khusus dialog Scene ${s.sceneNumber}`,
+                        text: `📜 Teleprompter Sc ${s.sceneNumber}`,
+                        onClick: () => openTeleprompterWithText(buildTeleprompterScriptForScene(sb, s))
+                      }),
+                      voiceSel
+                    )
+                  ),
                   (metaScene.cameraRig || metaScene.lightingMood || metaScene.colorGrade || metaScene.sfxCue || metaScene.matchCutTransition || metaScene.actingSubtext || metaScene.screenLeft || metaScene.screenRight || metaScene.propStateStart || metaScene.propStateEnd || metaScene.subtitleTranslation)
                     ? el("div", { className: "cine-badges" },
                         metaScene.cameraRig ? el("span", { className: "cine-pill", text: `🎥 ${metaScene.cameraRig}` }) : null,
@@ -19639,6 +19937,24 @@ INSTRUKSI KELUARAN:
         document.getElementById("btnGenScript").addEventListener("click", handleGenerateScript);
         document.getElementById("btnGenAngles").addEventListener("click", handleGenerateAngles);
         document.getElementById("btnGenStoryboard").addEventListener("click", () => handleGenerateStoryboard());
+        const btnClearNewProj = document.getElementById("btnClearNewProject");
+        if (btnClearNewProj) btnClearNewProj.addEventListener("click", () => openModal("newProjectConfirmModal"));
+        const btnConfirmClearProj = document.getElementById("btnConfirmClearNewProject");
+        if (btnConfirmClearProj) btnConfirmClearProj.addEventListener("click", executeClearNewProject);
+        const btnMismatchAuto = document.getElementById("btnMismatchAutoFix");
+        if (btnMismatchAuto) btnMismatchAuto.addEventListener("click", () => {
+          const fn = _pendingMismatchActions?.onAutoFix;
+          _pendingMismatchActions = null;
+          closeModal("topicMismatchModal");
+          if (typeof fn === "function") fn();
+        });
+        const btnMismatchProceed = document.getElementById("btnMismatchProceedAsIs");
+        if (btnMismatchProceed) btnMismatchProceed.addEventListener("click", () => {
+          const fn = _pendingMismatchActions?.onProceed;
+          _pendingMismatchActions = null;
+          closeModal("topicMismatchModal");
+          if (typeof fn === "function") fn();
+        });
         document.getElementById("btnGenVisual").addEventListener("click", handleGenerateVisual);
         document.getElementById("btnGenVoice").addEventListener("click", handleGenerateVoiceOver);
 
